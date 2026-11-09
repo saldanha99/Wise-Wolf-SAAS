@@ -350,6 +350,65 @@ async function resolveOffer(body: Record<string, unknown>): Promise<Response> {
   });
 }
 
+const CONTRACT_LINK_TOKEN = /^[0-9a-f]{64}$/;
+
+/**
+ * Contrato do aluno pelo link (sem login). O banco já devolve CPF, e-mail e
+ * telefone mascarados e não devolve endereço; aqui só entra a identidade da
+ * escola, com a assinatura temporária que o documento precisa mostrar.
+ */
+async function resolveStudentContract(
+  body: Record<string, unknown>,
+): Promise<Response> {
+  if (!hasOnlyKeys(body, ["action", "token"])) {
+    throw new ApiError(400, "INVALID_REQUEST", "Unexpected request fields");
+  }
+  if (typeof body.token !== "string" || !CONTRACT_LINK_TOKEN.test(body.token)) {
+    return json({ error: "link_invalido" });
+  }
+  const admin = serviceClient();
+  const { data, error } = await admin.rpc("get_student_contract_signing_view", {
+    p_token: body.token,
+  });
+  if (error || !isRecord(data)) {
+    throw new ApiError(503, "CONTRACT_UNAVAILABLE", "Contract is unavailable");
+  }
+  if (data.ok !== true) {
+    return json({
+      error: typeof data.error === "string" ? data.error : "link_invalido",
+    });
+  }
+  const { school_info: schoolInfo, tenant_id: tenantId, ok: _ok, ...view } =
+    data;
+  const brand = await loadPublicSchoolBrand(admin, tenantId);
+  const legal = isRecord(schoolInfo) ? schoolInfo : {};
+  const schoolName = typeof legal.name === "string" ? legal.name : null;
+  if (view.status === "SIGNED") {
+    return json({ ...view, schoolName, ...brand });
+  }
+  if (typeof tenantId !== "string" || !tenantId || !isRecord(schoolInfo)) {
+    throw new ApiError(
+      409,
+      "LEGAL_SNAPSHOT_MISSING",
+      "Legal snapshot is missing",
+    );
+  }
+  const materialized = await materializeLegalSchoolInfo(
+    admin,
+    tenantId,
+    schoolInfo,
+    { publicBaseUrl: Deno.env.get("SUPABASE_PUBLIC_URL") },
+  );
+  if (!materialized?.legalRepresentativeSignatureUrl) {
+    throw new ApiError(
+      409,
+      "LEGAL_SIGNATURE_MISSING",
+      "Legal signature is missing",
+    );
+  }
+  return json({ ...view, schoolName, schoolInfo: materialized, ...brand });
+}
+
 async function resolveCurrent(
   body: Record<string, unknown>,
   context: RequestAuthContext,
@@ -477,6 +536,9 @@ export async function handleRequest(req: Request): Promise<Response> {
   try {
     const body = await requestBody(req);
     if (body.action === "offer") return await resolveOffer(body);
+    if (body.action === "studentContract") {
+      return await resolveStudentContract(body);
+    }
     // Cupom de afiliado é interno da escola (aplicado ao gerar o link): a
     // página pública não oferece mais esse caminho.
     if (body.action !== "current" && body.action !== "contract") {

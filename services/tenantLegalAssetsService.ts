@@ -31,6 +31,11 @@ export const tenantLegalAssetsService = {
     return invoke({ action: 'offer', offerType: 'enrollment', offerId });
   },
 
+  /** Contrato do aluno pelo link: dados pessoais mascarados pelo servidor. */
+  studentContract(token: string): Promise<Record<string, unknown>> {
+    return invoke({ action: 'studentContract', token });
+  },
+
   teacherContract(userId: string): Promise<Record<string, unknown>> {
     return invoke({ action: 'contract', userId });
   },

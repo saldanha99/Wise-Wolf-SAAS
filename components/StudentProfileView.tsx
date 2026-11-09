@@ -1,17 +1,19 @@
 import LessonHistoryPanel from './LessonHistoryPanel';
 import TeacherStudentTerms from './TeacherStudentTerms';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import {
   X, Loader2, Flame, Gem, Heart, CalendarCheck, AlertTriangle, TrendingUp,
-  BookOpen, MessageSquarePlus, DollarSign, History, User as UserIcon, Phone, Trophy, Users, ArrowRightLeft, FileSignature
+  BookOpen, MessageSquarePlus, DollarSign, History, User as UserIcon, Phone, Trophy, Users, ArrowRightLeft, FileSignature, FileText
 } from 'lucide-react';
+import { isStudentContractContext } from '../lib/studentContract';
 import { User as UserType, UserRole } from '../types';
 import TeacherTransferGenerator from './TeacherTransferGenerator';
 import StudentHandover from './StudentHandover';
 import StudentLessonRecordsErasure from './StudentLessonRecordsErasure';
 import StudentPlanChangeModal from './StudentPlanChangeModal';
 import StudentRenewalModal from './StudentRenewalModal';
+import StudentContractModal from './StudentContractModal';
 import StudentManualPixManager from './StudentManualPixManager';
 import { hasActiveAsaasSubscription } from '../lib/studentSubscriptionStatus';
 
@@ -75,6 +77,9 @@ const StudentProfileView: React.FC<Props> = ({ studentId, user, onClose }) => {
   const [showTransfer, setShowTransfer] = useState(false);
   const [showPlanChange, setShowPlanChange] = useState(false);
   const [showRenewal, setShowRenewal] = useState(false);
+  const [showContract, setShowContract] = useState(false);
+  // Só a direção vê: aluno que nunca assinou contrato no sistema ganha o botão Contrato.
+  const [contractMissing, setContractMissing] = useState(false);
   const [serasaBusy, setSerasaBusy] = useState<string | null>(null);
 
   // Negativação Serasa (via Asaas) de uma cobrança vencida — só admin (a aba financeira é gated).
@@ -138,6 +143,12 @@ const StudentProfileView: React.FC<Props> = ({ studentId, user, onClose }) => {
   const isAdmin = data?.can_edit_financial === true;
   // Decisão financeira é da direção: o servidor recusa os outros papéis de novo.
   const canRenew = isAdmin && (user?.role === UserRole.SCHOOL_ADMIN || user?.role === UserRole.SUPER_ADMIN);
+
+  const loadContractState = useCallback(async () => {
+    const { data: context, error } = await supabase.rpc('get_student_contract_context', { p_student: studentId });
+    setContractMissing(!error && isStudentContractContext(context) && !context.student.contract_accepted);
+  }, [studentId]);
+  useEffect(() => { if (canRenew) void loadContractState(); }, [canRenew, loadContractState]);
 
   const applyCredit = async () => {
     if (creditBalance <= 0) return;
@@ -225,6 +236,12 @@ const StudentProfileView: React.FC<Props> = ({ studentId, user, onClose }) => {
                   <span>Desde {fmtDate(p.start_date || p.created_at)}</span>
                 </p>
               </div>
+              {canRenew && contractMissing && (
+                <button data-tour="student-contract" onClick={() => setShowContract(true)} title="Gerar o contrato completo"
+                  className="px-3 py-2 rounded-xl bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 text-xs font-black uppercase tracking-widest flex items-center gap-1.5 shrink-0">
+                  <FileText size={14} /> Contrato
+                </button>
+              )}
               {canRenew && (
                 <button data-tour="student-renewal" onClick={() => setShowRenewal(true)} title="Renovar contrato"
                   className="px-3 py-2 rounded-xl bg-brand-accent/10 text-brand-accent hover:bg-brand-accent/20 text-xs font-black uppercase tracking-widest flex items-center gap-1.5 shrink-0">
@@ -261,7 +278,16 @@ const StudentProfileView: React.FC<Props> = ({ studentId, user, onClose }) => {
             )}
 
             {showRenewal && (
-              <StudentRenewalModal studentId={studentId} onClose={() => setShowRenewal(false)} onChanged={() => void load()} />
+              <StudentRenewalModal
+                studentId={studentId}
+                onClose={() => setShowRenewal(false)}
+                onChanged={() => void load()}
+                onRequestContract={() => { setShowRenewal(false); setShowContract(true); }}
+              />
+            )}
+
+            {showContract && (
+              <StudentContractModal studentId={studentId} onClose={() => setShowContract(false)} onChanged={() => void loadContractState()} />
             )}
 
             {showTransfer && (

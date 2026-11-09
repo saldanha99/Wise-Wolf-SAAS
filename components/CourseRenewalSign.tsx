@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, CalendarDays, CheckCircle2, Loader2, Lock } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { BrandedSignShell, SIGN_DEFAULT_PRIMARY, SIGN_DISPLAY_FONT, signEyebrowClass, signSheetClass } from './BrandedSignShell';
 
 type RenewalSchedule = { teacher_first_name: string; slots: { day: string; time: string }[] };
 type RenewalPaymentPlan = 'INSTALLMENTS' | 'UPFRONT_CHARGE' | 'UPFRONT_EXTERNAL';
@@ -23,10 +24,8 @@ type Renewal = {
   brand_secondary?: string | null;
 };
 
-const DISPLAY = "'Manrope', 'DM Sans', system-ui, sans-serif";
-const BODY = "'DM Sans', 'Inter', system-ui, sans-serif";
-const DEFAULT_PRIMARY = '#06142d';
-const DEFAULT_SECONDARY = '#320606';
+const DISPLAY = SIGN_DISPLAY_FONT;
+const DEFAULT_PRIMARY = SIGN_DEFAULT_PRIMARY;
 
 const date = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString('pt-BR');
 const monthYear = (value: string) => `${value.slice(5, 7)}/${value.slice(0, 4)}`;
@@ -69,40 +68,16 @@ function parse(value: unknown): Renewal {
   };
 }
 
-/** Moldura da página: faixa na cor da escola, logo e a folha branca por cima. */
 function BrandShell({ data, children }: { data: Renewal | null; children: React.ReactNode }) {
-  const primary = data?.brand_primary || DEFAULT_PRIMARY;
-  const secondary = data?.brand_secondary || DEFAULT_SECONDARY;
-  const school = data?.school_name || '';
   return (
-    <main className="min-h-screen bg-[#f3f4f7] text-slate-700" style={{ fontFamily: BODY }}>
-      <div
-        className="relative overflow-hidden"
-        style={{ background: `radial-gradient(110% 85% at 88% -10%, ${secondary} 0%, transparent 62%), radial-gradient(70% 60% at 0% 110%, rgba(255,255,255,0.08) 0%, transparent 70%), ${primary}` }}
-      >
-        <div className="mx-auto flex max-w-xl flex-col items-center px-5 pb-28 pt-10 text-center text-white">
-          {data?.school_logo_url ? (
-            <img
-              src={data.school_logo_url}
-              alt={school}
-              className="h-[72px] w-[72px] rounded-[22px] bg-white object-contain p-2.5 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]"
-            />
-          ) : (
-            <div className="grid h-[72px] w-[72px] place-items-center rounded-[22px] bg-white/10 text-2xl font-extrabold ring-1 ring-white/20" style={{ fontFamily: DISPLAY }} aria-hidden="true">
-              {school.slice(0, 1) || '•'}
-            </div>
-          )}
-          {school && <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-white/60">{school}</p>}
-          <h1 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight" style={{ fontFamily: DISPLAY }}>Renovação do curso</h1>
-        </div>
-      </div>
-      <div className="relative z-10 mx-auto -mt-20 max-w-xl px-4 pb-12">{children}</div>
-    </main>
+    <BrandedSignShell title="Renovação do curso" schoolName={data?.school_name} logoUrl={data?.school_logo_url} primary={data?.brand_primary} secondary={data?.brand_secondary}>
+      {children}
+    </BrandedSignShell>
   );
 }
 
-const sheet = 'rounded-[28px] bg-white p-6 shadow-[0_28px_70px_-34px_rgba(6,20,45,0.55)] ring-1 ring-slate-900/5 sm:p-8';
-const eyebrow = 'text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400';
+const sheet = signSheetClass;
+const eyebrow = signEyebrowClass;
 
 export default function CourseRenewalSign() {
   const token = new URLSearchParams(window.location.search).get('token') || '';

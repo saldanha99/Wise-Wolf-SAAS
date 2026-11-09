@@ -55,6 +55,13 @@
     "imagePath": "/assets/brand/wise-wolf-matricula-20260928.png",
     "imageAlt": "Wise Wolf Languages — Renovação do curso"
   },
+  "assinar-contrato": {
+    "path": "/assinar-contrato",
+    "title": "Seu contrato | Wise Wolf Languages",
+    "description": "Leia e assine o seu contrato com a escola.",
+    "imagePath": "/assets/brand/wise-wolf-matricula-20260928.png",
+    "imageAlt": "Wise Wolf Languages — Seu contrato"
+  },
   "registro-das-aulas": {
     "path": "/registro-das-aulas",
     "title": "Memória das Aulas | Wise Wolf Languages",

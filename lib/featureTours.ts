@@ -1073,6 +1073,13 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'student-schedule-change',view:'students',title:'Pagamento integral adiantado',text:'Você pode cobrar o valor total de uma vez no Asaas ou registrar que já recebeu por fora. O aluno assina pelo link e nada muda antes disso. Cobrança no Asaas: os meses ficam cobertos quando o dinheiro entra, com rateio mês a mês. Recebido por fora: cobre na assinatura, sem caixa e sem rateio.'},
     ],
   },
+  {
+    id:'2026-11-07-contrato-para-aluno-antigo',title:'Contrato para quem estuda sem contrato no sistema',roles:['SCHOOL_ADMIN'],
+    steps:[
+      {target:'contracts-without-contract',view:'contracts',title:'Quem estuda sem contrato',text:'Esta lista mostra os alunos com aula na agenda que nunca assinaram contrato no sistema, e o que falta em cada um. Se todos já têm contrato, ela não aparece. Na ficha do aluno há o mesmo botão: Contrato.'},
+      {target:'contracts-without-contract',view:'contracts',title:'Ele assina por um link',text:'Escolha o prazo e o início. O contrato repete a mensalidade, o vencimento e as aulas que estão na ficha, e o aluno ou o responsável assina por um link no WhatsApp, sem login. Nenhuma cobrança é criada. Depois de assinado, o aluno entra nas regras de cobrança como qualquer outro, e a renovação pela ficha não pede mais documento externo.'},
+    ],
+  },
 ];
 
 /**

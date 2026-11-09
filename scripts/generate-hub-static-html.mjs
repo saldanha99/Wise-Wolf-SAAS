@@ -138,6 +138,7 @@ export const renderHubNotFoundHtml = (template, { dedicatedHost }) => {
 const CRAWLER_DISALLOWED_PATHS = [
   '/confirmar-presenca',
   '/mudar-plano',
+  '/assinar-contrato',
   '/transferencia',
   '/view-contract',
   '/claim-opportunity',

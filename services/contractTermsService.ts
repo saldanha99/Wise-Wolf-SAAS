@@ -4,6 +4,7 @@ import {
   parseContractTermsVersion,
   type ContractKind,
 } from '../lib/contractTerms';
+import { parseSignedStudentContract, type SignedStudentContract } from '../lib/studentContract';
 
 /**
  * Versão do texto do contrato no servidor (migration
@@ -55,6 +56,17 @@ export async function loadContractTerms(userId: string, kind: ContractKind): Pro
     recordedAcceptedAt: acceptedAt,
     offeredVersion: parseContractTermsVersion(kind, row.offered_version),
   };
+}
+
+/**
+ * A cópia do contrato assinado pelo link do aluno antigo (nulo = o contrato
+ * desta pessoa segue o caminho de sempre). Falha LANÇA, pelo mesmo motivo de
+ * `loadContractTerms`.
+ */
+export async function loadSignedStudentContract(userId: string): Promise<SignedStudentContract | null> {
+  const { data, error } = await supabase.rpc('get_student_signed_contract', { p_student: userId });
+  if (error) throw error;
+  return parseSignedStudentContract(data);
 }
 
 /**

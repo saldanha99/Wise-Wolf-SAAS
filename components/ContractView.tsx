@@ -7,7 +7,8 @@ import { ContractDocument, getSchoolContractIdentity, type SchoolInfo } from './
 import { getSchoolInfo } from '../lib/schoolInfo';
 import { loadAuthorizedProfilePrivate } from '../lib/profilePrivacy';
 import { resolveContractTermsVersion, signedContractEvidence } from '../lib/contractTerms';
-import { loadContractTerms, type ContractTermsRecord } from '../services/contractTermsService';
+import { loadContractTerms, loadSignedStudentContract, type ContractTermsRecord } from '../services/contractTermsService';
+import { signedContractDocumentProps, type SignedStudentContract } from '../lib/studentContract';
 
 // O bucket 'contracts' é PRIVADO (dados pessoais/LGPD). Registros antigos guardam a URL
 // pública completa; registros novos guardam apenas o path dentro do bucket. Em ambos os
@@ -51,6 +52,8 @@ const ContractView: React.FC<ContractViewProps> = ({
     // desse aceite. A versão que a escola oferece não é usada aqui (tela que
     // só mostra; ver termsVersion abaixo).
     const [contractTerms, setContractTerms] = useState<ContractTermsRecord | null>(null);
+    // Contrato assinado pelo link do aluno antigo: a cópia congelada na assinatura.
+    const [signedContract, setSignedContract] = useState<SignedStudentContract | null>(null);
     const [loading, setLoading] = useState(true);
     const [downloading, setDownloading] = useState(false);
     const [loadError, setLoadError] = useState<string | null>(null);
@@ -68,7 +71,7 @@ const ContractView: React.FC<ContractViewProps> = ({
             // A versão do texto é parte do contrato: sem ela, um contrato
             // assinado com a cláusula do registro das aulas seria mostrado sem
             // ela. Falhou a leitura → erro com "tentar novamente".
-            const [profileResult, privateProfile, terms] = await Promise.all([
+            const [profileResult, privateProfile, terms, signed] = await Promise.all([
                 supabase
                     .from('profiles')
                     .select(PROFILE_SAFE_COLS)
@@ -76,10 +79,12 @@ const ContractView: React.FC<ContractViewProps> = ({
                     .single(),
                 loadAuthorizedProfilePrivate(userId),
                 loadContractTerms(userId, 'STUDENT'),
+                loadSignedStudentContract(userId),
             ]);
             if (profileResult.error) throw profileResult.error;
             const data: any = { ...profileResult.data, ...privateProfile };
             setContractTerms(terms);
+            setSignedContract(signed);
             setProfile(data);
             setContractUrl(await resolveContractUrl(data.contract_url as string | null));
             // Carrega os dados da escola (cabeçalho/rodapé do contrato)
@@ -230,7 +235,7 @@ const ContractView: React.FC<ContractViewProps> = ({
 
     // Dependente: CONTRATANTE é o responsável financeiro (guardian); o aluno aparece como dependente.
     const isDependent = !!(profile.guardian_id || profile.guardian_cpf);
-    const contractProps = {
+    const contractProps = signedContract ? { ...signedContractDocumentProps(signedContract), school: school || undefined } : {
         studentName: (isDependent ? profile.guardian_name : profile.full_name) || 'Aluno não informado',
         studentCPF: (isDependent ? profile.guardian_cpf : profile.cpf) || '',
         dependentName: isDependent ? (profile.full_name || undefined) : undefined,
@@ -269,7 +274,7 @@ const ContractView: React.FC<ContractViewProps> = ({
                         <FileText size={18} className="shrink-0 text-tenant-primary" />
                         <div className="min-w-0">
                             <p className="text-sm font-black uppercase tracking-widest text-brand-text">Seu Contrato</p>
-                            <p className="truncate text-xs text-brand-muted">{profile.full_name} · {planName}</p>
+                            <p className="truncate text-xs text-brand-muted">{profile.full_name} · {contractProps.planName}</p>
                         </div>
                     </div>
                 <button

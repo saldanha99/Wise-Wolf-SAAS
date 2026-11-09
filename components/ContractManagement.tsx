@@ -1,4 +1,5 @@
 import TeacherStudentTerms from './TeacherStudentTerms';
+import StudentsWithoutContract from './StudentsWithoutContract';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '../lib/supabase';
@@ -12,7 +13,8 @@ import {
     resolveContractTermsVersion,
     signedContractEvidence,
 } from '../lib/contractTerms';
-import { loadContractTerms } from '../services/contractTermsService';
+import { loadContractTerms, loadSignedStudentContract } from '../services/contractTermsService';
+import { signedContractDocumentProps, type SignedStudentContract } from '../lib/studentContract';
 
 interface StudentContract {
     user_id: string;
@@ -78,6 +80,9 @@ const ContractManagement: React.FC<ContractManagementProps> = ({ tenantId }) => 
 
     // Modal States
     const [selectedStudent, setSelectedStudent] = useState<StudentContract | null>(null);
+    // Quem assinou pelo link tem a cópia congelada: o documento só abre depois de saber se há uma.
+    const [signedContract, setSignedContract] = useState<SignedStudentContract | null>(null);
+    const [signedContractState, setSignedContractState] = useState<'loading' | 'ready' | 'error'>('loading');
     const [isRejecting, setIsRejecting] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
     const directorContractRef = useRef<HTMLDivElement>(null);
@@ -131,6 +136,18 @@ const ContractManagement: React.FC<ContractManagementProps> = ({ tenantId }) => 
             setOfferedTermsVersion(null);
         }
     };
+
+    const selectedStudentId = selectedStudent?.user_id;
+    useEffect(() => {
+        if (!selectedStudentId) return;
+        let cancelled = false;
+        setSignedContract(null);
+        setSignedContractState('loading');
+        loadSignedStudentContract(selectedStudentId)
+            .then(signed => { if (!cancelled) { setSignedContract(signed); setSignedContractState('ready'); } })
+            .catch(() => { if (!cancelled) setSignedContractState('error'); });
+        return () => { cancelled = true; };
+    }, [selectedStudentId]);
 
     useEffect(() => {
         if (!selectedStudent) return;
@@ -339,12 +356,14 @@ const ContractManagement: React.FC<ContractManagementProps> = ({ tenantId }) => 
             subscriptionId: selectedStudent.subscription_id,
             termsVersion: signedTermsVersion(selectedStudent),
             school: schoolInfo ?? undefined,
+            ...(signedContract ? signedContractDocumentProps(signedContract) : {}),
         };
     })() : null;
 
     return (
         <div className="space-y-6 animate-in fade-in duration-500">
             <TeacherStudentTerms />
+            <StudentsWithoutContract tenantId={tenantId} />
             {/* Header */}
             <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-brand-surface p-4 rounded-2xl shadow-xs border border-brand-border">
                 <h3 className="text-lg font-bold text-brand-text flex items-center gap-2">
@@ -562,7 +581,13 @@ const ContractManagement: React.FC<ContractManagementProps> = ({ tenantId }) => 
                                 <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-gray-200 bg-brand-surface p-2 shadow-xs sm:p-4">
                                     <h4 className="font-bold text-gray-400 mb-4 uppercase text-xs tracking-wider">Visualização do Contrato</h4>
                                     <div className="select-text">
-                                        <ContractDocument {...selectedContractProps} displayMode="responsive" showPrintButton={false} />
+                                        {signedContractState === 'ready' ? (
+                                            <ContractDocument {...selectedContractProps} displayMode="responsive" showPrintButton={false} />
+                                        ) : signedContractState === 'error' ? (
+                                            <p role="alert" className="p-6 text-center text-sm font-bold text-red-600">Não foi possível carregar o contrato. Feche e abra de novo.</p>
+                                        ) : (
+                                            <div className="flex justify-center p-10"><Loader2 className="animate-spin text-[#002366]" size={24} aria-label="Carregando contrato" /></div>
+                                        )}
                                     </div>
                                 </div>
 
@@ -665,7 +690,7 @@ const ContractManagement: React.FC<ContractManagementProps> = ({ tenantId }) => 
                         </div>
                     </div>
                     <div aria-hidden="true" style={{ position: 'fixed', left: '-12000px', top: 0, width: '210mm', zIndex: -1, pointerEvents: 'none' }}>
-                        <ContractDocument {...selectedContractProps} displayMode="a4" showPrintButton={false} innerRef={directorContractRef} />
+                        {signedContractState === 'ready' && <ContractDocument {...selectedContractProps} displayMode="a4" showPrintButton={false} innerRef={directorContractRef} />}
                     </div>
                 </div>,
                 document.body,
