@@ -1173,6 +1173,13 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'contracts-without-contract',view:'contracts',title:'Ele assina por um link',text:'Escolha o prazo e o início. O contrato repete a mensalidade, o vencimento e as aulas que estão na ficha, e o aluno ou o responsável assina por um link no WhatsApp, sem login. Nenhuma cobrança é criada. Depois de assinado, o aluno entra nas regras de cobrança como qualquer outro, e a renovação pela ficha não pede mais documento externo.'},
     ],
   },
+  {
+    id:'2026-11-26-zzz-biblioteca-em-cartoes',title:'Biblioteca mais fácil de achar',roles:['SCHOOL_ADMIN','TEACHER'],
+    steps:[
+      {target:'pedagogy-library-tab',view:'pedagogical',title:'A biblioteca virou cartões',text:'Em Biblioteca, cada material é um cartão com a capa da primeira página. Busque pelo título e filtre por nível e nicho; a ordem padrão vai do A1 ao C2. Livro com várias partes é um cartão só: toque nele para ver as partes.'},
+      {target:'pedagogy-library-tab',view:'pedagogical',title:'Sem material repetido',text:'Quando o mesmo material foi subido mais de uma vez, o cartão mostra a cópia aprovada mais nova. As outras ficam no número ao lado do lápis (por exemplo, +1), para editar ou excluir.'},
+    ],
+  },
 ];
 
 /**

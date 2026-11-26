@@ -5,7 +5,8 @@ import { User, UserRole } from '../types';
 import confetti from 'canvas-confetti';
 import { PROFILE_SAFE_COLS } from '../constants';
 import TeacherPedagogicalModal from './TeacherPedagogicalModal';
-import MaterialsLibrary from './MaterialsLibrary';
+import SchoolMaterialsBrowser from './SchoolMaterialsBrowser';
+import { buildLibraryEntries } from '../lib/schoolLibrary';
 import SchoolBookGenerator from './SchoolBookGenerator';
 
 interface PedagogicalConfigProps {
@@ -484,7 +485,12 @@ const PedagogicalConfig: React.FC<PedagogicalConfigProps> = ({ user, tenantId })
   // Retrato da biblioteca e da turma, calculado do que já foi carregado
   const studentsByModule = modulesList.map(level => ({ level, count: students.filter(st => st.currentModule === level).length }));
   const studentsWithoutModule = students.filter(st => !modulesList.includes(st.currentModule)).length;
-  const materialsByLevel = modulesList.map(level => ({ level, count: materials.filter(m => m.level_tag === level).length }));
+  // Contagem pelo que a biblioteca mostra: cópias do mesmo material contam uma vez
+  // e "livro" de uma parte só conta como material.
+  const libraryEntries = buildLibraryEntries(materials, collections);
+  const libraryMaterialCount = libraryEntries.filter(e => e.kind === 'material').length;
+  const libraryBookCount = libraryEntries.filter(e => e.kind === 'book').length;
+  const materialsByLevel = modulesList.map(level => ({ level, count: libraryEntries.filter(e => e.level === level).length }));
   const maxMaterialsByLevel = Math.max(1, ...materialsByLevel.map(item => item.count));
   const pendingMine = materials.filter(m => m.uploaded_by === user.id && m.approval_status === 'PENDING').length;
   const visibleStudents = filteredStudents.filter(st =>
@@ -495,7 +501,7 @@ const PedagogicalConfig: React.FC<PedagogicalConfigProps> = ({ user, tenantId })
 
   const tabs: { id: 'allocation' | 'materials' | 'book-generator'; label: string; icon: typeof Users; count?: number; show: boolean }[] = [
     { id: 'allocation', label: 'Alunos', icon: Users, count: students.length, show: true },
-    { id: 'materials', label: 'Biblioteca', icon: Library, count: materials.length, show: true },
+    { id: 'materials', label: 'Biblioteca', icon: Library, count: libraryEntries.length, show: true },
     { id: 'book-generator', label: 'Gerar livro', icon: Sparkles, show: canGenerateBook },
   ];
 
@@ -511,8 +517,8 @@ const PedagogicalConfig: React.FC<PedagogicalConfigProps> = ({ user, tenantId })
           <div data-tour="pedagogy-overview" className="grid grid-cols-3 gap-2 sm:flex sm:gap-3">
             {[
               { label: 'alunos', value: students.length, icon: Users },
-              { label: 'materiais', value: materials.length, icon: FileText },
-              { label: 'livros', value: collections.length, icon: Layers },
+              { label: 'materiais', value: libraryMaterialCount, icon: FileText },
+              { label: 'livros', value: libraryBookCount, icon: Layers },
             ].map(stat => (
               <div key={stat.label} className="rounded-2xl bg-brand-surface-2 px-3 py-2.5 sm:min-w-[104px] sm:px-4">
                 <stat.icon size={15} className="text-brand-muted" />
@@ -563,7 +569,7 @@ const PedagogicalConfig: React.FC<PedagogicalConfigProps> = ({ user, tenantId })
                   }`}
               >
                 <tab.icon size={16} />
-                {tab.label}
+                {tab.id === 'materials' ? <span data-tour="pedagogy-library-tab">{tab.label}</span> : tab.label}
                 {typeof tab.count === 'number' && (
                   <span className={`rounded-full px-2 py-0.5 text-[11px] ${selected ? 'bg-brand-accent/10 text-brand-accent' : 'bg-brand-surface text-brand-muted'}`}>{tab.count}</span>
                 )}
@@ -670,7 +676,7 @@ const PedagogicalConfig: React.FC<PedagogicalConfigProps> = ({ user, tenantId })
                 <div>
                   <label className="text-[10px] font-black text-brand-muted uppercase tracking-wider">Nicho</label>
                   <div className="flex gap-2 items-center mt-1">
-                    <select value={newMaterial.niche} onChange={e => setNewMaterial({ ...newMaterial, niche: e.target.value })} className="flex-1 p-2 bg-brand-surface-2 rounded-xl text-xs font-bold">
+                    <select value={newMaterial.niche} onChange={e => setNewMaterial({ ...newMaterial, niche: e.target.value })} className="min-w-0 flex-1 p-2 bg-brand-surface-2 rounded-xl text-xs font-bold">
                       {nicheOptions.map(n => <option key={n.key} value={n.key}>{n.label}</option>)}
                     </select>
                     <button type="button" onClick={() => setShowNewNiche(s => !s)} className="shrink-0 whitespace-nowrap px-3 py-2 bg-brand-surface-2 rounded-xl text-xs font-black text-tenant-primary" title="Criar novo nicho">+ Nicho</button>
@@ -687,7 +693,7 @@ const PedagogicalConfig: React.FC<PedagogicalConfigProps> = ({ user, tenantId })
                 <div>
                   <label className="text-[10px] font-black text-brand-muted uppercase tracking-wider">Livro (opcional — p/ material fracionado)</label>
                   <div className="flex gap-2 items-center mt-1">
-                    <select value={newMaterial.collection_id} onChange={e => setNewMaterial({ ...newMaterial, collection_id: e.target.value })} className="flex-1 p-2 bg-brand-surface-2 rounded-xl text-xs font-bold">
+                    <select value={newMaterial.collection_id} onChange={e => setNewMaterial({ ...newMaterial, collection_id: e.target.value })} className="min-w-0 flex-1 truncate p-2 bg-brand-surface-2 rounded-xl text-xs font-bold">
                       <option value="">— Avulso (sem livro) —</option>
                       {collections.map(c => <option key={c.id} value={c.id}>{(nicheLabelMap[c.niche] ? nicheLabelMap[c.niche].replace(/^[^\s\w]+\s*/, '') + ' · ' : '')}{c.level_tag ? c.level_tag + ' · ' : ''}{c.title}</option>)}
                     </select>
@@ -769,10 +775,10 @@ const PedagogicalConfig: React.FC<PedagogicalConfigProps> = ({ user, tenantId })
           <div className={`${canUpload ? 'lg:col-span-2' : 'lg:col-span-3'} flex flex-col rounded-3xl border border-brand-border bg-brand-surface p-5 sm:p-6`}>
             <div className="mb-5 flex items-baseline justify-between gap-3">
               <h3 className="text-xl font-black text-brand-text">Biblioteca da escola</h3>
-              <span className="text-sm font-semibold text-brand-muted">{materials.length} materiais · {collections.length} livros</span>
+              <span className="text-sm font-semibold text-brand-muted">{libraryMaterialCount} materiais · {libraryBookCount} livros</span>
             </div>
             <div className="flex-1">
-              <MaterialsLibrary
+              <SchoolMaterialsBrowser
                 materials={materials}
                 collections={collections}
                 nicheLabels={nicheLabelMap}

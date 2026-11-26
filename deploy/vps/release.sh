@@ -1726,6 +1726,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261125150000_familia_confirma_agenda_por_link.sql"
   "supabase/migrations/20261126010000_troca_com_mesma_agenda_so_avisa_a_familia.sql"
   "supabase/migrations/20261126030000_material_da_aula_e_resumo_na_hora.sql"
+  "supabase/migrations/20261126050000_capa_dos_materiais.sql"
   "supabase/migrations/20261107120000_contrato_completo_para_aluno_antigo.sql"
 )
 DATABASE_TEST_RELATIVES=(

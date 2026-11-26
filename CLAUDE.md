@@ -1,3 +1,25 @@
+### 26/11/2026 — Biblioteca da escola em cartões, com capa
+
+Gestão Pedagógica → Biblioteca agora é `components/SchoolMaterialsBrowser.tsx` (regra pura em
+`lib/schoolLibrary.ts`, com teste): cartões com a capa da 1ª página, busca sem acento, nível,
+nicho, tipo, ordem (nível A1→C2 com título em ordem natural, título, mais recentes) e páginas de
+12/24/48. Cópias do mesmo material (título + nível + nicho) viram um cartão com a aprovada mais
+nova; as outras ficam no "+N" (editar/excluir). "Livro" de uma parte só é cartão de material;
+livro com 2+ partes é um cartão que abre as partes. O Hub e a visão do aluno continuam no
+`MaterialsLibrary` (teste do Hub depende dos três modos dele). Contadores do topo usam a mesma
+conta (eram 182 materiais e 273 "livros"; são 76 materiais e 7 livros, 83 cartões). O erro do 1º print (campo
+Livro vazando sobre a lista) era `select` com `flex-1` sem `min-w-0`: o título mais longo esticava
+a coluna. Medido: o agente de conteúdo publicou quase tudo duas vezes (22/11 e 24/11); nada foi
+apagado, a tela junta. Capa: coluna `pedagogical_materials.cover_path` + bucket privado
+`material-covers` (`<tenant>/<id>.webp`, leitura pela escola, escrita só serviço), migration
+`20261126050000`. Gerar: `scripts/ops/material-covers.sh` (Mac, poppler + imagemagick; chave só na
+VPS). ⚠️ Material novo NÃO ganha capa sozinho: rode o script; sem capa a tela mostra o ícone.
+Dados corrigidos à mão (backup `/opt/wisewolf/backups/biblioteca-reorganizada-20261126/`): BOOK B1
+P-2/P-3 do nicho "B1" para Geral; EXPERIMENTAL A1 A2 e C1 C2 fora do "livro" EXPERIMENTAIS (A1),
+que foi apagado; nichos CONVERSATION e VOCABULARY criados (apareciam crus), TRIAL_CLASS = "Aula
+experimental", e os nichos B1, EXPERIMENTAL_A1_A2 e EXPERIMENTAL_B1B2 (nível no nicho, sem uso)
+removidos. Tour `2026-11-26-zzz-biblioteca-em-cartoes`.
+
 ### 26/11/2026 — Material da aula, lançamento mais rápido e resumo do Meet na hora
 
 Caso: na troca dos alunos da Teacher Bruna ninguém sabia em que livro/parte cada um parou (o sistema só
