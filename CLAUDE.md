@@ -1,3 +1,22 @@
+### 27/11/2026 — Transcrições para o professor planejar a próxima aula
+
+Menu do professor → **Transcrições** (`components/LessonTranscripts.tsx`) e botão **Última aula** em Aulas
+de Hoje (`lib/transcriptIntent.ts`, abre a aula mais recente do aluno). Cada aula tem o título
+`Teacher <primeiro nome> · <aluno> · <dia> dd/mm/aaaa às hh:mm` (`private.lesson_transcript_title`).
+RPCs `my_lesson_transcripts(aluno, limite)` e `get_lesson_transcript(sessão)` (migration
+`20261126070000`): mesma régua do `v_raw` de `google_meet_backend` — o professor que DEU a aula, a
+coordenação e a direção — e nunca aula barrada (`lesson_session_documentation_blocked`); leitura em
+`google_meet_access_events` (`READ_LESSON_TRANSCRIPT`). O detalhe traz resumo (aprovado, ou rascunho
+marcado), transcrição, anotações do Google, onde parou no material e o nível da última avaliação.
+**Planejar com minha IA** (`lib/lessonPlanningPack.ts`, com teste): pacote pronto para colar na IA do
+professor SEM dado pessoal — nomes do aluno, do professor e de quem fala (o Google usa o nome da conta
+Google, ex. um apelido da conta; rótulo que fala 2+ vezes ou entre colchetes) trocados por
+Aluno/Professor/Participante, ignorando acento; sem e-mail, link, telefone e números de 6+ dígitos;
+transcrição limitada a 18 mil caracteres (o fim). Conferido em 60 transcrições reais: nenhum nome nem
+contato sobrou. ⚠️ Nunca mande a transcrição original por WhatsApp/e-mail (termo v3: só com login; cópia
+fora não é apagada em 90 dias nem a pedido). **Preparar aula na plataforma** usa o Planner de sempre
+(`setPlannerIntent`). Tour `2026-11-27-transcricoes-para-planejar`. Teste `transcricoes_para_o_professor.sql`.
+
 ### 26/11/2026 — Cartão recusado não trava mais a matrícula
 
 Caso K.: o Asaas recusou o cartão (HTTP 400, nada criado) e a tentativa ficou FAILED; a reserva

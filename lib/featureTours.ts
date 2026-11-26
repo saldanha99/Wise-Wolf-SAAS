@@ -1180,6 +1180,13 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'pedagogy-library-tab',view:'pedagogical',title:'Sem material repetido',text:'Quando o mesmo material foi subido mais de uma vez, o cartão mostra a cópia aprovada mais nova. As outras ficam no número ao lado do lápis (por exemplo, +1), para editar ou excluir.'},
     ],
   },
+  {
+    id:'2026-11-27-transcricoes-para-planejar',title:'Transcrições para planejar a próxima aula',roles:['TEACHER'],
+    steps:[
+      {target:'lesson-last-transcript',view:'dashboard',title:'Última aula de cada aluno',text:'Em Aulas de Hoje, "Última aula" abre a transcrição e o resumo da aula anterior do aluno, com o título Teacher · Aluno · dia e horário. Ela também fica no menu Transcrições, por 90 dias depois da aula.'},
+      {target:'lesson-plan-ai',view:'dashboard',title:'Duas formas de planejar',text:'"Preparar aula" monta o plano aqui mesmo, com a IA da escola. Se preferir a sua IA, abra a transcrição e toque em "Planejar com minha IA": o pacote vai sem o nome, o telefone e o e-mail do aluno, pronto para colar. Não cole o texto original fora da plataforma.'},
+    ],
+  },
 ];
 
 /**

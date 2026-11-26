@@ -3,7 +3,7 @@ import TeacherStudentTerms from './TeacherStudentTerms';
 import React, { useEffect, useState } from 'react';
 import { useWolfieCheckins, WolfieCheckinNote } from './WolfieCheckinNote';
 import { ReviewSummariesButton } from './ReviewSummariesButton';
-import { Users, Clock, CheckCircle, TrendingUp, Calendar, ArrowRight, BookOpen, Video, Zap, AlertCircle, Lock, MessageCircle, Send, RefreshCw, Sparkles } from 'lucide-react';
+import { Users, Clock, CheckCircle, TrendingUp, Calendar, ArrowRight, BookOpen, Video, Zap, AlertCircle, Lock, MessageCircle, Send, RefreshCw, Sparkles, FileText } from 'lucide-react';
 import { whatsappService } from '../services/whatsappService';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { FUNCTIONS_URL, SUPABASE_ANON_KEY, supabase } from '../lib/supabase';
@@ -12,6 +12,7 @@ import { lessonMeetingLink, officialLessonRoom, type LessonRoom } from '../lib/l
 import { coverageAgendaItems, coverageCaption, coverageDisplayTime, type CoverageAgendaRow } from '../lib/coverageAgenda';
 import { normalizeWeekdayToIndex } from '../lib/weekday';
 import { setPlannerIntent, PLANNER_REQUEST } from '../lib/plannerIntent';
+import { setTranscriptIntent } from '../lib/transcriptIntent';
 import { User as UserType } from '../types';
 import FinancialClosingModal from './FinancialClosingModal';
 import { WolfieAssignButton } from './WolfieAssignButton';
@@ -851,6 +852,21 @@ const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ user, tenantId, onN
                       >
                         <Sparkles size={16} />
                         <span>Preparar aula</span>
+                      </button>
+                    )}
+                    {aula.studentId && aula.type !== 'TRIAL' && (
+                      <button
+                        type="button"
+                        data-tour="lesson-last-transcript"
+                        onClick={() => {
+                          setTranscriptIntent({ studentId: aula.studentId as string, studentName: aula.name, openLatest: true });
+                          onNavigate?.('lesson-transcripts');
+                        }}
+                        className="min-h-10 px-3 rounded-xl bg-brand-surface hover:bg-brand-surface-2 text-brand-text flex items-center justify-center gap-2 transition-all shadow-xs border border-brand-border text-xs font-bold"
+                        title="Transcrição e resumo da última aula deste aluno"
+                      >
+                        <FileText size={16} />
+                        <span>Última aula</span>
                       </button>
                     )}
                     {aula.meet && (

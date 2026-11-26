@@ -1,5 +1,6 @@
 import TeacherHistoryAccess from './components/TeacherHistoryAccess';
 import LessonHistoryPanel from './components/LessonHistoryPanel';
+import LessonTranscripts from './components/LessonTranscripts';
 import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from './lib/supabase';
@@ -266,6 +267,7 @@ const ROLE_NAVIGATION_ITEMS: Record<UserRole, NavigationSearchItem[]> = {
     { tab: 'pending', label: 'Pendentes', group: 'Professor' },
     { tab: 'meeting_links', label: 'Links de Aula', group: 'Professor' },
     { tab: 'students', label: 'Alunos', group: 'Professor' },
+    { tab: 'lesson-transcripts', label: 'Transcrições', group: 'Professor', keywords: 'transcrição aula meet planejar próxima aula IA' },
     { tab: 'lesson-planner-ai', label: 'Planner IA', group: 'Professor' },
     { tab: 'wolfie-lab', label: 'Wolfie Lab', group: 'Professor' },
     { tab: 'class_skills', label: 'Skills da Turma', group: 'Professor' },
@@ -1440,6 +1442,7 @@ const App: React.FC = () => {
         <TeacherAvailabilityEditor teacherId={user.id} tenantId={currentTenant?.id} />,
       'invoices': <TeacherInvoices user={user} tenantId={currentTenant?.id} />,
       'lesson-planner-ai': <LessonPlannerAI user={user} tenantId={currentTenant?.id} />,
+      'lesson-transcripts': <LessonTranscripts onNavigate={setActiveTab} />,
       'financial': user.role === UserRole.STUDENT ? <StudentBilling user={user} /> : <FinancialReport role={user.role} tenantId={currentTenant?.id} />,
       'billing': <SuperAdminDashboard />,
       'tenants': <SuperAdminDashboard />,
@@ -1664,6 +1667,7 @@ const App: React.FC = () => {
                       'meeting_links': 'Links de Reunião',
                       'students': 'Alunos',
                       'lesson-planner-ai': 'Planejador IA',
+                      'lesson-transcripts': 'Transcrições das aulas',
                       'schedule': 'Agenda',
                       'invoices': 'Notas Fiscais',
                       'teacher-financials': 'Financeiro',

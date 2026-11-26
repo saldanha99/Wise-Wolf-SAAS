@@ -1732,6 +1732,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261126030000_material_da_aula_e_resumo_na_hora.sql"
   "supabase/migrations/20261126050000_capa_dos_materiais.sql"
   "supabase/migrations/20261126060000_cobranca_recusada_permite_nova_tentativa.sql"
+  "supabase/migrations/20261126070000_transcricoes_para_o_professor.sql"
   "supabase/migrations/20261107120000_contrato_completo_para_aluno_antigo.sql"
 )
 DATABASE_TEST_RELATIVES=(
@@ -1906,6 +1907,7 @@ DATABASE_TEST_RELATIVES=(
   "supabase/tests/google_meet_pedagogical_documentation.sql"
   "supabase/tests/cobranca_respeita_estado_do_asaas.sql"
   "supabase/tests/cobranca_recusada_permite_nova_tentativa.sql"
+  "supabase/tests/transcricoes_para_o_professor.sql"
   "supabase/tests/competencia_e_pagamento_completo.sql"
   "supabase/tests/lancamento_de_aula_sem_calcular_a_folha_inteira.sql"
   "supabase/tests/lembrete_de_aula_volta_a_ler_a_agenda.sql"

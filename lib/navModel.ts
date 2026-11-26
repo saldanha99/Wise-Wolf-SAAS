@@ -59,6 +59,7 @@ export const teacherMenuItems = (pendingLessonsCount: number): NavItem[] => [
   { id: 'teacher_workflows', label: 'Saída / Ausência', icon: AlertCircle, section: 'Dia a dia', short: 'Ausência' },
 
   { id: 'pedagogical', label: 'Materiais', icon: Book, section: 'Pedagógico' },
+  { id: 'lesson-transcripts', label: 'Transcrições', icon: FileText, section: 'Pedagógico' },
   { id: 'lesson-planner-ai', label: 'Planner IA', icon: Sparkles, section: 'Pedagógico' },
   { id: 'class_skills', label: 'Skills da Turma', icon: Activity, section: 'Pedagógico', short: 'Skills' },
   { id: 'oral-tests', label: 'Testes Orais', icon: Mic, section: 'Pedagógico', short: 'Orais' },
