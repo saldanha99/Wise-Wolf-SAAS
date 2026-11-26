@@ -654,6 +654,8 @@ npx --yes deno@2.9.5 fmt --check \
   supabase/functions/sync-payments/safety.test.ts \
   supabase/functions/resolve-offer/index.ts \
   supabase/functions/sync-student-asaas/index.ts \
+  supabase/functions/sync-student-asaas/reusable-customer.ts \
+  supabase/functions/sync-student-asaas/reusable-customer.test.ts \
   supabase/functions/create-asaas-subscription/provider-identity.ts \
   supabase/functions/create-asaas-subscription/provider-identity.test.ts \
   supabase/functions/create-asaas-subscription/index.ts \
@@ -1009,6 +1011,7 @@ npx --yes deno@2.9.5 test --allow-read --frozen \
   supabase/functions/create-saas-checkout/provider-safety.test.ts \
   supabase/functions/create-saas-checkout/plan-sale.test.ts \
   supabase/functions/create-asaas-subscription/provider-identity.test.ts \
+  supabase/functions/sync-student-asaas/reusable-customer.test.ts \
   supabase/functions/asaas-webhook/payment-classification.test.ts \
   supabase/functions/sync-plan-change-billing/claim-fencing.test.ts \
   supabase/functions/wolf-tutor-api/conversation-scope.test.ts \
@@ -1094,6 +1097,7 @@ npx --yes deno@2.9.5 check --frozen \
   supabase/functions/create-saas-checkout/index.ts \
   supabase/functions/create-saas-checkout/provider-safety.ts \
   supabase/functions/sync-student-asaas/index.ts \
+  supabase/functions/sync-student-asaas/reusable-customer.ts \
   supabase/functions/create-asaas-subscription/provider-identity.ts \
   supabase/functions/create-asaas-subscription/index.ts \
   supabase/functions/update-student-billing-method/index.ts \
@@ -1727,6 +1731,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261126010000_troca_com_mesma_agenda_so_avisa_a_familia.sql"
   "supabase/migrations/20261126030000_material_da_aula_e_resumo_na_hora.sql"
   "supabase/migrations/20261126050000_capa_dos_materiais.sql"
+  "supabase/migrations/20261126060000_cobranca_recusada_permite_nova_tentativa.sql"
   "supabase/migrations/20261107120000_contrato_completo_para_aluno_antigo.sql"
 )
 DATABASE_TEST_RELATIVES=(
@@ -1900,6 +1905,7 @@ DATABASE_TEST_RELATIVES=(
   "supabase/tests/lesson_quality_sessions_and_feedback.sql"
   "supabase/tests/google_meet_pedagogical_documentation.sql"
   "supabase/tests/cobranca_respeita_estado_do_asaas.sql"
+  "supabase/tests/cobranca_recusada_permite_nova_tentativa.sql"
   "supabase/tests/competencia_e_pagamento_completo.sql"
   "supabase/tests/lancamento_de_aula_sem_calcular_a_folha_inteira.sql"
   "supabase/tests/lembrete_de_aula_volta_a_ler_a_agenda.sql"

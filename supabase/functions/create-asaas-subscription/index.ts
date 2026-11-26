@@ -75,6 +75,19 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+/** Primeiro motivo de recusa do Asaas, curto e sem dado sensível. */
+const providerRejectionReason = (body: Record<string, unknown>): string => {
+  const errors = Array.isArray(body.errors) ? body.errors : [];
+  const first = errors[0] as
+    | { code?: unknown; description?: unknown }
+    | undefined;
+  const code = typeof first?.code === "string" ? first.code.trim() : "";
+  const description = typeof first?.description === "string"
+    ? first.description.replace(/\d{6,}/g, "…").trim()
+    : "";
+  return [code, description].filter(Boolean).join(": ").slice(0, 160);
+};
+
 const json = (body: Record<string, unknown>, status = 200) =>
   new Response(
     JSON.stringify(body),
@@ -863,6 +876,30 @@ serve(async (req) => {
     const creationLogicalKey = `${isOneTime ? "one-time" : "subscription"}:${
       offer?.id || userId
     }`;
+    // Cobrança que o Asaas recusou de vez (cartão recusado, dado inválido:
+    // HTTP 4xx e nada criado) não pode travar a matrícula para sempre. A
+    // função arquiva a tentativa recusada e libera uma nova; qualquer outro
+    // estado (incerto, criado, em andamento) segue a regra de sempre.
+    {
+      const { data: reopened, error: reopenError } = await authorization.admin
+        .rpc("reopen_rejected_asaas_creation", {
+          p_tenant_id: authorization.tenantId,
+          p_operation: creationOperation,
+          p_logical_key: creationLogicalKey,
+        });
+      if (reopenError) {
+        throw new Error("billing_creation_reopen_failed");
+      }
+      if (reopened?.reopened === true) {
+        console.warn(
+          "[create-asaas-subscription] recusa anterior arquivada; nova tentativa liberada",
+          {
+            operation: creationOperation,
+            attemptId: reopened.attempt_id,
+          },
+        );
+      }
+    }
     const creationSeed = await loadCreationSeed(
       authorization.admin,
       authorization.tenantId,
@@ -2172,6 +2209,11 @@ serve(async (req) => {
           }, 409);
         }
       }
+      // Motivo da recusa dito pelo Asaas (ex.: cartão não autorizado), sem
+      // dado do cartão: fica na tentativa para a escola saber o que houve.
+      const rejectionReason = subscriptionOutcome === "FAILED"
+        ? providerRejectionReason(subscriptionData)
+        : "";
       await recordAsaasCreationState(
         authorization.admin,
         creationClaim,
@@ -2183,7 +2225,9 @@ serve(async (req) => {
           error: subscriptionOutcome === "SUCCEEDED"
             ? null
             : subscriptionOutcome === "FAILED"
-            ? "provider_subscription_creation_rejected"
+            ? `provider_subscription_creation_rejected${
+              rejectionReason ? ` | ${rejectionReason}` : ""
+            }`
             : "provider_subscription_post_outcome_unknown",
         },
       );

@@ -1,3 +1,19 @@
+### 26/11/2026 — Cartão recusado não trava mais a matrícula
+
+Caso K.: o Asaas recusou o cartão (HTTP 400, nada criado) e a tentativa ficou FAILED; a reserva
+durável aceita um envio por linha, então a matrícula nunca mais cobrava. Na 2ª tentativa outra trava:
+o cliente já criado voltou com telefone/CEP em outro formato, a impressão do pacote mudou e a reserva
+pediu revisão (`customer_creation_requires_review`). Correções: (1) `sync-student-asaas` reaproveita
+o cliente quando a tentativa anterior da MESMA chave criou exatamente ele (mesmo id e referência;
+identidade já conferida no Asaas por id/referência/CPF) — `reusable-customer.ts`, com teste; não
+mexe na reserva das outras funções. (2) `reopen_rejected_asaas_creation` (só service_role, migration
+`20261126060000`) reabre SÓ recusa definitiva: FAILED, sem id no Asaas, HTTP 4xx exceto 408/409/425/429;
+arquiva a tentativa e a trava do período de cobrança em `private.asaas_rejected_creation_archive` e
+resolve o alerta. `create-asaas-subscription` chama antes de cada criação. (3) O motivo da recusa do
+Asaas fica em `last_error` (`provider_subscription_creation_rejected | código: descrição`, números
+longos mascarados). Teste `cobranca_recusada_permite_nova_tentativa.sql`. A matrícula da aluna foi
+destravada à mão antes (backup `/opt/wisewolf/backups/klariane-matricula-20261126`).
+
 ### 26/11/2026 — Biblioteca da escola em cartões, com capa
 
 Gestão Pedagógica → Biblioteca agora é `components/SchoolMaterialsBrowser.tsx` (regra pura em

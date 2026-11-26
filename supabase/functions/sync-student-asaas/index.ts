@@ -32,6 +32,7 @@ import {
   revalidateActiveStudentCreationScope,
 } from "../_shared/asaas-creation-guard.ts";
 import { providerCustomerMatchesStudent } from "../_shared/student-provider-lifecycle.ts";
+import { loadReusableCustomerAttempt } from "./reusable-customer.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -308,7 +309,21 @@ serve(async (req) => {
           error: "provider_customer_local_binding_conflict",
         }, 409);
       }
-      const linkedClaim = await claimCustomerLifecycle();
+      // Cliente já criado por esta mesma chave e conferido acima (id,
+      // referência e CPF): é reaproveitado sem reservar de novo. A reserva
+      // compara o pacote inteiro (telefone, CEP, endereço) e recusava a
+      // matrícula só porque o aluno corrigiu um desses dados entre uma
+      // tentativa e outra (caso K., 26/11/2026).
+      const reusableAttempt = await loadReusableCustomerAttempt(
+        authorization.admin,
+        {
+          tenantId,
+          logicalKey: customerLogicalKey,
+          externalReference,
+          customerId: asaasCustomerId,
+        },
+      );
+      const linkedClaim = reusableAttempt ?? await claimCustomerLifecycle();
       if (linkedClaim.action === "IN_PROGRESS") {
         return json({
           success: false,
