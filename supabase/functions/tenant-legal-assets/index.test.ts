@@ -136,3 +136,31 @@ Deno.test("a pagina publica nao aplica cupom de afiliado: o cupom e interno da e
   const text = await response.text();
   assert(text.includes("INVALID_ACTION"), text);
 });
+
+Deno.test("contrato do aluno por link recusa token malformado sem consultar o banco", async () => {
+  const response = await handleRequest(
+    new Request("http://local/tenant-legal-assets", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "studentContract", token: "abc" }),
+    }),
+  );
+  assert(response.status === 200, `status ${response.status}`);
+  const body = await response.json();
+  assert(body.error === "link_invalido", JSON.stringify(body));
+});
+
+Deno.test("contrato do aluno por link recusa campo a mais", async () => {
+  const response = await handleRequest(
+    new Request("http://local/tenant-legal-assets", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        action: "studentContract",
+        token: "a".repeat(64),
+        studentId: "00000000-0000-4000-8000-000000000000",
+      }),
+    }),
+  );
+  assert(response.status === 400, `status ${response.status}`);
+});

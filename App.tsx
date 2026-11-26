@@ -121,6 +121,7 @@ const TeacherTransferAccept = lazy(() => import('./components/TeacherTransferAcc
 const PlanChangeSign = lazy(() => import('./components/PlanChangeSign'));
 const StudentTermSign = lazy(() => import('./components/StudentTermSign'));
 const CourseRenewalSign = lazy(() => import('./components/CourseRenewalSign'));
+const StudentContractSign = lazy(() => import('./components/StudentContractSign'));
 const TeacherOnboarding = lazy(() => import('./components/TeacherOnboarding'));
 const VendorOnboarding = lazy(() => import('./components/VendorOnboarding'));
 const SchoolSignupPage = lazy(() => import('./components/SchoolSignupPage'));
@@ -1139,6 +1140,13 @@ const App: React.FC = () => {
   if (path === '/aceitar-termo' || path.startsWith('/aceitar-termo')) {
     return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-100"><Loader2 className="animate-spin text-[#002366]" size={32} /></div>}>
       <StudentTermSign />
+    </Suspense>;
+  }
+
+  // Contrato completo de quem nunca assinou no sistema (aluno ou responsável, sem login).
+  if (path === '/assinar-contrato' || path.startsWith('/assinar-contrato')) {
+    return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-100"><Loader2 className="animate-spin text-[#002366]" size={32} /></div>}>
+      <StudentContractSign />
     </Suspense>;
   }
 

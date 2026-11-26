@@ -1166,6 +1166,13 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'sidebar-nav',view:'dashboard',title:'Novidade: material de cada aula',text:'O professor agora informa no lançamento o livro e onde parou (unidade, página). O último registro aparece no dossiê do aluno ("Onde parou no material") e vai junto no aviso ao professor novo de uma troca. O resumo do Meet também chega mais rápido: a busca no Google passou de 15 para 5 minutos.'},
     ],
   },
+  {
+    id:'2026-11-26-zz-contrato-para-aluno-antigo',title:'Contrato para quem estuda sem contrato no sistema',roles:['SCHOOL_ADMIN'],
+    steps:[
+      {target:'contracts-without-contract',view:'contracts',title:'Quem estuda sem contrato',text:'Esta lista mostra os alunos com aula na agenda que nunca assinaram contrato no sistema, e o que falta em cada um. Se todos já têm contrato, ela não aparece. Na ficha do aluno há o mesmo botão: Contrato.'},
+      {target:'contracts-without-contract',view:'contracts',title:'Ele assina por um link',text:'Escolha o prazo e o início. O contrato repete a mensalidade, o vencimento e as aulas que estão na ficha, e o aluno ou o responsável assina por um link no WhatsApp, sem login. Nenhuma cobrança é criada. Depois de assinado, o aluno entra nas regras de cobrança como qualquer outro, e a renovação pela ficha não pede mais documento externo.'},
+    ],
+  },
 ];
 
 /**

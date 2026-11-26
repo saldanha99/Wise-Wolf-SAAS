@@ -5889,3 +5889,24 @@ sem crédito, cota ou chave alertam na hora.
   filtra a lista de experimental para horários que comportam a continuidade e o
   convite vai primeiro a esses professores. Nada é reservado; nunca bloqueia a
   experimental.
+
+### 09/11/2026 — Contrato completo para quem estuda sem contrato no sistema
+
+Aluno matriculado à mão (`contract_accepted = false`) não tinha como assinar: a
+única porta era a página de matrícula. Agora a direção gera o contrato na ficha
+(botão **Contrato**, só para esses alunos) ou na lista do topo de **Contratos**, e
+o aluno ou o responsável assina por link no WhatsApp (`/assinar-contrato?token=`),
+sem login. Texto = a versão que a escola oferece (Wise Wolf: v2), sem texto novo.
+O contrato repete mensalidade, vencimento e aulas fixas de 30 min da ficha; a
+direção escolhe só prazo (1, 6 ou 12 meses) e início. Quem pagou adiantado só tem
+contrato depois do fim do período pago (a Cláusula 3 só fala em parcelas). Nada é
+cobrado. O link mascara CPF/e-mail/telefone e não traz endereço; só o hash fica
+guardado; 14 dias, um vivo por aluno. A assinatura grava perfil, versão
+(`contract_terms_acceptances`, origem `STUDENT_CONTRACT_LINK`), a cópia em
+`tenant_contract_records` (STUDENT), aviso à Direção, e recusa se valor,
+vencimento, aulas ou versão mudaram depois do link. ⚠️ Liga `app.enrollment_claim`
+só no update do perfil: sem isso o aluno antigo receberia as boas-vindas da
+matrícula. ⚠️ Assinado, o aluno entra nas regras de cobrança que exigem contrato
+aceito. Migration `20261107120000`, teste `contrato_completo_para_aluno_antigo.sql`,
+rota anônima `sign_student_contract` no hardening, tour da direção. Fluxo:
+[runbook](docs/runbooks/student-contract-for-legacy-students.md).

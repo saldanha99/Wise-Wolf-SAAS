@@ -1726,6 +1726,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261125150000_familia_confirma_agenda_por_link.sql"
   "supabase/migrations/20261126010000_troca_com_mesma_agenda_so_avisa_a_familia.sql"
   "supabase/migrations/20261126030000_material_da_aula_e_resumo_na_hora.sql"
+  "supabase/migrations/20261107120000_contrato_completo_para_aluno_antigo.sql"
 )
 DATABASE_TEST_RELATIVES=(
   "supabase/tests/saida_do_professor.sql"
@@ -1956,6 +1957,7 @@ DATABASE_TEST_RELATIVES=(
   "supabase/tests/hub_atividade_por_link.sql"
   "supabase/tests/hub_correcao_por_ia.sql"
   "supabase/tests/hub_aluno_convidado_sem_escola.sql"
+  "supabase/tests/contrato_completo_para_aluno_antigo.sql"
 )
 FUNCTION_RELATIVE="supabase/functions/wolfie-activity"
 CONVERSATION_FUNCTION_RELATIVE="supabase/functions/wolfie-brain"

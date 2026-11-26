@@ -12,6 +12,8 @@ interface Props {
     studentId: string;
     onClose: () => void;
     onChanged?: () => void;
+    /** Aluno sem documento nenhum: leva ao contrato completo, que vem antes da renovação. */
+    onRequestContract?: () => void;
 }
 
 const fieldClass = 'mt-1 w-full rounded-xl border border-brand-border bg-brand-surface-2 px-3 py-2.5 text-sm text-brand-text outline-hidden focus:ring-2 focus:ring-brand-accent disabled:opacity-50';
@@ -30,7 +32,7 @@ const PLAN_OPTIONS: Array<{ id: RenewalPlan; title: string; text: string }> = [
 ];
 
 /** A direção conduz a renovação daqui; quem aplica as condições é a assinatura do aluno. */
-const StudentRenewalModal: React.FC<Props> = ({ studentId, onClose, onChanged }) => {
+const StudentRenewalModal: React.FC<Props> = ({ studentId, onClose, onChanged, onRequestContract }) => {
     const [context, setContext] = useState<RenewalContext | null>(null);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
@@ -350,8 +352,13 @@ const StudentRenewalModal: React.FC<Props> = ({ studentId, onClose, onChanged })
                                     {contractMissing && (
                                         <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3">
                                             <p className="flex gap-2 text-[11px] font-medium text-brand-text"><AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-500" aria-hidden="true" />
-                                                Este aluno não tem contrato assinado no sistema. O aluno vai ler que a renovação prorroga o contrato anterior, então diga qual é. Se não existir documento, a renovação não tem o que prorrogar: ele precisa assinar o contrato completo.
+                                                Este aluno não tem contrato assinado no sistema. O aluno vai ler que a renovação prorroga o contrato anterior, então diga qual é. Se não existir documento, a renovação não tem o que prorrogar: ele precisa assinar o contrato completo primeiro.
                                             </p>
+                                            {onRequestContract && (
+                                                <button type="button" onClick={onRequestContract} className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-surface px-2.5 py-1.5 text-[11px] font-bold text-brand-text hover:bg-brand-surface-2">
+                                                    <FileSignature size={12} aria-hidden="true" /> Gerar o contrato completo
+                                                </button>
+                                            )}
                                             <label className={`${labelClass} mt-2`}>Documento prorrogado
                                                 <input value={contractReference} maxLength={500} placeholder="Ex.: contrato em PDF assinado em 17/02/2026" onChange={event => { setContractReference(event.target.value); invalidate(); }} className={fieldClass} />
                                             </label>
