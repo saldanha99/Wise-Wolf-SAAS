@@ -70,6 +70,7 @@ describe('ModernSidebar do professor', () => {
             'meeting_links',
             'teacher_workflows',
             'pedagogical',
+            'lesson-transcripts',
             'lesson-planner-ai',
             'class_skills',
             'oral-tests',
