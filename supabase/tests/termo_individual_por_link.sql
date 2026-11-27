@@ -37,7 +37,11 @@ begin
  perform pg_temp.tl_assert(private.student_term_send_at('2026-11-01 23:10-03')='2026-11-02 08:00-03','link das 23h nao espera as 8h');
  perform pg_temp.tl_assert(private.student_term_send_at('2026-11-02 03:00-03')='2026-11-02 08:00-03','link da madrugada nao espera as 8h');
  perform pg_temp.tl_assert(private.student_term_send_at('2026-11-02 14:00-03')='2026-11-02 14:00-03','link de dia atrasado');
- perform pg_temp.tl_assert((select scheduled_for=private.student_term_send_at(now()) and next_attempt_at=scheduled_for from public.notification_queue where idempotency_key=format('student-term-link:%s:teacher:1',term)),'link fora do horario de envio');
+ -- Professor recebe o link NA HORA, a qualquer hora (decisão de 26/11/2026,
+ -- migration 20261127020000); a escola e os lembretes seguem a janela 8h–21h.
+ perform pg_temp.tl_assert((select scheduled_for<=now() and next_attempt_at=scheduled_for from public.notification_queue where idempotency_key=format('student-term-link:%s:teacher:1',term)),'link do professor nao saiu na hora');
+ perform pg_temp.tl_assert(private.student_term_link_send_at('SCHOOL',false)=private.student_term_send_at(now()),'link da escola fora da janela');
+ perform pg_temp.tl_assert(private.student_term_link_send_at('TEACHER',true)=private.student_term_send_at(now()),'lembrete do professor fora da janela');
 
  -- Termo novo nasce no modelo jurídico 2, com as multas aprovadas em 31/10.
  perform pg_temp.tl_assert((select position('Modelo jurídico: 2' in body)>0 and position('dez vezes o valor de referência' in body)>0 and position('dois meses de honorários' in body)>0 and position('duas vezes o valor de referência' in body)>0 from private.teacher_student_terms where id=term),'termo novo fora do modelo 2');
