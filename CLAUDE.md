@@ -1,3 +1,13 @@
+### 27/11/2026 — Link do termo para o professor sai na hora, a qualquer hora
+
+Decisão do Vinícius: fechada a matrícula e assinado o contrato, o link do termo por aluno vai NA HORA
+para o professor, mesmo depois das 21h. Antes esperava a janela 8h–21h (`private.student_term_send_at`):
+J. B. (21h04) e M. R. (21h59) ficaram para as 8h do dia seguinte. Agora
+`private.student_term_link_send_at(signer, lembrete)`: professor e não lembrete = `now()`; escola e
+lembretes seguem a janela. Remendo por âncora em `private.student_term_issue_link` (migration
+`20261127020000`, reexecutável, recusa se a âncora sumir). ⚠️ Quem recriar `student_term_issue_link` mantém
+`student_term_link_send_at(p_signer,p_reminder)` no `scheduled_for`/`next_attempt_at`.
+
 ### 27/11/2026 — Régua de cobrança por atraso e contrato do aluno v4 (pausa por inadimplência)
 
 Decisão do Vinícius. **Contrato v4** (só contratos novos; `tenant_contract_terms` da Wise Wolf 3 → 4,

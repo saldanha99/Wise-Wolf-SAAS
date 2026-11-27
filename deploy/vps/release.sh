@@ -1734,6 +1734,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261126060000_cobranca_recusada_permite_nova_tentativa.sql"
   "supabase/migrations/20261126070000_transcricoes_para_o_professor.sql"
   "supabase/migrations/20261127010000_contrato_v4_pausa_por_inadimplencia.sql"
+  "supabase/migrations/20261127020000_termo_do_professor_sai_na_hora.sql"
   "supabase/migrations/20261107120000_contrato_completo_para_aluno_antigo.sql"
 )
 DATABASE_TEST_RELATIVES=(
