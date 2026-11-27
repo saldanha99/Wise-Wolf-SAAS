@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { ShieldCheck, Building2, Printer } from 'lucide-react';
 import { SUPABASE_URL } from '../lib/supabase-config';
-import { contractIncludesLessonRecording, contractIncludesHolidayClause, resolveContractTermsVersion } from '../lib/contractTerms';
+import { contractIncludesLessonRecording, contractIncludesHolidayClause, contractIncludesDelinquencyClause, resolveContractTermsVersion } from '../lib/contractTerms';
 import { enrollmentChargeLabel } from '../lib/enrollment';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -263,6 +263,36 @@ function StudentHolidayClause() {
     );
 }
 
+// Cláusula 10 (versão 4, decisão do Vinícius de 27/11/2026): inadimplência e
+// pausa das aulas. Só contratos NOVOS; o avulso não traz. Cita as Cláusulas 3
+// e 6, que têm o mesmo número em todas as versões. ⚠️ Texto assinado não muda:
+// alteração aqui é versão nova em lib/contractTerms.ts (e na tabela
+// contract_terms_versions).
+function StudentDelinquencyClause() {
+    return (
+        <div data-contract-clause="inadimplencia-e-pausa">
+            <h3 className={clauseTitle}>
+                Cláusula 10 — Da Inadimplência e da Pausa das Aulas
+            </h3>
+            <p className={clauseText}>
+                O atraso no pagamento de qualquer parcela autoriza a <strong>CONTRATADA</strong>, a partir do <strong>7º (sétimo) dia útil após o vencimento</strong> e mediante aviso prévio ao <strong>CONTRATANTE</strong>, a pausar as aulas e o acesso à plataforma até a regularização, conforme a Cláusula 3.
+            </p>
+            <p className={`${clauseText} mt-1`}>
+                <strong>Parágrafo 1º.</strong> Durante a pausa, o horário e o professor do <strong>CONTRATANTE</strong> ficam reservados por até <strong>15 (quinze) dias corridos</strong>. Passado esse prazo sem regularização, a <strong>CONTRATADA</strong> poderá liberar o horário e o professor para outro aluno; regularizado o pagamento, as aulas serão retomadas no primeiro horário disponível, com o mesmo ou com outro professor.
+            </p>
+            <p className={`${clauseText} mt-1`}>
+                <strong>Parágrafo 2º.</strong> As aulas não realizadas por causa da pausa por inadimplência não geram direito a reposição, e as parcelas continuam devidas nas datas de vencimento.
+            </p>
+            <p className={`${clauseText} mt-1`}>
+                <strong>Parágrafo 3º.</strong> Persistindo o atraso por mais de <strong>30 (trinta) dias</strong> após o vencimento, a <strong>CONTRATADA</strong> poderá rescindir o contrato por inadimplência, cobrar as parcelas vencidas e a multa prevista na Cláusula 6 e, após comunicação prévia por escrito, incluir o nome do responsável pelo pagamento em cadastros de proteção ao crédito.
+            </p>
+            <p className={`${clauseText} mt-1`}>
+                <strong>Parágrafo 4º.</strong> A pausa e a liberação do horário não se aplicam enquanto houver acordo de pagamento formalizado com a <strong>CONTRATADA</strong> e cumprido em dia.
+            </p>
+        </div>
+    );
+}
+
 function StudentLessonRecordingClause() {
     return (
         <div data-contract-clause="registro-das-aulas">
@@ -345,6 +375,8 @@ export function ContractDocument({
     const withLessonRecording = contractIncludesLessonRecording('STUDENT', contractVersion);
     // O avulso não traz a cláusula dos feriados (pedido do Vinícius, 24/11/2026).
     const withHolidayClause = !isOneTime && contractIncludesHolidayClause('STUDENT', contractVersion);
+    // A pausa por inadimplência (v4) também não vale para o avulso.
+    const withDelinquencyClause = !isOneTime && contractIncludesDelinquencyClause('STUDENT', contractVersion);
 
     const handlePrint = useReactToPrint({
         contentRef: a4Ref,
@@ -646,12 +678,15 @@ export function ContractDocument({
 
                     {withHolidayClause && <StudentHolidayClause />}
 
+                    {withDelinquencyClause && <StudentDelinquencyClause />}
+
                     <div>
                         <h3 className="font-bold uppercase text-[#002366] text-[9px] tracking-wider mb-1">
                             {/* Com o registro das aulas o Foro passa a ser a 9; com a
-                                cláusula dos feriados (v3), a 10. Nenhuma cláusula do
-                                aluno cita outra pelo número. */}
-                            {withHolidayClause ? 'Cláusula 10 — Do Foro' : withLessonRecording ? 'Cláusula 9 — Do Foro' : 'Cláusula 8 — Do Foro'}
+                                cláusula dos feriados (v3), a 10; com a da
+                                inadimplência (v4), a 11. Só a v4 cita outras
+                                (3 e 6), que não mudam de número. */}
+                            {withDelinquencyClause ? 'Cláusula 11 — Do Foro' : withHolidayClause ? 'Cláusula 10 — Do Foro' : withLessonRecording ? 'Cláusula 9 — Do Foro' : 'Cláusula 8 — Do Foro'}
                         </h3>
                         <p className="text-justify text-gray-700 leading-relaxed">
                             As partes elegem o foro da Comarca de <strong>{s.city} — {s.state}</strong> para dirimir quaisquer controvérsias oriundas deste instrumento, com renúncia expressa a qualquer outro, por mais privilegiado que seja.

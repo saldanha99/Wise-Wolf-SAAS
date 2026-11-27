@@ -52,7 +52,7 @@ export const LEGACY_CONTRACT_TERMS_VERSION = 1;
  * contrato não assinado mostra: isso é a versão que a escola oferece.
  */
 export const CURRENT_CONTRACT_TERMS_VERSION: Readonly<Record<ContractKind, number>> = {
-  STUDENT: 3,
+  STUDENT: 4,
   TEACHER: 3,
 };
 
@@ -69,6 +69,14 @@ export const LESSON_RECORDING_CLAUSE_SINCE: Readonly<Record<ContractKind, number
  * (`planDuration = 0`) não traz a cláusula.
  */
 export const STUDENT_HOLIDAY_CLAUSE_SINCE = 3;
+
+/**
+ * Primeira versão do contrato do ALUNO com a cláusula da inadimplência e da
+ * pausa das aulas (decisão do Vinícius, 27/11/2026: só contratos novos). É a
+ * que permite dizer na cobrança que o horário e o professor podem ser
+ * liberados e que o caso pode ir para a negativação. O avulso não traz.
+ */
+export const STUDENT_DELINQUENCY_CLAUSE_SINCE = 4;
 
 /** Versão conhecida por esta tela (inteira, de 1 até a atual). */
 export function isKnownContractTermsVersion(kind: ContractKind, value: unknown): value is number {
@@ -164,9 +172,15 @@ export function contractIncludesHolidayClause(kind: ContractKind, version: numbe
   return kind === 'STUDENT' && version >= STUDENT_HOLIDAY_CLAUSE_SINCE;
 }
 
+/** O texto desta versão do contrato do aluno traz a cláusula da inadimplência e da pausa? */
+export function contractIncludesDelinquencyClause(kind: ContractKind, version: number): boolean {
+  return kind === 'STUDENT' && version >= STUDENT_DELINQUENCY_CLAUSE_SINCE;
+}
+
 /** Rótulo curto para a direção conferir o que cada pessoa assinou. */
 export function contractTermsLabel(kind: ContractKind, version: number): string {
   if (kind === 'TEACHER' && version >= 3) return `Versão ${version} — PJ, autonomia e transição contratual de 30 dias`;
+  if (contractIncludesDelinquencyClause(kind, version)) return `Versão ${version} — com o registro das aulas, feriados e recesso, e a pausa por inadimplência`;
   if (contractIncludesHolidayClause(kind, version)) return `Versão ${version} — com o registro das aulas e a cláusula de feriados e recesso`;
   return contractIncludesLessonRecording(kind, version)
     ? `Versão ${version} — com a cláusula do registro das aulas`

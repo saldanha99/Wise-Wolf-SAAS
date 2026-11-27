@@ -92,6 +92,85 @@ export function validInvoiceUrl(raw: string | null): boolean {
   }
 }
 
+// --- Régua por atraso (decisão do Vinícius, 27/11/2026) ----------------------
+// A mensagem muda com o atraso e deixa de sair todo dia: o lembrete diário
+// virou ruído (14 WhatsApps e 16 e-mails em 17 dias, nenhum e-mail aberto).
+// A pausa das aulas está na Cláusula 3 de TODOS os contratos (a partir do 7º
+// dia útil após o vencimento). Ficar sem o professor e a negativação só estão
+// na Cláusula 10 do contrato v4: só quem assinou a v4 lê isso.
+
+/** Primeira versão do contrato do aluno com a Cláusula 10 (inadimplência e pausa). */
+export const DELINQUENCY_CLAUSE_SINCE = 4;
+
+export type CollectionStage = "LEMBRETE" | "AVISO" | "PAUSA" | "FINAL";
+
+const DAY_MS = 86_400_000;
+const isoDay = (value: string) => new Date(`${value}T12:00:00Z`);
+const toIso = (date: Date) => date.toISOString().slice(0, 10);
+
+/** Feriados nacionais de data fixa (lei federal); os móveis não entram. */
+const FIXED_NATIONAL_HOLIDAYS = new Set([
+  "01-01",
+  "04-21",
+  "05-01",
+  "09-07",
+  "10-12",
+  "11-02",
+  "11-15",
+  "11-20",
+  "12-25",
+]);
+
+/** Dia útil: segunda a sexta, fora dos feriados nacionais de data fixa. */
+export function isBusinessDay(iso: string): boolean {
+  const day = isoDay(iso).getUTCDay();
+  return day !== 0 && day !== 6 && !FIXED_NATIONAL_HOLIDAYS.has(iso.slice(5));
+}
+
+/** Data do N-ésimo dia útil depois do vencimento (o dia do vencimento não conta). */
+export function nthBusinessDayAfter(dueDate: string, n: number): string {
+  let cursor = isoDay(dueDate);
+  let count = 0;
+  while (count < n) {
+    cursor = new Date(cursor.getTime() + DAY_MS);
+    if (isBusinessDay(toIso(cursor))) count++;
+  }
+  return toIso(cursor);
+}
+
+export function overdueDays(dueDate: string, date: string): number {
+  return Math.round(
+    (isoDay(date).getTime() - isoDay(dueDate).getTime()) / DAY_MS,
+  );
+}
+
+/** A partir de quando o contrato permite pausar (7º dia útil após o vencimento). */
+export const pauseAllowedFrom = (dueDate: string) =>
+  nthBusinessDayAfter(dueDate, 7);
+
+export function collectionStage(
+  dueDate: string,
+  date: string,
+): CollectionStage {
+  const days = overdueDays(dueDate, date);
+  if (days > 30) return "FINAL";
+  if (date >= pauseAllowedFrom(dueDate)) return "PAUSA";
+  if (days <= 3) return "LEMBRETE";
+  return "AVISO";
+}
+
+/**
+ * Dias em que a cobrança sai: 1, 3, 5, 7, 10, 14 e depois de 7 em 7, mais o
+ * dia em que a pausa passa a ser permitida (a pessoa precisa saber nesse dia).
+ */
+export function collectionSendsToday(dueDate: string, date: string): boolean {
+  const days = overdueDays(dueDate, date);
+  if (days < 1) return false;
+  if ([1, 3, 5, 7, 10, 14].includes(days)) return true;
+  if (days > 14 && days % 7 === 0) return true;
+  return date === pauseAllowedFrom(dueDate);
+}
+
 export function dailyCollectionText(input: {
   studentName: string;
   brandName: string;
@@ -100,6 +179,8 @@ export function dailyCollectionText(input: {
   invoiceUrl: string;
   date: string;
   guardian: boolean;
+  /** Versão do contrato que o aluno assinou (0 = sem versão gravada). */
+  contractVersion?: number;
 }): string {
   const clean = (s: string) => s.replace(/[\r\n*]/g, " ").trim();
   const money = input.value.toLocaleString("pt-BR", {
@@ -108,17 +189,83 @@ export function dailyCollectionText(input: {
   });
   const br = (s: string) => s.split("-").reverse().join("/");
   const who = clean(input.studentName);
-  return `Olá! Aqui é a ${clean(input.brandName)}.\n\n` +
+  const days = overdueDays(input.dueDate, input.date);
+  const stage = collectionStage(input.dueDate, input.date);
+  const withClause10 = (input.contractVersion || 0) >= DELINQUENCY_CLAUSE_SINCE;
+  const pauseFrom = br(pauseAllowedFrom(input.dueDate));
+
+  const parts: string[] = [`Olá! Aqui é a ${clean(input.brandName)}.`];
+  parts.push(
     `${
       input.guardian ? "Ao responsável financeiro: a" : "A"
-    } mensalidade de ${who}, no valor de R$ ${money}, ` +
-    `vencida em ${br(input.dueDate)}, continua em aberto no Asaas em ${
-      br(input.date)
-    }.\n\n` +
-    `Pedimos a regularização hoje ou contato com a escola para negociar. ` +
-    `Enquanto a cobrança permanecer vencida, enviaremos um lembrete diário.\n\n` +
-    `Link para pagamento: ${input.invoiceUrl}\n\n` +
-    `Se já pagou, envie o comprovante para conferirmos a baixa. Se precisar negociar, responda esta mensagem.`;
+    } mensalidade de ${who}, ` +
+      `no valor de R$ ${money}, venceu em ${
+        br(input.dueDate)
+      } e segue em aberto ` +
+      `em ${br(input.date)} (${days} ${
+        days === 1 ? "dia" : "dias"
+      } de atraso).`,
+  );
+
+  if (stage === "LEMBRETE") {
+    parts.push(
+      "Pode ter sido só um esquecimento. O pagamento leva um minuto pelo link abaixo, por Pix, boleto ou cartão.",
+    );
+  } else if (stage === "AVISO") {
+    parts.push(
+      `Pelo contrato, a partir de ${pauseFrom} (7º dia útil após o vencimento) as aulas podem ser pausadas até a regularização. ` +
+        "Para não interromper as aulas, regularize antes dessa data.",
+    );
+  } else if (stage === "PAUSA") {
+    parts.push(
+      `O prazo do contrato para o pagamento terminou em ${pauseFrom}. ` +
+        "As aulas podem ser pausadas a qualquer momento até a regularização.",
+    );
+    if (withClause10) {
+      parts.push(
+        "Se a pausa passar de 15 dias, o horário e o professor podem ser liberados para outro aluno: você corre o risco de ficar sem o seu professor.",
+      );
+    }
+  } else {
+    parts.push(
+      "As aulas podem ser pausadas a qualquer momento até a regularização.",
+    );
+    parts.push(
+      withClause10
+        ? "Com mais de 30 dias de atraso, o contrato pode ser encerrado por inadimplência, com cobrança das parcelas e da multa, e o nome do responsável pelo pagamento pode ir para cadastros de proteção ao crédito, depois de aviso por escrito. O horário e o professor podem já ter sido liberados para outro aluno."
+        : "Com mais de 30 dias de atraso, a direção da escola vai entrar em contato para tratar do encerramento do contrato e da cobrança do valor em aberto.",
+    );
+  }
+
+  parts.push(`Link para pagamento: ${input.invoiceUrl}`);
+  parts.push(
+    stage === "LEMBRETE"
+      ? "Se já pagou, é só enviar o comprovante por aqui."
+      : "Se já pagou, envie o comprovante para conferirmos. Se precisar negociar, responda esta mensagem: dá para combinar um acordo.",
+  );
+  return parts.join("\n\n");
+}
+
+/** Maior versão do contrato do aluno gravada no aceite (0 = nenhuma). */
+export async function studentContractVersion(
+  client: SupabaseClient,
+  tenantId: string,
+  studentId: string,
+): Promise<number> {
+  const { data, error } = await client.from("contract_terms_acceptances")
+    .select("terms_version")
+    .eq("tenant_id", tenantId)
+    .eq("user_id", studentId)
+    .eq("contract_kind", "STUDENT")
+    .order("terms_version", { ascending: false })
+    .limit(1);
+  // Sem leitura, a mensagem é a do contrato antigo: nunca promete o que a
+  // pessoa não assinou.
+  if (error || !Array.isArray(data) || !data.length) return 0;
+  const version = Number(
+    (data[0] as { terms_version?: unknown }).terms_version,
+  );
+  return Number.isInteger(version) ? version : 0;
 }
 
 export async function enabledDailyTenants(
@@ -293,6 +440,11 @@ export async function runDailyCollections(
         result.skipped++;
         continue;
       }
+      // Régua por atraso: fora dos dias da régua não sai nada (nem e-mail).
+      if (!collectionSendsToday(provider.dueDate, date)) {
+        result.skipped++;
+        continue;
+      }
       const recipient = await deps.recipient(charge);
       let brandName = recipient.brandName;
       if (!brandName) {
@@ -311,6 +463,11 @@ export async function runDailyCollections(
         invoiceUrl: provider.invoiceUrl!,
         date,
         guardian: Boolean(student.guardian_id || student.guardian_cpf),
+        contractVersion: await studentContractVersion(
+          client,
+          charge.tenant_id,
+          student.id,
+        ),
       });
       // Canais independentes: falha de WhatsApp não impede o e-mail.
       try {

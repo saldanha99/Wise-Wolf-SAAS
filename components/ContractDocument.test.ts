@@ -270,6 +270,23 @@ describe('versão do texto do contrato: a cláusula do registro das aulas', () =
     expect(oneTime).toBe(studentClauses(student({ termsVersion: 2, planDuration: 0 })));
   });
 
+  it('versão 4 (27/11/2026): Cláusula 10 da inadimplência e da pausa, Foro na 11; v3 assinada não muda; avulso fica fora', () => {
+    const v4 = studentClauses(student({ termsVersion: 4 }));
+    expect(v4).toContain('Cláusula 9 — Dos Feriados e do Recesso');
+    expect(v4).toContain('Cláusula 10 — Da Inadimplência e da Pausa das Aulas');
+    expect(v4).toContain('Cláusula 11 — Do Foro');
+    expect(v4).toMatch(/7º \(sétimo\) dia útil após o vencimento/);
+    expect(v4).toMatch(/15 \(quinze\) dias corridos/);
+    expect(v4).toMatch(/cadastros de proteção ao crédito/);
+    expect(v4.indexOf('Cláusula 9 — Dos Feriados e do Recesso')).toBeLessThan(v4.indexOf('Cláusula 10 — Da Inadimplência'));
+    const v3Signed = studentClauses(student({ acceptedAt: SIGNED_AT, termsVersion: 3 }));
+    expect(v3Signed).not.toContain('Da Inadimplência e da Pausa');
+    expect(v3Signed).toBe(studentClauses(student({ termsVersion: 3 })));
+    const oneTime = studentClauses(student({ termsVersion: 4, planDuration: 0 }));
+    expect(oneTime).not.toContain('Da Inadimplência e da Pausa');
+    expect(oneTime).toBe(studentClauses(student({ termsVersion: 2, planDuration: 0 })));
+  });
+
   it('contrato ainda não assinado na escola que oferece a versão 2: Cláusula 8 do registro e o Foro na 9', () => {
     const html = student({ termsVersion: 2 });
     const clauses = studentClauses(html);

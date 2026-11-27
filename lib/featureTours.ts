@@ -1187,6 +1187,13 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'lesson-plan-ai',view:'dashboard',title:'Duas formas de planejar',text:'"Preparar aula" monta o plano aqui mesmo, com a IA da escola. Se preferir a sua IA, abra a transcrição e toque em "Planejar com minha IA": o pacote vai sem o nome, o telefone e o e-mail do aluno, pronto para colar. Não cole o texto original fora da plataforma.'},
     ],
   },
+  {
+    id:'2026-11-27-z-regua-de-cobranca-e-contrato-v4',title:'Nova régua de cobrança e contrato com a pausa',roles:['SCHOOL_ADMIN'],
+    steps:[
+      {target:'sidebar-nav',view:'dashboard',title:'A cobrança muda com o atraso',text:'A cobrança automática deixou de sair todo dia: vai nos dias 1, 3, 5, 7, 10 e 14 de atraso e depois uma vez por semana. O texto muda com o atraso: lembrete, aviso da pausa (a partir do 7º dia útil, como diz a Cláusula 3 de todos os contratos), pausa possível e, depois de 30 dias, encerramento.'},
+      {target:'sidebar-nav',view:'dashboard',title:'Contrato v4: pausa e horário liberado',text:'Os contratos NOVOS trazem a Cláusula 10: pausa a partir do 7º dia útil com aviso, horário e professor reservados por 15 dias e depois liberados, e negativação após 30 dias com aviso por escrito. Só quem assinar a v4 recebe na cobrança o aviso de que pode ficar sem o professor. A pausa em si continua sendo feita pela direção, pela pausa oficial.'},
+    ],
+  },
 ];
 
 /**

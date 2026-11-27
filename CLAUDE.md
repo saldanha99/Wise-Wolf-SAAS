@@ -1,3 +1,21 @@
+### 27/11/2026 — Régua de cobrança por atraso e contrato do aluno v4 (pausa por inadimplência)
+
+Decisão do Vinícius. **Contrato v4** (só contratos novos; `tenant_contract_terms` da Wise Wolf 3 → 4,
+migration `20261127010000`): Cláusula 10 — Da Inadimplência e da Pausa das Aulas (pausa a partir do 7º
+dia útil após o vencimento com aviso; horário e professor reservados 15 dias e depois liberados; aula não
+dada na pausa sem reposição; após 30 dias, rescisão por inadimplência com multa da Cláusula 6 e
+negativação depois de comunicação escrita; acordo cumprido suspende). Foro vira a 11. Avulso não traz.
+Quem assinou v1–v3 não muda. ⚠️ Recomendado revisar com advogado. **Cobrança diária**
+(`notify-payment-due/daily.ts`): deixa de sair todo dia — só nos dias 1, 3, 5, 7, 10, 14 de atraso, de 7
+em 7 depois, e no dia em que a pausa passa a valer (`collectionSendsToday`; vale para WhatsApp e e-mail).
+Texto por estágio (`collectionStage`): LEMBRETE (até 3 dias) · AVISO (antes do 7º dia útil, com a data) ·
+PAUSA (já pode pausar) · FINAL (> 30 dias). A pausa está na Cláusula 3 de TODOS os contratos ("7º dia útil
+... suspender"); "ficar sem o seu professor" e negativação só para quem tem aceite STUDENT ≥ 4 em
+`contract_terms_acceptances` (`studentContractVersion`; leitura falhou = texto antigo). 7º dia útil =
+seg–sex sem os feriados nacionais de data fixa (Paixão não entra). A pausa das aulas continua manual
+(direção, pausa oficial). ⚠️ `supabase/tests/feriados_e_recesso_remunerados.sql` (fora do release) já
+falhava antes: o texto do aviso `recesso-2026` foi reescrito em produção e o teste espera o antigo.
+
 ### 27/11/2026 — Transcrições para o professor planejar a próxima aula
 
 Menu do professor → **Transcrições** (`components/LessonTranscripts.tsx`) e botão **Última aula** em Aulas

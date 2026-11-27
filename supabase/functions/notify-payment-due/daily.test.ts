@@ -4,9 +4,12 @@ import {
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
+  collectionSendsToday,
+  collectionStage,
   dailyCollectionText,
   dailyProviderEligible,
   deliverDailyEmail,
+  pauseAllowedFrom,
   runDailyCollections,
   schoolDate,
   validInvoiceUrl,
@@ -312,7 +315,9 @@ function dailyRun(previousNoticeToday: number) {
     sends,
     run: () =>
       runDailyCollections(client, "2026-10-02", {
-        readProvider: () => Promise.resolve(provider),
+        // 14 dias de atraso em 02/10: dia da régua (1, 3, 5, 7, 10, 14, de 7 em 7).
+        readProvider: () =>
+          Promise.resolve({ ...provider, dueDate: "2026-09-18" }),
         stillStudies: () => Promise.resolve(true),
         recipient: () =>
           Promise.resolve({
@@ -382,4 +387,74 @@ Deno.test("the durable outbound fence is keyed by invoice and kind, never by ins
   );
   assertEquals(params.p_provider_entity_id, "local");
   assertEquals(params.p_notification_kind, "PAYMENT_OVERDUE_DAILY_20261002");
+});
+
+Deno.test("a régua por atraso só sai nos dias da régua e no dia em que a pausa passa a valer", () => {
+  const sendDays = Array.from({ length: 40 }, (_, i) => i + 1).filter((d) => {
+    const date = new Date(Date.UTC(2026, 10, 2 + d, 12)).toISOString().slice(
+      0,
+      10,
+    );
+    return collectionSendsToday("2026-11-02", date);
+  });
+  // 02/11 é segunda; o 7º dia útil é 11/11 (9 dias), fora 15/11 e 20/11 que só valem depois.
+  assertEquals(pauseAllowedFrom("2026-11-02"), "2026-11-11");
+  assertEquals(sendDays, [1, 3, 5, 7, 9, 10, 14, 21, 28, 35]);
+  assert(!collectionSendsToday("2026-11-02", "2026-11-02"));
+});
+
+Deno.test("o 7º dia útil pula fim de semana e feriado nacional de data fixa", () => {
+  // Vencimento sex 13/11/2026: seg 16, ter 17, qua 18, qui 19, (20/11 feriado), seg 23, ter 24, qua 25.
+  assertEquals(pauseAllowedFrom("2026-11-13"), "2026-11-25");
+});
+
+Deno.test("o estágio da mensagem acompanha o atraso", () => {
+  assertEquals(collectionStage("2026-11-02", "2026-11-04"), "LEMBRETE");
+  assertEquals(collectionStage("2026-11-02", "2026-11-09"), "AVISO");
+  assertEquals(collectionStage("2026-11-02", "2026-11-11"), "PAUSA");
+  assertEquals(collectionStage("2026-11-02", "2026-12-03"), "FINAL");
+});
+
+Deno.test("contrato antigo: avisa a pausa, nunca professor perdido nem negativação", () => {
+  const base = {
+    studentName: "Aluna",
+    brandName: "Escola",
+    value: 198,
+    dueDate: "2026-11-02",
+    invoiceUrl: provider.invoiceUrl,
+    guardian: false,
+  };
+  const aviso = dailyCollectionText({
+    ...base,
+    date: "2026-11-09",
+    contractVersion: 3,
+  });
+  assert(aviso.includes("a partir de 11/11/2026"));
+  assert(aviso.includes("podem ser pausadas"));
+  for (const date of ["2026-11-12", "2026-12-07"]) {
+    const body = dailyCollectionText({ ...base, date, contractVersion: 3 });
+    assert(body.includes("podem ser pausadas"));
+    assert(!/professor|proteção ao crédito|negativ|judicial/.test(body), body);
+  }
+  const lembrete = dailyCollectionText({ ...base, date: "2026-11-03" });
+  assert(!/pausad|professor|crédito/.test(lembrete));
+  assert(!lembrete.includes("lembrete diário"));
+});
+
+Deno.test("contrato v4: pode ficar sem o professor e, depois de 30 dias, negativação com aviso", () => {
+  const base = {
+    studentName: "Aluna",
+    brandName: "Escola",
+    value: 198,
+    dueDate: "2026-11-02",
+    invoiceUrl: provider.invoiceUrl,
+    guardian: false,
+    contractVersion: 4,
+  };
+  const pausa = dailyCollectionText({ ...base, date: "2026-11-12" });
+  assert(pausa.includes("ficar sem o seu professor"));
+  assert(!pausa.includes("proteção ao crédito"));
+  const final = dailyCollectionText({ ...base, date: "2026-12-07" });
+  assert(final.includes("cadastros de proteção ao crédito"));
+  assert(final.includes("depois de aviso por escrito"));
 });

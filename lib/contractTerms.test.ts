@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   CURRENT_CONTRACT_TERMS_VERSION,
+  contractIncludesDelinquencyClause,
   LEGACY_CONTRACT_TERMS_VERSION,
   LESSON_RECORDING_CLAUSE_SINCE,
   contractIncludesLessonRecording,
@@ -61,7 +62,8 @@ describe('versão do texto do contrato', () => {
     expect(resolveContractTermsVersion('TEACHER', { signed: false, offeredVersion: 3 })).toBe(3);
     expect(resolveContractTermsVersion('TEACHER', { signed: true, recordedVersion: 2, offeredVersion: 3 })).toBe(2);
     expect(resolveContractTermsVersion('TEACHER', { signed: true, offeredVersion: 3 })).toBe(1);
-    expect(parseContractTermsVersion('STUDENT', 4)).toBeNull();
+    expect(parseContractTermsVersion('STUDENT', 5)).toBeNull();
+    expect(parseContractTermsVersion('STUDENT', 4)).toBe(4);
     expect(parseContractTermsVersion('STUDENT', 3)).toBe(3);
     expect(parseContractTermsVersion('STUDENT', 2)).toBe(2);
     expect(parseContractTermsVersion('STUDENT', CURRENT_CONTRACT_TERMS_VERSION.STUDENT + 1)).toBeNull();
@@ -110,7 +112,8 @@ describe('versão do contrato: tela, banco e edge contam a mesma história', () 
   );
   const migration = legacyMigration
     + readFileSync(join(ROOT, 'supabase/migrations/20261026222538_contrato_professor_pj_e_transicao.sql'), 'utf8')
-    + readFileSync(join(ROOT, 'supabase/migrations/20261124120000_feriados_e_recesso_remunerados.sql'), 'utf8');
+    + readFileSync(join(ROOT, 'supabase/migrations/20261124120000_feriados_e_recesso_remunerados.sql'), 'utf8')
+    + readFileSync(join(ROOT, 'supabase/migrations/20261127010000_contrato_v4_pausa_por_inadimplencia.sql'), 'utf8');
   const seeded = [...migration.matchAll(/\('(STUDENT|TEACHER)',\s*(\d+),\s*(true|false),/g)]
     .map(([, kind, version, includes]) => ({ kind: kind as ContractKind, version: Number(version), includes: includes === 'true' }));
 
@@ -149,5 +152,13 @@ describe('versão do contrato: tela, banco e edge contam a mesma história', () 
     expect(migration).toMatch(/coalesce\(\s*\(select offer\.terms_version[\s\S]*?\),\s*1\s*\)/);
     // A semente da Wise Wolf é one-shot, não roda de novo a cada release.
     expect(migration).toContain("key = 'contrato_registro_das_aulas_wise_wolf_20260927'");
+  });
+});
+
+describe('cláusula da inadimplência e da pausa (v4)', () => {
+  it('só o contrato do aluno a partir da v4 traz a cláusula', () => {
+    expect(contractIncludesDelinquencyClause('STUDENT', 3)).toBe(false);
+    expect(contractIncludesDelinquencyClause('STUDENT', 4)).toBe(true);
+    expect(contractIncludesDelinquencyClause('TEACHER', 4)).toBe(false);
   });
 });
