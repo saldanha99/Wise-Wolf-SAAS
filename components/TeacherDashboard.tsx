@@ -19,6 +19,7 @@ import { WolfieAssignButton } from './WolfieAssignButton';
 import AutomacaoSmart from './AutomacaoSmart';
 import TeacherAffiliateCard from './TeacherAffiliateCard';
 import TeacherTurboCard from './TeacherTurboCard';
+import KidsLinkCard from './kids/KidsLinkCard';
 import TeacherMonthAbsencesCard from './TeacherMonthAbsencesCard';
 import TeacherPunctualityCard from './TeacherPunctualityCard';
 import TeacherContractAccept from './TeacherContractAccept';
@@ -736,6 +737,9 @@ const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ user, tenantId, onN
           {/* Extrato de pontualidade: só aparece com o extrato ligado para a escola
               (desligado até o jurídico liberar — migration 20260928120000). */}
           <TeacherPunctualityCard />
+
+          {/* iZolve Kids: link do jogo infantil para mandar no chat do Meet. */}
+          <KidsLinkCard />
 
           {/* Schedule Section */}
           <div data-tour="today-lessons" className="bg-brand-surface p-6 md:p-8 rounded-2xl border border-brand-border flex flex-col relative overflow-hidden">

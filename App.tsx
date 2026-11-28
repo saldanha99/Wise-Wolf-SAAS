@@ -110,6 +110,7 @@ const WiseWolfLanding = lazy(() => import('./components/landing/WiseWolfLanding'
 const StudentLandingTemplate = lazy(() => import('./components/landing/StudentLandingTemplate'));
 const PublicRegistration = lazy(() => import('./components/PublicRegistration'));
 const ConfirmAttendance = lazy(() => import('./components/ConfirmAttendance'));
+const IzolveKids = lazy(() => import('./components/kids/IzolveKids'));
 const FamilyScheduleChangeConfirmation = lazy(() => import('./components/FamilyScheduleChangeConfirmation'));
 const LessonQualityCenter = lazy(() => import('./components/LessonQualityCenter'));
 const ScheduleChangeRequests = lazy(() => import('./components/ScheduleChangeRequests'));
@@ -1117,6 +1118,13 @@ const App: React.FC = () => {
   if (path === '/quero-ensinar') {
     return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-950"><Loader2 className="animate-spin text-violet-400" size={32} /></div>}>
       <TeacherApplyLanding />
+    </Suspense>;
+  }
+
+  // iZolve Kids: jogo de inglês para crianças durante a aula no Meet — público, sem login.
+  if (path === '/kids' || path.startsWith('/kids/') || path === '/izolve-kids') {
+    return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-indigo-950"><Loader2 className="animate-spin text-teal-300" size={32} /></div>}>
+      <IzolveKids />
     </Suspense>;
   }
 

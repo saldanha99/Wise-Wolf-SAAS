@@ -1194,6 +1194,13 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'sidebar-nav',view:'dashboard',title:'Contrato v4: pausa e horário liberado',text:'Os contratos NOVOS trazem a Cláusula 10: pausa a partir do 7º dia útil com aviso, horário e professor reservados por 15 dias e depois liberados, e negativação após 30 dias com aviso por escrito. Só quem assinar a v4 recebe na cobrança o aviso de que pode ficar sem o professor. A pausa em si continua sendo feita pela direção, pela pausa oficial.'},
     ],
   },
+  {
+    id:'2026-11-28-izolve-kids',title:'iZolve Kids: jogo de inglês para crianças no Meet',roles:['TEACHER'],
+    steps:[
+      {target:'kids-link',view:'dashboard',title:'Link do jogo, sem login',text:'Escolha o nível (1 a 5), copie o link e mande no chat do Meet. A criança abre no celular ou no computador, escreve o primeiro nome e o WISE a cumprimenta pelo nome. Não precisa de conta: o progresso fica no aparelho da criança.'},
+      {target:'kids-link',view:'dashboard',title:'O botão Teacher é seu',text:'Dentro do jogo, o botão "Teacher" troca o nível e os objetivos, liga o apoio em português e o modo conversa (silencia a música enquanto vocês conversam), ajusta a pronúncia do nome e lança o desafio-relâmpago quando a atenção cair. A fala do aluno só conta quando você confirma.'},
+    ],
+  },
 ];
 
 /**
