@@ -111,6 +111,8 @@ const StudentLandingTemplate = lazy(() => import('./components/landing/StudentLa
 const PublicRegistration = lazy(() => import('./components/PublicRegistration'));
 const ConfirmAttendance = lazy(() => import('./components/ConfirmAttendance'));
 const IzolveKids = lazy(() => import('./components/kids/IzolveKids'));
+const LittleChef = lazy(() => import('./components/kids/LittleChef'));
+const ShadowSneak = lazy(() => import('./components/kids/ShadowSneak'));
 const FamilyScheduleChangeConfirmation = lazy(() => import('./components/FamilyScheduleChangeConfirmation'));
 const LessonQualityCenter = lazy(() => import('./components/LessonQualityCenter'));
 const ScheduleChangeRequests = lazy(() => import('./components/ScheduleChangeRequests'));
@@ -1118,6 +1120,20 @@ const App: React.FC = () => {
   if (path === '/quero-ensinar') {
     return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-950"><Loader2 className="animate-spin text-violet-400" size={32} /></div>}>
       <TeacherApplyLanding />
+    </Suspense>;
+  }
+
+  // Shadow Sneak (stealth do iZolve Kids) — público, sem login.
+  if (path === '/kids/sneak') {
+    return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-950"><Loader2 className="animate-spin text-violet-300" size={32} /></div>}>
+      <ShadowSneak />
+    </Suspense>;
+  }
+
+  // Little Chef (pizzaria do iZolve Kids) — público, sem login.
+  if (path === '/kids/chef') {
+    return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-orange-100"><Loader2 className="animate-spin text-rose-600" size={32} /></div>}>
+      <LittleChef />
     </Suspense>;
   }
 

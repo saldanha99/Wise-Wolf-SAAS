@@ -1201,6 +1201,18 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'kids-link',view:'dashboard',title:'O botão Teacher é seu',text:'Dentro do jogo, o botão "Teacher" troca o nível e os objetivos, liga o apoio em português e o modo conversa (silencia a música enquanto vocês conversam), ajusta a pronúncia do nome e lança o desafio-relâmpago quando a atenção cair. A fala do aluno só conta quando você confirma.'},
     ],
   },
+  {
+    id:'2026-11-29-little-chef',title:'Little Chef: a pizzaria em inglês',roles:['TEACHER'],
+    steps:[
+      {target:'kids-link',view:'dashboard',title:'Novo jogo: Little Chef',text:'No cartão do iZolve Kids, escolha "Little Chef" e copie o link. O cliente pede a pizza em inglês ("two tomatoes and cheese, please!") e a criança monta e entrega com "Here you are!". Se errar, o cliente reclama em inglês e ela conserta. No nível 1 é um ingrediente; no 3 entram tamanho e "no onions"; no 4 o pedido é só falado; no 5 tem bebida.'},
+    ],
+  },
+  {
+    id:'2026-11-29-shadow-sneak',title:'Shadow Sneak: stealth com verbos em inglês',roles:['TEACHER'],
+    steps:[
+      {target:'kids-link',view:'dashboard',title:'Novo jogo: Shadow Sneak',text:'No cartão do iZolve Kids, escolha "Shadow Sneak". A criança atravessa o castelo sem o guarda ver, e os botões são os verbos: sneak, wait, hide, crouch, run, jump. O guarda avisa em inglês ("I hear something!", "I\'m turning around!") e ela reage. Nos níveis 1 e 2 o WISE sopra o verbo certo; no 4 entram hide behind/under/inside; no 5, pick up the key e open the door.'},
+    ],
+  },
 ];
 
 /**

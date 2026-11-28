@@ -236,6 +236,10 @@ const IzolveKids: React.FC = () => {
           <button type="button" onClick={() => enter(null)} className="kids-glow min-h-[64px] rounded-3xl border-b-4 border-amber-600 bg-amber-300 px-10 text-2xl font-black text-slate-900 shadow-xl">
             {profiles.length ? '＋ New hero' : '▶ Tap to start'}
           </button>
+          <div className="flex flex-wrap justify-center gap-3">
+            <a href={`/kids/chef${window.location.search}`} className="flex min-h-[52px] items-center gap-2 rounded-2xl border-b-4 border-rose-800 bg-rose-500 px-6 text-xl font-black text-white shadow-lg">🍕 Little Chef</a>
+            <a href={`/kids/sneak${window.location.search}`} className="flex min-h-[52px] items-center gap-2 rounded-2xl border-b-4 border-violet-900 bg-violet-600 px-6 text-xl font-black text-white shadow-lg">🌙 Shadow Sneak</a>
+          </div>
           {urlLevel && <p className="text-sm text-white/70">Level set by the teacher: {urlLevel} · {LEVELS[urlLevel].name}</p>}
           {!speechAvailable() && <p className="rounded-xl bg-amber-200 px-3 py-2 text-sm font-semibold text-slate-900">This device has no voice. WISE will talk with subtitles only.</p>}
           <p className="text-xs text-white/50">Progress is saved on this device only.</p>
