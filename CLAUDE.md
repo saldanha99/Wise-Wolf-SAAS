@@ -1,3 +1,17 @@
+### 28/11/2026 — iZolve Kids: jogo de inglês para crianças durante a aula no Meet
+
+Página pública `/kids?nivel=1..5` (sem login, `components/kids/`, regra pura em `lib/kids/` com teste). A
+criança escreve o primeiro nome e o WISE (lobo original, SVG no código) a cumprimenta pelo nome com voz do
+navegador + legenda. Aula de 30 min gerada por `buildLesson` (15 etapas, mecânica nunca repetida em
+seguida, estruturas-foco revisitadas em mecânicas diferentes, momento do professor em cada etapa); 506
+desafios por moldes fechados (`lib/kids/content.ts`); domínio por habilidade em `lib/kids/mastery.ts`
+(nunca por um acerto, apoio pesa, tempo não conta). Botão "Teacher" no jogo: nível, objetivos, português,
+modo conversa, volumes, voz, pronúncia do nome, desafio-relâmpago. Cartão com o link em Aulas de Hoje
+(`KidsLinkCard`), tour `2026-11-28-izolve-kids`. ⚠️ Progresso só no `localStorage` do aparelho (sem
+vínculo com a ficha do aluno); professor e criança não sincronizam entre dois aparelhos; voz é a do
+navegador (o `wolfie-tts` exige aluno logado); o jogo não detecta o áudio do Meet. No ar no release
+`20261128T210545Z-3f15c2e3e02e` (commit `57314578`); rollback pelo backup desse release.
+
 ### 27/11/2026 — Escola assina o termo sozinha; nada sai para número de outra instância
 
 Decisão do Vinícius: "não precisa da escola assinar o termo; se aluno e professor assinaram, já é matrícula
