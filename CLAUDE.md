@@ -1,3 +1,22 @@
+### 27/11/2026 — Escola assina o termo sozinha; nada sai para número de outra instância
+
+Decisão do Vinícius: "não precisa da escola assinar o termo; se aluno e professor assinaram, já é matrícula
+fechada". Escola com linha em `private.student_term_school_auto_sign` (só a Wise Wolf, signatário = Diretor
+Wise Wolf): quando o professor assina, a escola assina no mesmo instante (evento `SCHOOL_SIGNED_AUTO`), nenhum
+link nem lembrete sai para a escola e ela não conta como pendência (`student_term_phase`,
+`student_term_school_pending_count`, aviso de termo parado). Remendos por âncora em `teacher_student_terms`,
+`student_term_issue_link` e `student_term_link_reminders`: quem recriar mantém `school_auto_signer`.
+Motivo: o celular de assinatura da escola era o da **motofix-master**: 12 links de termo caíram na atendente
+da MotoFix (o contato foi apagado; backup `private.bkp_term_signature_contacts_20261127`). Trava nova em
+`_shared/evolution-send.ts` (`crossInstanceGuard`): envio automático para o número de OUTRA instância do
+servidor Evolution é recusado (`blockedCrossInstance`), exceto `private.whatsapp_cross_instance_allowlist`
+(o responsável de um aluno usa o mesmo chip da motofix-demo; direção confirmou). Lista do servidor
+indisponível não bloqueia; exceção indisponível bloqueia. Senders com `fetch` direto não passam por ela.
+Do lado da MotoFix (banco `motofix`, motofix-vps): cliente "Vinicius Saldanha" da MotoFix-DEMO com o número
+do Financeiro ficou com `whatsapp_opt_out_at`, e o telefone da oficina "Saldanha o" (o mesmo número) foi
+esvaziado (backups `bkp_20261127_mistura_wisewolf_*`). Migration `20261127030000`, teste
+`escola_assina_sozinha_o_termo.sql`.
+
 ### 27/11/2026 — Link do termo para o professor sai na hora, a qualquer hora
 
 Decisão do Vinícius: fechada a matrícula e assinado o contrato, o link do termo por aluno vai NA HORA

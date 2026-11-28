@@ -42,6 +42,8 @@ export type EvolutionSendResult = {
   throttled?: boolean;
   retryAfterMs?: number;
   throttleKind?: string;
+  /** Destino é o número de OUTRA instância do servidor (MotoFix etc.). */
+  blockedCrossInstance?: boolean;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -123,6 +125,100 @@ const defaultPermitSource: OutboundPermitSource = async (
 };
 
 let permitSource: OutboundPermitSource = defaultPermitSource;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NÚMERO DE OUTRA INSTÂNCIA (27/11/2026). O servidor Evolution é compartilhado
+// com a MotoFix. O celular de assinatura da escola era o da motofix-master e os
+// links de termo caíam na atendente da MotoFix (o mesmo tipo de mistura que em
+// 16/11 fez dois robôs conversarem sozinhos). Envio automático para o número
+// conectado a qualquer OUTRA instância do servidor é recusado, salvo exceção
+// explícita da direção (`whatsapp_cross_instance_allowed`, ex.: responsável do
+// Theo, que usa o mesmo chip da motofix-demo). Lista indisponível não bloqueia
+// (a trava é defesa, não porteiro); exceção indisponível bloqueia.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** DDD + últimos 8 dígitos: casa número com e sem o 9º dígito. */
+export function instancePhoneKey(raw: string): string | null {
+  let digits = String(raw || "").split("@")[0].replace(/\D/g, "");
+  if (digits.startsWith("55") && digits.length >= 12) digits = digits.slice(2);
+  if (digits.length < 10) return null;
+  return digits.slice(0, 2) + digits.slice(-8);
+}
+
+/** Chaves dos números das instâncias do servidor, menos a própria. */
+export function otherInstanceKeys(
+  instances: unknown,
+  ownInstance: string,
+): Set<string> {
+  const keys = new Set<string>();
+  if (!Array.isArray(instances)) return keys;
+  for (const row of instances as Array<Record<string, unknown>>) {
+    const inner = (row?.instance ?? {}) as Record<string, unknown>;
+    const name = String(row?.name ?? inner.instanceName ?? "");
+    if (!name || name === ownInstance) continue;
+    const key = instancePhoneKey(
+      String(row?.ownerJid ?? row?.owner ?? inner.owner ?? ""),
+    );
+    if (key) keys.add(key);
+  }
+  return keys;
+}
+
+export type CrossInstanceGuard = (
+  opts: Pick<EnvioEvolution, "base" | "keys" | "instance" | "to">,
+) => Promise<boolean>;
+
+const INSTANCE_LIST_TTL_MS = 10 * 60_000;
+let instanceListCache:
+  | { at: number; base: string; raw: unknown }
+  | null = null;
+
+const defaultCrossInstanceGuard: CrossInstanceGuard = async (opts) => {
+  if (!envOrNull("SUPABASE_URL") || !envOrNull("SUPABASE_SERVICE_ROLE_KEY")) {
+    return false;
+  }
+  if (String(opts.to).endsWith("@g.us")) return false;
+  const target = instancePhoneKey(opts.to);
+  if (!target) return false;
+  let raw: unknown = null;
+  const now = Date.now();
+  if (
+    instanceListCache && instanceListCache.base === opts.base &&
+    now - instanceListCache.at < INSTANCE_LIST_TTL_MS
+  ) {
+    raw = instanceListCache.raw;
+  } else {
+    try {
+      const resp = await fetch(`${opts.base}/instance/fetchInstances`, {
+        headers: { apikey: opts.keys[0] || "" },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!resp.ok) throw new Error(`status ${resp.status}`);
+      raw = await resp.json();
+      instanceListCache = { at: now, base: opts.base, raw };
+    } catch (e) {
+      console.error("[evolution] lista de instâncias indisponível", {
+        erro: e instanceof Error ? e.message.slice(0, 80) : "UnknownError",
+      });
+      return false;
+    }
+  }
+  if (!otherInstanceKeys(raw, opts.instance).has(target)) return false;
+  try {
+    return (await postgrestRpc("whatsapp_cross_instance_allowed", {
+      p_phone_key: target,
+    })) !== true;
+  } catch {
+    return true;
+  }
+};
+
+let crossInstanceGuard: CrossInstanceGuard = defaultCrossInstanceGuard;
+
+/** Só para testes: troca a checagem de número de outra instância. */
+export function setCrossInstanceGuard(guard: CrossInstanceGuard | null): void {
+  crossInstanceGuard = guard || defaultCrossInstanceGuard;
+}
 
 /** Só para testes: troca a fonte da permissão. */
 export function setOutboundPermitSource(
@@ -310,6 +406,21 @@ export async function sendWhatsTextToResolvedDestinationDetailed(
   const destinationLastFour = String(alvo).replace(/\D/g, "").slice(-4) ||
     "group";
   let ledgerId: string | null = null;
+  if (opts.throttle !== "skip" && await crossInstanceGuard(opts)) {
+    console.error(
+      "[evolution] destino é número de outra instância; não enviado",
+      {
+        instance: opts.instance,
+        destinationLastFour,
+      },
+    );
+    return {
+      outcome: "rejected",
+      messageId: null,
+      httpStatus: 403,
+      blockedCrossInstance: true,
+    };
+  }
   if (opts.throttle !== "skip") {
     const permit = await requestOutboundPermit(opts.instance, alvo);
     if (permit && permit.allowed === false) {

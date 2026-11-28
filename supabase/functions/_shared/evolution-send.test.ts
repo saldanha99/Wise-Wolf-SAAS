@@ -1,12 +1,15 @@
 /// <reference lib="deno.ns" />
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
+  instancePhoneKey,
+  otherInstanceKeys,
   precisaResolverJid,
   resolveJid,
   resolveWhatsAppDestination,
   sendWhatsText,
   sendWhatsTextDetailed,
   sendWhatsTextToResolvedDestinationDetailed,
+  setCrossInstanceGuard,
   setOutboundPermitSource,
 } from "./evolution-send.ts";
 
@@ -569,4 +572,49 @@ Deno.test("whatsappNumberStatus: só diz 'missing' quando a Evolution confirma",
     );
     assertEquals(chamadas.length, 0);
   });
+});
+
+Deno.test("número de outra instância: chave casa com e sem o 9º dígito", () => {
+  assertEquals(instancePhoneKey("5512997146957@s.whatsapp.net"), "1297146957");
+  assertEquals(instancePhoneKey("1297146957"), "1297146957");
+  assertEquals(instancePhoneKey("123"), null);
+  const keys = otherInstanceKeys([
+    { name: "motofix-master", ownerJid: "5512997146957@s.whatsapp.net" },
+    { name: "prof-diretorww-d6bg", ownerJid: "5512996405414@s.whatsapp.net" },
+    { name: "sem-numero", ownerJid: null },
+  ], "prof-diretorww-d6bg");
+  assertEquals([...keys], ["1297146957"]);
+});
+
+Deno.test("REGRESSÃO 27/11: destino que é outra instância não recebe POST", async () => {
+  setCrossInstanceGuard(async (o) => o.to.includes("12997146957"));
+  setOutboundPermitSource(async () => null);
+  try {
+    await comFetchFalso(
+      () => new Response("{}", { status: 200 }),
+      async (chamadas) => {
+        const r = await sendWhatsTextToResolvedDestinationDetailed({
+          base: BASE,
+          keys: KEYS,
+          instance: "financeiro",
+          to: "5512997146957",
+          text: "oi",
+        });
+        assertEquals(r.outcome, "rejected");
+        assertEquals(r.blockedCrossInstance, true);
+        assertEquals(chamadas.length, 0);
+        const ok = await sendWhatsTextToResolvedDestinationDetailed({
+          base: BASE,
+          keys: KEYS,
+          instance: "financeiro",
+          to: "5511999990000",
+          text: "oi",
+        });
+        assertEquals(ok.outcome, "accepted");
+      },
+    );
+  } finally {
+    setCrossInstanceGuard(null);
+    setOutboundPermitSource(null);
+  }
 });
