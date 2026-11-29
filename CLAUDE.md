@@ -1,3 +1,18 @@
+### 29/11/2026 — Professora em experiência (acesso temporário de professor, 30 dias)
+
+- **O quê (Vinícius via Chefe):** a aluna Gabriela Lopes (também afiliada) experimenta o painel do professor antes
+  de virar professora, sem CNPJ, remuneração, fechamento ou contrato. **Conta separada** (um papel por perfil; a de
+  aluna e a de afiliada não mudam): `10a64c49-18db-4480-8a70-a0c2dfe1d710`, "Gabriela Lopes (experiência)",
+  `status = 'Experiência'`, sem telefone nem `hourly_rate`. Vence 29/12/2026 23:59 BRT.
+- **Marca e expiração:** `auth.users.raw_app_meta_data` `teacher_trial: true` + `teacher_trial_until`. Cron
+  `wisewolf-teacher-trial-expiry` (min 23, de hora em hora) suspende perfil e membership e bane no Auth quem venceu;
+  sem a membership ACTIVE o `active_tenant_role` volta nulo e a RLS corta na hora. Detalhes, prorrogar, efetivar e
+  desfazer: `deploy/vps/one-shots/20261129-professora-em-experiencia.sql`.
+- **Conferido com o token dela:** 0 alunos, 398 materiais, `dre_gerencial` 42501, sem pagamentos e fechamentos;
+  `teacher_opportunity_recipient_eligible` = false. Como qualquer professor, lê nome/telefone/e-mail dos colegas.
+- **Backup:** `/opt/wisewolf/backup-professora-experiencia-gabriela-20261129T170120Z/` (perfis das 2 contas antigas,
+  memberships, `cron.job`).
+
 ### 24/11/2026 — Hub: 5 livros neutros redesenhados entram como versão nova; originais fora da vitrine
 
 - **O quê (Vinícius via Chefe, msg f120ab12: «cada livro aprovado pelo Revisor entra no hub como versão nova; o antigo
