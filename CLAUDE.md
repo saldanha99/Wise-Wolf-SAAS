@@ -1,3 +1,19 @@
+### 29/11/2026 — Little Chef, Shadow Sneak e Wise Wolves — The Forgotten Realms (single-player)
+
+iZolve Kids ganhou dois jogos públicos (sem login): `/kids/chef` (Little Chef: o cliente pede a pizza em
+inglês, a criança monta e entrega; regras em `lib/kids/chef.ts`) e `/kids/sneak` (Shadow Sneak: os botões
+são verbos e o guarda avisa em inglês; `lib/kids/sneak.ts`, teste joga as 15 salas). Release
+`20261128T232324Z`. **The Forgotten Realms** (`/realms`, `components/realms/`, `lib/realms/`): RPG em inglês
+só para aluno matriculado, entrada por link pessoal `?t=` gerado no cartão do professor
+(`realm_issue_link`; banco guarda só o hash; aluno inativo não entra; gerar de novo revoga o anterior), save
+em `private.realm_saves` com versão esperada (`realm_session`/`realm_save`, anônimas e na auditoria de
+SECDEF). Sakura Valley, WISE (lobo-guia) e Elder Rowan (lobo), 3 Wisplings, 5 missões A1 + 2 A2 + Ponte de
+Cristal (versão solo com o WISE), chat só de frases prontas, modo professor `?mode=teacher` (sem salvar).
+`lib/realms/realms.test.ts` joga as 8 missões. Migration `20261129010000`, teste
+`forgotten_realms_link_e_save.sql`. Release `20261129T015016Z`. ⚠️ **Multiplayer ainda não existe** (decisão:
+servidor próprio na VPS, salas privadas de 2). ⚠️ Revisar LGPD de dados de criança com o jurídico antes de
+abrir para todos. ⚠️ A direção ainda não tem botão para gerar o link (a RPC aceita SCHOOL_ADMIN).
+
 ### 28/11/2026 — iZolve Kids: jogo de inglês para crianças durante a aula no Meet
 
 Página pública `/kids?nivel=1..5` (sem login, `components/kids/`, regra pura em `lib/kids/` com teste). A
