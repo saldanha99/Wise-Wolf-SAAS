@@ -5,10 +5,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase';
 import { ITEMS, MAP_H, MAP_W, MISSIONS, NPCS, QUICK_PHRASES, RECIPES, TILE, WISPLINGS, type ItemId, type MissionId, type NpcId, type Point, type WisplingId } from '../../lib/realms/data';
 import { interact, objective, objectiveTarget, quickChat, talkTo, type Line, type Talk, type TalkEvent, type Choice } from '../../lib/realms/dialogs';
-import { craft, feed, findPath, MAX_HEARTS, newGame, parseSave, pet, walkable, type GameState } from '../../lib/realms/state';
+import { completeMission, craft, feed, findPath, MAX_HEARTS, newGame, parseSave, pet, setFlag, walkable, type GameState } from '../../lib/realms/state';
 import { DEFAULT_MIXER, KidsAudio } from '../../lib/kids/sound';
 import { DEFAULT_VOICE, speak, type VoiceSettings } from '../../lib/kids/speech';
 import { CharacterCreator } from './CharacterCreator';
+import { useRealmsMultiplayer } from './useRealmsMultiplayer';
+import { STONES, SHRINE } from '../../lib/realms/rooms';
 import { drawGround, drawHero, drawMarker, drawNpc, drawObjectsRow, drawWispling, drawWolf } from './realmsArt';
 
 type Mode = 'student' | 'teacher' | 'demo';
@@ -53,9 +55,10 @@ function teacherStart(m: MissionId): GameState {
 
 const RealmsGame: React.FC = () => {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
-  const token = params.get('t') ?? '';
+  const token = params.get('t') ?? (import.meta.env.DEV && /^dev-[a-z]{2,12}$/.test(params.get('dev') ?? '') ? params.get('dev')! : '');
   const mode: Mode = token ? 'student' : params.get('mode') === 'teacher' ? 'teacher' : import.meta.env.DEV && params.get('demo') === '1' ? 'demo' : 'student';
-  const persistence = useMemo(() => (token ? tokenPersistence(token) : memoryPersistence), [token]);
+  const devToken = token.startsWith('dev-');
+  const persistence = useMemo(() => (token && !devToken ? tokenPersistence(token) : memoryPersistence), [token, devToken]);
   const audio = useMemo(() => new KidsAudio(), []);
 
   const [phase, setPhase] = useState<Phase>('loading');
@@ -63,7 +66,9 @@ const RealmsGame: React.FC = () => {
   const [firstName, setFirstName] = useState('');
   const [game, setGame] = useState<GameState | null>(null);
   const [talk, setTalk] = useState<{ lines: Line[]; index: number; choices?: Choice[] } | null>(null);
-  const [panel, setPanel] = useState<'bag' | 'wisplings' | 'chat' | 'missions' | 'settings' | 'teacher' | null>(null);
+  const [panel, setPanel] = useState<'bag' | 'wisplings' | 'chat' | 'missions' | 'settings' | 'teacher' | 'together' | null>(null);
+  const [mpRole, setMpRole] = useState<'map' | 'key' | null>(null);
+  const [joinCode, setJoinCode] = useState('');
   const [toast, setToast] = useState<string | null>(null);
   const [prompt, setPrompt] = useState<string | null>(null);
   const [breakTime, setBreakTime] = useState(false);
@@ -119,7 +124,7 @@ const RealmsGame: React.FC = () => {
         setGame(s); setPanel('teacher'); setPhase('play');
         return;
       }
-      if (mode === 'demo') { setFirstName('Daniel'); setPhase('create'); return; }
+      if (mode === 'demo' || devToken) { setFirstName(devToken ? token.slice(4) : 'Daniel'); setPhase('create'); return; }
       if (!token) { setLockReason('no_link'); setPhase('locked'); return; }
       const r = await persistence.load();
       if (!alive) return;
@@ -178,6 +183,28 @@ const RealmsGame: React.FC = () => {
     applyEvents(t.events);
   }, [applyEvents, sayAloud]);
 
+  const showToast = useCallback((text: string, ms = 3000) => { setToast(text); window.setTimeout(() => setToast(t => (t === text ? null : t)), ms); }, []);
+  const mp = useRealmsMultiplayer(token, {
+    onEvent: (kind, text, role) => {
+      if (kind === 'role' && role) { setMpRole(role); audio.play('portal'); openTalk({ state: gameRef.current!, lines: [{ who: 'WISE', text }] }); return; }
+      if (kind === 'bridge') audio.play('portal');
+      if (kind === 'crystal') {
+        const s0 = gameRef.current;
+        if (s0) {
+          const s1 = setFlag(s0.done.includes('coop') ? { ...s0, petals: s0.petals + 10 } : completeMission(s0, 'coop', 20), 'mpCrystal');
+          gameRef.current = s1; setGame(s1); dirtyRef.current = true;
+        }
+        audio.play('victory');
+      }
+      showToast(text, 4000); sayAloud(text);
+    },
+    onSaid: (nickname, phrase, mine) => { showToast(`💬 ${nickname}: ${phrase}`); if (!mine) sayAloud(phrase); },
+    onCorrect: (x, y) => { if (import.meta.env.DEV) console.warn('[realms] posição corrigida pelo servidor', x, y); posRef.current = { x, y }; pathRef.current = []; },
+    onNotice: text => { showToast(text, 4000); sayAloud(text); audio.play('click'); },
+  });
+  const mpRef = useRef(mp);
+  mpRef.current = mp;
+
   const choose = (c: Choice) => {
     const s = gameRef.current; if (!s) return;
     audio.play('click');
@@ -198,6 +225,8 @@ const RealmsGame: React.FC = () => {
     const px = Math.round(posRef.current.x), py = Math.round(posRef.current.y);
     const npc = target?.npc ? NPCS.find(n => n.id === target.npc) : NPCS.find(n => Math.abs(n.pos.x - px) + Math.abs(n.pos.y - py) <= 1);
     if (npc && Math.abs(npc.pos.x - px) + Math.abs(npc.pos.y - py) <= 1) { audio.play('click'); openTalk(talkTo(s, npc.id)); return; }
+    const r = mpRef.current.roomRef.current;
+    if (r && r.players.length === 2 && !r.crystal && Math.abs(SHRINE.x - px) + Math.abs(SHRINE.y - py) <= 1) { mpRef.current.shrine(); return; }
     const d = dirRef.current;
     const front = { x: px + (d === 'left' ? -1 : d === 'right' ? 1 : 0), y: py + (d === 'up' ? -1 : d === 'down' ? 1 : 0) };
     const order = target?.tile ? [target.tile] : [front, { x: px, y: py }, { x: px + 1, y: py }, { x: px - 1, y: py }, { x: px, y: py + 1 }, { x: px, y: py - 1 }];
@@ -233,8 +262,12 @@ const RealmsGame: React.FC = () => {
     if (phase !== 'play') return;
     audio.startMusic();
     let raf = 0, last = performance.now(), step = 0, promptTick = 0;
-    const canMove = (x: number, y: number) => {
+    const effective = () => {
       const s = gameRef.current;
+      return s && mpRef.current.roomRef.current?.bridgeAwake ? { ...s, flags: { ...s.flags, bridgeAwake: 1 } } : s;
+    };
+    const canMove = (x: number, y: number) => {
+      const s = effective();
       const r = 0.3;
       return [[x - r, y - r], [x + r, y - r], [x - r, y + r], [x + r, y + r]].every(([cx, cy]) => {
         const tx = Math.round(cx), ty = Math.round(cy);
@@ -243,7 +276,7 @@ const RealmsGame: React.FC = () => {
     };
     const loop = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const s = gameRef.current;
+      const s = effective();
       const canvas = canvasRef.current;
       if (s && canvas) {
         // movimento
@@ -271,6 +304,7 @@ const RealmsGame: React.FC = () => {
           const tr = trailRef.current; const lastT = tr[tr.length - 1];
           if (!lastT || Math.hypot(lastT.x - posRef.current.x, lastT.y - posRef.current.y) > 0.12) { tr.push({ ...posRef.current }); if (tr.length > 60) tr.shift(); }
         }
+        mpRef.current.sendPos(posRef.current.x, posRef.current.y, dirRef.current);
         // desenho
         const dpr = window.devicePixelRatio || 1;
         const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -286,13 +320,25 @@ const RealmsGame: React.FC = () => {
         const tr = trailRef.current;
         const wolfAt = tr[Math.max(0, tr.length - 9)] ?? posRef.current;
         const wispAt = tr[Math.max(0, tr.length - 17)] ?? posRef.current;
+        const others = mpRef.current.othersForDraw(dt);
+        const room = mpRef.current.roomRef.current;
+        if (room && room.players.length === 2 && !room.bridgeAwake) STONES.forEach(st => { ctx.globalAlpha = 0.55 + 0.3 * Math.sin(now / 300); ctx.fillStyle = '#a5f3fc'; ctx.beginPath(); ctx.ellipse(st.x * TILE + 16, st.y * TILE + 20, 12, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; });
         for (let y = y0; y <= y1; y++) {
           drawObjectsRow(ctx, s, y, x0, x1, now);
           NPCS.filter(n => n.pos.y === y).forEach(n => drawNpc(ctx, n, now));
           if (Math.round(wispAt.y) === y && s.wisplings[s.companion].found) drawWispling(ctx, s.companion, wispAt.x * TILE + 16, wispAt.y * TILE + 18, now, s.wisplings[s.companion].scarf);
           if (Math.round(wolfAt.y) === y) drawWolf(ctx, wolfAt.x * TILE + 16, wolfAt.y * TILE + 14, '#94a3b8', step, '#14b8a6');
+          others.forEach(o => { if (Math.round(o.y) === y) { ctx.globalAlpha = o.connected ? 1 : 0.4; drawHero(ctx, o.avatar ?? s.avatar, o.x * TILE + 16, o.y * TILE + 14, now / 120, o.dir); ctx.globalAlpha = 1; } });
           if (Math.round(posRef.current.y) === y) drawHero(ctx, s.avatar, posRef.current.x * TILE + 16, posRef.current.y * TILE + 14, step, dirRef.current);
         }
+        // nomes e balões do chat por cima de tudo
+        const label = (text: string, x: number, y: number, bg: string) => { ctx.font = 'bold 9px sans-serif'; const w = ctx.measureText(text).width + 8; ctx.fillStyle = bg; ctx.fillRect(x - w / 2, y - 9, w, 12); ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.fillText(text, x, y); ctx.textAlign = 'start'; };
+        others.forEach(o => {
+          label(o.nickname + (o.connected ? '' : ' …'), o.x * TILE + 16, o.y * TILE - 14, '#ffffffcc');
+          const b = mpRef.current.bubblesRef.current.get(o.id);
+          if (b && b.until > Date.now()) label(`💬 ${b.text}`, o.x * TILE + 16, o.y * TILE - 28, '#fef08a');
+        });
+        if (room) { const b = mpRef.current.myIdRef.current ? mpRef.current.bubblesRef.current.get(mpRef.current.myIdRef.current) : undefined; if (b && b.until > Date.now()) label(`💬 ${b.text}`, posRef.current.x * TILE + 16, posRef.current.y * TILE - 28, '#fef08a'); }
         const target = showArrow ? objectiveTarget(s) : null;
         if (target) drawMarker(ctx, target.x, target.y, now);
         // aviso "Talk"
@@ -379,6 +425,10 @@ const RealmsGame: React.FC = () => {
 
   if (!game) return null;
   const line = talk ? talk.lines[talk.index] : null;
+  const mpRoom = mp.room;
+  const mpObjective = mpRoom && mpRoom.players.length === 2 && !mpRoom.crystal
+    ? (!mpRoom.bridgeAwake ? (mpRole === 'map' ? 'Team mission: tell your friend where the crystal is. Each of you stands on a glowing stone!' : 'Team mission: ask “Where is the crystal?”. Each of you stands on a glowing stone!') : (mpRole === 'key' ? 'Go to the shrine with your friend and touch the crystal!' : 'Go to the shrine with your friend!'))
+    : null;
   const showChoices = talk && talk.index === talk.lines.length - 1 && !!talk.choices?.length;
   const companionsFound = (Object.keys(WISPLINGS) as WisplingId[]).filter(id => game.wisplings[id].found);
   const foods: ItemId[] = ['apple', 'berry', 'bread', 'berry pie', 'blue flower', 'red flower', 'yellow flower'];
@@ -390,7 +440,7 @@ const RealmsGame: React.FC = () => {
       {/* topo */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[15] flex flex-wrap items-start gap-2 p-2">
         <div className="pointer-events-auto rounded-2xl bg-white/90 px-3 py-1.5 font-black shadow">🐺 {game.nickname} · 🌸 {game.petals}</div>
-        <button type="button" onClick={() => sayAloud(objective(game))} className="pointer-events-auto max-w-[min(560px,calc(100vw-1rem))] rounded-2xl bg-amber-100/95 px-3 py-1.5 text-left text-sm font-bold shadow sm:text-base">📜 {objective(game)} <span aria-hidden>🔊</span></button>
+        <button type="button" onClick={() => sayAloud(mpObjective ?? objective(game))} className="pointer-events-auto max-w-[min(560px,calc(100vw-1rem))] rounded-2xl bg-amber-100/95 px-3 py-1.5 text-left text-sm font-bold shadow sm:text-base">📜 {mpObjective ?? objective(game)} <span aria-hidden>🔊</span></button>
         <div className="pointer-events-auto ml-auto flex gap-1.5">
           {isTeacher && <button type="button" onClick={() => setPanel('teacher')} className="rounded-xl bg-sky-400 px-3 py-2 font-black shadow">🧑‍🏫</button>}
           {isTeacher && <button type="button" onClick={() => setPaused(p => !p)} className="rounded-xl bg-white/90 px-3 py-2 font-black shadow">{paused ? '▶' : '⏸'}</button>}
@@ -402,8 +452,8 @@ const RealmsGame: React.FC = () => {
 
       {/* botões da direita */}
       <div className="absolute right-2 top-1/2 flex -translate-y-1/2 flex-col gap-2">
-        {([['bag', '🎒', 'Bag'], ['wisplings', '🐾', 'Wisplings'], ['chat', '💬', 'Chat'], ['missions', '📜', 'Missions']] as const).map(([id, icon, label]) => (
-          <button key={id} type="button" onClick={() => { audio.play('click'); setPanel(id); }} className="flex h-14 w-14 flex-col items-center justify-center rounded-2xl bg-white/90 text-xl shadow-lg" aria-label={label}>{icon}<span className="text-[9px] font-black">{label}</span></button>
+        {([['bag', '🎒', 'Bag'], ['wisplings', '🐾', 'Wisplings'], ['chat', '💬', 'Chat'], ['missions', '📜', 'Missions'], ...(token ? [['together', '👫', mpRoom ? mpRoom.code : 'Together'] as const] : [])] as const).map(([id, icon, label]) => (
+          <button key={id} type="button" onClick={() => { audio.play('click'); if (id === 'together') mp.connect(); setPanel(id); }} className="flex h-14 w-14 flex-col items-center justify-center rounded-2xl bg-white/90 text-xl shadow-lg" aria-label={label}>{icon}<span className="text-[9px] font-black">{label}</span></button>
         ))}
       </div>
 
@@ -436,7 +486,7 @@ const RealmsGame: React.FC = () => {
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/50 p-3" onClick={() => setPanel(null)}>
           <div className="max-h-[88dvh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-2xl font-black">{{ bag: '🎒 Your bag', wisplings: '🐾 Your Wisplings', chat: '💬 Talk to your team', missions: '📜 Missions', settings: '⚙️ Settings', teacher: '🧑‍🏫 Teacher mode' }[panel]}</h2>
+              <h2 className="text-2xl font-black">{{ bag: '🎒 Your bag', wisplings: '🐾 Your Wisplings', chat: '💬 Talk to your team', missions: '📜 Missions', settings: '⚙️ Settings', teacher: '🧑‍🏫 Teacher mode', together: '👫 Play together' }[panel]}</h2>
               <button type="button" onClick={() => setPanel(null)} className="rounded-xl bg-slate-100 px-3 py-1.5 font-bold">Close</button>
             </div>
 
@@ -482,9 +532,50 @@ const RealmsGame: React.FC = () => {
 
             {panel === 'chat' && (
               <>
-                <p className="mb-3 text-sm text-slate-600">Choose what to say. WISE and your Wisplings are listening!</p>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{QUICK_PHRASES.map(p => <button key={p.text} type="button" onClick={() => { setPanel(null); audio.play('click'); sayAloud(p.text); window.setTimeout(() => openTalk(quickChat(gameRef.current!, p.text)), 600); }} className="rounded-2xl border-b-4 border-teal-700 bg-teal-400 px-3 py-3 text-left font-black">{p.text}{p.level === 'A2' && <span className="ml-1 text-[10px] opacity-60">A2</span>}</button>)}</div>
+                <p className="mb-3 text-sm text-slate-600">{mpRoom && mpRoom.players.length > 1 ? 'Choose what to say. Your friend will hear it!' : 'Choose what to say. WISE and your Wisplings are listening!'}</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{QUICK_PHRASES.map(p => <button key={p.text} type="button" onClick={() => { setPanel(null); audio.play('click'); if (mpRoom && mpRoom.players.length > 1) { mp.say(p.text); return; } sayAloud(p.text); window.setTimeout(() => openTalk(quickChat(gameRef.current!, p.text)), 600); }} className="rounded-2xl border-b-4 border-teal-700 bg-teal-400 px-3 py-3 text-left font-black">{p.text}{p.level === 'A2' && <span className="ml-1 text-[10px] opacity-60">A2</span>}</button>)}</div>
               </>
+            )}
+
+            {panel === 'together' && (
+              <div className="space-y-3">
+                {mp.status === 'connecting' && <p className="text-lg font-bold">Connecting… 🌸</p>}
+                {mp.status === 'error' && <p className="font-bold text-rose-600">We can’t connect now. We will try again.</p>}
+                {mp.error && <p className="rounded-xl bg-rose-50 px-3 py-2 font-bold text-rose-700">{mp.error}</p>}
+                {mp.status === 'ready' && !mpRoom && !mp.waiting && (
+                  <>
+                    <p className="text-slate-700">Play with a friend from your school! Create a room and tell your friend the code — or type your friend’s code.</p>
+                    <button type="button" onClick={() => mp.create()} className="w-full rounded-2xl border-b-4 border-teal-800 bg-teal-500 py-3 text-xl font-black text-white">🏠 Create a room</button>
+                    <div className="flex gap-2">
+                      <input aria-label="Room code" value={joinCode} maxLength={4} onChange={e => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))} placeholder="CODE" className="w-36 rounded-2xl border-4 border-violet-300 px-3 text-center text-2xl font-black tracking-widest text-slate-900" />
+                      <button type="button" disabled={joinCode.length !== 4} onClick={() => mp.join(joinCode)} className="flex-1 rounded-2xl bg-violet-500 py-3 text-lg font-black text-white disabled:opacity-40">🚪 Join</button>
+                    </div>
+                  </>
+                )}
+                {mp.waiting && !mpRoom && <p className="text-lg font-bold">Waiting for the host to say yes… ({mp.waiting})</p>}
+                {mpRoom && (
+                  <>
+                    <p className="text-lg">Room code: <b className="rounded-lg bg-amber-100 px-2 text-2xl tracking-widest">{mpRoom.code}</b></p>
+                    <ul className="space-y-1">{mpRoom.players.map(p => <li key={p.id} className="font-bold">{p.id === mpRoom.hostId ? '👑' : '🙂'} {p.nickname}{p.id === mpRoom.you ? ' (you)' : ''}{p.role ? ` · ${p.role === 'map' ? '🗺️ knows the way' : '🗝️ has the key'}` : ''}{p.connected ? '' : ' · reconnecting…'}</li>)}</ul>
+                    {mpRoom.players.length < 2 && <p className="text-sm text-slate-600">Tell your friend the code. When your friend asks to join, you decide.</p>}
+                    {mpRoom.pending.map(p => (
+                      <div key={p.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-amber-50 p-3">
+                        <b>{p.nickname} wants to join.</b>
+                        <button type="button" onClick={() => mp.decide(p.id, true)} className="rounded-xl bg-teal-500 px-3 py-1.5 font-black text-white">Yes, come in!</button>
+                        <button type="button" onClick={() => mp.decide(p.id, false)} className="rounded-xl bg-slate-200 px-3 py-1.5 font-bold">No, thank you</button>
+                      </div>
+                    ))}
+                    <div className="flex flex-wrap gap-2 border-t pt-3">
+                      <button type="button" onClick={() => mp.leave()} className="rounded-xl bg-slate-100 px-3 py-2 font-bold">🚪 Leave the room</button>
+                      {mpRoom.players.length > 1 && <>
+                        <button type="button" onClick={() => { if (window.confirm('Tell your school about this player?')) mp.report('unkind'); }} className="rounded-xl bg-amber-100 px-3 py-2 font-bold">🚩 Report</button>
+                        {mpRoom.hostId === mpRoom.you && <button type="button" onClick={() => { if (window.confirm('Remove this player from your room?')) mp.block(); }} className="rounded-xl bg-rose-100 px-3 py-2 font-bold">⛔ Remove and block</button>}
+                      </>}
+                    </div>
+                    <p className="text-xs text-slate-500">In rooms you can only use the chat bubbles. Never share your name, school or phone.</p>
+                  </>
+                )}
+              </div>
             )}
 
             {panel === 'missions' && (

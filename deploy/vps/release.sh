@@ -1737,6 +1737,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261127020000_termo_do_professor_sai_na_hora.sql"
   "supabase/migrations/20261127030000_escola_assina_sozinha_e_numero_de_outra_instancia.sql"
   "supabase/migrations/20261129010000_forgotten_realms_link_e_save.sql"
+  "supabase/migrations/20261129020000_forgotten_realms_multiplayer.sql"
   "supabase/migrations/20261107120000_contrato_completo_para_aluno_antigo.sql"
 )
 DATABASE_TEST_RELATIVES=(
@@ -1754,6 +1755,7 @@ DATABASE_TEST_RELATIVES=(
   "supabase/tests/links_das_aulas_e_experimental_no_aceite.sql"
   "supabase/tests/termo_individual_por_link.sql"
   "supabase/tests/forgotten_realms_link_e_save.sql"
+  "supabase/tests/forgotten_realms_multiplayer.sql"
   "supabase/tests/escola_assina_sozinha_o_termo.sql"
   "supabase/tests/turbo_visivel_e_experimental_pelo_meet.sql"
   "supabase/tests/matricula_ate_o_fim_antes_dos_termos.sql"

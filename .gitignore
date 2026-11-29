@@ -80,3 +80,6 @@ graphify-out/
 /public/assets/hub/videos/*.mp4
 /public/assets/hub/videos/manifest.json
 /public/assets/hub/videos/posters/
+
+# Servidor de salas do Forgotten Realms (gerado por build.sh)
+services/realms-server/dist/
