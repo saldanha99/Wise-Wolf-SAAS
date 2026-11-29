@@ -1,3 +1,20 @@
+### 29/11/2026 — Forgotten Realms: multiplayer em salas privadas de 2
+
+Servidor de salas próprio (`services/realms-server`, container `realms-server` em `/opt/wisewolf/realms-server`,
+rede `wisewolf`, 256 MB/0,5 CPU) atrás do Caddy: bloco `system.wisewolflanguage.com.br` manda `/realms-ws*`
+para `realms-server:8787` e o resto para o frontend (backup `/opt/wisewolf/backups/caddy-realms-ws-20261129T023147Z/`).
+Autoritativo: confere o link por `realm_mp_identity` (só service_role; `.env` 600 do container tem
+`SUPABASE_URL=http://supabase-kong:8000` + `SERVICE_ROLE_KEY`), valida velocidade e mapa, só frases do chat,
+acorda a Ponte de Cristal com os dois nas pedras e acende o cristal com a chave e o time junto. Sala por
+código, entrada com o sim do anfitrião, só mesma escola, reconexão em 60 s, denúncia em `private.realm_reports`
+(direção lê por `realm_open_reports()`) e bloqueio. Regras em `lib/realms/rooms.ts` (teste). Migration
+`20261129020000`, teste `forgotten_realms_multiplayer.sql`, release `20261129T030959Z`. Runbook
+`docs/runbooks/forgotten-realms-multiplayer.md`. ⚠️ O `release.sh` NÃO publica o servidor: mudou
+`server.ts` ou `rooms.ts` → `build.sh` + scp + `docker compose up -d --build` (runbook). ⚠️ O 1º release desta
+entrega falhou porque cruzou a meia-noite (`renovacao_com_novas_condicoes_e_horario.sql` compara o "hoje" da
+transação com o relógio); rodado de novo, passou. Falta: sala supervisionada pelo professor, 3–4 jogadores,
+tela da direção para denúncias.
+
 ### 29/11/2026 — Little Chef, Shadow Sneak e Wise Wolves — The Forgotten Realms (single-player)
 
 iZolve Kids ganhou dois jogos públicos (sem login): `/kids/chef` (Little Chef: o cliente pede a pizza em
