@@ -345,6 +345,10 @@ select pg_temp.assert_true(
           -- RPC do portal (migration 20261101010000, termo_individual_por_link.sql).
           'public.student_term_link_view(text)',
           'public.student_term_link_act(text,text,jsonb)',
+          -- Forgotten Realms: link pessoal do aluno (token de 64 hex, só o hash no
+          -- banco); abre o jogo e grava o save daquele aluno (migration 20261129010000).
+          'public.realm_session(text)',
+          'public.realm_save(text,jsonb,integer)',
           'public.rate_attendance(text,integer)',
           'public.resolve_public_tenant(text)',
           'public.respond_teacher_transfer(text,boolean,text)',
@@ -379,7 +383,9 @@ begin
     'public.get_lesson_recording_consent_public(text)',
     'public.decide_lesson_recording_consent_public(text,text,text,boolean,text,text)',
     'public.student_term_link_view(text)',
-    'public.student_term_link_act(text,text,jsonb)'
+    'public.student_term_link_act(text,text,jsonb)',
+    'public.realm_session(text)',
+    'public.realm_save(text,jsonb,integer)'
   ]
   loop
     perform pg_temp.assert_true(

@@ -1213,6 +1213,13 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'kids-link',view:'dashboard',title:'Novo jogo: Shadow Sneak',text:'No cartão do iZolve Kids, escolha "Shadow Sneak". A criança atravessa o castelo sem o guarda ver, e os botões são os verbos: sneak, wait, hide, crouch, run, jump. O guarda avisa em inglês ("I hear something!", "I\'m turning around!") e ela reage. Nos níveis 1 e 2 o WISE sopra o verbo certo; no 4 entram hide behind/under/inside; no 5, pick up the key e open the door.'},
     ],
   },
+  {
+    id:'2026-11-29-zz-forgotten-realms',title:'Wise Wolves — The Forgotten Realms',roles:['TEACHER'],
+    steps:[
+      {target:'realms-link',view:'dashboard',title:'Um RPG em inglês para seus alunos',text:'Escolha o aluno e toque em "Gerar link do aluno". O link é pessoal e não pede senha: mande só para a família daquele aluno. A criança cria o personagem, explora Sakura Valley com o lobo WISE e faz missões em inglês; o progresso fica salvo na escola.'},
+      {target:'realms-link',view:'dashboard',title:'Modo professor',text:'"Modo professor" abre o jogo no seu login, com a lista de missões, a gramática e o vocabulário de cada uma e perguntas para fazer. Escolha uma missão de 3 a 10 minutos e compartilhe a tela no Meet. Nada é salvo nesse modo.'},
+    ],
+  },
 ];
 
 /**

@@ -113,6 +113,7 @@ const ConfirmAttendance = lazy(() => import('./components/ConfirmAttendance'));
 const IzolveKids = lazy(() => import('./components/kids/IzolveKids'));
 const LittleChef = lazy(() => import('./components/kids/LittleChef'));
 const ShadowSneak = lazy(() => import('./components/kids/ShadowSneak'));
+const RealmsGame = lazy(() => import('./components/realms/RealmsGame'));
 const FamilyScheduleChangeConfirmation = lazy(() => import('./components/FamilyScheduleChangeConfirmation'));
 const LessonQualityCenter = lazy(() => import('./components/LessonQualityCenter'));
 const ScheduleChangeRequests = lazy(() => import('./components/ScheduleChangeRequests'));
@@ -1120,6 +1121,13 @@ const App: React.FC = () => {
   if (path === '/quero-ensinar') {
     return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-950"><Loader2 className="animate-spin text-violet-400" size={32} /></div>}>
       <TeacherApplyLanding />
+    </Suspense>;
+  }
+
+  // Wise Wolves — The Forgotten Realms: só aluno com link pessoal (?t=) ou professor logado (?mode=teacher).
+  if (path === '/realms') {
+    return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-pink-100"><Loader2 className="animate-spin text-pink-600" size={32} /></div>}>
+      <RealmsGame />
     </Suspense>;
   }
 

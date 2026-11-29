@@ -1,0 +1,544 @@
+// Wise Wolves — The Forgotten Realms (/realms). Single-player da 1ª entrega.
+// Entrada: link pessoal do aluno (?t=), criado pela escola; sem senha.
+// Modo professor (?mode=teacher): exige sessão de professor/direção no portal; não salva.
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { supabase } from '../../lib/supabase';
+import { ITEMS, MAP_H, MAP_W, MISSIONS, NPCS, QUICK_PHRASES, RECIPES, TILE, WISPLINGS, type ItemId, type MissionId, type NpcId, type Point, type WisplingId } from '../../lib/realms/data';
+import { interact, objective, objectiveTarget, quickChat, talkTo, type Line, type Talk, type TalkEvent, type Choice } from '../../lib/realms/dialogs';
+import { craft, feed, findPath, MAX_HEARTS, newGame, parseSave, pet, walkable, type GameState } from '../../lib/realms/state';
+import { DEFAULT_MIXER, KidsAudio } from '../../lib/kids/sound';
+import { DEFAULT_VOICE, speak, type VoiceSettings } from '../../lib/kids/speech';
+import { CharacterCreator } from './CharacterCreator';
+import { drawGround, drawHero, drawMarker, drawNpc, drawObjectsRow, drawWispling, drawWolf } from './realmsArt';
+
+type Mode = 'student' | 'teacher' | 'demo';
+type Phase = 'loading' | 'locked' | 'create' | 'play';
+type Dir = 'up' | 'down' | 'left' | 'right';
+
+const BREAK_AFTER_S = 25 * 60;
+const SPEED = 4.2; // tiles por segundo
+
+interface Persistence {
+  load(): Promise<{ ok: boolean; state: GameState | null; firstName: string; version: number; reason?: string }>;
+  save(s: GameState, version: number): Promise<{ ok: boolean; version: number; reason?: string }>;
+}
+
+function tokenPersistence(token: string): Persistence {
+  return {
+    async load() {
+      const { data, error } = await supabase.rpc('realm_session', { p_token: token });
+      if (error || !data?.ok) return { ok: false, state: null, firstName: '', version: 0, reason: data?.reason ?? 'error' };
+      return { ok: true, state: parseSave(data.save), firstName: String(data.first_name ?? ''), version: Number(data.version ?? 0) };
+    },
+    async save(s, version) {
+      const { data, error } = await supabase.rpc('realm_save', { p_token: token, p_data: s, p_expected_version: version });
+      if (error || !data?.ok) return { ok: false, version, reason: data?.reason ?? 'error' };
+      return { ok: true, version: Number(data.version) };
+    },
+  };
+}
+
+const memoryPersistence: Persistence = { async load() { return { ok: true, state: null, firstName: 'Teacher', version: 0 }; }, async save(_s, v) { return { ok: true, version: v }; } };
+
+const solidNpc = (x: number, y: number) => NPCS.some(n => n.pos.x === x && n.pos.y === y);
+
+/** Estado inicial do modo professor para começar direto numa missão. */
+function teacherStart(m: MissionId): GameState {
+  const idx = MISSIONS.findIndex(x => x.id === m);
+  let s = newGame('Explorer', { hair: 'short', hairColor: '#78350f', eyes: '#1e293b', skin: '#f1c9a5', outfit: '#0f766e', accessory: 'none', cls: 'explorer' }, 'lumi');
+  s = { ...s, done: MISSIONS.slice(0, idx).map(x => x.id), wisplings: { lumi: { ...s.wisplings.lumi, found: true }, pebble: { ...s.wisplings.pebble, found: true, hearts: 2 }, sprout: { ...s.wisplings.sprout, found: true, hearts: 2 } } };
+  const giver = NPCS.find(n => n.id === MISSIONS[idx].giver)!.pos;
+  return { ...s, pos: { x: giver.x + 1, y: giver.y + 1 } };
+}
+
+const RealmsGame: React.FC = () => {
+  const params = useMemo(() => new URLSearchParams(window.location.search), []);
+  const token = params.get('t') ?? '';
+  const mode: Mode = token ? 'student' : params.get('mode') === 'teacher' ? 'teacher' : import.meta.env.DEV && params.get('demo') === '1' ? 'demo' : 'student';
+  const persistence = useMemo(() => (token ? tokenPersistence(token) : memoryPersistence), [token]);
+  const audio = useMemo(() => new KidsAudio(), []);
+
+  const [phase, setPhase] = useState<Phase>('loading');
+  const [lockReason, setLockReason] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [game, setGame] = useState<GameState | null>(null);
+  const [talk, setTalk] = useState<{ lines: Line[]; index: number; choices?: Choice[] } | null>(null);
+  const [panel, setPanel] = useState<'bag' | 'wisplings' | 'chat' | 'missions' | 'settings' | 'teacher' | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [prompt, setPrompt] = useState<string | null>(null);
+  const [breakTime, setBreakTime] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [voice, setVoice] = useState<VoiceSettings>(DEFAULT_VOICE);
+  const [muted, setMuted] = useState(false);
+  const [showArrow, setShowArrow] = useState(true);
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'conflict' | 'error' | null>(null);
+  const [isTeacher, setIsTeacher] = useState(false);
+
+  const gameRef = useRef<GameState | null>(null);
+  const versionRef = useRef(0);
+  const dirtyRef = useRef(false);
+  const posRef = useRef<{ x: number; y: number }>({ x: 6, y: 8 });
+  const dirRef = useRef<Dir>('down');
+  const keysRef = useRef(new Set<string>());
+  const padRef = useRef<Dir | null>(null);
+  const pathRef = useRef<Point[]>([]);
+  const pendingTargetRef = useRef<{ npc?: NpcId; tile?: Point } | null>(null);
+  const trailRef = useRef<{ x: number; y: number }[]>([]);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sessionStart = useRef(Date.now());
+  const breakShown = useRef(false);
+  const busyRef = useRef(false);
+
+  useEffect(() => { gameRef.current = game; }, [game]);
+  useEffect(() => { busyRef.current = !!talk || !!panel || breakTime || paused; }, [talk, panel, breakTime, paused]);
+  useEffect(() => { document.title = 'Wise Wolves — The Forgotten Realms'; }, []);
+  useEffect(() => { audio.setMixer(muted ? { music: 0, sfx: 0, voice: 0, listening: 0 } : DEFAULT_MIXER); }, [muted, audio]);
+  useEffect(() => () => audio.stopMusic(), [audio]);
+
+  const sayAloud = useCallback((text: string) => {
+    if (muted) return;
+    audio.duck(true);
+    void speak(text.replace(/[✨🍎🫐🥚👓🔔🗝️♥]/gu, ''), voice, 1).then(() => audio.duck(false));
+  }, [muted, audio, voice]);
+
+  // --- carregar ---------------------------------------------------------------
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      if (mode === 'teacher') {
+        const { data: sess } = await supabase.auth.getSession();
+        const uid = sess.session?.user.id;
+        if (!uid) { if (alive) { setLockReason('teacher_login'); setPhase('locked'); } return; }
+        const { data: prof } = await supabase.from('profiles').select('role').eq('id', uid).maybeSingle();
+        const ok = ['TEACHER', 'SCHOOL_ADMIN', 'COORDINATOR', 'SUPER_ADMIN'].includes(String(prof?.role ?? ''));
+        if (!alive) return;
+        if (!ok) { setLockReason('teacher_login'); setPhase('locked'); return; }
+        setIsTeacher(true);
+        const s = teacherStart('m1');
+        posRef.current = { ...s.pos };
+        setGame(s); setPanel('teacher'); setPhase('play');
+        return;
+      }
+      if (mode === 'demo') { setFirstName('Daniel'); setPhase('create'); return; }
+      if (!token) { setLockReason('no_link'); setPhase('locked'); return; }
+      const r = await persistence.load();
+      if (!alive) return;
+      if (!r.ok) { setLockReason(r.reason ?? 'error'); setPhase('locked'); return; }
+      versionRef.current = r.version;
+      setFirstName(r.firstName);
+      if (r.state) { posRef.current = { ...r.state.pos }; setGame(r.state); setPhase('play'); }
+      else setPhase('create');
+    })();
+    return () => { alive = false; };
+  }, [mode, token, persistence]);
+
+  // --- salvar -----------------------------------------------------------------
+  const persist = useCallback(async () => {
+    const s = gameRef.current;
+    if (!s || mode !== 'student' || saveStatus === 'conflict') return;
+    dirtyRef.current = false;
+    setSaveStatus('saving');
+    const r = await persistence.save({ ...s, pos: { x: Math.round(posRef.current.x), y: Math.round(posRef.current.y) } }, versionRef.current);
+    if (r.ok) { versionRef.current = r.version; setSaveStatus('saved'); }
+    else setSaveStatus(r.reason === 'version_conflict' ? 'conflict' : 'error');
+  }, [mode, persistence, saveStatus]);
+
+  useEffect(() => {
+    if (phase !== 'play') return;
+    const t = window.setInterval(() => {
+      const s = gameRef.current;
+      if (s) {
+        const next = { ...s, playSeconds: s.playSeconds + 15 };
+        gameRef.current = next; setGame(next); dirtyRef.current = true;
+      }
+      if (dirtyRef.current) void persist();
+      if (!breakShown.current && Date.now() - sessionStart.current > BREAK_AFTER_S * 1000) { breakShown.current = true; setBreakTime(true); sayAloud('You played a lot today. Great adventure! Time for a break?'); }
+    }, 15000);
+    const onHide = () => { if (document.visibilityState === 'hidden') void persist(); };
+    document.addEventListener('visibilitychange', onHide);
+    return () => { window.clearInterval(t); document.removeEventListener('visibilitychange', onHide); };
+  }, [phase, persist, sayAloud]);
+
+  // --- conversas -----------------------------------------------------------------
+  const applyEvents = useCallback((events: TalkEvent[] = []) => {
+    events.forEach(e => {
+      if (e.kind === 'item') { audio.play('coin'); setToast(`${ITEMS[e.item].emoji} +${e.n} ${e.item}`); }
+      if (e.kind === 'mission-start') { audio.play('portal'); setToast(`📜 New mission: ${MISSIONS.find(m => m.id === e.mission)!.title}`); }
+      if (e.kind === 'mission-done') { audio.play('victory'); setToast(`🏆 Mission complete: ${MISSIONS.find(m => m.id === e.mission)!.title}`); }
+      if (e.kind === 'wispling') { audio.play('achievement'); setToast(`✨ New Wispling: ${WISPLINGS[e.id].name}!`); }
+    });
+    if (events.length) { window.setTimeout(() => setToast(null), 3200); dirtyRef.current = true; void persist(); }
+  }, [audio, persist]);
+
+  const openTalk = useCallback((t: Talk) => {
+    gameRef.current = t.state; setGame(t.state);
+    if (!t.lines.length && !t.choices?.length) { applyEvents(t.events); return; }
+    setTalk({ lines: t.lines, index: 0, choices: t.choices });
+    if (t.lines[0]) sayAloud(t.lines[0].text);
+    applyEvents(t.events);
+  }, [applyEvents, sayAloud]);
+
+  const choose = (c: Choice) => {
+    const s = gameRef.current; if (!s) return;
+    audio.play('click');
+    sayAloud(c.text);
+    const t = c.run(s);
+    window.setTimeout(() => openTalk(t), 50);
+  };
+
+  const nextLine = () => {
+    if (!talk) return;
+    if (talk.index + 1 < talk.lines.length) { const i = talk.index + 1; setTalk({ ...talk, index: i }); sayAloud(talk.lines[i].text); }
+    else if (!talk.choices?.length) setTalk(null);
+  };
+
+  /** Fala com quem está perto, ou mexe no objeto à frente. */
+  const tryInteract = useCallback((target?: { npc?: NpcId; tile?: Point }) => {
+    const s = gameRef.current; if (!s || busyRef.current) return;
+    const px = Math.round(posRef.current.x), py = Math.round(posRef.current.y);
+    const npc = target?.npc ? NPCS.find(n => n.id === target.npc) : NPCS.find(n => Math.abs(n.pos.x - px) + Math.abs(n.pos.y - py) <= 1);
+    if (npc && Math.abs(npc.pos.x - px) + Math.abs(npc.pos.y - py) <= 1) { audio.play('click'); openTalk(talkTo(s, npc.id)); return; }
+    const d = dirRef.current;
+    const front = { x: px + (d === 'left' ? -1 : d === 'right' ? 1 : 0), y: py + (d === 'up' ? -1 : d === 'down' ? 1 : 0) };
+    const order = target?.tile ? [target.tile] : [front, { x: px, y: py }, { x: px + 1, y: py }, { x: px - 1, y: py }, { x: px, y: py + 1 }, { x: px, y: py - 1 }];
+    for (const p of order) {
+      if (Math.abs(p.x - px) + Math.abs(p.y - py) > 1) continue;
+      const t = interact(s, p.x, p.y, Date.now());
+      if (t) { openTalk(t); return; }
+    }
+  }, [audio, openTalk]);
+
+  // --- teclado -----------------------------------------------------------------------
+  useEffect(() => {
+    if (phase !== 'play') return;
+    const down = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      const k = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keysRef.current.add(k); pathRef.current = []; e.preventDefault(); }
+      if (k === 'e' || k === ' ' || k === 'enter') {
+        e.preventDefault();
+        if (talk) { if (!talk.choices?.length || talk.index + 1 < talk.lines.length) nextLine(); }
+        else tryInteract();
+      }
+      if (k === 'escape') { setPanel(null); }
+    };
+    const up = (e: KeyboardEvent) => keysRef.current.delete(e.key.toLowerCase());
+    window.addEventListener('keydown', down); window.addEventListener('keyup', up);
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
+  });
+
+  // --- laço do jogo ---------------------------------------------------------------------
+  useEffect(() => {
+    if (phase !== 'play') return;
+    audio.startMusic();
+    let raf = 0, last = performance.now(), step = 0, promptTick = 0;
+    const canMove = (x: number, y: number) => {
+      const s = gameRef.current;
+      const r = 0.3;
+      return [[x - r, y - r], [x + r, y - r], [x - r, y + r], [x + r, y + r]].every(([cx, cy]) => {
+        const tx = Math.round(cx), ty = Math.round(cy);
+        return walkable(s, tx, ty) && !solidNpc(tx, ty);
+      });
+    };
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const s = gameRef.current;
+      const canvas = canvasRef.current;
+      if (s && canvas) {
+        // movimento
+        let vx = 0, vy = 0;
+        if (!busyRef.current) {
+          const k = keysRef.current;
+          if (k.has('arrowleft') || k.has('a') || padRef.current === 'left') vx -= 1;
+          if (k.has('arrowright') || k.has('d') || padRef.current === 'right') vx += 1;
+          if (k.has('arrowup') || k.has('w') || padRef.current === 'up') vy -= 1;
+          if (k.has('arrowdown') || k.has('s') || padRef.current === 'down') vy += 1;
+          if (!vx && !vy && pathRef.current.length) {
+            const n = pathRef.current[0];
+            const dx = n.x - posRef.current.x, dy = n.y - posRef.current.y;
+            if (Math.abs(dx) < 0.08 && Math.abs(dy) < 0.08) { posRef.current = { x: n.x, y: n.y }; pathRef.current.shift(); if (!pathRef.current.length && pendingTargetRef.current) { const tg = pendingTargetRef.current; pendingTargetRef.current = null; window.setTimeout(() => tryInteract(tg), 0); } }
+            else { vx = Math.sign(dx) * Math.min(1, Math.abs(dx) * 8); vy = Math.sign(dy) * Math.min(1, Math.abs(dy) * 8); }
+          }
+        }
+        if (vx || vy) {
+          const len = Math.hypot(vx, vy) || 1;
+          const nx = posRef.current.x + (vx / len) * SPEED * dt, ny = posRef.current.y + (vy / len) * SPEED * dt;
+          if (canMove(nx, posRef.current.y)) posRef.current = { ...posRef.current, x: nx };
+          if (canMove(posRef.current.x, ny)) posRef.current = { ...posRef.current, y: ny };
+          dirRef.current = Math.abs(vx) > Math.abs(vy) ? (vx < 0 ? 'left' : 'right') : (vy < 0 ? 'up' : 'down');
+          step += dt * 12;
+          const tr = trailRef.current; const lastT = tr[tr.length - 1];
+          if (!lastT || Math.hypot(lastT.x - posRef.current.x, lastT.y - posRef.current.y) > 0.12) { tr.push({ ...posRef.current }); if (tr.length > 60) tr.shift(); }
+        }
+        // desenho
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+        const ctx = canvas.getContext('2d')!;
+        const zoom = Math.max(1, Math.min(2, Math.min(w / (TILE * 12), h / (TILE * 9))));
+        const camX = Math.max(0, Math.min(MAP_W * TILE - w / zoom, posRef.current.x * TILE + 16 - w / zoom / 2));
+        const camY = Math.max(0, Math.min(MAP_H * TILE - h / zoom, posRef.current.y * TILE + 16 - h / zoom / 2));
+        ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, -camX * dpr * zoom, -camY * dpr * zoom);
+        ctx.imageSmoothingEnabled = false;
+        const x0 = Math.floor(camX / TILE) - 1, x1 = Math.ceil((camX + w / zoom) / TILE) + 1, y0 = Math.floor(camY / TILE) - 1, y1 = Math.ceil((camY + h / zoom) / TILE) + 1;
+        drawGround(ctx, s, x0, y0, x1, y1, now);
+        const tr = trailRef.current;
+        const wolfAt = tr[Math.max(0, tr.length - 9)] ?? posRef.current;
+        const wispAt = tr[Math.max(0, tr.length - 17)] ?? posRef.current;
+        for (let y = y0; y <= y1; y++) {
+          drawObjectsRow(ctx, s, y, x0, x1, now);
+          NPCS.filter(n => n.pos.y === y).forEach(n => drawNpc(ctx, n, now));
+          if (Math.round(wispAt.y) === y && s.wisplings[s.companion].found) drawWispling(ctx, s.companion, wispAt.x * TILE + 16, wispAt.y * TILE + 18, now, s.wisplings[s.companion].scarf);
+          if (Math.round(wolfAt.y) === y) drawWolf(ctx, wolfAt.x * TILE + 16, wolfAt.y * TILE + 14, '#94a3b8', step, '#14b8a6');
+          if (Math.round(posRef.current.y) === y) drawHero(ctx, s.avatar, posRef.current.x * TILE + 16, posRef.current.y * TILE + 14, step, dirRef.current);
+        }
+        const target = showArrow ? objectiveTarget(s) : null;
+        if (target) drawMarker(ctx, target.x, target.y, now);
+        // aviso "Talk"
+        promptTick += dt;
+        if (promptTick > 0.25) {
+          promptTick = 0;
+          const px = Math.round(posRef.current.x), py = Math.round(posRef.current.y);
+          const n = NPCS.find(x => Math.abs(x.pos.x - px) + Math.abs(x.pos.y - py) <= 1);
+          let label: string | null = n ? `Talk to ${n.name}` : null;
+          if (!label) {
+            const cells = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+            if (cells.some(([dx, dy]) => interact(s, px + dx, py + dy, Date.now()))) label = 'Look';
+          }
+          setPrompt(p => (p === label ? p : label));
+        }
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [phase, audio, tryInteract, showArrow]);
+
+  // Toque/clique no mapa: anda até lá (e conversa se for alguém).
+  const onCanvasPointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const s = gameRef.current; const c = canvasRef.current;
+    if (!s || !c || busyRef.current) return;
+    const rect = c.getBoundingClientRect();
+    const w = c.clientWidth, h = c.clientHeight;
+    const zoom = Math.max(1, Math.min(2, Math.min(w / (TILE * 12), h / (TILE * 9))));
+    const camX = Math.max(0, Math.min(MAP_W * TILE - w / zoom, posRef.current.x * TILE + 16 - w / zoom / 2));
+    const camY = Math.max(0, Math.min(MAP_H * TILE - h / zoom, posRef.current.y * TILE + 16 - h / zoom / 2));
+    const tx = Math.floor((camX + (e.clientX - rect.left) / zoom) / TILE), ty = Math.floor((camY + (e.clientY - rect.top) / zoom) / TILE);
+    const npc = NPCS.find(n => n.pos.x === tx && n.pos.y === ty);
+    const from = { x: Math.round(posRef.current.x), y: Math.round(posRef.current.y) };
+    pathRef.current = findPath(s, from, { x: tx, y: ty }, solidNpc);
+    pendingTargetRef.current = npc ? { npc: npc.id } : !walkable(s, tx, ty) || interact(s, tx, ty, Date.now()) ? { tile: { x: tx, y: ty } } : null;
+    if (!pathRef.current.length && pendingTargetRef.current) { const tg = pendingTargetRef.current; pendingTargetRef.current = null; tryInteract(tg); }
+  };
+
+  const startGame = (nickname: string, avatar: GameState['avatar'], companion: WisplingId) => {
+    audio.unlock();
+    const s = newGame(nickname, avatar, companion);
+    posRef.current = { ...s.pos };
+    gameRef.current = s; setGame(s); setPhase('play');
+    dirtyRef.current = true;
+    window.setTimeout(() => {
+      openTalk({ state: s, lines: [
+        { who: 'WISE', text: `Hello, ${nickname}! Welcome to Sakura Valley! I’m WISE, your wolf guide.` },
+        { who: 'WISE', text: `${WISPLINGS[companion].name} is your first Wispling. Let’s meet Elder Rowan — he’s the old wolf near the bakery.` },
+        { who: 'WISE', text: 'Walk with the arrows, or tap the map. Press E or tap “Talk” to talk.' },
+      ] });
+      void persist();
+    }, 300);
+  };
+
+  // --- telas ---------------------------------------------------------------------------
+  if (phase === 'loading') return <div className="flex min-h-dvh items-center justify-center bg-gradient-to-b from-pink-100 to-sky-100 text-2xl font-black text-slate-700">🌸 Loading Sakura Valley…</div>;
+
+  if (phase === 'locked') {
+    const msg: Record<string, string> = {
+      no_link: 'Ask your teacher for your adventure link!',
+      invalid: 'This link does not work anymore. Ask your teacher for a new one.',
+      inactive: 'This adventure is closed now. Talk to your school.',
+      teacher_login: 'Teacher mode: please sign in to the school portal first.',
+      error: 'Oops! We can’t open the valley right now. Try again in a moment.',
+    };
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-gradient-to-b from-pink-100 to-sky-100 p-6 text-center">
+        <h1 className="text-4xl font-black text-slate-800">🐺 Wise Wolves<br /><span className="text-pink-600">The Forgotten Realms</span></h1>
+        <p className="max-w-md text-xl font-bold text-slate-700">{msg[lockReason] ?? msg.error}</p>
+        {lockReason === 'teacher_login' && <a href="/login" className="rounded-2xl bg-slate-900 px-6 py-3 font-black text-white">Sign in</a>}
+      </div>
+    );
+  }
+
+  if (phase === 'create') {
+    return (
+      <div className="min-h-dvh bg-gradient-to-b from-pink-100 via-rose-50 to-sky-100 py-4">
+        <h1 className="mb-2 text-center text-3xl font-black text-slate-800 sm:text-4xl">🌸 Create your explorer</h1>
+        <CharacterCreator firstName={firstName} onDone={startGame} onSpeak={t => { audio.unlock(); sayAloud(t); }} />
+      </div>
+    );
+  }
+
+  if (!game) return null;
+  const line = talk ? talk.lines[talk.index] : null;
+  const showChoices = talk && talk.index === talk.lines.length - 1 && !!talk.choices?.length;
+  const companionsFound = (Object.keys(WISPLINGS) as WisplingId[]).filter(id => game.wisplings[id].found);
+  const foods: ItemId[] = ['apple', 'berry', 'bread', 'berry pie', 'blue flower', 'red flower', 'yellow flower'];
+
+  return (
+    <div className="relative h-dvh w-full overflow-hidden bg-slate-900 text-slate-900 select-none">
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full touch-none" onPointerDown={onCanvasPointer} aria-label="Sakura Valley map" />
+
+      {/* topo */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[15] flex flex-wrap items-start gap-2 p-2">
+        <div className="pointer-events-auto rounded-2xl bg-white/90 px-3 py-1.5 font-black shadow">🐺 {game.nickname} · 🌸 {game.petals}</div>
+        <button type="button" onClick={() => sayAloud(objective(game))} className="pointer-events-auto max-w-[min(560px,calc(100vw-1rem))] rounded-2xl bg-amber-100/95 px-3 py-1.5 text-left text-sm font-bold shadow sm:text-base">📜 {objective(game)} <span aria-hidden>🔊</span></button>
+        <div className="pointer-events-auto ml-auto flex gap-1.5">
+          {isTeacher && <button type="button" onClick={() => setPanel('teacher')} className="rounded-xl bg-sky-400 px-3 py-2 font-black shadow">🧑‍🏫</button>}
+          {isTeacher && <button type="button" onClick={() => setPaused(p => !p)} className="rounded-xl bg-white/90 px-3 py-2 font-black shadow">{paused ? '▶' : '⏸'}</button>}
+          <button type="button" onClick={() => setPanel('settings')} className="rounded-xl bg-white/90 px-3 py-2 shadow" aria-label="Settings">⚙️</button>
+        </div>
+      </div>
+      {saveStatus === 'conflict' && <div className="absolute left-1/2 top-14 -translate-x-1/2 rounded-xl bg-rose-500 px-4 py-2 text-sm font-bold text-white">Your adventure is open in another window. This window is not saving.</div>}
+      {toast && <div className="absolute left-1/2 top-28 z-20 max-w-[90vw] -translate-x-1/2 rounded-2xl bg-white px-5 py-2 text-center text-lg font-black shadow-xl">{toast}</div>}
+
+      {/* botões da direita */}
+      <div className="absolute right-2 top-1/2 flex -translate-y-1/2 flex-col gap-2">
+        {([['bag', '🎒', 'Bag'], ['wisplings', '🐾', 'Wisplings'], ['chat', '💬', 'Chat'], ['missions', '📜', 'Missions']] as const).map(([id, icon, label]) => (
+          <button key={id} type="button" onClick={() => { audio.play('click'); setPanel(id); }} className="flex h-14 w-14 flex-col items-center justify-center rounded-2xl bg-white/90 text-xl shadow-lg" aria-label={label}>{icon}<span className="text-[9px] font-black">{label}</span></button>
+        ))}
+      </div>
+
+      {/* controles de toque */}
+      <div className="absolute bottom-4 left-4 grid grid-cols-3 gap-1 sm:bottom-6 sm:left-6" aria-label="move">
+        {([['', ''], ['up', '▲'], ['', ''], ['left', '◀'], ['', ''], ['right', '▶'], ['', ''], ['down', '▼'], ['', '']] as const).map(([d, icon], i) => d ? (
+          <button key={i} type="button" onPointerDown={() => { padRef.current = d as Dir; pathRef.current = []; }} onPointerUp={() => { padRef.current = null; }} onPointerLeave={() => { padRef.current = null; }} onPointerCancel={() => { padRef.current = null; }} className="h-14 w-14 rounded-2xl bg-white/70 text-xl font-black shadow active:bg-white" aria-label={`move ${d}`}>{icon}</button>
+        ) : <span key={i} />)}
+      </div>
+      {prompt && !talk && <button type="button" onClick={() => tryInteract()} className="absolute bottom-6 right-4 rounded-full border-b-4 border-teal-800 bg-teal-400 px-6 py-4 text-xl font-black shadow-xl sm:right-24">💬 {prompt}</button>}
+
+      {/* conversa */}
+      {talk && line && (
+        <div className="absolute inset-x-2 bottom-2 mx-auto max-w-3xl rounded-3xl border-4 border-white bg-white/95 p-4 shadow-2xl sm:bottom-6" role="dialog" aria-label="conversation">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-sm font-black uppercase tracking-widest text-pink-600">{line.who === 'WISE' ? '🐺 WISE' : line.who}</p>
+            <button type="button" onClick={() => sayAloud(line.text)} className="rounded-full bg-amber-100 px-3 py-1 text-sm font-bold">🔊 Again</button>
+          </div>
+          <p className="mt-1 text-xl font-bold leading-snug sm:text-2xl">{line.text}</p>
+          {showChoices ? (
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">{talk.choices!.map(c => <button key={c.text} type="button" onClick={() => choose(c)} className="rounded-2xl border-b-4 border-violet-800 bg-violet-500 px-4 py-3 text-left text-lg font-black text-white">💬 “{c.text}”</button>)}</div>
+          ) : (
+            <button type="button" onClick={nextLine} className="mt-3 rounded-2xl bg-teal-500 px-6 py-2 text-lg font-black text-white">{talk.index + 1 < talk.lines.length ? 'Next ▶' : 'OK'}</button>
+          )}
+        </div>
+      )}
+
+      {/* painéis */}
+      {panel && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/50 p-3" onClick={() => setPanel(null)}>
+          <div className="max-h-[88dvh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-2xl font-black">{{ bag: '🎒 Your bag', wisplings: '🐾 Your Wisplings', chat: '💬 Talk to your team', missions: '📜 Missions', settings: '⚙️ Settings', teacher: '🧑‍🏫 Teacher mode' }[panel]}</h2>
+              <button type="button" onClick={() => setPanel(null)} className="rounded-xl bg-slate-100 px-3 py-1.5 font-bold">Close</button>
+            </div>
+
+            {panel === 'bag' && (
+              <>
+                {Object.keys(game.inventory).length === 0 ? <p className="text-lg font-bold text-slate-500">Your bag is empty. Pick apples, berries and flowers!</p> : (
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{(Object.keys(game.inventory) as ItemId[]).map(i => <button key={i} type="button" onClick={() => sayAloud(`${ITEMS[i].text}`)} className="rounded-2xl bg-amber-50 p-3 text-center"><span className="text-3xl">{ITEMS[i].emoji}</span><span className="block text-sm font-black">{i}</span><span className="text-xs font-bold text-slate-500">× {game.inventory[i]}</span></button>)}</div>
+                )}
+                <h3 className="mt-5 text-lg font-black">🔨 Craft</h3>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">{RECIPES.map(r => (
+                  <button key={r.make} type="button" onClick={() => { const out = craft(game, r.make); gameRef.current = out.state; setGame(out.state); audio.play(out.ok ? 'chest' : 'gentle'); setToast(out.text); sayAloud(out.text); window.setTimeout(() => setToast(null), 2500); if (out.ok) { dirtyRef.current = true; } }} className="rounded-2xl bg-violet-50 p-3 text-left">
+                    <b>{ITEMS[r.make].emoji} Make a {r.make}</b>
+                    <span className="block text-sm text-slate-600">{(Object.keys(r.needs) as ItemId[]).map(i => `${r.needs[i]} ${ITEMS[i].emoji} ${i}`).join(' + ')}</span>
+                  </button>
+                ))}</div>
+              </>
+            )}
+
+            {panel === 'wisplings' && (
+              <div className="space-y-3">
+                {(Object.keys(WISPLINGS) as WisplingId[]).map(id => {
+                  const w = WISPLINGS[id], st = game.wisplings[id];
+                  if (!st.found) return <div key={id} className="rounded-2xl bg-slate-100 p-3 font-bold text-slate-400">??? — a Wispling you haven’t met yet.</div>;
+                  return (
+                    <div key={id} className={`rounded-2xl p-3 ${game.companion === id ? 'bg-violet-100' : 'bg-slate-50'}`}>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <b className="text-xl">{w.name}</b><span className="text-sm text-slate-600">{w.kind} · {w.personality} · home: {w.habitat}</span>
+                        <span className="ml-auto text-rose-500">{'♥'.repeat(st.hearts)}{'♡'.repeat(MAX_HEARTS - st.hearts)}</span>
+                      </div>
+                      <p className="text-sm">{w.ability} Favorite food: <b>{w.loves}</b>.</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <button type="button" onClick={() => { const r = pet(game, id, Date.now()); gameRef.current = r.state; setGame(r.state); sayAloud(r.text); setToast(r.text); window.setTimeout(() => setToast(null), 2000); dirtyRef.current = true; }} className="rounded-xl bg-pink-200 px-3 py-1.5 font-bold">🤚 Pet</button>
+                        {foods.filter(f => (game.inventory[f] ?? 0) > 0).map(f => <button key={f} type="button" onClick={() => { const r = feed(game, id, f); gameRef.current = r.state; setGame(r.state); audio.play('coin'); sayAloud(r.text); setToast(r.text); window.setTimeout(() => setToast(null), 2000); dirtyRef.current = true; }} className="rounded-xl bg-amber-100 px-3 py-1.5 font-bold">Give {ITEMS[f].emoji}</button>)}
+                        {game.companion !== id && <button type="button" onClick={() => { const s = { ...game, companion: id }; gameRef.current = s; setGame(s); sayAloud(`${w.name}, follow me!`); dirtyRef.current = true; }} className="rounded-xl bg-violet-500 px-3 py-1.5 font-bold text-white">“{w.name}, follow me!”</button>}
+                        {['#f43f5e', '#0ea5e9', '#22c55e', '#f59e0b'].map(c => <button key={c} type="button" aria-label={`scarf ${c}`} onClick={() => { const s = { ...game, wisplings: { ...game.wisplings, [id]: { ...st, scarf: c } } }; gameRef.current = s; setGame(s); dirtyRef.current = true; }} className={`h-8 w-8 rounded-full border-4 ${st.scarf === c ? 'border-slate-900' : 'border-white'}`} style={{ background: c }} />)}
+                      </div>
+                    </div>
+                  );
+                })}
+                <p className="text-xs text-slate-500">{companionsFound.length} of 3 Wisplings found. You find Wisplings in missions.</p>
+              </div>
+            )}
+
+            {panel === 'chat' && (
+              <>
+                <p className="mb-3 text-sm text-slate-600">Choose what to say. WISE and your Wisplings are listening!</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{QUICK_PHRASES.map(p => <button key={p.text} type="button" onClick={() => { setPanel(null); audio.play('click'); sayAloud(p.text); window.setTimeout(() => openTalk(quickChat(gameRef.current!, p.text)), 600); }} className="rounded-2xl border-b-4 border-teal-700 bg-teal-400 px-3 py-3 text-left font-black">{p.text}{p.level === 'A2' && <span className="ml-1 text-[10px] opacity-60">A2</span>}</button>)}</div>
+              </>
+            )}
+
+            {panel === 'missions' && (
+              <div className="space-y-2">{MISSIONS.map(m => {
+                const done = game.done.includes(m.id), active = game.active === m.id;
+                return <div key={m.id} className={`rounded-2xl p-3 ${active ? 'bg-amber-100' : done ? 'bg-emerald-50' : 'bg-slate-50'}`}><b>{done ? '✅' : active ? '⭐' : '🔒'} {m.title}</b> <span className="text-xs font-bold text-slate-500">{m.level}{m.cooperative ? ' · team' : ''}</span>{active && <p className="text-sm">{objective(game)}</p>}</div>;
+              })}</div>
+            )}
+
+            {panel === 'settings' && (
+              <div className="space-y-4">
+                <label className="flex items-center justify-between font-bold">Sound <input type="checkbox" checked={!muted} onChange={e => setMuted(!e.target.checked)} className="h-6 w-6" /></label>
+                <label className="flex items-center justify-between font-bold">Show the yellow arrow <input type="checkbox" checked={showArrow} onChange={e => setShowArrow(e.target.checked)} className="h-6 w-6" /></label>
+                <label className="block font-bold">Voice speed<input type="range" min={0.6} max={1.2} step={0.05} value={voice.rate} onChange={e => setVoice(v => ({ ...v, rate: Number(e.target.value) }))} className="w-full" /></label>
+                {mode === 'student' && <button type="button" onClick={() => { void persist(); setToast('Saved! See you soon. 🌸'); window.setTimeout(() => setToast(null), 2500); setPanel(null); }} className="w-full rounded-2xl bg-teal-500 py-3 text-lg font-black text-white">💾 Save and rest</button>}
+                <p className="text-xs text-slate-500">{mode === 'student' ? (saveStatus === 'saved' ? 'Your adventure is saved.' : saveStatus === 'error' ? 'We could not save. We will try again.' : 'Your adventure saves by itself.') : 'Teacher mode does not save.'}</p>
+              </div>
+            )}
+
+            {panel === 'teacher' && (
+              <div className="space-y-3">
+                <p className="text-sm text-slate-600">Escolha uma missão para mostrar na aula (3–10 min). O jogo do aluno é todo em inglês; este painel é só seu. Nada é salvo no modo professor.</p>
+                {MISSIONS.map(m => (
+                  <div key={m.id} className="rounded-2xl bg-slate-50 p-3">
+                    <div className="flex flex-wrap items-center gap-2"><b>{m.title}</b><span className="rounded-full bg-violet-100 px-2 text-xs font-black">{m.level}</span><span className="text-xs text-slate-500">~{m.minutes} min{m.cooperative ? ' · cooperativa (solo com o WISE nesta versão)' : ''}</span>
+                      <button type="button" onClick={() => { const s = teacherStart(m.id); posRef.current = { ...s.pos }; trailRef.current = []; gameRef.current = s; setGame(s); setPanel(null); setPaused(false); }} className="ml-auto rounded-xl bg-violet-600 px-3 py-1.5 text-sm font-black text-white">Começar ▶</button></div>
+                    <p className="mt-1 text-xs"><b>Gramática:</b> {m.grammar.join(' · ')}</p>
+                    <p className="text-xs"><b>Vocabulário:</b> {m.vocabulary.join(', ')}</p>
+                    <p className="text-xs"><b>Pergunte:</b> {m.prompts.map(p => `“${p}”`).join(' ')}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {paused && <button type="button" onClick={() => setPaused(false)} className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-950/60 text-4xl font-black text-white">⏸ Paused<span className="mt-2 text-lg font-bold">Tap to continue</span></button>}
+
+      {breakTime && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/60 p-4">
+          <div className="max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl">
+            <p className="text-5xl">🐺🌸</p>
+            <p className="mt-2 text-2xl font-black">You played a lot today. Great adventure!</p>
+            <p className="text-lg font-bold text-slate-600">Time for a break?</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button type="button" onClick={() => { void persist(); setBreakTime(false); setPaused(true); }} className="rounded-2xl bg-teal-500 px-5 py-3 font-black text-white">💾 Save and rest</button>
+              <button type="button" onClick={() => setBreakTime(false)} className="rounded-2xl bg-slate-100 px-5 py-3 font-bold">5 more minutes</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default RealmsGame;
