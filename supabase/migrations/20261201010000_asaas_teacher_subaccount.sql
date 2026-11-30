@@ -327,6 +327,245 @@ as $$
      and a.onboarding_status <> 'DISABLED';
 $$;
 
+-- 10) Estado da subconta (sem segredo) e atualização do cadastro no Asaas.
+create or replace function public.teacher_asaas_account_status(p_tenant_id text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path to ''
+as $$
+  select jsonb_build_object(
+    'tenantId', a.tenant_id,
+    'environment', a.environment,
+    'walletId', a.wallet_id,
+    'onboardingStatus', a.onboarding_status,
+    'onboardingCheckedAt', a.onboarding_checked_at,
+    'createdAt', a.created_at
+  )
+    from private.teacher_asaas_accounts a
+   where a.tenant_id = p_tenant_id;
+$$;
+
+create or replace function public.set_teacher_asaas_onboarding_status(
+  p_tenant_id text,
+  p_status text
+) returns void
+language plpgsql
+security definer
+set search_path to ''
+as $$
+begin
+  if p_status not in ('PENDING', 'AWAITING_DOCUMENTS', 'APPROVED', 'REJECTED') then
+    raise exception 'invalid_onboarding_status' using errcode = '22023';
+  end if;
+  update private.teacher_asaas_accounts
+     set onboarding_status = p_status,
+         onboarding_checked_at = now(),
+         updated_at = now()
+   where tenant_id = p_tenant_id
+     and onboarding_status <> 'DISABLED';
+  update private.tenant_integration_connections
+     set status = case when p_status = 'APPROVED' then 'healthy' else 'configured' end,
+         updated_at = now()
+   where tenant_id = p_tenant_id
+     and provider = 'asaas'
+     and mode = 'PLATFORM_MANAGED_SUBACCOUNT';
+end;
+$$;
+
+-- 11) Aluno do Hub pertence ao tenant? (conta do Hub vinculada ao tenant)
+create or replace function private.hub_learner_in_tenant(p_learner_id uuid, p_tenant_id text)
+returns boolean
+language sql
+stable
+security definer
+set search_path to ''
+as $$
+  select exists (
+    select 1
+      from public.hub_educator_learners l
+      join public.hub_accounts a on a.id = l.account_id
+     where l.id = p_learner_id
+       and a.linked_tenant_id = p_tenant_id
+  );
+$$;
+
+create or replace function public.teacher_asaas_customer_for_learner(
+  p_tenant_id text,
+  p_learner_id uuid,
+  p_environment text
+) returns text
+language plpgsql
+stable
+security definer
+set search_path to ''
+as $$
+declare v text;
+begin
+  if not private.hub_learner_in_tenant(p_learner_id, p_tenant_id) then
+    raise exception 'learner_not_in_tenant' using errcode = '42501';
+  end if;
+  select c.asaas_customer_id into v
+    from private.teacher_asaas_customers c
+   where c.tenant_id = p_tenant_id
+     and c.learner_id = p_learner_id
+     and c.environment = p_environment;
+  return v;
+end;
+$$;
+
+create or replace function public.bind_teacher_asaas_customer(
+  p_tenant_id text,
+  p_learner_id uuid,
+  p_environment text,
+  p_asaas_customer_id text
+) returns text
+language plpgsql
+security definer
+set search_path to ''
+as $$
+declare v text;
+begin
+  if not private.hub_learner_in_tenant(p_learner_id, p_tenant_id) then
+    raise exception 'learner_not_in_tenant' using errcode = '42501';
+  end if;
+  insert into private.teacher_asaas_customers (tenant_id, learner_id, environment, asaas_customer_id)
+  values (p_tenant_id, p_learner_id, p_environment, p_asaas_customer_id)
+  on conflict (tenant_id, learner_id, environment) do nothing;
+  select c.asaas_customer_id into v
+    from private.teacher_asaas_customers c
+   where c.tenant_id = p_tenant_id and c.learner_id = p_learner_id and c.environment = p_environment;
+  return v;
+end;
+$$;
+
+-- 12) Espelho de uma cobrança (vem do Asaas, relida com a chave da subconta).
+create or replace function public.upsert_teacher_student_charge(
+  p_tenant_id text,
+  p_environment text,
+  p_payment jsonb,
+  p_event text
+) returns uuid
+language plpgsql
+security definer
+set search_path to ''
+as $$
+declare
+  v_customer text := p_payment ->> 'customer';
+  v_learner uuid;
+  v_id uuid;
+begin
+  select c.learner_id into v_learner
+    from private.teacher_asaas_customers c
+   where c.tenant_id = p_tenant_id
+     and c.environment = p_environment
+     and c.asaas_customer_id = v_customer;
+  if v_learner is null then
+    -- Cobrança criada fora do Hub (direto no app do Asaas): não espelha.
+    return null;
+  end if;
+
+  insert into public.teacher_student_charges as t (
+    tenant_id, learner_id, environment, asaas_payment_id, asaas_subscription_id,
+    value, net_value, due_date, billing_type, status, invoice_url, paid_at,
+    description, last_event, updated_at
+  ) values (
+    p_tenant_id, v_learner, p_environment, p_payment ->> 'id',
+    nullif(p_payment ->> 'subscription', ''),
+    (p_payment ->> 'value')::numeric, nullif(p_payment ->> 'netValue', '')::numeric,
+    (p_payment ->> 'dueDate')::date, p_payment ->> 'billingType', p_payment ->> 'status',
+    p_payment ->> 'invoiceUrl',
+    case when nullif(p_payment ->> 'clientPaymentDate', '') is not null
+         then (p_payment ->> 'clientPaymentDate')::date::timestamptz
+         when nullif(p_payment ->> 'paymentDate', '') is not null
+         then (p_payment ->> 'paymentDate')::date::timestamptz end,
+    left(p_payment ->> 'description', 500), p_event, now()
+  )
+  on conflict (tenant_id, environment, asaas_payment_id) do update
+    set value = excluded.value,
+        net_value = excluded.net_value,
+        due_date = excluded.due_date,
+        billing_type = excluded.billing_type,
+        status = excluded.status,
+        invoice_url = excluded.invoice_url,
+        paid_at = excluded.paid_at,
+        description = excluded.description,
+        last_event = excluded.last_event,
+        updated_at = now()
+  returning t.id into v_id;
+  return v_id;
+end;
+$$;
+
+-- 13) Evento do webhook: devolve false se já foi visto (idempotência).
+create or replace function public.claim_teacher_asaas_webhook_event(
+  p_event_id text,
+  p_tenant_id text,
+  p_event_type text,
+  p_payment_id text
+) returns boolean
+language plpgsql
+security definer
+set search_path to ''
+as $$
+begin
+  insert into private.teacher_asaas_webhook_events (event_id, tenant_id, event_type, asaas_payment_id)
+  values (p_tenant_id || ':' || p_event_id, p_tenant_id, p_event_type, p_payment_id)
+  on conflict (event_id) do nothing;
+  return found;
+end;
+$$;
+
+create or replace function public.finish_teacher_asaas_webhook_event(
+  p_event_id text,
+  p_tenant_id text,
+  p_error_code text
+) returns void
+language sql
+security definer
+set search_path to ''
+as $$
+  update private.teacher_asaas_webhook_events
+     set processed_at = case when p_error_code is null then now() end,
+         error_code = p_error_code
+   where event_id = p_tenant_id || ':' || p_event_id;
+$$;
+
+-- Quem falhou pode ser reprocessado: o Asaas reenvia e o evento é liberado.
+create or replace function public.release_teacher_asaas_webhook_event(
+  p_event_id text,
+  p_tenant_id text
+) returns void
+language sql
+security definer
+set search_path to ''
+as $$
+  delete from private.teacher_asaas_webhook_events
+   where event_id = p_tenant_id || ':' || p_event_id
+     and processed_at is null;
+$$;
+
+do $grants$
+declare f text;
+begin
+  foreach f in array array[
+    'public.teacher_asaas_account_status(text)',
+    'public.set_teacher_asaas_onboarding_status(text, text)',
+    'public.teacher_asaas_customer_for_learner(text, uuid, text)',
+    'public.bind_teacher_asaas_customer(text, uuid, text, text)',
+    'public.upsert_teacher_student_charge(text, text, jsonb, text)',
+    'public.claim_teacher_asaas_webhook_event(text, text, text, text)',
+    'public.finish_teacher_asaas_webhook_event(text, text, text)',
+    'public.release_teacher_asaas_webhook_event(text, text)',
+    'private.hub_learner_in_tenant(uuid, text)'
+  ] loop
+    execute format('revoke all on function %s from public, anon, authenticated', f);
+    execute format('grant execute on function %s to service_role', f);
+  end loop;
+end
+$grants$;
+
 revoke all on function public.store_teacher_asaas_subaccount(text, text, text, text, text, text, uuid) from public, anon, authenticated;
 revoke all on function public.resolve_teacher_asaas_integration(text, text) from public, anon, authenticated;
 revoke all on function public.teacher_asaas_tenant_for_webhook(text) from public, anon, authenticated;
