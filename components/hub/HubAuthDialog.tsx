@@ -18,6 +18,8 @@ interface HubAuthDialogProps {
   invite?: { teacher_name: string; learner_name: string } | null;
   onClose: () => void;
   onAuthenticated: (audience: HubAudience, accountName?: string) => Promise<void>;
+  /** Desenha o formulário dentro da página (tela de entrada do Estúdio), sem modal. */
+  inline?: boolean;
 }
 
 const HubAuthDialog: React.FC<HubAuthDialogProps> = ({
@@ -27,6 +29,7 @@ const HubAuthDialog: React.FC<HubAuthDialogProps> = ({
   invite = null,
   onClose,
   onAuthenticated,
+  inline = false,
 }) => {
   const [mode, setMode] = useState(initialMode);
   const [audience, setAudience] = useState<HubAudience>(invite ? 'LEARNER' : initialMode === 'signup' ? 'EDUCATOR' : initialAudience);
@@ -49,6 +52,7 @@ const HubAuthDialog: React.FC<HubAuthDialogProps> = ({
   });
 
   useEffect(() => {
+    if (inline) return undefined;
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -171,8 +175,8 @@ const HubAuthDialog: React.FC<HubAuthDialogProps> = ({
   };
 
   return (
-    <div className="hub-auth-overlay fixed inset-0 z-100 flex items-end justify-center bg-[#020611]/90 p-0 backdrop-blur-xl sm:items-center sm:p-5" data-hub-theme={theme} role="dialog" aria-modal="true" aria-labelledby="hub-auth-title">
-      <div ref={dialogRef} className="hub-auth-panel max-h-[96dvh] w-full max-w-xl overflow-y-auto rounded-t-4xl border border-white/10 bg-[#0b1426] p-6 text-white shadow-[0_40px_120px_-35px_rgba(0,0,0,.95)] sm:rounded-4xl sm:p-8">
+    <div className={inline ? 'hub-auth-inline w-full' : 'hub-auth-overlay fixed inset-0 z-100 flex items-end justify-center bg-[#020611]/90 p-0 backdrop-blur-xl sm:items-center sm:p-5'} data-hub-theme={theme} role={inline ? 'region' : 'dialog'} aria-modal={inline ? undefined : true} aria-labelledby="hub-auth-title">
+      <div ref={dialogRef} className={inline ? 'hub-auth-panel w-full rounded-[28px] border border-white/10 bg-[oklch(0.19_0.014_285/.8)] p-6 text-white backdrop-blur-xl sm:p-8' : 'hub-auth-panel max-h-[96dvh] w-full max-w-xl overflow-y-auto rounded-t-4xl border border-white/10 bg-[#0b1426] p-6 text-white shadow-[0_40px_120px_-35px_rgba(0,0,0,.95)] sm:rounded-4xl sm:p-8'}>
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.22em] text-blue-400">Wise Wolf Hub · acesso protegido</p>
@@ -184,7 +188,7 @@ const HubAuthDialog: React.FC<HubAuthDialogProps> = ({
                   : 'Bem-vindo de volta'}
             </h2>
           </div>
-          <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-full border border-white/10 bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Fechar"><X size={18} /></button>
+          {!inline && <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-full border border-white/10 bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Fechar"><X size={18} /></button>}
         </div>
 
         {confirmationSent ? (
