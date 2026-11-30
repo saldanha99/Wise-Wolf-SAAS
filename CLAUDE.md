@@ -1,3 +1,23 @@
+### 30/11/2026 — Link do termo avisa antes que falta o contrato geral (NO AR, branch fix/termo-avisa-contrato-geral)
+
+- **Caso:** a Teacher Gabriela (conta `10a64c49`, efetivada em 30/11 00:43 a partir da conta de experiência, por
+  script) não conseguia assinar o termo da troca do Theo (`31e06edf`, termo `cb81447a`). Causa: `contract_accepted =
+  false` e sem dispensa — `teacher_student_terms('sign')` recusa ("O contrato geral do professor está pendente…").
+  O link deixava preencher os dados de prestador (12:06 UTC) e só falhava no "Aceitar aluno", sem caminho. Agenda,
+  data e fonte da troca estavam certas. ⚠️ Efetivar professor por script: o "aceite do contrato pelo app" é passo
+  obrigatório (one-shot `20261129-professora-em-experiencia.sql`); sem ele nenhum termo assina.
+- **Correção:** `student_term_link_view` devolve `general_contract_pending` (mesma condição da assinatura) e
+  `portal_url`; `StudentTermSign` mostra o passo do contrato (Abrir o portal → assinar, "Sou autônomo, sem CNPJ" →
+  "Já assinei o contrato") no lugar da assinatura; o erro da RPC vira instrução (`termLinkErrorMessage`). A regra da
+  assinatura NÃO mudou. No portal, o `TeacherContractGate` já abre o pop-up obrigatório (CPF/RG/nascimento/endereço →
+  contrato) para conta criada depois de 25/11.
+- **Simulado em produção com rollback (como ela):** contrato PF v2 ok → assinatura pelo link → termo EXECUTED (escola
+  assina sozinha, família dispensada por mesma agenda) → troca APPLIED → 02/12 e 04/12 10:00 com ela.
+- **No ar (30/11 ~13:06 UTC):** migration `20261130190000` numa transação + marcador; front `index-7od5FBWM.js`
+  (57 arquivos fora de `assets/` iguais). Nenhum aviso enfileirado. Rollback:
+  `/opt/wisewolf/backup-termo-contrato-geral-20261130T130507Z/rollback.sh`.
+- ⚠️ O front no ar agora sai desta branch (base `feat/contabilidade-mei`): quem publicar outra faz merge desta.
+
 ### 30/11/2026 — Voz ao vivo do Wolfie pelo Gemini Live (NO AR), OpenAI mini de reserva
 
 - **Decisão do Vinícius (30/11, substitui "só o mini"):** Gemini 3.1 Flash Live principal, `gpt-realtime-2.1-mini` reserva
