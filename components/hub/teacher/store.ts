@@ -153,6 +153,8 @@ export function clearBrowserState(accountId: string) {
 }
 
 export interface TeacherOpsMeta {
+  /** Conta a que este estado se refere (evita mostrar o menu de uma conta na outra). */
+  accountId: string;
   /** O servidor ligou a instalação guiada para esta conta (liga/desliga por conta). */
   enabled: boolean;
   loading: boolean;
@@ -160,26 +162,31 @@ export interface TeacherOpsMeta {
   error: string;
 }
 
+const SAVE_ERROR = 'Não foi possível salvar agora. Recarregamos o que está guardado; tente de novo.';
+
 /**
  * Estado do professor, guardado NO SERVIDOR (RPCs hub_teacher_ops_*). Só chama o servidor com a
  * flag de build ligada; o menu só aparece quando o servidor diz `enabled` para a conta. Cada mudança
- * da tela vira uma chamada (planSync); se alguma falhar, o estado é recarregado do servidor.
+ * da tela vira chamadas numa fila. Cada recarga (ou troca de conta) abre uma "época" nova: o que foi
+ * enfileirado antes dela é descartado, e uma falha recarrega o estado do servidor mantendo o aviso.
  */
 export function useTeacherOps(enabled: boolean, accountId: string, teacherName: string) {
   const [slot, setSlot] = useState(() => ({ accountId, state: emptyState(teacherName) }));
-  const [meta, setMeta] = useState<TeacherOpsMeta>({ enabled: false, loading: enabled, saving: false, error: '' });
-  const confirmedRef = useRef<TeacherOpsState>(emptyState(teacherName));
+  const [meta, setMeta] = useState<TeacherOpsMeta>({ accountId, enabled: false, loading: enabled, saving: false, error: '' });
   const queueRef = useRef<Promise<void>>(Promise.resolve());
   const epochRef = useRef(0);
+  const pendingRef = useRef(0);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (keepError = false) => {
     const epoch = ++epochRef.current;
-    if (!enabled) { setMeta({ enabled: false, loading: false, saving: false, error: '' }); return; }
-    setMeta((m) => ({ ...m, loading: true }));
+    if (!enabled) { setMeta({ accountId, enabled: false, loading: false, saving: false, error: '' }); return; }
+    // Até o servidor responder, esta conta não está ligada (nada da conta anterior aparece).
+    setMeta((m) => (m.accountId === accountId
+      ? { ...m, loading: true, error: keepError ? m.error : '' }
+      : { accountId, enabled: false, loading: true, saving: false, error: '' }));
     try {
       let result = await teacherOpsApi.get(accountId);
       if (epoch !== epochRef.current) return;
-      const base = emptyState(teacherName);
       if (result.enabled) {
         // Migração única do que estava no navegador (o servidor só aceita se estiver vazio).
         const browser = readBrowserState(accountId);
@@ -190,14 +197,14 @@ export function useTeacherOps(enabled: boolean, accountId: string, teacherName: 
           result = { enabled: true, state: imported.state };
         }
       }
-      const state = normalizeServerState(result.state, base);
-      confirmedRef.current = state;
+      const state = normalizeServerState(result.state, emptyState(teacherName));
+      stateRef.current = state;
       setSlot({ accountId, state });
-      setMeta({ enabled: result.enabled, loading: false, saving: false, error: '' });
+      setMeta((m) => ({ accountId, enabled: result.enabled, loading: false, saving: pendingRef.current > 0, error: keepError && m.accountId === accountId ? m.error : '' }));
     } catch (caught) {
       if (epoch !== epochRef.current) return;
       console.error('Hub teacher ops load failed', caught);
-      setMeta({ enabled: false, loading: false, saving: false, error: '' });
+      setMeta({ accountId, enabled: false, loading: false, saving: false, error: '' });
     }
   }, [enabled, accountId, teacherName]);
 
@@ -214,22 +221,32 @@ export function useTeacherOps(enabled: boolean, accountId: string, teacherName: 
     stateRef.current = nextState;
     setSlot({ accountId, state: nextState });
     const ops = planSync(cur, nextState);
-    if (!ops.length || !metaRef.current.enabled) return;
+    if (!ops.length || !metaRef.current.enabled || metaRef.current.accountId !== accountId) return;
     const target = accountId;
+    const myEpoch = epochRef.current;
+    pendingRef.current += 1;
     setMeta((m) => ({ ...m, saving: true, error: '' }));
     queueRef.current = queueRef.current.then(async () => {
       try {
-        for (const op of ops) await teacherOpsApi.apply(target, op);
-        confirmedRef.current = nextState;
-        setMeta((m) => ({ ...m, saving: false }));
+        for (const op of ops) {
+          // Uma recarga ou troca de conta depois do enfileiramento torna estas chamadas velhas.
+          if (epochRef.current !== myEpoch) return;
+          await teacherOpsApi.apply(target, op);
+        }
       } catch (caught) {
+        if (epochRef.current !== myEpoch) return;
         console.error('Hub teacher ops save failed', caught);
-        setMeta((m) => ({ ...m, saving: false, error: 'Não foi possível salvar agora. Recarregamos o que está guardado; tente de novo.' }));
-        await reload();
+        setMeta((m) => (m.accountId === target ? { ...m, error: SAVE_ERROR } : m));
+        await reload(true);
+      } finally {
+        pendingRef.current -= 1;
+        if (pendingRef.current === 0) setMeta((m) => ({ ...m, saving: false }));
       }
     });
   };
 
-  const state = slot.accountId === accountId ? slot.state : emptyState(teacherName);
-  return [state, setState, meta] as const;
+  const current = slot.accountId === accountId;
+  const state = current ? slot.state : emptyState(teacherName);
+  const safeMeta: TeacherOpsMeta = meta.accountId === accountId ? meta : { accountId, enabled: false, loading: true, saving: false, error: '' };
+  return [state, setState, safeMeta] as const;
 }

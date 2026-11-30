@@ -788,29 +788,29 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
   const wolfieAvailable = (bootstrap.entitlements['wolfie.turn']?.limit ?? 0) !== 0;
   const referrals = useHubReferralSummary(bootstrap.account.id);
   const isPartner = referrals.summary?.is_partner === true;
+  // Instalação guiada no servidor: a flag de build permite; o servidor liga por conta (parceiro e demo primeiro).
+  const teacherOpsAllowed = TEACHER_OPS_ENABLED && canUseEducator && !isInvitedLearner;
+  const [teacherOps, setTeacherOps, teacherOpsMeta] = useTeacherOps(teacherOpsAllowed, bootstrap.account.id, bootstrap.memberProfile?.display_name || bootstrap.account.name);
+  const teacherOpsOn = teacherOpsAllowed && teacherOpsMeta.enabled;
   const visibleNavItems = useMemo(
     () => isInvitedLearner
       ? NAV_ITEMS.filter((item) => item.id === 'desk' || (item.id === 'wolfie' && wolfieAvailable))
       : NAV_ITEMS.filter((item) => item.id !== 'desk'
         && (item.id !== 'educator' || canUseEducator)
-        && (item.id !== 'students' || ((TEACHER_OPS_ENABLED || HUB_STUDIO) && canUseEducator))
+        && (item.id !== 'students' || ((teacherOpsOn || HUB_STUDIO) && canUseEducator))
         // Professor não vê "Para escolas" (o sistema escolar é venda para instituição).
         && (item.id !== 'saas' || bootstrap.account.audience === 'INSTITUTION')
         // Indicações só para parceiro da Wise Wolf.
         && (item.id !== 'referrals' || isPartner)),
-    [bootstrap.account.audience, canUseEducator, isInvitedLearner, isPartner, wolfieAvailable],
+    [bootstrap.account.audience, canUseEducator, isInvitedLearner, isPartner, teacherOpsOn, wolfieAvailable],
   );
-  // Instalação guiada no servidor: a flag de build permite; o servidor liga por conta (parceiro e demo primeiro).
-  const teacherOpsAllowed = TEACHER_OPS_ENABLED && canUseEducator && !isInvitedLearner;
-  const [teacherOps, setTeacherOps, teacherOpsMeta] = useTeacherOps(teacherOpsAllowed, bootstrap.account.id, bootstrap.memberProfile?.display_name || bootstrap.account.name);
-  const teacherOpsOn = teacherOpsAllowed && teacherOpsMeta.enabled;
   const [setupOpen, setSetupOpen] = useState(false);
-  const setupAutoOpenedRef = useRef(false);
+  const setupAutoOpenedRef = useRef<string | null>(null);
   useEffect(() => {
-    if (setupAutoOpenedRef.current || teacherOpsMeta.loading || !teacherOpsOn) return;
-    setupAutoOpenedRef.current = true;
+    if (setupAutoOpenedRef.current === bootstrap.account.id || teacherOpsMeta.loading || !teacherOpsOn) return;
+    setupAutoOpenedRef.current = bootstrap.account.id;
     if (hasCurrentAccess && !teacherOps.steps.done && !teacherOps.setupDismissed) setSetupOpen(true);
-  }, [hasCurrentAccess, teacherOps.setupDismissed, teacherOps.steps.done, teacherOpsMeta.loading, teacherOpsOn]);
+  }, [bootstrap.account.id, hasCurrentAccess, teacherOps.setupDismissed, teacherOps.steps.done, teacherOpsMeta.loading, teacherOpsOn]);
   const menuItems = useMemo(() => teacherOpsOn
     ? [...visibleNavItems, { id: SETUP_MENU_ID, label: 'Configuração guiada', icon: ListChecks } as SidebarMenuItem & { id: string }]
     : visibleNavItems, [teacherOpsOn, visibleNavItems]);
