@@ -18,10 +18,16 @@ import {
   X,
   Zap,
   GraduationCap,
+  ListChecks,
+  Wallet,
 } from 'lucide-react';
 import MaterialsLibrary, { type CollectionItem, type MaterialItem } from '../MaterialsLibrary';
 import ModernSidebar, { type SidebarMenuItem } from '../ModernSidebar';
 import { applyTenantBranding } from '../../lib/tenant-branding';
+import { HubStudentsBilling, HubTeacherSetup, useTeacherOps } from './teacher/HubTeacherOps';
+import { TEACHER_OPS_ENABLED } from './teacher/store';
+
+const SETUP_MENU_ID = 'guided-setup';
 import { supabase } from '../../lib/supabase';
 import { UserRole, type Tenant, type TenantMembershipOption, type User as UserType } from '../../types';
 import {
@@ -58,7 +64,7 @@ const HubLearnersPanel = React.lazy(() => import('./HubLearnersPanel'));
 const HubStudentDesk = React.lazy(() => import('./HubStudentDesk'));
 const HubWolfieStudio = React.lazy(() => import('./HubWolfieStudio'));
 
-export type HubTab = 'overview' | 'library' | 'educator' | 'wolfie' | 'saas' | 'plans' | 'desk';
+export type HubTab = 'overview' | 'library' | 'educator' | 'students' | 'wolfie' | 'saas' | 'plans' | 'desk';
 
 interface HubPortalProps {
   bootstrap: HubBootstrap;
@@ -83,6 +89,7 @@ const NAV_ITEMS: Array<SidebarMenuItem & { id: HubTab }> = [
   { id: 'overview', label: 'Início', icon: LayoutDashboard, primary: true },
   { id: 'library', label: 'Biblioteca', icon: Library, primary: true },
   { id: 'educator', label: 'Educador IA', icon: Sparkles },
+  { id: 'students', label: 'Alunos', icon: Wallet, primary: true },
   { id: 'wolfie', label: 'Wolfie', icon: Bot, primary: true },
   { id: 'saas', label: 'Para escolas', icon: Building2 },
   { id: 'plans', label: 'Planos', icon: BarChart3 },
@@ -690,10 +697,17 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
       ? NAV_ITEMS.filter((item) => item.id === 'desk' || (item.id === 'wolfie' && wolfieAvailable))
       : NAV_ITEMS.filter((item) => item.id !== 'desk'
         && (item.id !== 'educator' || canUseEducator)
+        && (item.id !== 'students' || (TEACHER_OPS_ENABLED && canUseEducator))
         // Professor não vê "Para escolas" (o sistema escolar é venda para instituição).
         && (item.id !== 'saas' || bootstrap.account.audience === 'INSTITUTION')),
     [bootstrap.account.audience, canUseEducator, isInvitedLearner, wolfieAvailable],
   );
+  const teacherOpsOn = TEACHER_OPS_ENABLED && canUseEducator && !isInvitedLearner;
+  const [teacherOps, setTeacherOps] = useTeacherOps(bootstrap.account.id, bootstrap.memberProfile?.display_name || bootstrap.account.name, userEmail.endsWith('@hub-demo.wisewolflanguage.com.br'));
+  const [setupOpen, setSetupOpen] = useState(() => teacherOpsOn && hasCurrentAccess && !teacherOps.steps.done && !teacherOps.setupDismissed);
+  const menuItems = useMemo(() => teacherOpsOn
+    ? [...visibleNavItems, { id: SETUP_MENU_ID, label: 'Configuração guiada', icon: ListChecks } as SidebarMenuItem & { id: string }]
+    : visibleNavItems, [teacherOpsOn, visibleNavItems]);
   const hubTenant = useMemo<Tenant>(() => ({
     id: bootstrap.account.id,
     name: bootstrap.account.name,
@@ -757,6 +771,7 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
     if (tab === 'desk') return <React.Suspense fallback={<HubModuleLoading />}><HubStudentDesk bootstrap={bootstrap} /></React.Suspense>;
     if (!hasCurrentAccess && ['library', 'educator', 'wolfie'].includes(tab)) return <HubAccessRequired onChoosePlan={() => navigate('plans')} />;
     if (tab === 'educator' && !canUseEducator) return <HubAccessRequired onChoosePlan={() => navigate('overview')} />;
+    if (tab === 'students' && teacherOpsOn) return <HubStudentsBilling state={teacherOps} setState={setTeacherOps} onOpenSetup={() => setSetupOpen(true)} />;
     if (tab === 'library') return <HubLibrary bootstrap={bootstrap} content={content} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} />;
     if (tab === 'educator') return <HubEducatorWorkspace bootstrap={bootstrap} userId={userId} userEmail={userEmail} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} />;
     if (tab === 'wolfie') return <React.Suspense fallback={<HubModuleLoading />}><HubWolfieStudio bootstrap={bootstrap} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} /></React.Suspense>;
@@ -777,6 +792,11 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
               setSidebarOpen(false);
               return;
             }
+            if (next === SETUP_MENU_ID) {
+              setSetupOpen(true);
+              setSidebarOpen(false);
+              return;
+            }
             if (visibleNavItems.some((item) => item.id === next)) navigate(next as HubTab);
           }}
           pendingLessonsCount={0}
@@ -789,7 +809,7 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
           toggleTheme={() => setTheme((current) => current === 'light' ? 'dark' : 'light')}
           tenantMemberships={hubTenantMemberships}
           onTenantSwitch={onSwitchAccount ? async (accountId) => { await onSwitchAccount(accountId); } : undefined}
-          menuItemsOverride={visibleNavItems}
+          menuItemsOverride={menuItems}
           contextLabel={bootstrap.plan?.name || 'Conta Hub'}
           mobilePrimaryNavigation
         />
@@ -811,6 +831,10 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
           <div className="mx-auto w-full max-w-7xl p-4 pb-24 sm:p-7 lg:p-9 lg:pb-9">{render()}</div>
         </main>
       </div>
+      {teacherOpsOn && setupOpen && !personalizing && <HubTeacherSetup state={teacherOps} setState={setTeacherOps}
+        onClose={() => { setTeacherOps((p) => ({ ...p, setupDismissed: true })); setSetupOpen(false); }}
+        onFirstLesson={() => { setSetupOpen(false); navigate('educator'); }}
+        onOpenStudents={() => { setSetupOpen(false); navigate('students'); }} />}
       {personalizing && <HubPersonalization accountId={bootstrap.account.id} accountName={bootstrap.memberProfile?.display_name || bootstrap.account.name} audience={personalizationAudience} initial={bootstrap.memberProfile} onClose={bootstrap.memberProfile?.onboarding_completed ? () => setPersonalizing(false) : undefined} onComplete={async () => { await onRefresh(); setPersonalizing(false); }} />}
     </div>
   );
