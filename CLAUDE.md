@@ -1,3 +1,16 @@
+### 30/11/2026 — Forgotten Realms: link do aluno abre sem login (NO AR, branch fix/realms-link-aluno-sem-login)
+
+- **Causa:** `private.realm_link_student` validava o aluno com `public.is_student_notifiable`, que só responde ao próprio
+  aluno logado, à staff da escola ou a supabase_admin/service_role. O link `?t=` é aberto sem sessão (anon via
+  PostgREST, `session_user` = authenticator) → sempre false → todo link pessoal dava "This link does not work
+  anymore". Os testes rodavam como supabase_admin e não pegavam. **Teste de RPC anônima: sempre por curl na API.**
+- **Migration `20261130200000`:** `private.realm_student_is_active(uuid)` (mesmas regras de aluno ativo, sem a regra
+  de quem pergunta; sem grant) e `realm_link_student` usando o helper. Teste `supabase/tests/realms_link_sem_login.sql`.
+- **Front:** gerador do link do aluno também dentro do Modo professor (🧑‍🏫), link copiado ao gerar, cartão diz qual
+  link mandar; aluno que abre `/realms?mode=teacher` vê "peça o seu link" em vez de "Sign in".
+- **No ar (14:34 UTC):** queda de ~1 min do system às 14:33 (dist com permissão 700 do rsync). **Depois do rsync do
+  dist: `chmod -R u=rwX,go=rX dist`.** Backup/rollback: `/opt/wisewolf/backup-realms-link-aluno-20261130T143340Z/rollback.sh`.
+
 ### 30/11/2026 — Link do termo avisa antes que falta o contrato geral (NO AR, branch fix/termo-avisa-contrato-geral)
 
 - **Caso:** a Teacher Gabriela (conta `10a64c49`, efetivada em 30/11 00:43 a partir da conta de experiência, por
