@@ -11,22 +11,36 @@ import { STATE_LABELS, skillState, suggestNextLevel, supportFrom } from '../../l
 import { deleteProfile, FAVORITE_COLORS, loadProfiles, newProfile, saveProfile, withObservation, type AvatarId, type CompanionId, type KidsProfile } from '../../lib/kids/profile';
 import { CONVERSATION_MIXER, DEFAULT_MIXER, KidsAudio, type Mixer, type SoundKind } from '../../lib/kids/sound';
 import { cancelSpeech, DEFAULT_VOICE, englishVoices, personalize, sanitizeName, speak, speechAvailable, type VoiceSettings } from '../../lib/kids/speech';
+import { STAGE_LEVELS, difficultyFrom, stageOfLevel, stageStep, topicById, topicsForStage, type KidsStage, type TopicId } from '../../lib/kids/topics';
 import { BuildActivity, GapActivity, LettersActivity, MemoryActivity, MissionActivity, PictureActivity, RunnerActivity, SpeakActivity, StoryActivity, TeacherConfirm, WheelActivity, type ActivityProps, type AttemptResult } from './KidsActivities';
 import { CompanionArt, HeroAvatar, IzolveCrystal, KIDS_STYLES, WiseMascot, WorldBackdrop, type WiseMood } from './KidsArt';
 
-interface Settings { mixer: Mixer; voice: VoiceSettings; pt: boolean; conversation: boolean; typing: boolean | null }
+interface Settings { mixer: Mixer; voice: VoiceSettings; pt: boolean; conversation: boolean; typing: boolean | null; solo: boolean; topics: TopicId[] }
 const SETTINGS_KEY = 'izolve.kids.settings.v1';
-const DEFAULT_SETTINGS: Settings = { mixer: DEFAULT_MIXER, voice: DEFAULT_VOICE, pt: false, conversation: false, typing: null };
+const DEFAULT_SETTINGS: Settings = { mixer: DEFAULT_MIXER, voice: DEFAULT_VOICE, pt: false, conversation: false, typing: null, solo: false, topics: [] };
 
 function loadSettings(): Settings {
-  try { return { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') as Partial<Settings>) }; } catch { return DEFAULT_SETTINGS; }
+  let saved: Settings;
+  try { saved = { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') as Partial<Settings>) }; } catch { saved = DEFAULT_SETTINGS; }
+  // O link da professora manda: ?tema=feelings,house&solo=1
+  const q = new URLSearchParams(window.location.search);
+  const tema = q.get('tema') ?? q.get('topic');
+  if (tema !== null) saved = { ...saved, topics: tema.split(',').map(t => t.trim()).filter(t => !!topicById(t)) as TopicId[] };
+  if (q.get('solo') !== null) saved = { ...saved, solo: q.get('solo') === '1' };
+  if (!Array.isArray(saved.topics)) saved = { ...saved, topics: [] };
+  return saved;
 }
 
+/** ?nivel=1..5 (nível interno) ou ?nivel=A1 / A2 (etapa do livro → 1º nível dela). */
 function levelFromUrl(): KidsLevel | null {
   const q = new URLSearchParams(window.location.search);
-  const n = Number(q.get('nivel') ?? q.get('level'));
+  const raw = (q.get('nivel') ?? q.get('level') ?? '').trim().toUpperCase();
+  if (raw === 'A1' || raw === 'A2') return STAGE_LEVELS[raw as KidsStage][0];
+  const n = Number(raw);
   return n >= 1 && n <= 5 ? (n as KidsLevel) : null;
 }
+
+const levelLabel = (l: KidsLevel) => `${stageOfLevel(l)} · stage ${stageStep(l)}`;
 
 const AVATARS: AvatarId[] = ['ranger', 'mage', 'knight', 'explorer'];
 const COMPANIONS: { id: CompanionId; name: string }[] = [{ id: 'wise', name: 'Wise Jr.' }, { id: 'ember', name: 'Ember' }, { id: 'glim', name: 'Glim' }, { id: 'pip', name: 'Pip' }];
@@ -58,6 +72,9 @@ const IzolveKids: React.FC = () => {
   const [mode, setMode] = useState<'focused' | 'mixed'>('focused');
   const [stepKey, setStepKey] = useState(0);
   const lastInteraction = useRef(Date.now());
+  // Dificuldade adaptativa: acertos de primeira, sem dica, nas últimas jogadas.
+  const recentResults = useRef<{ firstTry: boolean }[]>([]);
+  const [difficulty, setDifficulty] = useState(0);
   const speakingCount = useRef(0);
   const urlLevel = useMemo(levelFromUrl, []);
 
@@ -103,7 +120,7 @@ const IzolveKids: React.FC = () => {
 
   const startLesson = (p: KidsProfile, level: KidsLevel = p.level, m: 'focused' | 'mixed' = mode, objectives = p.objectives) => {
     const seed = `${p.id}-${p.lessons}-${Date.now() % 100000}`;
-    setPlan(buildLesson({ level, records: p.records, objectives, seed, mode: m }));
+    setPlan(buildLesson({ level, records: p.records, objectives, seed, mode: m, topics: settings.topics }));
     setStepIndex(0); setStepPhase('play'); setStepCrystals(0); setLessonCrystals(0); setElapsed(0); setStepKey(k => k + 1);
     speakingCount.current = 0;
     setPhase('lesson');
@@ -138,6 +155,10 @@ const IzolveKids: React.FC = () => {
 
   const record = (c: KidsChallenge, r: AttemptResult, mechanic: string) => {
     lastInteraction.current = Date.now();
+    if (!['speak', 'mission', 'wheel'].includes(mechanic)) {
+      recentResults.current = [...recentResults.current, { firstTry: r.correct && r.attempts === 1 && !r.usedHint && !r.teacherHelped }].slice(-8);
+      setDifficulty(difficultyFrom(recentResults.current));
+    }
     const skill: SkillId = mechanic === 'listen' ? 'listening' : ['speak', 'mission', 'wheel'].includes(mechanic) ? 'speaking' : mechanic === 'build' ? 'sentence_construction' : c.skill;
     if (skill === 'speaking' && r.correct) {
       speakingCount.current += 1;
@@ -188,6 +209,7 @@ const IzolveKids: React.FC = () => {
   const activityProps = (s: LessonStep, onDone: (c: number) => void): ActivityProps => ({
     step: s, name, pt: settings.pt, allowTyping, avatar: profile?.avatar ?? 'ranger', color: profile?.color ?? FAVORITE_COLORS[5],
     onResult: record, onDone, say, sfx, setMood,
+    difficulty, solo: settings.solo, stage: stageOfLevel(plan?.level ?? profile?.level ?? 1), topic: settings.topics[0] ?? null,
   });
 
   const renderActivity = (s: LessonStep, onDone: (c: number) => void, key: React.Key) => {
@@ -240,7 +262,8 @@ const IzolveKids: React.FC = () => {
             <a href={`/kids/chef${window.location.search}`} className="flex min-h-[52px] items-center gap-2 rounded-2xl border-b-4 border-rose-800 bg-rose-500 px-6 text-xl font-black text-white shadow-lg">🍕 Little Chef</a>
             <a href={`/kids/sneak${window.location.search}`} className="flex min-h-[52px] items-center gap-2 rounded-2xl border-b-4 border-violet-900 bg-violet-600 px-6 text-xl font-black text-white shadow-lg">🌙 Shadow Sneak</a>
           </div>
-          {urlLevel && <p className="text-sm text-white/70">Level set by the teacher: {urlLevel} · {LEVELS[urlLevel].name}</p>}
+          {urlLevel && <p className="text-sm text-white/70">Level set by the teacher: {levelLabel(urlLevel)} · {LEVELS[urlLevel].name}</p>}
+          {settings.topics.length > 0 && <p className="text-sm text-white/70">Topics: {settings.topics.map(t => `${topicById(t)?.emoji} ${topicById(t)?.en}`).join(' · ')}</p>}
           {!speechAvailable() && <p className="rounded-xl bg-amber-200 px-3 py-2 text-sm font-semibold text-slate-900">This device has no voice. WISE will talk with subtitles only.</p>}
           <p className="text-xs text-white/50">Progress is saved on this device only.</p>
         </main>
@@ -263,7 +286,7 @@ const IzolveKids: React.FC = () => {
       <header className="relative z-20 flex flex-wrap items-center gap-2 px-3 py-2 sm:px-6">
         <div className="flex items-center gap-2 rounded-2xl bg-slate-900/50 px-3 py-1.5 backdrop-blur">
           <HeroAvatar avatar={profile.avatar} color={profile.color} size={34} />
-          <div className="leading-tight"><p className="font-black">{name || 'Hero'}</p><p className="text-[11px] font-bold text-teal-200">Lv {level} · {LEVELS[level].name}</p></div>
+          <div className="leading-tight"><p className="font-black">{name || 'Hero'}</p><p className="text-[11px] font-bold text-teal-200">{levelLabel(level)} · {LEVELS[level].name}</p></div>
         </div>
         <div className="flex items-center gap-1 rounded-2xl bg-slate-900/50 px-3 py-2 font-black backdrop-blur"><IzolveCrystal size={22} /> {profile.crystals}</div>
         <div className="order-last h-3 w-full overflow-hidden rounded-full bg-white/15 sm:order-none sm:w-auto sm:flex-1" aria-label="lesson progress">
@@ -379,12 +402,13 @@ const IzolveKids: React.FC = () => {
           onQuick={() => { setTeacherOpen(false); const q = quickChallenge(level, String(Date.now())); setQuick(q); say(q.intro); sfx('chest'); }}
           onSkip={() => { setTeacherOpen(false); goToStep(stepIndex + 1); }}
           onBack={() => { setTeacherOpen(false); goToStep(Math.max(1, stepIndex - 1)); }}
-          onRebuild={(lv, m, objectives) => {
+          onRebuild={(lv, m, objectives, topics) => {
             setMode(m);
+            setSettings(st => ({ ...st, topics }));
             const p = { ...profile, level: lv, objectives };
             setProfile(p);
             const seed = `${p.id}-${p.lessons}-${Date.now() % 100000}`;
-            const next = buildLesson({ level: lv, records: p.records, objectives, seed, mode: m });
+            const next = buildLesson({ level: lv, records: p.records, objectives, seed, mode: m, topics });
             setPlan(next);
             setStepIndex(isWelcome ? 0 : 1); setStepPhase('play'); setStepKey(k => k + 1);
             setTeacherOpen(false);
@@ -472,12 +496,13 @@ const TeacherPanel: React.FC<{
   profile: KidsProfile; setProfile: React.Dispatch<React.SetStateAction<KidsProfile | null>>;
   plan: LessonPlan; stepIndex: number; mode: 'focused' | 'mixed';
   onClose: () => void; onTestName: () => void; onQuick: () => void; onSkip: () => void; onBack: () => void;
-  onRebuild: (level: KidsLevel, mode: 'focused' | 'mixed', objectives: SkillId[]) => void; onDelete: () => void;
+  onRebuild: (level: KidsLevel, mode: 'focused' | 'mixed', objectives: SkillId[], topics: TopicId[]) => void; onDelete: () => void;
 }> = ({ settings, setSettings, profile, setProfile, plan, stepIndex, mode, onClose, onTestName, onQuick, onSkip, onBack, onRebuild, onDelete }) => {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(englishVoices);
   const [level, setLevel] = useState<KidsLevel>(plan.level);
   const [objectives, setObjectives] = useState<SkillId[]>(profile.objectives);
   const [lessonMode, setLessonMode] = useState(mode);
+  const [topics, setTopics] = useState<TopicId[]>(settings.topics);
   const savedMixer = useRef<Mixer | null>(null);
   useEffect(() => {
     if (!speechAvailable()) return;
@@ -490,7 +515,8 @@ const TeacherPanel: React.FC<{
     if (!s.conversation) { savedMixer.current = s.mixer; return { ...s, conversation: true, mixer: CONVERSATION_MIXER }; }
     return { ...s, conversation: false, mixer: savedMixer.current ?? DEFAULT_MIXER };
   });
-  const changed = level !== plan.level || lessonMode !== mode || objectives.join() !== profile.objectives.join();
+  const changed = level !== plan.level || lessonMode !== mode || objectives.join() !== profile.objectives.join() || topics.join() !== settings.topics.join();
+  const stageTopics = topicsForStage(stageOfLevel(level));
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/60" role="dialog" aria-label="Teacher panel" onClick={onClose}>
       <div className="h-full w-full max-w-md overflow-y-auto bg-white p-5 text-slate-900 shadow-2xl" onClick={e => e.stopPropagation()}>
@@ -505,6 +531,7 @@ const TeacherPanel: React.FC<{
         <section className="mt-5 space-y-2 border-t pt-4">
           <h3 className="font-black">Conversation & language</h3>
           <label className="flex items-center justify-between gap-2 font-semibold"><span>🎧 Conversation mode <span className="block text-xs font-normal text-slate-500">Mutes music and lowers game sounds while you talk on Meet. The game does not detect Meet audio.</span></span><input type="checkbox" checked={settings.conversation} onChange={toggleConversation} className="h-6 w-6 accent-teal-600" /></label>
+          <label className="flex items-center justify-between gap-2 font-semibold"><span>🐺 Student plays alone <span className="block text-xs font-normal text-slate-500">Wheel of Questions: when it is the student’s turn to ask, WISE answers (ready answers of the level). Turn off to play with you.</span></span><input type="checkbox" checked={settings.solo} onChange={e => setSettings(s => ({ ...s, solo: e.target.checked }))} className="h-6 w-6 accent-teal-600" /></label>
           <label className="flex items-center justify-between gap-2 font-semibold"><span>🇧🇷 Portuguese support</span><input type="checkbox" checked={settings.pt} onChange={e => setSettings(s => ({ ...s, pt: e.target.checked }))} className="h-6 w-6 accent-teal-600" /></label>
           <label className="flex items-center justify-between gap-2 font-semibold"><span>⌨️ Typing in spell activities</span>
             <select value={settings.typing === null ? 'auto' : settings.typing ? 'on' : 'off'} onChange={e => setSettings(s => ({ ...s, typing: e.target.value === 'auto' ? null : e.target.value === 'on' }))} className="rounded-lg border px-2 py-1"><option value="auto">Auto (level 3+)</option><option value="on">On</option><option value="off">Word bank only</option></select>
@@ -538,13 +565,20 @@ const TeacherPanel: React.FC<{
 
         <section className="mt-5 space-y-2 border-t pt-4">
           <h3 className="font-black">Lesson</h3>
-          <div className="grid grid-cols-5 gap-1">{([1, 2, 3, 4, 5] as KidsLevel[]).map(l => <button key={l} type="button" onClick={() => { setLevel(l); setObjectives([]); }} className={`rounded-lg px-1 py-2 text-sm font-black ${level === l ? 'bg-violet-600 text-white' : 'bg-slate-100'}`}>{l}</button>)}</div>
-          <p className="text-xs text-slate-600">{LEVELS[level].name} · {LEVELS[level].namePt} · target {LEVELS[level].target} (internal stage, not a CEFR certificate)</p>
+          {(['A1', 'A2'] as KidsStage[]).map(stage => (
+            <div key={stage} className="flex items-center gap-2">
+              <span className="w-10 text-sm font-black text-slate-700">{stage}</span>
+              <div className="grid flex-1 grid-cols-3 gap-1">{STAGE_LEVELS[stage].map(l => <button key={l} type="button" onClick={() => { const keep = stageOfLevel(l) === stageOfLevel(level); setLevel(l); setObjectives([]); if (!keep) setTopics([]); }} className={`rounded-lg px-1 py-2 text-sm font-black ${level === l ? 'bg-violet-600 text-white' : 'bg-slate-100'}`}>Stage {stageStep(l)}</button>)}</div>
+            </div>
+          ))}
+          <p className="text-xs text-slate-600">{LEVELS[level].name} · {LEVELS[level].namePt} · book stage {levelLabel(level)} (internal stage, not a CEFR certificate)</p>
+          <p className="text-sm font-semibold">Book topics <span className="font-normal text-slate-500">(empty = the whole level)</span></p>
+          <div className="flex flex-wrap gap-1">{stageTopics.map(t => <button key={t.id} type="button" onClick={() => setTopics(o => o.includes(t.id) ? o.filter(x => x !== t.id) : [...o, t.id])} className={`rounded-full px-3 py-1 text-xs font-bold ${topics.includes(t.id) ? 'bg-amber-500 text-white' : 'bg-slate-100'}`}>{t.emoji} {t.en}</button>)}</div>
           {suggestNextLevel(plan.level, profile.records) && <p className="rounded-lg bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-900">Most skills of this level are developing or mastered — consider level {Math.min(5, plan.level + 1)}.</p>}
           <div className="flex gap-2">{(['focused', 'mixed'] as const).map(m => <button key={m} type="button" onClick={() => setLessonMode(m)} className={`flex-1 rounded-lg px-2 py-1.5 text-sm font-bold ${lessonMode === m ? 'bg-slate-900 text-white' : 'bg-slate-100'}`}>{m === 'focused' ? 'Focused lesson' : 'Mixed review'}</button>)}</div>
           <p className="text-sm font-semibold">Learning objectives</p>
           <div className="flex flex-wrap gap-1">{LEVELS[level].skills.filter(s => s !== 'speaking' && s !== 'listening').map(s => <button key={s} type="button" onClick={() => setObjectives(o => o.includes(s) ? o.filter(x => x !== s) : [...o, s])} className={`rounded-full px-3 py-1 text-xs font-bold ${objectives.includes(s) ? 'bg-teal-600 text-white' : 'bg-slate-100'}`}>{SKILL_LABELS[s].en}</button>)}</div>
-          <button type="button" disabled={!changed} onClick={() => onRebuild(level, lessonMode, objectives)} className="w-full rounded-xl bg-violet-600 px-3 py-2 font-black text-white disabled:opacity-40">Build a new lesson with these settings</button>
+          <button type="button" disabled={!changed} onClick={() => onRebuild(level, lessonMode, objectives, topics.filter(t => stageTopics.some(x => x.id === t)))} className="w-full rounded-xl bg-violet-600 px-3 py-2 font-black text-white disabled:opacity-40">Build a new lesson with these settings</button>
         </section>
 
         <section className="mt-5 space-y-1 border-t pt-4">

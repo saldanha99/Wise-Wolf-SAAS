@@ -169,4 +169,16 @@ export const KIDS_STYLES = `
 .kids-gate { animation: kids-gate .8s ease-out both }
 .kids-run { animation: kids-run .5s ease-in-out infinite }
 @media (prefers-reduced-motion: reduce) { .kids-bounce,.kids-float,.kids-twinkle,.kids-wave,.kids-glow,.kids-run { animation: none } }
+/* 3D leve (só CSS, sem WebGL): roda bem no celular e com o Meet aberto. */
+.kids-scene { perspective: 900px }
+.kids-card3d { position: relative; display: block; width: 100%; background: none; border: 0; padding: 0; cursor: pointer }
+.kids-card3d-inner { position: relative; display: grid; min-height: 96px; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.8,.2,1) }
+.kids-card3d-inner.is-up { transform: rotateY(180deg) }
+.kids-card3d-front, .kids-card3d-back { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; backface-visibility: hidden; -webkit-backface-visibility: hidden }
+.kids-card3d-front { transform: rotateY(180deg) }
+.kids-card3d:hover .kids-card3d-inner:not(.is-up) { transform: rotateX(8deg) rotateY(-8deg) translateZ(6px) }
+.kids-wheel-tilt { transform: rotateX(18deg); transform-style: preserve-3d; filter: drop-shadow(0 18px 14px rgba(0,0,0,.35)) }
+.kids-3d-btn { box-shadow: 0 6px 0 rgba(0,0,0,.25), 0 10px 18px rgba(0,0,0,.25); transform: translateZ(0) }
+.kids-3d-btn:active { box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.2); transform: translateY(3px) }
+@media (prefers-reduced-motion: reduce) { .kids-card3d-inner { transition: none } .kids-card3d:hover .kids-card3d-inner:not(.is-up) { transform: none } }
 `;

@@ -8,6 +8,7 @@
 
 import { allChallenges, seededShuffle, type KidsChallenge, type KidsLevel, type SkillId } from './content';
 import { skillsNeedingWork, type SkillRecord } from './mastery';
+import { STAGE_LEVELS, stageOfLevel, type TopicId } from './topics';
 
 export type Mechanic =
   | 'welcome' | 'picture' | 'listen' | 'bridge' | 'repair' | 'potion' | 'train' | 'spell'
@@ -38,6 +39,8 @@ export interface LessonPlan {
   level: KidsLevel;
   focusSkills: SkillId[];
   focusStructures: string[];
+  /** Temas do livro escolhidos pela professora (vazio = o nível inteiro). */
+  topics: TopicId[];
   steps: LessonStep[];
   totalMinutes: number;
 }
@@ -49,6 +52,8 @@ export interface LessonOptions {
   seed: string;
   /** Aula focada (um tema) ou revisão mista. */
   mode?: 'focused' | 'mixed';
+  /** Temas do livro (emoções, casa, rotina…). Sem tema, a aula usa o nível inteiro. */
+  topics?: TopicId[];
 }
 
 const GAP_VARIANTS: Mechanic[] = ['repair', 'potion', 'train', 'spell', 'dialogue'];
@@ -71,10 +76,22 @@ function uniqueAnswers(items: KidsChallenge[], n: number): KidsChallenge[] {
 
 export function buildLesson(opts: LessonOptions): LessonPlan {
   const { level, records, seed } = opts;
-  const all = allChallenges();
-  const atLevel = all.filter(c => c.level === level);
+  const topics = opts.topics ?? [];
+  const everything = allChallenges();
+  // Com tema: os desafios do tema em toda a etapa do livro (A1 ou A2) vêm na frente;
+  // o resto do nível completa quando o tema não tem itens suficientes para a mecânica.
+  const stageLevels = STAGE_LEVELS[stageOfLevel(level)];
+  const onTopic = (c: KidsChallenge) => topics.length > 0 && !!c.topic && topics.includes(c.topic) && stageLevels.includes(c.level);
+  const topicItems = everything.filter(onTopic);
+  const all = topics.length ? [...topicItems, ...everything.filter(c => !onTopic(c))] : everything;
+  const atLevel = topics.length ? all.filter(c => onTopic(c) || c.level === level) : all.filter(c => c.level === level);
   const below = all.filter(c => c.level === Math.max(1, level - 1));
   const gaps = atLevel.filter(c => c.kind === 'gap' && !c.wiseLine);
+  const favor = (pool: KidsChallenge[], n: number) => {
+    if (!topics.length) return pool;
+    const t = pool.filter(onTopic);
+    return t.length >= n ? t : pool;
+  };
 
   const needing = skillsNeedingWork(level, records);
   const focusSkills = (opts.objectives?.length ? opts.objectives : needing).filter(s => gaps.some(g => g.skill === s)).slice(0, opts.mode === 'mixed' ? 4 : 2);
@@ -82,7 +99,8 @@ export function buildLesson(opts: LessonOptions): LessonPlan {
   const structures = Array.from(new Set(seededShuffle(focusGaps, `${seed}-st`).map(g => g.structureId).filter((s): s is string => !!s))).slice(0, 3);
   const inFocus = (c: KidsChallenge) => !!c.structureId && structures.includes(c.structureId);
   const focusPool = focusGaps.filter(inFocus);
-  const focusShuffled = seededShuffle(focusPool.length >= 4 ? focusPool : gaps, `${seed}-f`);
+  const topicGaps = gaps.filter(onTopic);
+  const focusShuffled = seededShuffle(topicGaps.length >= 4 ? topicGaps : focusPool.length >= 4 ? focusPool : gaps, `${seed}-f`);
   const used = new Set<string>();
   const take = (pool: KidsChallenge[], n: number, s: string, unique = false) => {
     const fresh = pool.filter(c => !used.has(c.id));
@@ -91,11 +109,11 @@ export function buildLesson(opts: LessonOptions): LessonPlan {
     return chosen;
   };
 
-  const pictures = atLevel.filter(c => c.kind === 'picture').concat(level > 1 ? all.filter(c => c.level === 1 && c.kind === 'picture') : []);
+  const pictures = favor(atLevel.filter(c => c.kind === 'picture').concat(level > 1 ? all.filter(c => c.level === 1 && c.kind === 'picture') : []), 5);
   const letters = atLevel.filter(c => c.kind === 'letters').concat(all.filter(c => c.kind === 'letters' && c.level <= level));
   const builds = atLevel.filter(c => c.kind === 'build');
   const focusBuilds = builds.filter(inFocus);
-  const speaks = atLevel.filter(c => c.kind === 'speak');
+  const speaks = favor(atLevel.filter(c => c.kind === 'speak'), 4);
   const missions = atLevel.filter(c => c.kind === 'teacher');
   const stories = all.filter(c => c.kind === 'story' && c.level <= level).sort((a, b) => b.level - a.level);
   const dialogues = all.filter(c => c.wiseLine && c.level <= level && c.level >= level - 1);
@@ -131,6 +149,7 @@ export function buildLesson(opts: LessonOptions): LessonPlan {
     level,
     focusSkills,
     focusStructures: structures,
+    topics,
     steps: filtered,
     totalMinutes: filtered.reduce((t, s) => t + s.minutes, 0),
   };

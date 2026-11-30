@@ -4,6 +4,8 @@
 // resposta certa e distratores que, por construção, não são também corretos.
 // O teste `content.test.ts` confere isso para os 300+ itens.
 
+import { inferTopic, topicChallenges, type TopicId } from './topics';
+
 export type KidsLevel = 1 | 2 | 3 | 4 | 5;
 
 export type SkillId =
@@ -68,6 +70,8 @@ export interface KidsChallenge {
   answers?: string[];
   storyOptions?: string[][];
   mission?: TeacherMissionType;
+  /** Tema do livro (emoções, casa, rotina…), para a professora escolher a aula. */
+  topic?: TopicId;
 }
 
 export const SKILL_LABELS: Record<SkillId, { en: string; pt: string }> = {
@@ -384,7 +388,8 @@ let cache: KidsChallenge[] | null = null;
 export function allChallenges(): KidsChallenge[] {
   if (cache) return cache;
   const byLevel: Record<KidsLevel, KidsChallenge[]> = { 1: level1(), 2: level2(), 3: level3(), 4: level4(), 5: level5() };
-  cache = [...byLevel[1], ...byLevel[2], ...byLevel[3], ...byLevel[4], ...byLevel[5], ...extras(byLevel)];
+  const base = [...byLevel[1], ...byLevel[2], ...byLevel[3], ...byLevel[4], ...byLevel[5], ...extras(byLevel)];
+  cache = [...base.map(c => (c.topic ? c : { ...c, topic: inferTopic(c) })), ...topicChallenges()];
   return cache;
 }
 

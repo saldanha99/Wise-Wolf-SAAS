@@ -1220,6 +1220,14 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'realms-link',view:'dashboard',title:'Modo professor',text:'"Modo professor" abre o jogo no seu login, com a lista de missões, a gramática e o vocabulário de cada uma e perguntas para fazer. Escolha uma missão de 3 a 10 minutos e compartilhe a tela no Meet. Nada é salvo nesse modo.'},
     ],
   },
+  {
+    id:'2026-11-30-izolve-kids-temas-e-sozinho',title:'iZolve Kids: temas do livro, jogo sozinho e cartas que aparecem',roles:['TEACHER'],
+    steps:[
+      {target:'kids-topics',view:'dashboard',title:'Escolha a etapa e os temas do livro',text:'O nível agora segue o livro Kids: A1 (etapas 1 a 3) e A2 (etapas 1 e 2). Marque os temas da aula, por exemplo emoções, dias da semana, cômodos da casa e rotina, e o jogo monta a aula com eles. Sem tema marcado, vale o nível inteiro.'},
+      {target:'kids-topics',view:'dashboard',title:'Aluno sozinho na Roda das Perguntas',text:'Marque "Aluno joga sozinho" e, na vez de o aluno perguntar, o WISE responde com respostas prontas do nível. Dá para trocar dentro do jogo, no botão Teacher. Sozinho, a fala do aluno conta como prática com apoio, não como domínio.'},
+      {target:'kids-link',view:'dashboard',title:'Mais desafio, menos resposta óbvia',text:'O Memory Temple mostra as cartas por alguns segundos antes de virar, e o par errado fica vermelho com o porquê. Ao errar, o WISE explica por que aquela palavra não serve. Quando a criança acerta de primeira várias vezes, aparecem mais opções da mesma família (am/is/are, his/her…).'},
+    ],
+  },
 ];
 
 /**
