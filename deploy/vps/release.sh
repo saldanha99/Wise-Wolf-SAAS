@@ -1745,6 +1745,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261130150000_financeiro_custos_avulsos_e_premissas.sql"
   "supabase/migrations/20261130250000_hub_precos_anual.sql"
   "supabase/migrations/20261201020000_hub_parceiro_afiliado.sql"
+  "supabase/migrations/20261201030000_hub_teacher_ops.sql"
 )
 DATABASE_TEST_RELATIVES=(
   "supabase/tests/saida_do_professor.sql"
@@ -1986,6 +1987,7 @@ DATABASE_TEST_RELATIVES=(
   "supabase/tests/financeiro_custos_avulsos_e_premissas.sql"
   "supabase/tests/hub_precos_anual.sql"
   "supabase/tests/hub_parceiro_afiliado.sql"
+  "supabase/tests/hub_teacher_ops.sql"
 )
 FUNCTION_RELATIVE="supabase/functions/wolfie-activity"
 CONVERSATION_FUNCTION_RELATIVE="supabase/functions/wolfie-brain"
