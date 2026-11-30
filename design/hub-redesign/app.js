@@ -15,11 +15,15 @@
   const shortTitle = (it) => it.title.replace(/^(English from Zero|Little Explorers|Speak Now [A-C][12]|Word Power [A-C][12]|Office English A2|Business English [A-C][12]|Exam Skills [A-C][12]|Test Skills( B1)?|Travel Stories B1|English for Travelers A1|Advanced Communication C1|Mastery C2):\s*/, '')
     .replace(/\s+[A-C][12]$/, '').replace(/ — .*/, '');
 
-  const coverHTML = (it) => `<div class="cov cov--${it.collection} lv-${it.level}"><div class="cov__inner">
+  const COVERS = window.HUB_COVERS || {};
+  const coverHTML = (it) => {
+    const art = COVERS[it.id];
+    return `<div class="cov cov--${it.collection} lv-${it.level}${art ? ` has-art ink-${art.ink}` : ''}">${art ? `<div class="cov__art" style="background-image:url('capas/${art.file}')"></div>` : ''}<div class="cov__inner">
       <span class="cov__series">${esc(SERIES[it.collection])}</span>
       <span class="cov__title">${esc(shortTitle(it))}</span>
       <span class="cov__level">${it.level}</span>
       <span class="cov__brand">Wise Wolf Hub</span></div></div>`;
+  };
   const bookHTML = (it) => `<button class="book" type="button" data-id="${it.id}" aria-label="${esc(it.title)}, nível ${it.level}">
       <div class="book__back cov cov--${it.collection}"></div>
       <div class="book__spine cov cov--${it.collection} lv-${it.level}"><span>${esc(shortTitle(it))}</span></div>
