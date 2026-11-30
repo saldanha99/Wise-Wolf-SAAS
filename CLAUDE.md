@@ -15,9 +15,8 @@
   `npm ci` pula a cópia opcional dentro do `jspdf` e o `vite build` falha em "Rollup failed to resolve import html2canvas"
   (o gate dos vídeos do Hub roda no `closeBundle` e esconde esse erro). O lock está certo; use Node 24.
 - **Marcadores** `20261126060000`/`20261127020000` em `.migration-checksums` já batiam com o GitHub (versão sem nomes).
-- **Staging dos jogos:** `https://staging-jogos-wisewolf.179-236-255-4.sslip.io` (container `wisewolf-staging-jogos`,
-  `/opt/wisewolf/staging-jogos`, bloco no Caddy da Everglades; backup do Caddyfile em
-  `/opt/wisewolf/backups/caddy-staging-jogos-20261130T011615Z/`). Remover ao encerrar.
+- **Staging dos jogos:** removido em 30/11 (container, arquivos e bloco do Caddy; backups do Caddyfile em
+  `/opt/wisewolf/backups/caddy-staging-jogos-20261130T011615Z/` e `caddy-remove-staging-jogos-20261130T014020Z/`).
 
 ### 29/11/2026 — Forgotten Realms: multiplayer em salas privadas de 2
 
