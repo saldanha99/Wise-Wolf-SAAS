@@ -25,6 +25,12 @@ import MaterialsLibrary, { type CollectionItem, type MaterialItem } from '../Mat
 import ModernSidebar, { type SidebarMenuItem } from '../ModernSidebar';
 import { applyTenantBranding } from '../../lib/tenant-branding';
 import { TEACHER_OPS_ENABLED, useTeacherOps } from './teacher/store';
+import { HUB_STUDIO } from './studio/flag';
+import './studio/studio.css';
+import HubStudioOverview, { type HubStudioTarget } from './studio/HubStudioOverview';
+import { HubBookReader, HubShelves, type HubShelfItem } from './studio/HubShelf';
+import type { HubCover } from './studio/covers';
+const HubNextLesson = React.lazy(() => import('./studio/HubNextLesson'));
 const HubStudentsBilling = React.lazy(() => import('./teacher/HubTeacherOps').then((m) => ({ default: m.HubStudentsBilling })));
 const HubTeacherSetup = React.lazy(() => import('./teacher/HubTeacherOps').then((m) => ({ default: m.HubTeacherSetup })));
 
@@ -229,7 +235,7 @@ const HubOverview: React.FC<{
 // e o planner de aula (com perfil de aluno). Uma aba, um seletor.
 // Fase 2 (23/11/2026): ferramentas por habilidade, verificador CEFR e adaptação
 // de material autêntico entram como modos da mesma aba.
-type HubEducatorMode = 'tools' | 'materials' | 'cefr' | 'adapt' | 'planner' | 'learners';
+type HubEducatorMode = 'next' | 'tools' | 'materials' | 'cefr' | 'adapt' | 'planner' | 'learners';
 
 const HubEducatorWorkspace: React.FC<{
   bootstrap: HubBootstrap;
@@ -237,9 +243,12 @@ const HubEducatorWorkspace: React.FC<{
   userEmail: string;
   onRefresh: () => Promise<void>;
   onUpgrade: () => void;
-}> = ({ bootstrap, userId, userEmail, onRefresh, onUpgrade }) => {
-  const [mode, setMode] = useState<HubEducatorMode>('tools');
-  const tour = useHubFeatureTour(userId, HUB_FASE2_TOUR_ID);
+  studio?: boolean;
+  initialMode?: HubEducatorMode;
+}> = ({ bootstrap, userId, userEmail, onRefresh, onUpgrade, studio = false, initialMode }) => {
+  const [mode, setMode] = useState<HubEducatorMode>(initialMode ?? (studio ? 'next' : 'tools'));
+  useEffect(() => { if (initialMode) setMode(initialMode); }, [initialMode]);
+  const tour = useHubFeatureTour(studio ? undefined : userId, HUB_FASE2_TOUR_ID);
   return (
     <div className="space-y-5">
       {tour.pending && (
@@ -252,14 +261,19 @@ const HubEducatorWorkspace: React.FC<{
         />
       )}
       <div role="tablist" aria-label="Ferramentas do Educador IA" data-tour="hub-educator-modes" className="flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-brand-border bg-brand-surface p-1 print:hidden sm:inline-flex">
-        {([
+        {((studio ? [
+          ['next', 'Criar aula'],
+          ['materials', 'Minhas aulas'],
+          ['adapt', 'Adaptar link ou print'],
+          ['cefr', 'Checar nível'],
+        ] : [
           ['tools', 'Ferramentas'],
           ['materials', 'Gerar material'],
           ['cefr', 'Verificar nível'],
           ['adapt', 'Adaptar material'],
           ['planner', 'Planner de aula'],
           ['learners', 'Meus alunos'],
-        ] as Array<[HubEducatorMode, string]>).map(([value, label]) => (
+        ]) as Array<[HubEducatorMode, string]>).map(([value, label]) => (
           <button
             key={value}
             type="button"
@@ -273,7 +287,9 @@ const HubEducatorWorkspace: React.FC<{
         ))}
       </div>
       <React.Suspense fallback={<HubModuleLoading />}>
-        {mode === 'tools'
+        {mode === 'next'
+          ? <HubNextLesson bootstrap={bootstrap} onRefresh={onRefresh} onUpgrade={onUpgrade} onOpenMaterials={() => setMode('materials')} onAdaptLink={() => setMode('adapt')} />
+          : mode === 'tools'
           ? <HubToolsCatalog bootstrap={bootstrap} onRefresh={onRefresh} onUpgrade={onUpgrade} />
           : mode === 'cefr'
             ? <HubCefrChecker bootstrap={bootstrap} onRefresh={onRefresh} onUpgrade={onUpgrade} />
@@ -294,7 +310,10 @@ const HubLibrary: React.FC<{
   content: HubContentItem[];
   onRefresh: () => Promise<void>;
   onUpgrade: () => void;
-}> = ({ bootstrap, content, onRefresh, onUpgrade }) => {
+  studio?: boolean;
+}> = ({ bootstrap, content, onRefresh, onUpgrade, studio = false }) => {
+  const [shelfGroup, setShelfGroup] = useState<'level' | 'skill'>('level');
+  const [reading, setReading] = useState<{ item: HubShelfItem; cover: HubCover } | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const openRequestEpochRef = useRef(0);
@@ -387,6 +406,38 @@ const HubLibrary: React.FC<{
       if (requestEpoch === openRequestEpochRef.current) setOpeningId(null);
     }
   };
+
+  if (studio) {
+    const shelfItems: HubShelfItem[] = filtered.map((item) => ({ id: item.id, title: hubDisplayTitle(item.title), level_tag: item.level_tag, niche: item.niche, skills: Array.isArray(item.skills) ? item.skills : [] }));
+    const readingMaterial = reading ? materials.find((m) => m.id === reading.item.id) : undefined;
+    return (
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
+          <div>
+            <span className="hs-kicker">Biblioteca Wise Wolf</span>
+            <h1 style={{ fontSize: 'clamp(30px, 3.4vw, 46px)', fontWeight: 700, marginTop: 4 }}>Sua estante de aulas</h1>
+            <p style={{ color: 'var(--hs-muted)', marginTop: 4 }}>{filtered.length} de {content.length} aulas · {hasFullAccess ? 'acervo completo no seu plano' : `${remainingPreviews ?? 0} prévias no seu teste`}</p>
+          </div>
+          <div role="group" aria-label="Organizar prateleiras" className="hs-chip" style={{ padding: 4, gap: 4 }}>
+            {(['level', 'skill'] as const).map((g) => <button key={g} type="button" aria-pressed={shelfGroup === g} onClick={() => setShelfGroup(g)} className="hs-btn hs-btn--sm" style={shelfGroup === g ? { background: 'var(--hs-grad)', color: 'var(--hs-on-accent)', borderColor: 'transparent' } : { background: 'transparent', borderColor: 'transparent' }}>{g === 'level' ? 'Por nível' : 'Por habilidade'}</button>)}
+          </div>
+        </div>
+        {!hasFullAccess && <button type="button" onClick={onUpgrade} className="hs-btn hs-btn--primary" style={{ marginTop: 14 }}>Liberar biblioteca completa</button>}
+        {error && <p role="alert" className="hs-card" style={{ marginTop: 14, padding: 12, fontWeight: 700 }}>{error} <button type="button" onClick={onUpgrade} style={{ color: 'var(--hs-accent-text)' }}>Ver planos</button></p>}
+        {content.some((item) => Array.isArray(item.skills)) && <div style={{ marginTop: 18 }}><HubLibraryFilters value={filters} onChange={setFilters} total={content.length} shown={filtered.length} /></div>}
+        {shelfItems.length ? <HubShelves items={shelfItems} group={shelfGroup} onOpen={(item, cover) => setReading({ item, cover })} />
+          : <p className="hs-card" style={{ marginTop: 20 }}>{content.length ? 'Nenhuma aula com esses filtros. Limpe um filtro ou crie uma aula no Educador IA.' : 'As aulas aparecem aqui depois da validação de autoria e licença.'}</p>}
+        {reading && (
+          <HubBookReader item={reading.item} cover={reading.cover} onClose={() => setReading(null)}>
+            <p style={{ fontSize: 14, opacity: .85 }}>Aula pronta com leitura, prática e gabarito. Abra o PDF para usar em aula ou imprimir.</p>
+            <div style={{ marginTop: 'auto', display: 'grid', gap: 8 }}>
+              <button type="button" className="hs-btn hs-btn--primary" disabled={!readingMaterial || openingId === reading.item.id} onClick={() => { if (readingMaterial) void openMaterial(readingMaterial); }}>{openingId === reading.item.id ? 'Abrindo…' : hasFullAccess ? 'Abrir aula' : 'Ver prévia'}</button>
+            </div>
+          </HubBookReader>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -670,9 +721,12 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
   const hasCurrentAccess = hubSubscriptionHasCurrentAccess(accessState);
   const [tab, setTab] = useState<HubTab>(() => initialPlanIntent ? 'plans' : hasCurrentAccess ? initialTab : 'plans');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [educatorMode, setEducatorMode] = useState<HubEducatorMode | undefined>(undefined);
+  const [studentsView, setStudentsView] = useState<'learners' | 'billing'>('learners');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => (
-    (localStorage.getItem('theme') as 'light' | 'dark')
+    (HUB_STUDIO ? (localStorage.getItem('hub-studio-theme') as 'light' | 'dark') || 'dark' : null)
+    || (localStorage.getItem('theme') as 'light' | 'dark')
     || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
   ));
   const [personalizing, setPersonalizing] = useState(
@@ -698,7 +752,7 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
       ? NAV_ITEMS.filter((item) => item.id === 'desk' || (item.id === 'wolfie' && wolfieAvailable))
       : NAV_ITEMS.filter((item) => item.id !== 'desk'
         && (item.id !== 'educator' || canUseEducator)
-        && (item.id !== 'students' || (TEACHER_OPS_ENABLED && canUseEducator))
+        && (item.id !== 'students' || ((TEACHER_OPS_ENABLED || HUB_STUDIO) && canUseEducator))
         // Professor não vê "Para escolas" (o sistema escolar é venda para instituição).
         && (item.id !== 'saas' || bootstrap.account.audience === 'INSTITUTION')),
     [bootstrap.account.audience, canUseEducator, isInvitedLearner, wolfieAvailable],
@@ -754,7 +808,7 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
   }, [hubTenant]);
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
-    localStorage.setItem('theme', theme);
+    localStorage.setItem(HUB_STUDIO ? 'hub-studio-theme' : 'theme', theme);
   }, [theme]);
   useEffect(() => {
     if (initialPlanIntent) setTab('plans');
@@ -772,17 +826,36 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
     if (tab === 'desk') return <React.Suspense fallback={<HubModuleLoading />}><HubStudentDesk bootstrap={bootstrap} /></React.Suspense>;
     if (!hasCurrentAccess && ['library', 'educator', 'wolfie'].includes(tab)) return <HubAccessRequired onChoosePlan={() => navigate('plans')} />;
     if (tab === 'educator' && !canUseEducator) return <HubAccessRequired onChoosePlan={() => navigate('overview')} />;
+    if (tab === 'students' && HUB_STUDIO && canUseEducator) return (
+      <div>
+        <span className="hs-kicker">Alunos</span>
+        <h1 style={{ fontSize: 'clamp(28px, 3vw, 40px)', fontWeight: 700, margin: '4px 0 12px' }}>Seus alunos</h1>
+        {teacherOpsOn && <div role="tablist" className="hs-chip" style={{ padding: 4, gap: 4, marginBottom: 16 }}>{([['learners', 'Na plataforma'], ['billing', 'Cadastro e cobranças']] as const).map(([v, l]) => <button key={v} role="tab" aria-selected={studentsView === v} type="button" onClick={() => setStudentsView(v)} className="hs-btn hs-btn--sm" style={studentsView === v ? { background: 'var(--hs-grad)', color: 'var(--hs-on-accent)', borderColor: 'transparent' } : { background: 'transparent', borderColor: 'transparent' }}>{l}</button>)}</div>}
+        <React.Suspense fallback={<HubModuleLoading />}>{teacherOpsOn && studentsView === 'billing' ? <HubStudentsBilling state={teacherOps} setState={setTeacherOps} onOpenSetup={() => setSetupOpen(true)} /> : <HubLearnersPanel bootstrap={bootstrap} />}</React.Suspense>
+      </div>
+    );
     if (tab === 'students' && teacherOpsOn) return <React.Suspense fallback={<HubModuleLoading />}><HubStudentsBilling state={teacherOps} setState={setTeacherOps} onOpenSetup={() => setSetupOpen(true)} /></React.Suspense>;
-    if (tab === 'library') return <HubLibrary bootstrap={bootstrap} content={content} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} />;
-    if (tab === 'educator') return <HubEducatorWorkspace bootstrap={bootstrap} userId={userId} userEmail={userEmail} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} />;
+    if (tab === 'library') return <HubLibrary bootstrap={bootstrap} content={content} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} studio={HUB_STUDIO} />;
+    if (tab === 'educator') return <HubEducatorWorkspace bootstrap={bootstrap} userId={userId} userEmail={userEmail} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} studio={HUB_STUDIO} initialMode={educatorMode} />;
     if (tab === 'wolfie') return <React.Suspense fallback={<HubModuleLoading />}><HubWolfieStudio bootstrap={bootstrap} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} /></React.Suspense>;
     if (tab === 'saas') return <HubSchoolSystemAccess bootstrap={bootstrap} settings={settings} />;
     if (tab === 'plans') return <><HubPlans plans={plans} settings={settings} accountId={bootstrap.account.id} accountAudience={bootstrap.account.audience} activePlan={activePaidPlan} activeBillingCycle={activeBillingCycle} isManager={bootstrap.isManager === true} accountName={bootstrap.account.name} email={userEmail} initialPlanIntent={initialPlanIntent} onPlanIntentConsumed={onPlanIntentConsumed} catalogReady={isHubCatalogReady(settings, content)} /><HubSubscriptionCancellation bootstrap={bootstrap} onRefresh={onRefresh} /></>;
+    if (HUB_STUDIO) {
+      const trialEnd = bootstrap.subscription?.trial_ends_at;
+      const trialDaysLeft = accessState === 'ACTIVE_TRIAL' && trialEnd ? Math.max(1, Math.ceil((new Date(trialEnd).getTime() - Date.now()) / 86_400_000)) : null;
+      const go = (target: HubStudioTarget) => {
+        const educator: Partial<Record<HubStudioTarget, HubEducatorMode>> = { 'next-lesson': 'next', adapt: 'adapt', cefr: 'cefr', materials: 'materials' };
+        if (educator[target]) { setEducatorMode(educator[target]); navigate('educator'); return; }
+        if (target === 'learners' || target === 'students') { setStudentsView('learners'); navigate('students'); return; }
+        navigate(target as HubTab);
+      };
+      return <HubStudioOverview bootstrap={bootstrap} canUseEducator={canUseEducator} hasCurrentAccess={hasCurrentAccess} trialDaysLeft={trialDaysLeft} onGo={go} />;
+    }
     return <HubOverview bootstrap={bootstrap} canUseEducator={canUseEducator} onNavigate={navigate} />;
   };
   return (
-    <div className={`app-shell flex h-dvh max-h-dvh w-full overflow-hidden ${theme === 'dark' ? 'dark' : ''}`}>
-      <div className="flex h-full min-h-0 w-full overflow-hidden bg-slate-50 font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className={`app-shell flex h-dvh max-h-dvh w-full overflow-hidden ${HUB_STUDIO ? `hub-studio ${theme === 'light' ? 'hub-studio--light' : 'dark'}` : theme === 'dark' ? 'dark' : ''}`}>
+      <div className={`flex h-full min-h-0 w-full overflow-hidden font-sans ${HUB_STUDIO ? 'bg-transparent' : 'bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100'}`}>
         <ModernSidebar
           tenant={hubTenant}
           user={hubUser}

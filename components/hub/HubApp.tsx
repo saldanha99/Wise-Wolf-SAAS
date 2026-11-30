@@ -1,5 +1,6 @@
 import HubSharedActivity from './HubSharedActivity';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { HUB_STUDIO } from './studio/flag';
 import { ArrowLeft, BookOpen, Bot, Building2, Compass, Loader2, ShieldAlert } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import HubAuthDialog from './HubAuthDialog';
@@ -42,6 +43,7 @@ import {
   type HubMarketingRoute,
 } from './hubRoutes';
 import { useHubHashNavigation } from './useHubHashNavigation';
+const HubStudioLogin = React.lazy(() => import('./studio/HubStudioLogin'));
 
 type AuthDialogState = { mode: 'login' | 'signup'; audience: HubAudience } | null;
 
@@ -655,6 +657,17 @@ const HubApp: React.FC = () => {
   if (salesPage && marketingPage !== 'overview') {
     window.location.replace(`${salesPage}${window.location.search}`);
     return <HubLoading />;
+  }
+
+  if (HUB_STUDIO) {
+    return (
+      <>
+        <React.Suspense fallback={<HubLoading />}>
+          <HubStudioLogin checkoutIntent={planIntent} links={{ teachers: HUB_SALES_PAGE.teachers || '#', schools: HUB_SALES_PAGE.schools || '#', wolfie: HUB_SALES_PAGE.wolfie || '#' }} onAuthenticated={activateTrial} />
+        </React.Suspense>
+        {error && <div className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 p-4 text-center text-sm font-bold text-amber-900 shadow-xl">{error}</div>}
+      </>
+    );
   }
 
   return (

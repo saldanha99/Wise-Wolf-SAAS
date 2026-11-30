@@ -1,8 +1,8 @@
 import React from 'react';
 import { Check } from 'lucide-react';
 import HubAuthDialog from '../HubAuthDialog';
-import type { HubAudience } from '../types';
-import type { HubCheckoutIntent } from '../hubCheckoutIntent';
+import type { HubAudience, HubCheckoutIntent } from '../types';
+import './studio.css';
 import HubBrandMark from './HubBrandMark';
 import { HubBook } from './HubShelf';
 import { hubShelfCovers } from './covers';
