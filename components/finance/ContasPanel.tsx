@@ -79,7 +79,7 @@ const ContasPanel: React.FC = () => {
     const on = filtro.lado === lado && filtro.sit === sit;
     return (
       <button type="button" onClick={() => setFiltro(on ? { lado: 'TODOS', sit: 'TODAS' } : { lado, sit })} aria-pressed={on}
-        className={`rounded-2xl border p-4 text-left transition ${on ? 'border-brand-primary ring-2 ring-brand-primary/30' : 'border-brand-border'} bg-brand-surface hover:bg-brand-surface-2`}>
+        className={`rounded-2xl border p-4 text-left transition ${on ? 'border-brand-accent ring-2 ring-brand-accent/30' : 'border-brand-border'} bg-brand-surface hover:bg-brand-surface-2`}>
         <p className="text-[10px] font-black uppercase tracking-widest text-brand-muted">{label}</p>
         <p className={`mt-1 text-xl font-black ${tone}`}>{money(valor)}</p>
       </button>
@@ -122,7 +122,7 @@ const ContasPanel: React.FC = () => {
         <div className="flex gap-2">
           <button type="button" onClick={() => void load()} className="flex min-h-[44px] items-center gap-2 rounded-xl border border-brand-border px-3 font-bold"><RefreshCw size={16} /> Atualizar</button>
           <button type="button" disabled={!avulsosOk} title={avulsosOk ? '' : 'Entra com a publicação do banco'} onClick={() => setForm({ description: '', supplier: '', amount: '', account_code: contasDre.find(c => c.code === '6.1.03')?.code ?? contasDre[0]?.code ?? '', kind: 'VARIAVEL', due_date: hoje })}
-            className="flex min-h-[44px] items-center gap-2 rounded-xl bg-brand-primary px-3 font-bold text-white disabled:opacity-40"><Plus size={16} /> Novo custo</button>
+            className="flex min-h-[44px] items-center gap-2 rounded-xl bg-brand-accent px-3 font-bold text-white disabled:opacity-40"><Plus size={16} /> Novo custo</button>
         </div>
       </div>
       {!avulsosOk && <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">O cadastro de custo avulso (tráfego, imposto, contador…) entra com a publicação do banco. O resto desta tela já usa os dados reais.</p>}
@@ -204,9 +204,9 @@ const ContasPanel: React.FC = () => {
                   {contasDre.map(c => <option key={c.code} value={c.code}>{c.code} · {c.label}</option>)}
                 </select>
               </label>
-              <div className="flex gap-2">{(['VARIAVEL', 'FIXO'] as const).map(k => <button key={k} type="button" onClick={() => setForm({ ...form, kind: k })} className={`flex-1 rounded-lg px-3 py-2 font-bold ${form.kind === k ? 'bg-brand-primary text-white' : 'bg-brand-surface-2'}`}>{k === 'VARIAVEL' ? 'Variável' : 'Fixo (só este mês)'}</button>)}</div>
+              <div className="flex gap-2">{(['VARIAVEL', 'FIXO'] as const).map(k => <button key={k} type="button" onClick={() => setForm({ ...form, kind: k })} className={`flex-1 rounded-lg px-3 py-2 font-bold ${form.kind === k ? 'bg-brand-accent text-white' : 'bg-brand-surface-2'}`}>{k === 'VARIAVEL' ? 'Variável' : 'Fixo (só este mês)'}</button>)}</div>
               <p className="text-xs text-brand-muted">Custo que se repete todo mês vai em custos fixos (Lançamentos do Caixa). Aqui é o avulso: fica em aberto até você marcar "Pago", e aí entra no caixa e no DRE.</p>
-              <button type="button" disabled={busy || !form.description.trim() || !(Number(form.amount.replace(',', '.')) > 0)} onClick={() => void saveCost()} className="w-full rounded-xl bg-brand-primary px-4 py-3 font-black text-white disabled:opacity-40">Lançar em contas a pagar</button>
+              <button type="button" disabled={busy || !form.description.trim() || !(Number(form.amount.replace(',', '.')) > 0)} onClick={() => void saveCost()} className="w-full rounded-xl bg-brand-accent px-4 py-3 font-black text-white disabled:opacity-40">Lançar em contas a pagar</button>
             </div>
           </div>
         </div>

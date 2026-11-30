@@ -181,7 +181,7 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
       {/* 1. DAS mês a mês */}
       <div data-tour="mei-das">
       <Card title="1. DAS mês a mês" right={
-        <a href={MEI.pgmeiUrl} target="_blank" rel="noreferrer" className="min-h-[44px] px-3 rounded-xl bg-brand-primary text-white text-xs font-bold flex items-center gap-2">Abrir o PGMEI <ExternalLink size={13} /></a>
+        <a href={MEI.pgmeiUrl} target="_blank" rel="noreferrer" className="min-h-[44px] px-3 rounded-xl bg-brand-accent text-white text-xs font-bold flex items-center gap-2">Abrir o PGMEI <ExternalLink size={13} /></a>
       }>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3 text-xs">
           <div><p className="text-[10px] font-bold uppercase text-brand-muted">Pago em 2026 (no DRE)</p><p className="text-sm font-black text-brand-text">{money(pagos2026)}</p></div>
@@ -191,7 +191,7 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
         </div>
         <div className="flex gap-2 mb-2">
           {(['2026', 'antes'] as const).map(a => (
-            <button key={a} onClick={() => setAno(a)} className={`min-h-[44px] px-3 rounded-xl text-xs font-bold border ${ano === a ? 'bg-brand-primary text-white border-brand-primary' : 'border-brand-border text-brand-text'}`}>{a === '2026' ? '2026' : '2024–2025'}</button>
+            <button key={a} onClick={() => setAno(a)} className={`min-h-[44px] px-3 rounded-xl text-xs font-bold border ${ano === a ? 'bg-brand-accent text-white border-brand-accent' : 'border-brand-border text-brand-text'}`}>{a === '2026' ? '2026' : '2024–2025'}</button>
           ))}
         </div>
         {ano === 'antes' && <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2 mb-2">O PGMEI não mostrou a situação de jul/2024 a dez/2025. Os valores são pela regra (5% do salário mínimo + R$ 5 de ISS). Confira no extrato do PGMEI (gov.br) e marque o que foi pago com a data.</p>}
@@ -329,7 +329,7 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
               </table>
             </div>
             <div className="flex gap-2 mt-3">
-              <button disabled={busy || !dbOk || !extrato.some(l => l.incluir)} onClick={() => void importar()} className="min-h-[44px] px-3 rounded-xl bg-brand-primary text-white text-xs font-bold disabled:opacity-50">
+              <button disabled={busy || !dbOk || !extrato.some(l => l.incluir)} onClick={() => void importar()} className="min-h-[44px] px-3 rounded-xl bg-brand-accent text-white text-xs font-bold disabled:opacity-50">
                 Lançar {extrato.filter(l => l.incluir).length} saída(s) · {money(extrato.filter(l => l.incluir).reduce((s, l) => s + l.valor, 0))}
               </button>
               <button onClick={() => setExtrato(null)} className="min-h-[44px] px-3 rounded-xl border border-brand-border text-xs font-bold">Descartar</button>
