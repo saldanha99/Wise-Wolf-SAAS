@@ -197,3 +197,13 @@
   .hub-studio *, .hub-studio *::before, .hub-studio *::after { transition-duration: 0s !important; animation: none !important; }
   .hs-book, .hs-book:hover { transform: none; }
 }
+
+/* Telas com paleta própria (Wolfie Tutor etc.): azuis/cianos/índigos viram a marca dentro do Estúdio. */
+.hub-studio [class*="from-blue-"], .hub-studio [class*="from-cyan-"], .hub-studio [class*="from-sky-"], .hub-studio [class*="from-indigo-"], .hub-studio [class*="from-violet-"] { --tw-gradient-from: var(--hs-brand-red) !important; }
+.hub-studio [class*="via-blue-"], .hub-studio [class*="via-cyan-"], .hub-studio [class*="via-sky-"], .hub-studio [class*="via-indigo-"] { --tw-gradient-via: oklch(0.47 0.18 20.3) !important; }
+.hub-studio [class*="to-blue-"], .hub-studio [class*="to-cyan-"], .hub-studio [class*="to-sky-"], .hub-studio [class*="to-indigo-"], .hub-studio [class*="to-violet-"] { --tw-gradient-to: var(--hs-brand-red-deep) !important; }
+.hub-studio [class*="text-cyan-"], .hub-studio [class*="text-sky-"], .hub-studio [class*="text-blue-3"], .hub-studio [class*="text-blue-4"], .hub-studio [class*="text-indigo-3"], .hub-studio [class*="text-indigo-4"] { color: var(--hs-accent-text) !important; }
+.hub-studio .bg-blue-500, .hub-studio .bg-blue-600, .hub-studio .bg-indigo-600, .hub-studio .bg-cyan-500 { background-color: var(--hs-brand-red) !important; }
+.hub-studio [class*="border-cyan-"], .hub-studio [class*="border-sky-"], .hub-studio [class*="border-blue-4"], .hub-studio [class*="border-blue-5"] { border-color: oklch(0.547 0.202 20.3 / .45) !important; }
+.hub-studio [class*="bg-cyan-"][class*="/"], .hub-studio [class*="bg-sky-"][class*="/"], .hub-studio [class*="bg-blue-5"][class*="/"] { background-color: oklch(0.547 0.202 20.3 / .14) !important; }
+.hub-studio [class*="shadow-blue-"], .hub-studio [class*="shadow-cyan-"] { --tw-shadow-color: oklch(0.547 0.202 20.3 / .35) !important; }
