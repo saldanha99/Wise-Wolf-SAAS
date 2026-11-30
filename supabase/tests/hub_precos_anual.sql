@@ -1,5 +1,5 @@
 -- Preços novos do Hub e anual derivado do desconto configurável.
--- Rode DEPOIS da migration 20261130150000 (o release aplica antes dos testes).
+-- Rode DEPOIS da migration 20261130250000 (o release aplica antes dos testes).
 -- Tudo desfeito no rollback.
 
 \set ON_ERROR_STOP on

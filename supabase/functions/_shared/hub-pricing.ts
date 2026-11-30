@@ -3,7 +3,7 @@
 // (mensal, % de desconto, taxa do parcelamento) vêm do banco:
 //   hub_plans.price_monthly / price_yearly (anual derivado por gatilho) e
 //   hub_settings('default').metadata.annual_discount_pct / card_installments.
-// A regra do anual espelha private.hub_annual_price (migration 20261130150000).
+// A regra do anual espelha private.hub_annual_price (migration 20261130250000).
 
 export interface HubInstallmentConfig {
   enabled: boolean;
