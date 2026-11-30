@@ -75,3 +75,18 @@ entrypoint = "./functions/gamma-book-generator/index.ts"
 enabled = true
 verify_jwt = true
 entrypoint = "./functions/school-operations-notify/index.ts"
+
+[functions.asaas-subaccount-webhook]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/asaas-subaccount-webhook/index.ts"
+
+[functions.teacher-asaas-onboarding]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/teacher-asaas-onboarding/index.ts"
+
+[functions.teacher-asaas-billing]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/teacher-asaas-billing/index.ts"
