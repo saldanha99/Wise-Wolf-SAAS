@@ -19,7 +19,7 @@ import {
   Zap,
   GraduationCap,
   ListChecks,
-  Wallet,
+  Wallet, Gift
 } from 'lucide-react';
 import MaterialsLibrary, { type CollectionItem, type MaterialItem } from '../MaterialsLibrary';
 import ModernSidebar, { type SidebarMenuItem } from '../ModernSidebar';
@@ -39,6 +39,7 @@ const HubTeacherSetup = React.lazy(() => import('./teacher/HubTeacherOps').then(
 
 const SETUP_MENU_ID = 'guided-setup';
 import { supabase } from '../../lib/supabase';
+import HubReferrals, { useHubReferralSummary } from './HubReferrals';
 import { UserRole, type Tenant, type TenantMembershipOption, type User as UserType } from '../../types';
 import {
   getHubSubscriptionAccessState,
@@ -74,7 +75,7 @@ const HubLearnersPanel = React.lazy(() => import('./HubLearnersPanel'));
 const HubStudentDesk = React.lazy(() => import('./HubStudentDesk'));
 const HubWolfieStudio = React.lazy(() => import('./HubWolfieStudio'));
 
-export type HubTab = 'overview' | 'library' | 'educator' | 'students' | 'wolfie' | 'saas' | 'plans' | 'desk';
+export type HubTab = 'overview' | 'library' | 'educator' | 'students' | 'wolfie' | 'saas' | 'plans' | 'desk' | 'referrals';
 
 interface HubPortalProps {
   bootstrap: HubBootstrap;
@@ -103,6 +104,7 @@ const NAV_ITEMS: Array<SidebarMenuItem & { id: HubTab }> = [
   { id: 'wolfie', label: 'Wolfie', icon: Bot, primary: true },
   { id: 'saas', label: 'Para escolas', icon: Building2 },
   { id: 'plans', label: 'Planos', icon: BarChart3 },
+  { id: 'referrals', label: 'Indicações', icon: Gift },
 ];
 
 const usageLabel = (used = 0, limit?: number | null) =>
@@ -784,6 +786,8 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
   // não vê a biblioteca licenciada ao professor, nem planos, nem Educador IA.
   const isInvitedLearner = bootstrap.memberProfile?.subjectRole === 'LEARNER' && bootstrap.account.audience !== 'LEARNER';
   const wolfieAvailable = (bootstrap.entitlements['wolfie.turn']?.limit ?? 0) !== 0;
+  const referrals = useHubReferralSummary(bootstrap.account.id);
+  const isPartner = referrals.summary?.is_partner === true;
   const visibleNavItems = useMemo(
     () => isInvitedLearner
       ? NAV_ITEMS.filter((item) => item.id === 'desk' || (item.id === 'wolfie' && wolfieAvailable))
@@ -791,8 +795,10 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
         && (item.id !== 'educator' || canUseEducator)
         && (item.id !== 'students' || ((TEACHER_OPS_ENABLED || HUB_STUDIO) && canUseEducator))
         // Professor não vê "Para escolas" (o sistema escolar é venda para instituição).
-        && (item.id !== 'saas' || bootstrap.account.audience === 'INSTITUTION')),
-    [bootstrap.account.audience, canUseEducator, isInvitedLearner, wolfieAvailable],
+        && (item.id !== 'saas' || bootstrap.account.audience === 'INSTITUTION')
+        // Indicações só para parceiro da Wise Wolf.
+        && (item.id !== 'referrals' || isPartner)),
+    [bootstrap.account.audience, canUseEducator, isInvitedLearner, isPartner, wolfieAvailable],
   );
   // Instalação guiada no servidor: a flag de build permite; o servidor liga por conta (parceiro e demo primeiro).
   const teacherOpsAllowed = TEACHER_OPS_ENABLED && canUseEducator && !isInvitedLearner;
@@ -883,6 +889,7 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
     if (tab === 'library') return <HubLibrary bootstrap={bootstrap} content={content} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} studio={HUB_STUDIO} />;
     if (tab === 'educator') return <HubEducatorWorkspace bootstrap={bootstrap} userId={userId} userEmail={userEmail} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} studio={HUB_STUDIO} initialMode={educatorMode} />;
     if (tab === 'wolfie') return <React.Suspense fallback={<HubModuleLoading />}><HubWolfieStudio bootstrap={bootstrap} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} /></React.Suspense>;
+    if (tab === 'referrals') return <HubReferrals summary={referrals.summary} loading={referrals.loading} onReload={() => void referrals.reload()} />;
     if (tab === 'saas') return <HubSchoolSystemAccess bootstrap={bootstrap} settings={settings} />;
     if (tab === 'plans') return <><HubPlans plans={plans} settings={settings} accountId={bootstrap.account.id} accountAudience={bootstrap.account.audience} activePlan={activePaidPlan} activeBillingCycle={activeBillingCycle} isManager={bootstrap.isManager === true} accountName={bootstrap.account.name} email={userEmail} initialPlanIntent={initialPlanIntent} onPlanIntentConsumed={onPlanIntentConsumed} catalogReady={isHubCatalogReady(settings, content)} /><HubSubscriptionCancellation bootstrap={bootstrap} onRefresh={onRefresh} /></>;
     if (HUB_STUDIO) {
