@@ -220,7 +220,7 @@ const ValuationPanel: React.FC = () => {
       <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-black text-brand-text">Premissas <Tag kind="premissa" /></h3>
-          <button type="button" onClick={() => void save()} disabled={saving} className="flex min-h-[44px] items-center gap-2 rounded-xl bg-brand-primary px-4 font-bold text-white disabled:opacity-50"><Save size={16} /> Salvar premissas</button>
+          <button type="button" onClick={() => void save()} disabled={saving} className="flex min-h-[44px] items-center gap-2 rounded-xl bg-brand-accent px-4 font-bold text-white disabled:opacity-50"><Save size={16} /> Salvar premissas</button>
         </div>
         {notice && <p className="mb-3 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-brand-text">{notice}</p>}
         <div className="grid gap-3 sm:grid-cols-3">
