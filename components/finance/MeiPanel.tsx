@@ -33,6 +33,8 @@ function previaDas(): DasItem[] {
       paid_on: st === 'PAGO' ? due : null, paid_on_estimated: st === 'PAGO', no_dre: false, source: 'prévia', notes: null };
   });
 }
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const mesPorExtenso = (c: string) => `${MESES[Number(c.slice(5, 7)) - 1]} de ${c.slice(0, 4)}`;
 const fmtDate = (d: string | null) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '—');
 const DASN_PRAZO = '2027-05-31';
 const DEZ_INFORMADO = 9643;
@@ -63,7 +65,7 @@ async function baixarRelatorioPdf(comp: string, receita: number, comNota: number
   };
   linha('CNPJ', MEI.cnpj);
   linha('Empreendedor individual', MEI.nome);
-  linha('Período de apuração', monthLabel(comp));
+  linha('Período de apuração', mesPorExtenso(comp));
   y += 4;
   pdf.setFont('helvetica', 'bold'); pdf.text('RECEITA BRUTA MENSAL – REVENDA DE MERCADORIAS (COMÉRCIO)', 20, y); y += 7;
   linha('I – Revenda de mercadorias com dispensa de emissão de documento fiscal', brl(0));
@@ -191,7 +193,7 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
         </div>
         <div className="flex gap-2 mb-2">
           {(['2026', 'antes'] as const).map(a => (
-            <button key={a} onClick={() => setAno(a)} className={`min-h-[44px] px-3 rounded-xl text-xs font-bold border ${ano === a ? 'bg-brand-accent text-white border-brand-accent' : 'border-brand-border text-brand-text'}`}>{a === '2026' ? '2026' : '2024–2025'}</button>
+            <button key={a} onClick={() => setAno(a)} className={`min-h-[44px] px-3 rounded-xl text-xs font-bold border ${ano === a ? 'bg-brand-accent/10 text-brand-accent border-brand-accent' : 'border-brand-border text-brand-text'}`}>{a === '2026' ? '2026' : '2024–2025'}</button>
           ))}
         </div>
         {ano === 'antes' && <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2 mb-2">O PGMEI não mostrou a situação de jul/2024 a dez/2025. Os valores são pela regra (5% do salário mínimo + R$ 5 de ISS). Confira no extrato do PGMEI (gov.br) e marque o que foi pago com a data.</p>}
@@ -241,7 +243,7 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
             <tbody>
               {(radar?.por_mes ?? []).map(m => (
                 <tr key={m.mes} className="border-b border-brand-border/60">
-                  <td className="py-2 pr-2 font-medium text-brand-text">{monthLabel(m.mes)}</td>
+                  <td className="py-2 pr-2 font-medium text-brand-text">{monthLabel(m.mes)}{m.mes === hoje.slice(0, 7) ? <span className="text-brand-muted"> (em andamento)</span> : null}</td>
                   <td className="pr-2 text-right">{money(Number(m.valor))}</td>
                   <td className="pr-2"><input inputMode="decimal" value={comNota[m.mes] ?? ''} placeholder="0,00" onChange={e => setComNota({ ...comNota, [m.mes]: e.target.value })} className="w-24 border border-brand-border rounded-lg px-2 py-1 bg-brand-surface text-brand-text" /></td>
                   <td className="text-right"><button onClick={() => void baixarRelatorioPdf(m.mes, Number(m.valor), Number((comNota[m.mes] || '0').replace(/\./g, '').replace(',', '.')) || 0)} className="min-h-[36px] px-2 rounded-lg border border-brand-border font-bold text-brand-text inline-flex items-center gap-1"><FileDown size={13} /> PDF</button></td>
