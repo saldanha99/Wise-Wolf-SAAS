@@ -25,8 +25,8 @@
   da `dist` em produção é por CÓPIA (rsync/cp por cima), não por renomear: o container monta a pasta pelo inode e um `mv`
   deixaria o nginx servindo a pasta antiga.
 - **Rollback:** banco `/opt/wisewolf/backup-hub-teacher-ops-20261130T190051Z/rollback.sh`; front das camadas
-  `/opt/wisewolf/backup-hub-dialog-camada-20261130T191852Z/rollback.sh` (o do front 242f2ab está no backup do Plataforma
-  da mesma publicação). Desligar sem rollback: `update hub_accounts set metadata = metadata - 'teacher_ops' where id = '<conta>';`.
+  `/opt/wisewolf/backup-hub-dialog-camada-20261130T191852Z/rollback.sh` (front 242f2ab:
+  `/opt/wisewolf/backup-hub-teacher-ops-front-20261130T191327Z/`). Desligar sem rollback: `update hub_accounts set metadata = metadata - 'teacher_ops' where id = '<conta>';`.
 - Prints: `/data/OpenBot/Shared/wisewolf/hub/teacher-ops-release/` (produção) e `.../teacher-ops-servidor/` (E2E).
 
 ### 30/11/2026 — Convite de PARCEIRO e afiliado do Hub NO AR (release/hub-parceiro df206ab, ~18:55 UTC)
