@@ -1,6 +1,6 @@
 // DRE de 12 meses em pedaços: `finance_dre_completo` (12 meses numa chamada) passa do
 // limite de 8 s do banco; `finance_dre_completo_meses` (migration 20261130150000) faz a
-// mesma conta para N meses. Pedimos 6 pedaços de 2 meses em paralelo e juntamos.
+// mesma conta para N meses. Pedimos 12 pedaços de 1 mês, 3 de cada vez, e juntamos.
 import { supabase } from '../supabase';
 
 export interface DreChunkMonth { mes: string; [k: string]: unknown }
@@ -45,10 +45,26 @@ async function loadFromGerencial(end: string): Promise<DreChunked> {
   return mergeChunks(end, [{ meses, alertas: [{ nivel: 'atencao', texto: 'Prévia: DRE montado mês a mês pelo DRE gerencial, sem taxa do Asaas, imposto estimado e custo de IA (a versão completa entra com a publicação).' }] }]);
 }
 
-/** 12 meses até `end`, em 6 pedaços de 2 meses. */
-export async function loadDre12(end: string): Promise<DreChunked> {
-  const ends = [0, 2, 4, 6, 8, 10].map(i => addMonths(end, -i));
-  const parts = await Promise.all(ends.map(e => supabase.rpc('finance_dre_completo_meses', { p_end_month: e, p_months: 2 })));
+/**
+ * 12 meses até `end`, um mês por chamada, no máximo 3 ao mesmo tempo e uma nova tentativa no
+ * tempo-limite (57014). Medido em 30/11/2026: 1 mês leva 0,5–2,3 s; 6 pedaços de 2 meses em
+ * paralelo passavam de 8 s com o servidor carregado e derrubavam outras telas junto.
+ */
+export async function loadDre12(end: string, concurrency = 3): Promise<DreChunked> {
+  const ends = Array.from({ length: 12 }, (_, i) => addMonths(end, -i));
+  type Part = Awaited<ReturnType<typeof callMonth>>;
+  const callMonth = (e: string) => supabase.rpc('finance_dre_completo_meses', { p_end_month: e, p_months: 1 });
+  const parts: Part[] = new Array(ends.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < ends.length) {
+      const i = next++;
+      let r = await callMonth(ends[i]);
+      if (r.error && /57014|statement timeout/i.test(`${r.error.code ?? ''} ${r.error.message}`)) r = await callMonth(ends[i]);
+      parts[i] = r;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, ends.length) }, worker));
   const missing = parts.find(p => p.error && /finance_dre_completo_meses|PGRST202|404/i.test(`${p.error.message} ${p.error.code ?? ''}`));
   if (missing) return loadFromGerencial(end);
   const err = parts.find(p => p.error);
