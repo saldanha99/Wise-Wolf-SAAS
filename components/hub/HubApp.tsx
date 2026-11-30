@@ -42,6 +42,10 @@ import {
   resolveSystemAppUrl,
   type HubMarketingRoute,
 } from './hubRoutes';
+import {
+  PARTNER_INVITE_ERRORS, REF_FINAL_CODES, captureHubRef, clearHubPartnerToken, clearHubRef,
+  partnerPathBase, partnerTokenFromPath, readHubPartnerToken, readHubRef,
+} from './partner';
 import { useHubHashNavigation } from './useHubHashNavigation';
 const HubStudioLogin = React.lazy(() => import('./studio/HubStudioLogin'));
 
@@ -220,7 +224,24 @@ const HUB_SALES_PAGE: Partial<Record<string, string>> = {
   wolfie: 'https://wisewolflanguage.com.br/wolfie',
 };
 
+// `/parceiro/<token>` vira a raiz do Hub depois de guardar o token (o resto do app só conhece as páginas do Hub).
+const takePartnerTokenFromLocation = (): string | null => {
+  if (typeof window === 'undefined') return null;
+  const token = readHubPartnerToken(window.location.pathname, window.localStorage);
+  if (partnerTokenFromPath(window.location.pathname)) {
+    try {
+      const url = new URL(window.location.href);
+      url.pathname = partnerPathBase(url.pathname);
+      window.history.replaceState(window.history.state, '', url.toString());
+    } catch {}
+  }
+  return token;
+};
+
+const isSecurePage = () => typeof window !== 'undefined' && window.location.protocol === 'https:';
+
 const HubApp: React.FC = () => {
+  const [partnerToken, setPartnerToken] = useState<string | null>(takePartnerTokenFromLocation);
   const marketingPage = resolveHubMarketingPage();
   const [session, setSession] = useState<Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']>(null);
   const [plans, setPlans] = useState<HubPlan[]>([]);
@@ -232,7 +253,7 @@ const HubApp: React.FC = () => {
   // `?cadastro=1` (botão "Criar conta grátis" do site) abre o cadastro direto: 1 clique.
   const [authDialog, setAuthDialog] = useState<AuthDialogState>(() => {
     try {
-      return new URLSearchParams(window.location.search).get('cadastro') === '1'
+      return new URLSearchParams(window.location.search).get('cadastro') === '1' || readHubPartnerToken('', window.localStorage)
         ? { mode: 'signup', audience: 'EDUCATOR' }
         : null;
     } catch {
@@ -247,6 +268,15 @@ const HubApp: React.FC = () => {
   const [invitePreview, setInvitePreview] = useState<HubInvitePreview | null>(null);
   const [inviteError, setInviteError] = useState('');
   const acceptingInviteRef = useRef(false);
+  const [partnerPreview, setPartnerPreview] = useState<{ label: string; expiresAt: string | null } | null>(null);
+  const [partnerError, setPartnerError] = useState('');
+  const acceptingPartnerRef = useRef(false);
+  const recordingRefRef = useRef(false);
+
+  // Indicação: o primeiro `?ref=` visto fica guardado até o cadastro (primeiro toque).
+  useEffect(() => {
+    try { captureHubRef(window.location.search, window.sessionStorage, document, isSecurePage()); } catch {}
+  }, []);
   const [planIntent, setPlanIntent] = useState<HubCheckoutIntent | null>(() => {
     try {
       return restoreHubCheckoutIntent(window.location.href, window.localStorage);
@@ -468,6 +498,73 @@ const HubApp: React.FC = () => {
     if (session && inviteToken && !accountLoading && !loading) void acceptInvite(session.user.id);
   }, [session, inviteToken, accountLoading, loading, acceptInvite]);
 
+  // Convite de parceiro: prévia (anônima) e aceite depois do login. O aceite cria a conta se
+  // ela ainda não existir e liga o Master de cortesia; não gasta o teste.
+  useEffect(() => {
+    if (!partnerToken) return;
+    let mounted = true;
+    void supabase.rpc('hub_partner_invite_preview', { p_token: partnerToken }).then(({ data, error: rpcError }) => {
+      if (!mounted) return;
+      const payload = data as Record<string, unknown> | null;
+      if (!rpcError && payload?.ok === true) {
+        setPartnerPreview({ label: String(payload.label || ''), expiresAt: payload.expires_at ? String(payload.expires_at) : null });
+      } else {
+        const code = typeof payload?.code === 'string' ? payload.code : 'INVITE_INVALID';
+        setPartnerError(PARTNER_INVITE_ERRORS[code] || PARTNER_INVITE_ERRORS.INVITE_INVALID);
+      }
+    });
+    return () => { mounted = false; };
+  }, [partnerToken]);
+
+  const acceptPartner = useCallback(async (userId: string) => {
+    if (!partnerToken || acceptingPartnerRef.current) return;
+    acceptingPartnerRef.current = true;
+    setAccountLoading(true);
+    try {
+      const { data, error: rpcError } = await supabase.rpc('hub_accept_partner_invite', { p_token: partnerToken });
+      if (rpcError) throw rpcError;
+      const payload = data as Record<string, unknown> | null;
+      const code = typeof payload?.code === 'string' ? payload.code : '';
+      if (payload?.ok === true || code === 'ALREADY_PARTNER' || code === 'INVITE_USED' || code === 'INVITE_EXPIRED' || code === 'INVITE_INVALID') {
+        clearHubPartnerToken(window.localStorage);
+        setPartnerToken(null);
+        setAuthDialog(null);
+      }
+      if (payload?.ok !== true && code !== 'ALREADY_PARTNER') {
+        setError(PARTNER_INVITE_ERRORS[code] || PARTNER_INVITE_ERRORS.INVITE_INVALID);
+      }
+      await loadAccountContext(userId, payload?.account_id ? String(payload.account_id) : selectedAccountIdRef.current);
+    } catch (caught) {
+      console.error('Wise Wolf Hub partner invite failed', caught);
+      setError('Não foi possível ativar o convite de parceiro agora. Tente de novo em instantes.');
+    } finally {
+      acceptingPartnerRef.current = false;
+      setAccountLoading(false);
+    }
+  }, [partnerToken, loadAccountContext]);
+
+  useEffect(() => {
+    if (session && partnerToken && !accountLoading && !loading) void acceptPartner(session.user.id);
+  }, [session, partnerToken, accountLoading, loading, acceptPartner]);
+
+  // Grava a indicação guardada uma vez, quando a conta já existe. Resposta definitiva limpa o código;
+  // falha de rede mantém para a próxima visita (nenhuma indicação se perde).
+  useEffect(() => {
+    if (!session || !bootstrap || recordingRefRef.current) return;
+    let code: string | null = null;
+    try { code = readHubRef(window.sessionStorage, document); } catch {}
+    if (!code) return;
+    recordingRefRef.current = true;
+    void supabase.rpc('hub_record_referral', { p_code: code }).then(({ data, error: rpcError }) => {
+      const payload = data as Record<string, unknown> | null;
+      if (!rpcError && (payload?.ok === true || REF_FINAL_CODES.has(String(payload?.code || '')))) {
+        clearHubRef(window.sessionStorage, document, isSecurePage());
+      } else {
+        recordingRefRef.current = false;
+      }
+    });
+  }, [session, bootstrap]);
+
   useEffect(() => {
     if (bootstrap?.plan?.product_family === 'WOLFIE_STANDALONE') {
       window.location.replace('https://wolfie.wisewolflanguage.com.br/app/praticar');
@@ -622,6 +719,35 @@ const HubApp: React.FC = () => {
           {error && <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-center text-sm font-bold text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">{error}</p>}
           <div className="mt-7 text-center"><button onClick={logout} className="text-sm font-black text-brand-muted hover:text-brand-text">Sair desta conta</button></div>
         </section>
+      </div>
+    );
+  }
+
+  if (partnerToken && !session) {
+    const finishAuth = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) { setSession(data.session); await acceptPartner(data.session.user.id); }
+    };
+    return (
+      <div className="grid min-h-screen place-items-center bg-brand-bg p-5 text-brand-text">
+        <section className="w-full max-w-xl rounded-[2.5rem] border border-brand-border bg-brand-surface p-7 text-center shadow-xl sm:p-12">
+          <div className="mx-auto grid size-16 place-items-center rounded-3xl bg-tenant-primary text-3xl shadow-lg shadow-tenant-primary/20">🐺</div>
+          <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-tenant-primary">Convite de parceiro Wise Wolf</p>
+          {partnerError ? (
+            <p role="alert" className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-bold text-amber-900">{partnerError}</p>
+          ) : (
+            <>
+              <h1 className="mt-3 text-3xl font-extrabold tracking-tight">{partnerPreview ? 'Bem-vindo como parceiro do Wise Wolf Hub' : 'Carregando convite...'}</h1>
+              <p className="mt-4 leading-7 text-brand-muted">Crie sua conta ou entre com a que já tem. Ela vira conta de parceiro com o plano Master de cortesia, sem cartão e sem cobrança, e você recebe o seu link de indicação.</p>
+              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                <button type="button" disabled={!partnerPreview} onClick={() => setAuthDialog({ mode: 'signup', audience: 'EDUCATOR' })} className="rounded-2xl bg-tenant-primary px-6 py-3.5 text-sm font-black text-white disabled:opacity-60">Criar minha conta</button>
+                <button type="button" disabled={!partnerPreview} onClick={() => setAuthDialog({ mode: 'login', audience: 'EDUCATOR' })} className="rounded-2xl border border-brand-border bg-brand-surface-2 px-6 py-3.5 text-sm font-black text-brand-text disabled:opacity-60">Já tenho conta</button>
+              </div>
+            </>
+          )}
+        </section>
+        {error && <div className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 p-4 text-center text-sm font-bold text-amber-900 shadow-xl">{error}</div>}
+        {authDialog && partnerPreview && <HubAuthDialog initialMode={authDialog.mode} initialAudience="EDUCATOR" onClose={() => setAuthDialog(null)} onAuthenticated={finishAuth} />}
       </div>
     );
   }
