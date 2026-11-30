@@ -113,6 +113,7 @@ const ConfirmAttendance = lazy(() => import('./components/ConfirmAttendance'));
 const IzolveKids = lazy(() => import('./components/kids/IzolveKids'));
 const LittleChef = lazy(() => import('./components/kids/LittleChef'));
 const ShadowSneak = lazy(() => import('./components/kids/ShadowSneak'));
+const GamesArea = lazy(() => import('./components/games3d/GamesArea'));
 const RealmsGame = lazy(() => import('./components/realms/RealmsGame'));
 const FamilyScheduleChangeConfirmation = lazy(() => import('./components/FamilyScheduleChangeConfirmation'));
 const LessonQualityCenter = lazy(() => import('./components/LessonQualityCenter'));
@@ -1128,6 +1129,13 @@ const App: React.FC = () => {
   if (path === '/realms') {
     return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-pink-100"><Loader2 className="animate-spin text-pink-600" size={32} /></div>}>
       <RealmsGame />
+    </Suspense>;
+  }
+
+  // Área de jogos (jogos 3D de inglês, Kids e Teens) — pública, sem login. Protótipo em staging.
+  if (path === '/jogos' || path.startsWith('/jogos/')) {
+    return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-indigo-950"><Loader2 className="animate-spin text-amber-300" size={32} /></div>}>
+      <GamesArea />
     </Suspense>;
   }
 

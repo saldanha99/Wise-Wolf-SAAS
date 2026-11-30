@@ -1,3 +1,33 @@
+### 30/11/2026 — Jogos 3D de inglês (Kids e Teens): protótipo em STAGING, não em produção (feat/jogos-3d)
+
+- **Pedido do Vinícius via Chefe (30/11):** área de jogos no estilo "hub de mundos" (original), Kids A1/A2 e Teens. Pesquisa:
+  `/data/OpenBot/Shared/wisewolf/jogos-3d/pesquisa-jogos-3d.md`. Prints 390 px: `.../jogos-3d/prints-390/`.
+- **O quê:** `/jogos` (pública, sem login; `components/games3d/GamesArea.tsx`): cards grandes, abas Kids/Teens, "Continuar",
+  jogador = o MESMO perfil do iZolve Kids no aparelho (`lib/kids/profile.ts`), `?nivel=A1|A2|1..5` do professor.
+  **Wolfie's House** (`/jogos/casa`, Kids): casa 3D com 4 cômodos; o Wolfie pede "Find the bed." e a criança acha e
+  toca; A1 2–3 mistura "Go to the kitchen."; A2 usa preposição com pista falsa ("Find my ball. It's under the bed." e
+  outra bola na banheira). **Downtown Mission** (`/jogos/cidade`, Teens): praça 3D, moradores com voz própria, 3 opções
+  que dá para ouvir, erro explicado em pt-BR (A1 "Picnic Day", A2 "The Lost Phone"). Regra pura e testada em
+  `lib/games3d/` (`games3d.test.ts`); progresso por `withObservation` (mecânicas `house3d`/`city3d`) + cristais.
+- **Técnico:** Three.js 0.181 + `@react-three/fiber` 9, formas low-poly no código (sem modelo nem textura), DPR 1–1,5
+  (baixo: 0,75–1), FPS medido a cada 2 s (`lib/games3d/perf.ts`): cai para "low" e depois sugere o modo 2D; sem WebGL ou
+  `?modo=2d` = modo leve. `?fps` mostra FPS e draw calls (headless/software: casa 63–65, cidade 27–31). O motor
+  (`games3dWorld-*.js`, ~250 KB gzip) só baixa ao abrir um jogo 3D e está fora do precache do PWA (`globIgnores` no
+  `vite.config.ts`); a tela `/jogos` custa ~8 KB gzip. `@types/react` entrou junto com o fiber (1 ajuste em `VoicePoweredOrb.tsx`).
+- **Voz:** áudios estáticos em `public/games3d/voice/<voz>-<fnv1a>.mp3` + `manifest.json`; frase sem arquivo usa a voz do
+  navegador (como o iZolve Kids). Gerar: `npx tsx scripts/games3d/voice-lines.ts > lines.json` e, NA VPS (lê a
+  `OPENAI_API_KEY` do `.env`), `python3 scripts/games3d/generate-voice.py lines.json out/`; copiar `out/*.mp3` e
+  `out/manifest.json` para `public/games3d/voice/`. 144 falas, 3.242 caracteres (~US$ 0,10 uma vez).
+  ⚠️ **Em 30/11 a conta da OpenAI estava SEM CRÉDITOS** (429 desde pelo menos 28/11 23:07 UTC, inclusive
+  `wolfie-realtime-session`): os áudios não foram gerados; o manifest está vazio e o staging usa a voz do navegador.
+- **Staging:** `https://staging-jogos3d-wisewolf.179-236-255-4.sslip.io/jogos` (container `wisewolf-staging-jogos3d`,
+  nginx:alpine 64 MB/0,25 CPU na rede `wisewolf`, arquivos em `/opt/wisewolf/staging-jogos3d`, bloco no Caddy da
+  Everglades; backup do Caddyfile em `/opt/wisewolf/backups/caddy-staging-jogos3d-20261130T024135Z/`).
+  **Remover ao encerrar:** `docker rm -f wisewolf-staging-jogos3d && rm -rf /opt/wisewolf/staging-jogos3d`, apagar o
+  bloco "Staging dos jogos 3D" do `/opt/everglades/Caddyfile`, `caddy validate` e `caddy reload` no `everglades-proxy`.
+- **Antes de produção (OK do Vinícius):** gerar os áudios; tour de novidade e link no `KidsLinkCard`; teste em celular
+  médio real (Android e iPhone) e dentro do Meet; LGPD de dados de criança (o perfil fica só no aparelho, como o iZolve Kids).
+
 ### 30/11/2026 — iZolve Kids: temas do livro (A1/A2), Roda sozinho, Memory com prévia, erro explicado (no ar)
 
 - **Pedido da Teacher Débora (29/11), OK do Vinícius (30/11):** etapas 1–3 = A1 e 4–5 = A2 (confirmado). Temas do livro em

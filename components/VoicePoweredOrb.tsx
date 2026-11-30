@@ -28,7 +28,7 @@ export const VoicePoweredOrb: FC<VoicePoweredOrbProps> = ({
     const analyserRef = useRef<AnalyserNode | null>(null);
     const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null); // Renamed from microphoneRef
     const dataArrayRef = useRef<Uint8Array | null>(null);
-    const animationFrameRef = useRef<number>();
+    const animationFrameRef = useRef<number | undefined>(undefined);
 
     const vert = /* glsl */ `
     precision highp float;

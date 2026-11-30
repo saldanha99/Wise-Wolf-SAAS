@@ -99,6 +99,15 @@ export default defineConfig(({ command, mode }) => {
               'wise-wolf-signature.png',
               'director-signature.png',
               'digital-stamp.png',
+              // Jogos 3D (/jogos): o motor (Three.js, ~250 KB gzip) só baixa quando
+              // o aluno abre um jogo 3D; não entra no precache de todo usuário.
+              'assets/games3dWorld-*.js',
+              'assets/react-three-fiber*.js',
+              'assets/HouseScene-*.js',
+              'assets/CityScene-*.js',
+              'assets/HouseGame-*.js',
+              'assets/CityGame-*.js',
+              'games3d/**',
             ],
             navigateFallback: null,
             runtimeCaching: [
