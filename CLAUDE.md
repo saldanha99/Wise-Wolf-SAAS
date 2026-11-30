@@ -49,6 +49,25 @@
 - **Rollback:** `/opt/wisewolf/backup-troca-aplica-apos-termo-20261130T003446Z/rollback.sh` (devolve as 2 funções
   antigas, tira o cron, apaga as 4 funções novas e o marcador). Esquema anterior em `schema-before.dump`.
 
+### 30/11/2026 — Hub: instalação guiada, alunos e cobrança por Pix do professor — SÓ STAGING (feat/hub-instalacao-guiada)
+
+- **Pedido urgente do Vinícius (via Chefe, demo de 30/11 às 16h BRT):** assistente de 5 passos (perfil, alunos, como recebe,
+  WhatsApp "em breve", pronto → gerar a primeira aula) com progresso, checklist e retomada; reabre no menu "Configuração
+  guiada". Cadastro do aluno (nome, WhatsApp, e-mail, responsável se menor, nível, objetivo, mensalidade, vencimento,
+  dias/horários). "Alunos" → "Cobranças do mês": gerar as do mês, pendente/pago/atrasado, marcar pago, copiar mensagem.
+- **Pix real:** `components/hub/teacher/pix.ts` monta o BR Code estático (EMV, `br.gov.bcb.pix`, valor, txid aluno+mês,
+  CRC16-CCITT-FALSE); teste bate com o exemplo do Manual do Pix do BCB (CRC 1D3D). QR por `teacher/vendor/qrcode-generator.js`
+  (qrcode-generator 2.0.4, MIT, vendorizado). E2E no staging: QR lido pelo jsQR = copia e cola, CRC e campos conferidos.
+- **Limites (de propósito, para não tocar produção):** tudo atrás de `VITE_HUB_TEACHER_OPS=true` (build de produção não
+  muda). Dados ficam no `localStorage` do navegador (`ww-hub-teacher-ops:v1:<conta>`). Asaas do professor (chave
+  criptografada no servidor + validação só de leitura), job mensal e WhatsApp = próxima etapa, ditos na tela. Conta demo
+  (`@hub-demo…`) nasce com 3 alunos fictícios.
+- **Staging:** `https://staging-hub-instalacao-wisewolf.179-236-255-4.sslip.io/hub/`, container `wisewolf-staging-hub-instalacao`
+  (nginx 64 MB/0,25 CPU), `/opt/wisewolf/staging-hub-instalacao`, bloco no Caddy (backup
+  `/opt/wisewolf/backups/caddy-staging-hub-instalacao-20261130T170737Z/`). **Remover:** `docker rm -f
+  wisewolf-staging-hub-instalacao && rm -rf /opt/wisewolf/staging-hub-instalacao`, apagar o bloco do Caddyfile, validate +
+  reload. Prints: `/data/OpenBot/Shared/wisewolf/hub/instalacao-guiada-staging/`.
+
 ### 29/11/2026 — Professora em experiência (acesso temporário de professor, 30 dias)
 
 - **O quê (Vinícius via Chefe):** a aluna Gabriela Lopes (também afiliada) experimenta o painel do professor antes
