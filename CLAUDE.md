@@ -49,6 +49,25 @@
 - **Rollback:** `/opt/wisewolf/backup-troca-aplica-apos-termo-20261130T003446Z/rollback.sh` (devolve as 2 funções
   antigas, tira o cron, apaga as 4 funções novas e o marcador). Esquema anterior em `schema-before.dump`.
 
+### 30/11/2026 — Hub: conta de demonstração do Vinícius (professor + aluno), só dados
+
+- **O quê (pedido do Vinícius via Chefe):** conta para demo ao vivo com professor parceiro. Só dados, sem código,
+  migration nem deploy. Criada pelo caminho normal (Auth admin com e-mail confirmado → `hub_claim_trial` → convite).
+- **Professor:** `professor.demo@hub-demo.wisewolflanguage.com.br`, usuário `24d0a8eb-6dbd-4d6e-8c8c-d025e8e75c29`,
+  conta Hub `f1a218aa-f977-4180-ba0d-1125262d351e` ("Vinícius (Demo Hub)"). Assinatura `f23823f3-…` =
+  `PROFESSOR_ESCOLA` ACTIVE até 2099, `provider = 'internal'` (fora de receita e do Asaas), metadata `demo`,
+  `courtesy`, `exclude_from_metrics`. NÃO é `is_test_account` (a IA precisa funcionar).
+- **Aluno:** `aluno.demo@hub-demo.wisewolflanguage.com.br`, usuário `670668ea-53e7-436d-b133-74bbed1ae1a1`, ligado ao
+  aluno "Aluno Demo" (`c7446c3f-…`) por convite aceito. Mais 2 alunos sem login: "Ana Demo", "Bruno Demo".
+- **Dados:** 5 materiais gerados pela IA (conversação, associação, quiz, leitura adaptada de link, worksheet), 4 envios
+  (1 feito), respostas por link de "Bruno Demo" (6/8) e "Ana Demo" (6/8 + 3 abertas corrigidas pela IA).
+  `auth.users.raw_app_meta_data.hub_demo = true` nas 2 contas.
+- **Senhas:** só no Vault do OpenBot (itens "hub.wisewolflanguage.com.br" com cada e-mail), definidas pelo Vinícius e
+  aplicadas pela tela `/reset-password` do sistema; nenhuma em arquivo ou chat.
+- **Remover:** `update hub_subscriptions set status='CANCELLED', cancelled_at=now(), current_period_ends_at=now() where
+  id='f23823f3-ee3a-4320-818c-dedbe9d559af';` + banir as 2 contas no admin do Auth (`ban_duration`). Apagar de vez
+  segue a "Limpeza de conta de teste do Hub" (aceites legais imutáveis → `session_replication_role = replica`).
+
 ### 29/11/2026 — Professora em experiência (acesso temporário de professor, 30 dias)
 
 - **O quê (Vinícius via Chefe):** a aluna Gabriela Lopes (também afiliada) experimenta o painel do professor antes
