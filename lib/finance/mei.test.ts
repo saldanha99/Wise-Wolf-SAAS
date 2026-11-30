@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { competencias, dasValorEstimado, faixaDe, parseCsv, parseExtrato, parseOfx, projetarLimite, relatorioMensal, saidasDoExtrato, situacaoDas, sugerirConta, vencimentoDas } from './mei';
+import { CATEGORIAS_EXTRATO, LIMITES_FUTUROS, categorizarSaida, competencias, conciliarRepasse, dasValorEstimado, faixaDe, parseCsv, parseExtrato, parseOfx, projetarLimite, relatorioMensal, resumoExtrato, saidasDoExtrato, situacaoDas, sugerirConta, vencimentoDas } from './mei';
 
 describe('DAS do MEI', () => {
   it('valor pela regra 5% do salário mínimo + R$ 5 (2026 = R$ 86,05, igual ao PGMEI)', () => {
@@ -75,5 +75,45 @@ describe('extrato bancário', () => {
     expect(sugerirConta('OpenAI LLC')).toBe('6.2.01');
     expect(sugerirConta('Hostinger VPS')).toBe('6.2.02');
     expect(sugerirConta('Padaria')).toBe('6.3.01');
+  });
+});
+
+describe('extrato real do Nubank PJ (categorias fora do DRE)', () => {
+  const profs = ['Mateus Ebenezer da Silva Santos', 'Lais Sampaio Conde', 'Flávio Henrique Dias Romão'];
+  it('investimento, fatura, sócios, professor, pessoal e imposto', () => {
+    const c = (d: string) => categorizarSaida(d, profs).categoria;
+    expect(c('Aplicação RDB')).toBe('INVESTIMENTO');
+    expect(c('Pagamento de fatura')).toBe('FATURA_CARTAO');
+    expect(c('Transferência enviada pelo Pix - 55.806.029 Debora Alves Fernandes - 55.806.029/0001-57 - NU PAGAMENTOS')).toBe('SOCIOS');
+    expect(c('Transferência enviada pelo Pix - VINICIUS SALDANHA ROSARIO - •••.000.000-•• - BANCO')).toBe('SOCIOS');
+    expect(c('Transferência enviada pelo Pix - MATEUS EBENEZER DA S SANTOS - •••.000.000-•• - BANCO')).toBe('REPASSE_PROFESSOR');
+    expect(c('Transferência enviada pelo Pix - FLAVIO HENRIQUE DIAS ROMAO - •••')).toBe('REPASSE_PROFESSOR');
+    expect(c('Transferência enviada pelo Pix - IGREJA ASSEMBLEIA DE DEUS')).toBe('PESSOAL');
+    expect(c('Pagamento de boleto efetuado - SAAE JACAREI')).toBe('PESSOAL');
+    expect(c('Transferência enviada pelo Pix - EDP SP - 00.000.000/0001-00')).toBe('PESSOAL');
+    expect(c('Pagamento de boleto efetuado - DAS-SIMPLES NACIONAL')).toBe('4.1.01');
+    expect(c('Transferência enviada pelo Pix - RECEITA FEDERAL')).toBe('4.1.01');
+    expect(c('Transferência enviada pelo Pix - FULANO DE TAL')).toBe('A_CLASSIFICAR');
+  });
+  it('fora do DRE não tem conta; resumo por categoria; conciliação com o fechamento', () => {
+    const s = saidasDoExtrato([
+      { ref: 'a', data: '2026-09-05', descricao: 'Transferência enviada pelo Pix - LAIS SAMPAIO CONDE - x', valor: -560 },
+      { ref: 'b', data: '2026-09-06', descricao: 'Aplicação RDB', valor: -100 },
+      { ref: 'c', data: '2026-09-07', descricao: 'Aplicação RDB', valor: -50 },
+    ], profs);
+    expect(s.find(x => x.ref === 'b')?.conta).toBe('');
+    expect(resumoExtrato(s)).toEqual([{ categoria: 'REPASSE_PROFESSOR', qtd: 1, total: 560 }, { categoria: 'INVESTIMENTO', qtd: 2, total: 150 }]);
+    const f = conciliarRepasse('Lais Sampaio Conde', 560, [{ teacher_name: 'Laís Sampaio Conde', month_year: '2026-08', total_amount: 560, paid: true }]);
+    expect(f?.month_year).toBe('2026-08');
+    expect(conciliarRepasse('Lais Sampaio Conde', 561, [{ teacher_name: 'Lais Sampaio Conde', month_year: '2026-08', total_amount: 560, paid: true }])).toBeNull();
+    expect(CATEGORIAS_EXTRATO.PESSOAL.noDre).toBe(false);
+    expect(LIMITES_FUTUROS[2027]).toBe(110000);
+  });
+});
+
+describe('professor com grafia diferente no banco', () => {
+  it('Gonçaves (cadastro) × Gonçalves (banco)', () => {
+    expect(categorizarSaida('Transferência enviada pelo Pix - Maycon Guilherme Faria Gonçalves - x', ['Maycon Guilherme Faria Gonçaves']).categoria).toBe('REPASSE_PROFESSOR');
+    expect(categorizarSaida('Transferência enviada pelo Pix - Maycon Souza - x', ['Maycon Guilherme Faria Gonçaves']).categoria).toBe('A_CLASSIFICAR');
   });
 });

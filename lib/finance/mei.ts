@@ -15,6 +15,7 @@ export const MEI = {
 export const FONTES = {
   lc123: 'Lei Complementar 123/2006, art. 18-A (limite e desenquadramento do MEI) — planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm',
   portal: 'Portal do Empreendedor (gov.br/empresas-e-negocios/pt-br/empreendedor) — DAS, Relatório Mensal de Receitas Brutas e DASN-SIMEI',
+  lc238: 'LC 238/2026 (21/10/2026): limite de R$ 110 mil em 2027 e R$ 140 mil em 2028; excesso de 2026 ainda sem regulamentação — conferir com contador',
 } as const;
 
 /** Salário mínimo nacional por ano (base do INSS do DAS). Conferir a cada janeiro. */
@@ -72,6 +73,13 @@ export const FAIXAS: FaixaLimite[] = [
   { id: 'ACIMA_20', titulo: 'Mais de 20% acima (acima de R$ 97.200,00)', fonte: 'LC 123/2006, art. 18-A, §7º, IV',
     consequencia: 'Desenquadramento retroativo a 1º de janeiro do ano em que passou do limite: o ano inteiro é recalculado como microempresa no Simples Nacional, com os tributos sobre toda a receita. Conferir com contador.' },
 ];
+
+/**
+ * LC 238/2026 (21/10/2026, informada pelo Chefe de Gabinete a partir de fontes de contabilidade; texto no Planalto
+ * não conferido): limite de R$ 110 mil em 2027 e R$ 140 mil em 2028. Não está regulamentado se o excesso de 2026
+ * fica coberto. Só para simulação, com "conferir com contador".
+ */
+export const LIMITES_FUTUROS: Record<number, number> = { 2027: 110000, 2028: 140000 };
 
 export function faixaDe(receitaAno: number): FaixaLimite {
   if (receitaAno <= LIMITE_MEI) return FAIXAS[0];
@@ -177,23 +185,93 @@ export function parseExtrato(nome: string, text: string): LinhaExtrato[] {
   return /<OFX>|<STMTTRN>/i.test(text) || /\.ofx$/i.test(nome) ? parseOfx(text) : parseCsv(text);
 }
 
-/** Conta do DRE sugerida pela descrição (a direção confirma linha a linha). */
-const REGRAS: [RegExp, string][] = [
-  [/\b(das|pgmei|simples nacional|receita federal|darf|iss\b|inss)/i, '4.1.01'],
-  [/(facebook|meta ?ads|meta platforms|google ?ads|instagram|tiktok|linkedin ads)/i, '6.1.03'],
-  [/(openai|anthropic|claude|chatgpt|gamma|resend|github|notion|canva|zoom|google ?(workspace|cloud|gsuite)|microsoft|adobe|figma|supabase|vercel|cloudflare|elevenlabs|deepgram|groq)/i, '6.2.01'],
-  [/(hostinger|contabo|hetzner|digitalocean|aws|amazon web|vps|servidor|vivo|claro|tim\b|oi\b|internet|registro\.br|dominio)/i, '6.2.02'],
-  [/(contador|contabil|contabilidade|tarifa|anuidade|cartorio|honorario)/i, '6.3.01'],
-];
+/**
+ * Categoria sugerida para cada saída do extrato (30/11/2026, com o extrato real do Nubank PJ). A conta mistura
+ * gastos da empresa com pessoais, Pix entre sócios, aplicação/resgate e pagamento de fatura do cartão: só as
+ * categorias com conta do DRE viram custo; as outras ficam fora. É só sugestão: nada vem marcado, a direção
+ * confirma linha a linha. Repasse a professor não vira custo novo: é conferido com o fechamento.
+ */
+export type CategoriaExtrato =
+  | '4.1.01' | '6.1.03' | '6.2.01' | '6.2.02' | '6.3.01'
+  | 'REPASSE_PROFESSOR' | 'SOCIOS' | 'INVESTIMENTO' | 'FATURA_CARTAO' | 'PESSOAL' | 'A_CLASSIFICAR';
 
-export function sugerirConta(descricao: string): string {
-  for (const [re, conta] of REGRAS) if (re.test(descricao)) return conta;
-  return '6.3.01';
+export const CATEGORIAS_EXTRATO: Record<CategoriaExtrato, { label: string; noDre: boolean; nota?: string }> = {
+  '4.1.01': { label: 'Impostos (DRE)', noDre: true },
+  '6.1.03': { label: 'Marketing (DRE)', noDre: true },
+  '6.2.01': { label: 'Software (DRE)', noDre: true },
+  '6.2.02': { label: 'Infraestrutura (DRE)', noDre: true },
+  '6.3.01': { label: 'Administrativo (DRE)', noDre: true },
+  REPASSE_PROFESSOR: { label: 'Repasse a professor', noDre: false, nota: 'Conferir com o fechamento; o repasse já entra pelo fechamento.' },
+  SOCIOS: { label: 'Transferência entre sócios', noDre: false },
+  INVESTIMENTO: { label: 'Investimento (aplicação/resgate)', noDre: false },
+  FATURA_CARTAO: { label: 'Pagamento de fatura do cartão', noDre: false, nota: 'Os itens da fatura não vêm no extrato; lance os da empresa pela fatura.' },
+  PESSOAL: { label: 'Pessoal / fora da empresa', noDre: false },
+  A_CLASSIFICAR: { label: 'A classificar', noDre: false },
+};
+
+/** Titulares e sócios: Pix para eles é transferência entre sócios (inclusive a outra conta do próprio MEI). */
+export const SOCIOS_PADRAO = ['DEBORA ALVES FERNANDES', 'VINICIUS SALDANHA ROSARIO', '55.806.029'];
+
+const sem = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+
+const REGRAS_DRE: [RegExp, CategoriaExtrato][] = [
+  [/\b(DAS|PGMEI|SIMPLES NACIONAL|RECEITA FEDERAL|DARF)\b/, '4.1.01'],
+  [/(FACEBOOK|META ?ADS|META PLATFORMS|GOOGLE ?ADS|INSTAGRAM|TIKTOK|LINKEDIN ADS)/, '6.1.03'],
+  [/(OPENAI|ANTHROPIC|CLAUDE|CHATGPT|GAMMA|RESEND|GITHUB|NOTION|CANVA|ZOOM|GOOGLE ?(WORKSPACE|CLOUD|GSUITE)|MICROSOFT|ADOBE|FIGMA|SUPABASE|VERCEL|CLOUDFLARE|ELEVENLABS|DEEPGRAM|GROQ)/, '6.2.01'],
+  [/(HOSTINGER|CONTABO|HETZNER|DIGITALOCEAN|AMAZON WEB|\bAWS\b|\bVPS\b|REGISTRO\.BR)/, '6.2.02'],
+  [/(CONTADOR|CONTABIL|CONTABILIDADE|CARTORIO|HONORARIO)/, '6.3.01'],
+];
+const PESSOAL_RE = /(MERCADO|HORTIFRUTI|HORTIF|CARREFOUR|ATACAD|EMPORIO|PADARIA|ACOUGUE|\bEDP\b|SAAE|SABESP|ENEL|IFOOD|IGREJA|RESTAURANTE|SORVETERIA|ACAI|SABOR DA|LANCHE|PIZZA|BEAUTY|HAIR|SALAO|\bUBER\b|99 TECNOLOGIA|INGRESSO|SHPP|SHOPEE|MARKETPLACE|COND(OMINIO)?\b|REC COND|FARMACIA|DROGARIA|POSTO )/;
+
+export interface SugestaoExtrato { categoria: CategoriaExtrato; motivo: string; professor?: string }
+
+/** Sugestão para uma saída. `professores` = nomes completos dos professores da escola. */
+export function categorizarSaida(descricao: string, professores: string[] = [], socios: string[] = SOCIOS_PADRAO): SugestaoExtrato {
+  const d = sem(descricao);
+  if (/APLICACAO RDB|RESGATE RDB|\bRDB\b|CDB|TESOURO/.test(d)) return { categoria: 'INVESTIMENTO', motivo: 'aplicação/resgate' };
+  if (/PAGAMENTO DE FATURA/.test(d)) return { categoria: 'FATURA_CARTAO', motivo: 'fatura do cartão' };
+  for (const [re, cat] of REGRAS_DRE) if (re.test(d)) return { categoria: cat, motivo: 'descrição' };
+  const socio = socios.find(n => d.includes(sem(n)));
+  if (socio) return { categoria: 'SOCIOS', motivo: 'Pix para sócio/titular' };
+  // Primeiro nome + qualquer outro sobrenome (o cadastro e o banco grafam diferente: "Gonçaves" × "Gonçalves").
+  const prof = professores.find(n => {
+    const p = sem(n).replace(/[^A-Z\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3);
+    return p.length >= 2 && new RegExp(`\\b${p[0]}\\b`).test(d) && p.slice(1).some(w => w.length >= 4 && new RegExp(`\\b${w}\\b`).test(d));
+  });
+  if (prof) return { categoria: 'REPASSE_PROFESSOR', motivo: 'Pix para professor', professor: prof };
+  if (PESSOAL_RE.test(d)) return { categoria: 'PESSOAL', motivo: 'gasto pessoal' };
+  return { categoria: 'A_CLASSIFICAR', motivo: 'sem regra' };
 }
 
-/** Só as saídas entram como custo; o sinal vem do banco (negativo = saída). */
-export function saidasDoExtrato(linhas: LinhaExtrato[]): (LinhaExtrato & { conta: string })[] {
+/** Compatível com a versão anterior: conta do DRE ou administrativo. */
+export function sugerirConta(descricao: string): string {
+  const c = categorizarSaida(descricao).categoria;
+  return CATEGORIAS_EXTRATO[c].noDre ? c : '6.3.01';
+}
+
+export interface SaidaExtrato extends LinhaExtrato { conta: string; categoria: CategoriaExtrato; motivo: string; professor?: string }
+
+/** Só as saídas; o sinal vem do banco (negativo = saída). Sem repetir a mesma linha. */
+export function saidasDoExtrato(linhas: LinhaExtrato[], professores: string[] = [], socios: string[] = SOCIOS_PADRAO): SaidaExtrato[] {
   const vistos = new Set<string>();
   return linhas.filter(l => l.valor < 0 && !vistos.has(l.ref) && (vistos.add(l.ref), true))
-    .map(l => ({ ...l, valor: Math.abs(l.valor), conta: sugerirConta(l.descricao) }));
+    .map(l => {
+      const s = categorizarSaida(l.descricao, professores, socios);
+      return { ...l, valor: Math.abs(l.valor), conta: CATEGORIAS_EXTRATO[s.categoria].noDre ? s.categoria : '', ...s };
+    });
+}
+
+export interface FechamentoRef { teacher_name: string; month_year: string; total_amount: number; paid: boolean }
+
+/** Repasse a professor: acha o fechamento do mesmo professor com o mesmo valor (até 1 centavo). */
+export function conciliarRepasse(professor: string, valor: number, fechamentos: FechamentoRef[]): FechamentoRef | null {
+  const alvo = sem(professor);
+  return fechamentos.find(f => sem(f.teacher_name) === alvo && Math.abs(Number(f.total_amount) - valor) < 0.011) ?? null;
+}
+
+/** Resumo por categoria (contagem e soma) para conferir o extrato antes de lançar. */
+export function resumoExtrato(saidas: SaidaExtrato[]): { categoria: CategoriaExtrato; qtd: number; total: number }[] {
+  const m = new Map<CategoriaExtrato, { qtd: number; total: number }>();
+  for (const s of saidas) { const r = m.get(s.categoria) ?? { qtd: 0, total: 0 }; r.qtd += 1; r.total = Math.round((r.total + s.valor) * 100) / 100; m.set(s.categoria, r); }
+  return [...m.entries()].map(([categoria, r]) => ({ categoria, ...r })).sort((a, b) => b.total - a.total);
 }

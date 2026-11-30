@@ -4,8 +4,10 @@ import { supabase } from '../../lib/supabase';
 import { localYMD } from '../../lib/dateUtils';
 import { monthLabel } from '../../lib/finance/valuationInputs';
 import {
-  FAIXAS, FONTES, LIMITE_MEI, MEI, competencias, dasValorEstimado, parseExtrato, projetarLimite, relatorioMensal, saidasDoExtrato, situacaoDas, vencimentoDas,
-  type DasStatus, type LinhaExtrato,
+  CATEGORIAS_EXTRATO, FAIXAS, FONTES, LIMITES_FUTUROS, LIMITE_MEI, MEI, competencias, conciliarRepasse, dasValorEstimado, parseExtrato, projetarLimite,
+  relatorioMensal, resumoExtrato, saidasDoExtrato, situacaoDas, vencimentoDas,
+  type CategoriaExtrato, type FechamentoRef, type SaidaExtrato,
+  type DasStatus,
 } from '../../lib/finance/mei';
 import { money } from './financeUi';
 
@@ -15,7 +17,8 @@ import { money } from './financeUi';
 
 interface DasItem { id: string; competence_month: string; amount: number; due_date: string; status: DasStatus; paid_on: string | null; paid_on_estimated: boolean; no_dre: boolean; source: string | null; notes: string | null }
 interface Radar { ano: number; por_mes: { mes: string; valor: number }[]; receita_acumulada: number; receita_asaas: number; receita_manual: number; das_mensal: number }
-type Sugestao = LinhaExtrato & { conta: string; incluir: boolean };
+type Sugestao = SaidaExtrato & { incluir: boolean; conciliado?: string };
+interface DasnItem { ano: number; prazo: string; entregue_em: string | null; excesso_receita: boolean | null; notes: string | null }
 
 const SIT: Record<DasStatus, { label: string; cls: string }> = {
   PAGO: { label: 'Pago', cls: 'bg-emerald-100 text-emerald-700' },
@@ -23,13 +26,12 @@ const SIT: Record<DasStatus, { label: string; cls: string }> = {
   EM_ABERTO: { label: 'Em aberto', cls: 'bg-red-100 text-red-700' },
   A_CONFIRMAR: { label: 'A confirmar', cls: 'bg-amber-100 text-amber-800' },
 };
-const CONTAS: Record<string, string> = { '4.1.01': 'Impostos', '6.1.03': 'Marketing', '6.2.01': 'Software', '6.2.02': 'Infraestrutura', '6.3.01': 'Administrativo' };
 // Sem a migration no banco (staging): a mesma carga inicial da migration, só para ver a tela.
 function previaDas(): DasItem[] {
   return competencias('2026-12').map(c => {
-    const st: DasStatus = c <= '2025-12' ? 'A_CONFIRMAR' : c <= '2026-10' ? 'PAGO' : 'A_VENCER';
+    const st: DasStatus = c <= '2026-10' ? 'PAGO' : 'A_VENCER';
     const due = vencimentoDas(c);
-    return { id: c, competence_month: c, amount: dasValorEstimado(Number(c.slice(0, 4))) ?? 0, due_date: due, status: st,
+    return { id: c, competence_month: c, amount: c === '2024-08' ? 5 : dasValorEstimado(Number(c.slice(0, 4))) ?? 0, due_date: due, status: st,
       paid_on: st === 'PAGO' ? due : null, paid_on_estimated: st === 'PAGO', no_dre: false, source: 'prévia', notes: null };
   });
 }
@@ -37,6 +39,12 @@ const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julh
 const mesPorExtenso = (c: string) => `${MESES[Number(c.slice(5, 7)) - 1]} de ${c.slice(0, 4)}`;
 const fmtDate = (d: string | null) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '—');
 const DASN_PRAZO = '2027-05-31';
+// e-CAC conferido em 30/11/2026 (Chefe de Gabinete); a tabela mei_dasn tem os mesmos dados.
+const DASN_PREVIA: DasnItem[] = [
+  { ano: 2024, prazo: '2025-05-31', entregue_em: '2025-06-03', excesso_receita: false, notes: null },
+  { ano: 2025, prazo: '2026-05-31', entregue_em: '2026-05-22', excesso_receita: false, notes: null },
+  { ano: 2026, prazo: '2027-05-31', entregue_em: null, excesso_receita: null, notes: null },
+];
 const DEZ_INFORMADO = 9643;
 
 const Card: React.FC<{ title: string; children: React.ReactNode; right?: React.ReactNode }> = ({ title, children, right }) => (
@@ -109,11 +117,13 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
   const [comNota, setComNota] = useState<Record<string, string>>({});
   const [extrato, setExtrato] = useState<Sugestao[] | null>(null);
   const [ano, setAno] = useState<'2026' | 'antes'>('2026');
+  const [dasn, setDasn] = useState<DasnItem[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
     try {
-      const [d, r] = await Promise.all([supabase.rpc('mei_das_list'), supabase.rpc('get_mei_radar', { p_tenant: tenantId ?? null })]);
+      const [d, r, n] = await Promise.all([supabase.rpc('mei_das_list'), supabase.rpc('get_mei_radar', { p_tenant: tenantId ?? null }), supabase.rpc('mei_dasn_list')]);
+      setDasn(n.error ? DASN_PREVIA : ((n.data as DasnItem[]) ?? []));
       if (d.error) { setDbOk(false); setDas(previaDas()); } else { setDbOk(true); setDas((d.data as DasItem[]) ?? []); }
       if (r.error || (r.data as { error?: string })?.error) throw new Error(r.error?.message || 'Radar do MEI indisponível');
       setRadar(r.data as Radar);
@@ -125,7 +135,7 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
 
   const dasVisiveis = useMemo(() => das.filter(x => (ano === '2026' ? x.competence_month >= '2026-01' : x.competence_month < '2026-01')), [das, ano]);
   const pagos2026 = useMemo(() => das.filter(x => x.competence_month.startsWith('2026') && x.status === 'PAGO').reduce((s, x) => s + Number(x.amount), 0), [das]);
-  const aConfirmar = das.filter(x => x.status === 'A_CONFIRMAR').length;
+  const pagosTotal = das.filter(x => x.status === 'PAGO').length;
   const proximo = das.find(x => situacaoDas(x, hoje) !== 'PAGO' && x.status !== 'A_CONFIRMAR');
 
   const proj = useMemo(() => (radar ? projetarLimite(Number(radar.receita_acumulada), Number(aReceber.replace(',', '.')) || 0) : null), [radar, aReceber]);
@@ -144,18 +154,36 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
   const lerExtrato = async (file: File) => {
     setMsg(null);
     const text = await file.text();
-    const linhas = saidasDoExtrato(parseExtrato(file.name, text));
+    // Professores e fechamentos da escola: o Pix a professor é conferido com o fechamento, não vira custo novo.
+    const [profsRes, closRes] = await Promise.all([
+      supabase.from('profiles').select('id,full_name').eq('role', 'TEACHER').range(0, 499),
+      supabase.from('teacher_closings').select('teacher_id,month_year,total_amount,paid_at').gt('total_amount', 0).range(0, 1999),
+    ]);
+    const nomes = new Map<string, string>(((profsRes.data ?? []) as { id: string; full_name: string | null }[]).map(p => [p.id, (p.full_name ?? '').trim()]));
+    const fechamentos: FechamentoRef[] = ((closRes.data ?? []) as { teacher_id: string; month_year: string; total_amount: number; paid_at: string | null }[])
+      .map(c => ({ teacher_name: nomes.get(c.teacher_id) ?? '', month_year: c.month_year, total_amount: Number(c.total_amount), paid: !!c.paid_at }));
+    const linhas = saidasDoExtrato(parseExtrato(file.name, text), [...nomes.values()].filter(Boolean));
     if (!linhas.length) { setMsg('Não achei saídas nesse arquivo. Use o OFX ou o CSV exportado pelo app do Nubank PJ.'); setExtrato(null); return; }
-    setExtrato(linhas.map(l => ({ ...l, incluir: true })));
+    setExtrato(linhas.map(l => {
+      let conciliado: string | undefined;
+      if (l.categoria === 'REPASSE_PROFESSOR' && l.professor) {
+        const f = conciliarRepasse(l.professor, l.valor, fechamentos);
+        conciliado = f ? `fechamento ${monthLabel(f.month_year)} (${f.paid ? 'pago' : 'em aberto'})` : 'sem fechamento com esse valor: conferir';
+      }
+      if (l.categoria === '4.1.01' && /DAS/i.test(l.descricao) && das.some(d => Math.abs(Number(d.amount) - l.valor) < 0.011)) {
+        conciliado = 'provável DAS já registrado em "DAS mês a mês": não lance de novo';
+      }
+      return { ...l, incluir: false, conciliado };
+    }));
   };
 
   const importar = async () => {
     if (!extrato) return;
-    const sel = extrato.filter(l => l.incluir);
+    const sel = extrato.filter(l => l.incluir && CATEGORIAS_EXTRATO[l.categoria].noDre);
     if (!sel.length) return;
     setBusy(true); setMsg(null);
     const { data, error: e } = await supabase.rpc('finance_bank_import', {
-      p_lines: sel.map(l => ({ ref: l.ref, date: l.data, description: l.descricao, amount: l.valor, account_code: l.conta })),
+      p_lines: sel.map(l => ({ ref: l.ref, date: l.data, description: l.descricao, amount: l.valor, account_code: l.categoria })),
     });
     setBusy(false);
     if (e) { setMsg(e.message); return; }
@@ -189,14 +217,14 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
           <div><p className="text-[10px] font-bold uppercase text-brand-muted">Pago em 2026 (no DRE)</p><p className="text-sm font-black text-brand-text">{money(pagos2026)}</p></div>
           <div><p className="text-[10px] font-bold uppercase text-brand-muted">Próximo vencimento</p><p className="text-sm font-black text-brand-text">{proximo ? `${fmtDate(proximo.due_date)} · ${money(Number(proximo.amount))}` : '—'}</p></div>
           <div><p className="text-[10px] font-bold uppercase text-brand-muted">DAS do mês</p><p className="text-sm font-black text-brand-text">{money(Number(radar?.das_mensal ?? 86.05))}</p></div>
-          <div><p className="text-[10px] font-bold uppercase text-brand-muted">A confirmar (2024–2025)</p><p className={`text-sm font-black ${aConfirmar ? 'text-amber-700' : 'text-brand-text'}`}>{aConfirmar}</p></div>
+          <div><p className="text-[10px] font-bold uppercase text-brand-muted">Pagos desde jul/2024 · PGMEI</p><p className="text-sm font-black text-brand-text">{pagosTotal} · sem pendência</p></div>
         </div>
         <div className="flex gap-2 mb-2">
           {(['2026', 'antes'] as const).map(a => (
             <button key={a} onClick={() => setAno(a)} className={`min-h-[44px] px-3 rounded-xl text-xs font-bold border ${ano === a ? 'bg-brand-accent/10 text-brand-accent border-brand-accent' : 'border-brand-border text-brand-text'}`}>{a === '2026' ? '2026' : '2024–2025'}</button>
           ))}
         </div>
-        {ano === 'antes' && <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2 mb-2">O PGMEI não mostrou a situação de jul/2024 a dez/2025. Os valores são pela regra (5% do salário mínimo + R$ 5 de ISS). Confira no extrato do PGMEI (gov.br) e marque o que foi pago com a data.</p>}
+        {ano === 'antes' && <p className="text-xs text-brand-muted bg-brand-surface-2 border border-brand-border rounded-xl p-2 mb-2">Jul/2024 a dez/2025 pagos, conferidos no e-CAC em 30/11/2026 (ago/2024 R$ 5,00: só ISS, com benefício do INSS). Ficam fora do caixa e do DRE do sistema, que começam em 2026.</p>}
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead><tr className="text-left text-brand-muted border-b border-brand-border">
@@ -229,7 +257,7 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-brand-muted mt-2">"Marcar pago" só registra o que já foi pago no PGMEI; a tela não gera nem paga DAS. Pago de jan–out/2026 conferido no PGMEI em 30/11/2026 (data do pagamento estimada = vencimento).</p>
+        <p className="text-[10px] text-brand-muted mt-2">"Marcar pago" só registra o que já foi pago no PGMEI; a tela não gera nem paga DAS. Situação conferida no e-CAC em 30/11/2026, sem pendência no PGMEI (data do pagamento estimada = vencimento).</p>
       </Card>
       </div>
 
@@ -270,6 +298,15 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
             <div className="flex justify-between"><span className="text-brand-muted">Faixa</span><b>{proj.faixa.titulo}</b></div>
           </div>
         )}
+        <div className="mt-3 text-xs">
+          <p className="text-[10px] font-bold uppercase text-brand-muted mb-1">Declarações</p>
+          {dasn.map(d => (
+            <div key={d.ano} className="flex justify-between gap-2 border-b border-brand-border/60 py-1">
+              <span className="text-brand-text font-medium">DASN-SIMEI {d.ano}</span>
+              <span className={d.entregue_em ? 'text-emerald-700' : 'text-amber-700'}>{d.entregue_em ? `entregue em ${fmtDate(d.entregue_em)}${d.excesso_receita === false ? ' · sem excesso de receita' : ''}` : `a entregar até ${fmtDate(d.prazo)}`}</span>
+            </div>
+          ))}
+        </div>
         <p className="text-[10px] text-brand-muted mt-2">A declaração é entregue pela direção no site da Receita, a partir de janeiro, com o valor fechado de dezembro. <a className="underline" href={MEI.dasnUrl} target="_blank" rel="noreferrer">Abrir a DASN-SIMEI</a>. Conferir com contador.</p>
       </Card>
       </div>
@@ -296,6 +333,11 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
                 </div>
               ))}
             </div>
+            <div className="rounded-xl border border-dashed border-brand-border p-3 text-xs mt-2">
+              <p className="font-bold text-brand-text">LC 238/2026: limite de {money(LIMITES_FUTUROS[2027])} em 2027 e {money(LIMITES_FUTUROS[2028])} em 2028</p>
+              <p className="text-brand-muted mt-0.5">Se a lei cobrir o excesso de 2026, a projeção de {money(proj.projetado)} {proj.projetado <= LIMITES_FUTUROS[2027] ? 'ficaria dentro do novo limite' : 'passaria também do novo limite'}. Ainda não está regulamentado se 2026 fica coberto: simulação, conferir com contador.</p>
+              <p className="text-[10px] text-brand-muted mt-0.5">{FONTES.lc238}. Informação de fontes de contabilidade; o texto no Planalto não foi conferido.</p>
+            </div>
             <p className="text-[10px] text-brand-muted mt-2">A receber até 31/12 começa com R$ {DEZ_INFORMADO.toLocaleString('pt-BR')} (informado pela direção em 30/11); mude para simular. Fontes: {FONTES.lc123}; {FONTES.portal}. <b>Conferir com contador.</b></p>
           </>
         )}
@@ -305,25 +347,33 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
       {/* 5. Extrato */}
       <div data-tour="mei-extrato">
       <Card title="5. Importar extrato do banco (Nubank PJ)">
-        <p className="text-xs text-brand-muted mb-2">Exporte o extrato no app do banco (OFX ou CSV) e escolha o arquivo. A tela lê só as saídas, sugere a conta do DRE e você confirma. Cada saída confirmada vira custo avulso já pago; a mesma linha não entra duas vezes. Nenhum acesso ao banco.</p>
+        <p className="text-xs text-brand-muted mb-2">Exporte o extrato no app do banco (OFX ou CSV) e escolha o arquivo. A tela lê só as saídas e sugere uma categoria; nada vem marcado. Você confere linha a linha: só o que tiver conta do DRE e estiver marcado vira custo avulso já pago (a mesma linha não entra duas vezes). Pessoal, sócios, investimento, fatura do cartão e repasse a professor ficam fora do DRE. Nenhum acesso ao banco.</p>
         <label className="min-h-[44px] px-3 rounded-xl border border-brand-border text-xs font-bold text-brand-text inline-flex items-center gap-2 cursor-pointer">
           <Upload size={14} /> Escolher arquivo
           <input type="file" accept=".ofx,.csv,.txt" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) void lerExtrato(f); e.target.value = ''; }} />
         </label>
         {extrato && (
           <div className="mt-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs">
+              {resumoExtrato(extrato).map(r => (
+                <div key={r.categoria} className={`rounded-xl border p-2 ${CATEGORIAS_EXTRATO[r.categoria].noDre ? 'border-brand-accent/40' : 'border-brand-border'}`}>
+                  <p className="text-[10px] font-bold uppercase text-brand-muted">{CATEGORIAS_EXTRATO[r.categoria].label}</p>
+                  <p className="font-black text-brand-text">{money(r.total)} <span className="font-normal text-brand-muted">· {r.qtd}</span></p>
+                </div>
+              ))}
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
-                <thead><tr className="text-left text-brand-muted border-b border-brand-border"><th className="py-2 pr-2">Lançar</th><th className="pr-2">Data</th><th className="pr-2">Descrição</th><th className="pr-2 text-right">Valor</th><th>Conta do DRE</th></tr></thead>
+                <thead><tr className="text-left text-brand-muted border-b border-brand-border"><th className="py-2 pr-2">Lançar</th><th className="pr-2">Data</th><th className="pr-2">Descrição</th><th className="pr-2 text-right">Valor</th><th>Categoria</th></tr></thead>
                 <tbody>
                   {extrato.map((l, i) => (
                     <tr key={l.ref} className="border-b border-brand-border/60">
-                      <td className="py-2 pr-2"><input type="checkbox" checked={l.incluir} onChange={e => setExtrato(extrato.map((x, j) => (j === i ? { ...x, incluir: e.target.checked } : x)))} /></td>
-                      <td className="pr-2">{fmtDate(l.data)}</td>
-                      <td className="pr-2">{l.descricao}</td>
-                      <td className="pr-2 text-right">{money(l.valor)}</td>
-                      <td><select value={l.conta} onChange={e => setExtrato(extrato.map((x, j) => (j === i ? { ...x, conta: e.target.value } : x)))} className="border border-brand-border rounded-lg px-2 py-1 bg-brand-surface text-brand-text">
-                        {Object.entries(CONTAS).map(([c, n]) => <option key={c} value={c}>{c} {n}</option>)}
+                      <td className="py-2 pr-2"><input type="checkbox" aria-label="Lançar no DRE" disabled={!CATEGORIAS_EXTRATO[l.categoria].noDre} checked={l.incluir && CATEGORIAS_EXTRATO[l.categoria].noDre} onChange={e => setExtrato(extrato.map((x, j) => (j === i ? { ...x, incluir: e.target.checked } : x)))} /></td>
+                      <td className="pr-2 whitespace-nowrap">{fmtDate(l.data)}</td>
+                      <td className="pr-2">{l.descricao}{l.conciliado ? <span className="block text-[10px] text-brand-muted">{l.conciliado}</span> : null}</td>
+                      <td className="pr-2 text-right whitespace-nowrap">{money(l.valor)}</td>
+                      <td><select value={l.categoria} onChange={e => setExtrato(extrato.map((x, j) => (j === i ? { ...x, categoria: e.target.value as CategoriaExtrato, incluir: false } : x)))} className="border border-brand-border rounded-lg px-2 py-1 bg-brand-surface text-brand-text max-w-[11rem]">
+                        {(Object.keys(CATEGORIAS_EXTRATO) as CategoriaExtrato[]).map(c => <option key={c} value={c}>{CATEGORIAS_EXTRATO[c].label}</option>)}
                       </select></td>
                     </tr>
                   ))}
@@ -332,11 +382,11 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
             </div>
             <div className="flex gap-2 mt-3">
               <button disabled={busy || !dbOk || !extrato.some(l => l.incluir)} onClick={() => void importar()} className="min-h-[44px] px-3 rounded-xl bg-brand-accent text-white text-xs font-bold disabled:opacity-50">
-                Lançar {extrato.filter(l => l.incluir).length} saída(s) · {money(extrato.filter(l => l.incluir).reduce((s, l) => s + l.valor, 0))}
+                Lançar {extrato.filter(l => l.incluir && CATEGORIAS_EXTRATO[l.categoria].noDre).length} saída(s) no DRE · {money(extrato.filter(l => l.incluir && CATEGORIAS_EXTRATO[l.categoria].noDre).reduce((s, l) => s + l.valor, 0))}
               </button>
               <button onClick={() => setExtrato(null)} className="min-h-[44px] px-3 rounded-xl border border-brand-border text-xs font-bold">Descartar</button>
             </div>
-            <p className="text-[10px] text-brand-muted mt-2">⚠️ Desmarque o que já está no sistema por outro caminho (custos fixos, DAS marcado acima, repasses), para não contar duas vezes.</p>
+            <p className="text-[10px] text-brand-muted mt-2">⚠️ Não marque o que já está no sistema por outro caminho (custos fixos, DAS marcado acima): contaria duas vezes. Gastos da empresa pagos no cartão estão na fatura, não no extrato.</p>
           </div>
         )}
       </Card>

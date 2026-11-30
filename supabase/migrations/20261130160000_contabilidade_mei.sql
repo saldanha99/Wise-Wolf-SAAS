@@ -38,6 +38,8 @@ declare r public.mei_das%rowtype; v_tx uuid;
 begin
   select * into r from public.mei_das where id = p_id for update;
   if r.financial_transaction_id is not null or r.paid_on is null or r.amount <= 0 then return r.financial_transaction_id; end if;
+  -- O caixa do sistema começa em 2026: DAS de 2024–2025 ficam registrados como pagos, sem lançamento no DRE.
+  if r.competence_month < '2026-01' then return null; end if;
   insert into public.financial_transactions (tenant_id, type, category, amount, amount_cents, description, occurred_at, account_code)
   values (r.tenant_id, 'SAIDA', 'das_mei', r.amount, round(r.amount * 100), 'DAS MEI competência ' || r.competence_month, r.paid_on::timestamptz, '4.1.01')
   returning id into v_tx;
@@ -46,28 +48,63 @@ begin
 end $$;
 revoke all on function private.mei_das_post_payment(uuid) from public, anon, authenticated;
 
--- Carga inicial da Wise Wolf (conferido no PGMEI em 30/11/2026 pelo Chefe de Gabinete):
--- jan–out/2026 liquidados (R$ 86,05); nov e dez/2026 a vencer; jul/2024–dez/2025 a confirmar
--- (valor pela regra 5% do salário mínimo + R$ 5 de ISS). Data do pagamento de 2026 = vencimento (estimada).
+-- Carga inicial da Wise Wolf, conferida no e-CAC da titular em 30/11/2026 pelo Chefe de Gabinete (só leitura):
+-- jul–dez/2024 pagos (R$ 75,60; ago/2024 R$ 5,00, só ISS, com benefício do INSS), 2025 inteiro pago (R$ 80,90),
+-- jan–out/2026 pagos (R$ 86,05), nov/2026 vence 21/12/2026 e dez/2026 vence 20/01/2027. PGMEI sem pendência.
+-- Data do pagamento = vencimento (estimada; o e-CAC conferido não trouxe a data). Só 2026 entra no caixa/DRE.
 do $seed$
 declare m text; y int; v numeric; st text; r record;
 begin
   if not exists (select 1 from public.tenants where id = 'school-wise-wolf') then return; end if;
   for m in select to_char(d, 'YYYY-MM') from generate_series('2024-07-01'::date, '2026-12-01'::date, interval '1 month') d loop
     y := split_part(m, '-', 1)::int;
-    v := case y when 2024 then 75.60 when 2025 then 80.90 else 86.05 end;
-    st := case when m <= '2025-12' then 'A_CONFIRMAR' when m <= '2026-10' then 'PAGO' else 'A_VENCER' end;
-    insert into public.mei_das (tenant_id, competence_month, amount, due_date, status, paid_on, paid_on_estimated, source)
+    v := case when m = '2024-08' then 5.00 when y = 2024 then 75.60 when y = 2025 then 80.90 else 86.05 end;
+    st := case when m <= '2026-10' then 'PAGO' else 'A_VENCER' end;
+    insert into public.mei_das (tenant_id, competence_month, amount, due_date, status, paid_on, paid_on_estimated, source, notes)
     values ('school-wise-wolf', m, v, private.mei_das_due_date(m), st,
             case when st = 'PAGO' then private.mei_das_due_date(m) end, st = 'PAGO',
-            case when st = 'A_CONFIRMAR' then 'PGMEI sem situação visível em 30/11/2026: conferir extrato no gov.br' else 'PGMEI conferido em 30/11/2026' end)
+            'e-CAC conferido em 30/11/2026',
+            case when m = '2024-08' then 'Só ISS (benefício do INSS no mês)' end)
     on conflict (tenant_id, competence_month) do nothing;
   end loop;
-  for r in select id from public.mei_das where tenant_id = 'school-wise-wolf' and status = 'PAGO' and financial_transaction_id is null loop
+  for r in select id from public.mei_das where tenant_id = 'school-wise-wolf' and status = 'PAGO' and financial_transaction_id is null
+            and competence_month >= '2026-01' loop
     perform private.mei_das_post_payment(r.id);
   end loop;
 end
 $seed$;
+
+-- Declarações anuais (DASN-SIMEI).
+create table if not exists public.mei_dasn (
+  tenant_id text not null references public.tenants(id) on delete cascade,
+  ano integer not null check (ano between 2000 and 2100),
+  prazo date not null,
+  entregue_em date,
+  excesso_receita boolean,
+  notes text,
+  updated_at timestamptz not null default now(),
+  primary key (tenant_id, ano)
+);
+alter table public.mei_dasn enable row level security;
+revoke all on table public.mei_dasn from public, anon, authenticated;
+insert into public.mei_dasn (tenant_id, ano, prazo, entregue_em, excesso_receita, notes)
+select 'school-wise-wolf', a.ano, a.prazo, a.entregue, a.excesso, 'e-CAC conferido em 30/11/2026'
+  from (values (2024, date '2025-05-31', date '2025-06-03', false),
+               (2025, date '2026-05-31', date '2026-05-22', false),
+               (2026, date '2027-05-31', null::date, null::boolean)) a(ano, prazo, entregue, excesso)
+ where exists (select 1 from public.tenants where id = 'school-wise-wolf')
+on conflict (tenant_id, ano) do nothing;
+
+create or replace function public.mei_dasn_list(p_tenant text default null)
+returns jsonb language plpgsql stable security definer set search_path to '' as $$
+declare v_tenant text := private.finance_director_tenant(p_tenant);
+begin
+  return coalesce((select jsonb_agg(jsonb_build_object('ano', d.ano, 'prazo', d.prazo, 'entregue_em', d.entregue_em,
+           'excesso_receita', d.excesso_receita, 'notes', d.notes) order by d.ano)
+    from public.mei_dasn d where d.tenant_id = v_tenant), '[]'::jsonb);
+end $$;
+revoke all on function public.mei_dasn_list(text) from public, anon;
+grant execute on function public.mei_dasn_list(text) to authenticated, service_role;
 
 create or replace function public.mei_das_list(p_tenant text default null)
 returns jsonb language plpgsql stable security definer set search_path to '' as $$
