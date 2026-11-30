@@ -77,6 +77,15 @@
   pago; `finance_one_off_costs.external_ref` único por escola evita repetir linha do extrato). Guarda
   `private.finance_director_tenant`. Medido antes: nenhum DAS/imposto em `financial_transactions` (não duplica).
   Teste `supabase/tests/contabilidade_mei.sql` (rodado com rollback). Sem a migration a tela mostra a prévia do DAS.
+- **Dados reais (30/11, e-CAC conferido pelo Chefe de Gabinete):** DAS jul/2024–out/2026 pagos (ago/2024 R$ 5,00, só ISS),
+  nov/dez 2026 a vencer; PGMEI sem pendência; DASN 2024 entregue em 03/06/2025 e 2025 em 22/05/2026, sem excesso
+  (`public.mei_dasn`, RPC `mei_dasn_list`). Só 2026 entra no caixa/DRE (`mei_das_post_payment` ignora < 2026-01).
+  LC 238/2026 (R$ 110 mil em 2027, R$ 140 mil em 2028) só como simulação, "conferir com contador".
+- **Extrato (testado com o OFX real do Nubank PJ, 269 lançamentos, sem importar):** `categorizarSaida` separa impostos e
+  contas do DRE de pessoal, sócios (`SOCIOS_PADRAO`), investimento (RDB), fatura do cartão e repasse a professor (nome:
+  primeiro nome + outro sobrenome, porque cadastro e banco grafam diferente); nada vem marcado; só categoria com conta do
+  DRE pode ser lançada; Pix a professor conferido com o fechamento (`conciliarRepasse`, mesmo valor até 1 centavo); DAS do
+  extrato que bate com o DAS mês a mês ganha aviso. Relatório: `/data/OpenBot/Shared/wisewolf/contabilidade-mei/teste-extrato-nubank-20261130.md`.
 - **Junto:** os botões de `ContasPanel`/`ValuationPanel` (no ar desde 30/11) usavam `bg-brand-primary`, que não existe no
   tema: texto branco sem fundo. Agora `brand-accent`. Sobe com a próxima publicação do front.
 - **Staging:** `https://staging-mei-wisewolf.179-236-255-4.sslip.io` (container `wisewolf-staging-mei`, `/opt/wisewolf/staging-mei`,
