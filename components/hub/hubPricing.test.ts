@@ -13,6 +13,9 @@ import type { HubPlan } from './types';
 describe('hub pricing', () => {
   it('anual = 12x o mensal com o desconto (espelha private.hub_annual_price)', () => {
     expect(hubAnnualPrice(79, 2)).toBe(929.04);
+    expect(hubAnnualPrice(79, 20)).toBe(758.4);
+    expect(hubAnnualPrice(249, 20)).toBe(2390.4);
+    expect(hubAnnualPrice(597, 20)).toBe(5731.2);
     expect(hubAnnualPrice(249, 2)).toBe(2928.24);
     expect(hubAnnualPrice(79, 0)).toBe(948);
     expect(hubAnnualPrice(79, 90)).toBe(474);
@@ -54,7 +57,7 @@ describe('hub pricing', () => {
     expect(withHubPricingPreview(base, false)).toBe(base);
     const preview = withHubPricingPreview(base, true);
     expect(preview.price_monthly).toBe(79);
-    expect(preview.price_yearly).toBe(929.04);
+    expect(preview.price_yearly).toBe(758.4);
     expect(preview.features).toEqual(['A']);
     expect(withHubPricingPreview({ ...base, code: 'DISCOVERY' }, true).price_monthly).toBe(59);
   });

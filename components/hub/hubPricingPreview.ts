@@ -13,8 +13,8 @@ import {
 export const HUB_PRICING_PREVIEW = import.meta.env.VITE_HUB_PRICING_PREVIEW === 'true';
 
 // Valores aprovados em 30/11/2026. A taxa do parcelamento é um EXEMPLO até o Vinícius decidir.
-const PREVIEW_MONTHLY: Record<string, number> = { PROFESSOR_PRO: 79, PROFESSOR_ESCOLA: 249 };
-const PREVIEW_DISCOUNT_PCT = 2;
+const PREVIEW_MONTHLY: Record<string, number> = { PROFESSOR_PRO: 79, PROFESSOR_ESCOLA: 249, INSTITUTIONAL: 597 };
+const PREVIEW_DISCOUNT_PCT = 20;
 const PREVIEW_INSTALLMENTS: HubInstallmentConfig = { enabled: true, max: 12, monthlyRatePct: 2.99 };
 
 export function withHubPricingPreview(plan: HubPlan, enabled = HUB_PRICING_PREVIEW): HubPlan {

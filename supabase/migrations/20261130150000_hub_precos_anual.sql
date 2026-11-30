@@ -1,4 +1,4 @@
--- Hub: preços novos (Pro R$ 79, Escola R$ 249) e anual = 12x o mensal com desconto
+-- Hub: preços novos (Professor R$ 79, Escola R$ 249, Master R$ 597) e anual = 12x o mensal com desconto
 -- configurável num lugar só: hub_settings('default').metadata.annual_discount_pct.
 -- O price_yearly dos planos marcados com metadata.yearly_from_discount = true é
 -- derivado por gatilho (mudou o mensal ou o desconto, o anual acompanha).
@@ -85,36 +85,53 @@ revoke all on function private.hub_plans_derive_yearly() from public;
 revoke all on function private.hub_settings_rederive_yearly() from public;
 
 -- Configuração (só preenche o que falta; quem mudar depois não é sobrescrito).
+-- Desconto anual aprovado pelo Vinícius em 30/11/2026: 20%.
 update public.hub_settings
 set metadata = metadata
   || case when metadata ? 'annual_discount_pct' then '{}'::jsonb
-     else '{"annual_discount_pct": 2}'::jsonb end
+     else '{"annual_discount_pct": 20}'::jsonb end
   || case when metadata ? 'card_installments' then '{}'::jsonb
      else '{"card_installments": {"enabled": false, "max": 12, "monthly_rate_pct": null}}'::jsonb end,
     updated_at = pg_catalog.now()
 where settings_key = 'default';
 
--- Preços novos (decisão do Vinícius, 30/11/2026). Só troca o valor antigo.
-update public.hub_plans
-set price_monthly = 79, updated_at = pg_catalog.now()
+-- ⚠️ As migrations 20260725220714 (Institucional) e 20261122220000 (Pro/Escola) regravam nome, preço,
+-- recursos e metadata a cada release; esta roda DEPOIS delas e reaplica tudo (só troca os valores antigos).
+
+-- Preços novos (decisão do Vinícius, 30/11/2026).
+update public.hub_plans set price_monthly = 79, updated_at = pg_catalog.now()
 where code = 'PROFESSOR_PRO' and product_family = 'HUB_CORE' and price_monthly = 59;
-
-update public.hub_plans
-set price_monthly = 249, updated_at = pg_catalog.now()
+update public.hub_plans set price_monthly = 249, updated_at = pg_catalog.now()
 where code = 'PROFESSOR_ESCOLA' and product_family = 'HUB_CORE' and price_monthly = 199;
+update public.hub_plans set price_monthly = 597, updated_at = pg_catalog.now()
+where code = 'INSTITUTIONAL' and product_family = 'HUB_CORE' and price_monthly = 397;
 
--- Liga a derivação do anual nos 2 planos pagos (dispara o gatilho e recalcula).
+-- Nomes de vitrine (os codes não mudam: checkout, cotas e assinaturas seguem pelo code).
+update public.hub_plans set name = 'Professor', updated_at = pg_catalog.now()
+where code = 'PROFESSOR_PRO' and product_family = 'HUB_CORE' and name = 'Pro';
+update public.hub_plans set name = 'Master', updated_at = pg_catalog.now()
+where code = 'INSTITUTIONAL' and product_family = 'HUB_CORE' and name = 'Institucional';
+
+-- Recursos: sai "Anual: 2 meses grátis" (o desconto agora é configurável) e o Escola cita o plano Professor.
+update public.hub_plans
+set features = features - 'Anual: 2 meses grátis', updated_at = pg_catalog.now()
+where code in ('PROFESSOR_PRO', 'PROFESSOR_ESCOLA') and product_family = 'HUB_CORE'
+  and features ? 'Anual: 2 meses grátis';
+update public.hub_plans
+set features = (
+      select pg_catalog.jsonb_agg(case when item = '"Tudo do Pro para 3 professores"'::jsonb
+                                       then '"Tudo do Professor para 3 professores"'::jsonb else item end
+                                  order by ord)
+      from pg_catalog.jsonb_array_elements(features) with ordinality as e(item, ord)
+    ),
+    updated_at = pg_catalog.now()
+where code = 'PROFESSOR_ESCOLA' and product_family = 'HUB_CORE'
+  and features ? 'Tudo do Pro para 3 professores';
+
+-- Liga a derivação do anual nos 3 planos pagos (dispara o gatilho e recalcula).
 update public.hub_plans
 set metadata = metadata || '{"yearly_from_discount": true}'::jsonb,
     updated_at = pg_catalog.now()
-where code in ('PROFESSOR_PRO', 'PROFESSOR_ESCOLA')
+where code in ('PROFESSOR_PRO', 'PROFESSOR_ESCOLA', 'INSTITUTIONAL')
   and product_family = 'HUB_CORE'
   and not coalesce(pg_catalog.jsonb_typeof(metadata -> 'yearly_from_discount') = 'boolean' and (metadata ->> 'yearly_from_discount')::boolean, false);
-
--- "Anual: 2 meses grátis" deixou de ser verdade (o desconto agora é configurável).
-update public.hub_plans
-set features = features - 'Anual: 2 meses grátis',
-    updated_at = pg_catalog.now()
-where code in ('PROFESSOR_PRO', 'PROFESSOR_ESCOLA')
-  and product_family = 'HUB_CORE'
-  and features ? 'Anual: 2 meses grátis';
