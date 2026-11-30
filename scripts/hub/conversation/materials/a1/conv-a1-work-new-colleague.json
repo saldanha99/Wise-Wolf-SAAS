@@ -205,6 +205,7 @@
       "She's on floor 3.",
       "At twelve o'clock."
     ],
+    "finish": "Finished? Compare your tables. Then say who you want to have lunch with and why.",
     "teacher_pt": "Cada aluno tem metade da tabela. No fim, peça: \"Who has lunch at twelve?\" para conferir (Lucy e Ken).",
     "colWidths": [
       18,

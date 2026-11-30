@@ -169,7 +169,7 @@ function infogap(m) {
     <div class="grid" style="grid-template-columns:1fr 1fr;align-items:stretch">${card('A')}${card('B')}</div>
     <div class="grid" style="grid-template-columns:1.25fr 1fr;flex:1;min-height:0">
       <div class="card hot" style="display:flex;flex-direction:column;gap:2mm;justify-content:space-between"><h3>${orb('chat', 'sm')}Ask like this</h3><div>${ig.model.map((q) => `<span class="chip">${esc(q)}</span>`).join('')}</div>${ig.answers ? `<div class="kicker" style="color:var(--muted);margin-top:1mm">Answer like this</div><div>${ig.answers.map((q) => `<span class="chip hot">${esc(q)}</span>`).join('')}</div>` : ''}
-        ${ig.decision ? `<div style="display:flex;gap:2.4mm;align-items:center">${orb('target', 'sm', ...CYAN)}<b style="font-size:10.6pt">${esc(ig.decision)}</b></div>` : `<div style="display:flex;gap:2.4mm;align-items:center">${orb('check', 'sm', ...CYAN)}<b style="font-size:10.6pt">Finished? Compare your tables. Then choose one destination and tell your partner why.</b></div>`}</div>
+        ${ig.decision ? `<div style="display:flex;gap:2.4mm;align-items:center">${orb('target', 'sm', ...CYAN)}<b style="font-size:10.6pt">${esc(ig.decision)}</b></div>` : `<div style="display:flex;gap:2.4mm;align-items:center">${orb('check', 'sm', ...CYAN)}<b style="font-size:10.6pt">${esc(ig.finish || 'Finished? Compare your tables. Then ask your partner one more question.')}</b></div>`}</div>
       ${imgBox(imageFor(m, '4-info-gap'), 'min-height:30mm', 'img')}
     </div>
     ${tnote(ig.teacher_pt)}`);
