@@ -1,3 +1,27 @@
+### 30/11/2026 — Financeiro completo e valor da empresa (branch feat/financeiro-valuation, STAGING; produção só com OK do Vinícius)
+
+- **Telas novas (Relatórios → Financeiro, só direção):** "Contas a pagar e receber" (`components/finance/ContasPanel.tsx`,
+  regra `lib/finance/contas.ts`: mensalidades PENDING/OVERDUE, repasses sem `paid_at` com vencimento no dia 10 do mês
+  seguinte, custos fixos dos próximos 6 meses, custo avulso; cartões que filtram e grade de 6 meses, padrão AccountsPanel
+  do MotoFix) e "Valor da empresa" (`ValuationPanel.tsx`, `lib/finance/valuation.ts` + `valuationInputs.ts` + `traffic.ts`:
+  dado real × premissa marcados, 3 métodos — múltiplo de ARR, múltiplo de lucro, DCF 5 anos + perpetuidade —, cenários
+  pessimista/base/otimista e projeção 1/3/5 anos). Tour `2026-11-30-zz-financeiro-contas-e-valor-da-empresa`.
+- **Tráfego pago (dado real, fora do sistema):** `lib/finance/traffic.ts` com o relatório do Tráfego & GMN de 30/11
+  (Meta: R$ 997,78 aquisição + R$ 659,42 recrutamento, jun–28/11; Google R$ 0). Entra no DRE 12 meses (linhas próprias +
+  "Resultado depois do tráfego") e no lucro do valuation. CAC: lead de `crm_leads` casado com aluno por telefone (8
+  dígitos) ou e-mail e 1º pagamento recebido ≥ dia do lead − 3; "pago" = `lp_oportunidade` e `institutional_site_home`
+  (PREMISSA). Medido 30/11: pago 122 leads → 6 alunos (CAC R$ 166,30); orgânico 126 → 15; geral R$ 47,51.
+- ⚠️ **DRE 12 meses estava quebrado em produção:** `finance_dre_completo` leva ~15 s e o `authenticated` tem
+  `statement_timeout` 8 s. `finance_dre_completo_meses(fim, meses)` (cópia da definição viva com o nº de meses) + 6 chamadas
+  paralelas de 2 meses (`lib/finance/dreChunks.ts`); sem a função no banco, prévia pelo `dre_gerencial` de cada mês com aviso.
+- **Banco (migration `20261130150000`, aditiva, NÃO aplicada):** `finance_one_off_costs` (custo avulso; pago vira SAÍDA em
+  `financial_transactions` com a conta do DRE, como `run_recurring_expenses`), `finance_settings.valuation_assumptions`,
+  RPCs `finance_one_off_cost_*`, `finance_valuation_assumptions_get/_save`, `finance_dre_completo_meses`; guarda
+  `private.finance_director_tenant`. Teste `supabase/tests/financeiro_custos_avulsos_e_premissas.sql` (rodado com rollback).
+- **Staging:** `https://staging-financeiro-wisewolf.179-236-255-4.sslip.io` (container `wisewolf-staging-financeiro`,
+  `/opt/wisewolf/staging-financeiro`, bloco no Caddy; backup `/opt/wisewolf/backups/caddy-staging-financeiro-20261130T022123Z/`).
+  Prints: `/data/OpenBot/Shared/wisewolf/financeiro-valuation/staging-20261130/`. Remover ao publicar.
+
 ### 30/11/2026 — iZolve Kids: temas do livro (A1/A2), Roda sozinho, Memory com prévia, erro explicado (no ar)
 
 - **Pedido da Teacher Débora (29/11), OK do Vinícius (30/11):** etapas 1–3 = A1 e 4–5 = A2 (confirmado). Temas do livro em
