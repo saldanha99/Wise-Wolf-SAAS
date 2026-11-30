@@ -131,7 +131,23 @@ begin
   exception when sqlstate '23514' then null;
   end;
 
-  raise notice 'OK: teacher-ops no servidor — 7 grupos de checagem passaram';
+  -- 7) Endurecimento (Revisor): SVG recusado; BR Code gigante recusado; import com students/charges null
+  begin
+    perform public.hub_teacher_ops_save_settings(acc_a, jsonb_build_object('profile', jsonb_build_object('photo', 'data:image/svg+xml;base64,PHN2Zy8+')));
+    raise exception 'FALHA: foto SVG aceita';
+  exception when sqlstate '23514' then null;
+  end;
+  begin
+    perform public.hub_teacher_ops_upsert_charges(acc_a, jsonb_build_array(jsonb_build_object('id', gen_random_uuid(), 'studentId', st_minor, 'month', '2027-02', 'amount', 280, 'dueDate', '2027-02-15', 'txid', 'X4', 'payload', '000201' || repeat('9', 100000) || '6304ABCD')));
+    raise exception 'FALHA: BR Code gigante aceito';
+  exception when sqlstate '22023' then null;
+  end;
+  update public.hub_accounts set metadata = coalesce(metadata, '{}'::jsonb) || '{"teacher_ops": true}'::jsonb where id = acc_c;
+  perform pg_temp.as_user(u_c);
+  res := public.hub_teacher_ops_import(acc_c, jsonb_build_object('version', 1, 'students', 'null'::jsonb, 'charges', 'null'::jsonb));
+  if not (res ->> 'imported')::boolean then raise exception 'FALHA: import com null %', res; end if;
+
+  raise notice 'OK: teacher-ops no servidor — 8 grupos de checagem passaram';
 end
 $t$;
 
