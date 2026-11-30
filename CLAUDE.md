@@ -61,7 +61,7 @@
 - **Projeção do gasto de IA (30/11):** `/data/OpenBot/Shared/wisewolf/ia-custos/projecao-gasto-ia-20261130.md`
   (≈ US$ 24,73/mês hoje com o mini, R$ 2,35 por aluno). Lançada como custo avulso PENDENTE "IA — custo previsto
   dez/2026 (ESTIMATIVA)" R$ 136,02, conta 6.2.01 (`a80538d3`): não entra no DRE até ser paga.
-### 30/11/2026 — Contabilidade do MEI (branch feat/contabilidade-mei, STAGING; produção só com OK do Vinícius)
+### 30/11/2026 — Contabilidade do MEI (NO AR desde ~05:10 UTC, OK do Vinícius)
 
 - **Tela (Relatórios → Financeiro → "Contabilidade MEI", só direção):** `components/finance/MeiPanel.tsx`, regra pura
   `lib/finance/mei.ts` (+ teste). (1) DAS mês a mês desde jul/2024 com link do PGMEI e "Marcar pago" (só registra; nada
@@ -88,13 +88,17 @@
   extrato que bate com o DAS mês a mês ganha aviso. Relatório: `/data/OpenBot/Shared/wisewolf/contabilidade-mei/teste-extrato-nubank-20261130.md`.
 - **Junto:** os botões de `ContasPanel`/`ValuationPanel` (no ar desde 30/11) usavam `bg-brand-primary`, que não existe no
   tema: texto branco sem fundo. Agora `brand-accent`. Sobe com a próxima publicação do front.
-- **Staging:** `https://staging-mei-wisewolf.179-236-255-4.sslip.io` (container `wisewolf-staging-mei`, `/opt/wisewolf/staging-mei`,
-  bloco no Caddy da Everglades; backup `/opt/wisewolf/backups/caddy-staging-mei-20261130T035742Z/`). Prints:
-  `/data/OpenBot/Shared/wisewolf/contabilidade-mei/staging-20261130/`. ⚠️ O QA logado grava "tour visto" no banco de
-  produção: apague a linha de `feature_tour_views` depois (feito para os tours de 30/11).
-
-### 30/11/2026 — Financeiro completo e valor da empresa (no ar, OK do Vinícius)
-
+- **No ar (30/11 ~05:10 UTC):** migration `20261130160000` numa transação (supabase_admin) + marcador; teste SQL ok; DAS
+  jul/2024–out/2026 PAGO (28), nov/dez a vencer, 10 DAS de 2026 no caixa (R$ 860,50); DASN 2024/2025 entregues. Front
+  `index-TcA4aeIh.js` (57 arquivos fora de `assets/` iguais), com a voz do Gemini e os botões corrigidos. Conferido logado:
+  MEI, Contas, Valor da empresa, DRE 12 meses e Custo de IA. Prints: `/data/OpenBot/Shared/wisewolf/contabilidade-mei/producao-20261130/`.
+- ⚠️ **DRE 12 meses no ar caía em 57014:** 6 pedaços de 2 meses em paralelo passavam de 8 s com o servidor carregado e
+  derrubavam junto a `payroll_month_preview`. Agora 12 pedaços de 1 mês (0,5–2,3 s cada), 3 de cada vez, com uma nova
+  tentativa no tempo-limite (`lib/finance/dreChunks.ts`, teste `dreChunks.load.test.ts`).
+- ⚠️ **Fora desta entrega:** `payroll_month_preview` (folha do mês em aberto) leva ~3 s sozinha e passa de 8 s quando a tela
+  carrega outras consultas junto. Precisa de conserto próprio.
+- **Rollback:** `/opt/wisewolf/backup-contabilidade-mei-20261130T050818Z/rollback.sh`. Staging removido (container, arquivos,
+  Caddy; backup `caddy-remove-staging-mei-20261130T051441Z`).
 - **Telas novas (Relatórios → Financeiro, só direção):** "Contas a pagar e receber" (`components/finance/ContasPanel.tsx`,
   regra `lib/finance/contas.ts`: mensalidades PENDING/OVERDUE, repasses sem `paid_at` com vencimento no dia 10 do mês
   seguinte, custos fixos dos próximos 6 meses, custo avulso; cartões que filtram e grade de 6 meses, padrão AccountsPanel
