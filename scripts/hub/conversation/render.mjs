@@ -26,7 +26,9 @@ const { chromium } = requireFrom('playwright');
 
 const escRaw = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Número nunca fica sozinho na linha seguinte: "platform 3", "gate C4", "level 2", "$12" e horários.
-const esc = (s) => escRaw(String(s ?? '').replace(/\b(platform|gate|level|page|phase|card|Scene|at|in|for|from) (\$?[0-9A-Z][\w:.,$%]*)/g, '$1\u00a0$2'));
+const escNb = (s) => escRaw(String(s ?? '').replace(/\b(platform|gate|level|page|phase|card|Scene|at|in|for|from) (\$?[0-9A-Z][\w:.,$%]*)/g, '$1\u00a0$2'));
+// "Wi-Fi" nunca quebra no hífen.
+const esc = (s) => escNb(s).replace(/Wi-Fi/g, '<span style="white-space:nowrap">Wi-Fi</span>');
 const fontFace = (name, file) => {
   const b64 = fs.readFileSync(path.join(ROOT, 'remotion/public/assets/hub/videos/fonts', file)).toString('base64');
   return `@font-face{font-family:'${name}';src:url(data:font/woff2;base64,${b64}) format('woff2');font-weight:100 900;font-display:block;}`;
@@ -178,7 +180,7 @@ function infogap(m) {
 function roleplay(m) {
   const rp = m.roleplay;
   const cards = rp.scenes.flatMap((s) => s.cards.map((c, ci) => ({ s, c, letter: String.fromCharCode(65 + ci) })));
-  const cardHtml = ({ s, c, letter }) => `<div class="card cut role" style="display:flex;flex-direction:column"><div class="badge ${letter === 'B' || letter === 'D' ? 'b' : ''}"><i>${letter}</i>${esc(c.role)}</div>${rp.scenes.length > 1 ? `<div class="scene">${esc(s.title)}</div>` : ''}<ul class="ph">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${c.say ? `<div style="margin-top:auto;padding-top:2mm"><div class="kicker" style="color:var(--muted);font-size:6.6pt;margin-bottom:1.2mm">Say it like this</div><span class="say">${esc(c.say)}</span></div>` : `<div style="margin-top:auto;padding-top:2mm"><div class="kicker" style="color:var(--muted);font-size:6.6pt">Plan your first sentence</div><div class="write" style="height:5.5mm"></div></div>`}</div>`;
+  const cardHtml = ({ s, c, letter }) => `<div class="card cut role" style="display:flex;flex-direction:column"><div class="badge ${letter === 'B' || letter === 'D' ? 'b' : ''}"><i>${letter}</i>${esc(c.role)}</div>${rp.scenes.length > 1 ? `<div class="scene">${esc(s.title)}</div>` : ''}<ul class="ph">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${c.say ? `<div style="margin-top:auto;padding-top:2mm"><div class="kicker" style="color:var(--muted);font-size:6.6pt;margin-bottom:1.2mm">Say it like this</div><span class="say"><span>${esc(c.say)}</span></span></div>` : `<div style="margin-top:auto;padding-top:2mm"><div class="kicker" style="color:var(--muted);font-size:6.6pt">Plan your first sentence</div><div class="write" style="height:5.5mm"></div></div>`}</div>`;
   return page(m, 5, 'Role-play', `
     ${head('people', rp.scenes.length === 1 ? rp.scenes[0].title : 'Two scenes', rp.title, rp.instruction, ['#ffcf6b', '#ff3d63'])}
     <div class="grid" style="grid-template-columns:92mm 1fr;flex:1;min-height:0">
@@ -254,7 +256,7 @@ function teacher(m) {
 /** Conferências de conteúdo antes do PDF (material neutro, gabarito consistente). */
 export function validateMaterial(m) {
   const errors = [];
-  const banned = /wise ?wolf|wolfie|gamma|cambridge|toefl|ielts|pearson|oxford|@|https?:\/\/|www\./i;
+  const banned = /wise ?wolf|wolfie|gamma|cambridge|toefl|ielts|pearson|oxford|excel|powerpoint|whatsapp|instagram|facebook|tiktok|youtube|netflix|spotify|google|iphone|android|uber|airbnb|starbucks|zoom|@|https?:\/\/|www\./i;
   const text = JSON.stringify({ ...m, imagesDir: undefined, id: undefined });
   if (banned.test(text)) errors.push(`marca, exame, editora ou contato no texto: ${text.match(banned)[0]}`);
   const ig = m.infogap;

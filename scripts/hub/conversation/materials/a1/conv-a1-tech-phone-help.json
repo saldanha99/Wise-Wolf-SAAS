@@ -258,7 +258,7 @@
             "role": "Friend B",
             "points": [
               "Your charger is in your bag.",
-              "There is a socket next to the window.",
+              "There is an outlet next to the window.",
               "Help your friend."
             ],
             "say": "Sure. Here is my charger."

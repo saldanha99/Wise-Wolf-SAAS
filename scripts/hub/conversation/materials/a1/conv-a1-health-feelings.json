@@ -118,7 +118,7 @@
       "Name",
       "Feels",
       "Problem",
-      "Since",
+      "Started",
       "Advice"
     ],
     "rows": [
@@ -196,13 +196,13 @@
     "model": [
       "How does Rosa feel?",
       "What's Dan's problem?",
-      "Since when does Lia have a headache?",
+      "When did Lia's headache start?",
       "What's the advice for Joe?"
     ],
     "answers": [
       "She feels tired.",
       "He has a stomachache.",
-      "Since Friday.",
+      "On Friday.",
       "See a doctor."
     ],
     "finish": "Finished? Compare your tables. Then give one more piece of advice to each person.",
@@ -257,11 +257,11 @@
           {
             "role": "Pharmacist",
             "points": [
-              "Ask since when.",
+              "Ask when it started.",
               "Give the customer a tea.",
               "Say: drink water and rest."
             ],
-            "say": "Since when? Drink this tea and rest."
+            "say": "When did it start? Drink this tea and rest."
           }
         ]
       }

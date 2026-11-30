@@ -28,7 +28,7 @@
     "followups": [
       "Do you like it?",
       "Why?",
-      "Since when?",
+      "How long?",
       "And you?"
     ],
     "teacher_pt": "Mostre fotos de profissões (sem marcas) e pergunte \"What does she do?\". Depois cada aluno diz a própria profissão ou curso."
@@ -49,7 +49,7 @@
         "title": "Skills",
         "items": [
           "I can speak Spanish.",
-          "I can use Excel.",
+          "I can use spreadsheets.",
           "I can't drive.",
           "I'm good at math."
         ]

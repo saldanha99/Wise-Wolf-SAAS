@@ -112,7 +112,7 @@
     "dialogue_hint": "Read it in pairs. Then swap roles and change the details: movies, days, times."
   },
   "infogap": {
-    "title": "Information gap: at the cinema this week",
+    "title": "Information gap: at the movies this week",
     "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
     "columns": [
       "Movie",
