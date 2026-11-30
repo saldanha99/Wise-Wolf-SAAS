@@ -49,6 +49,19 @@
 - **Rollback:** `/opt/wisewolf/backup-troca-aplica-apos-termo-20261130T003446Z/rollback.sh` (devolve as 2 funções
   antigas, tira o cron, apaga as 4 funções novas e o marcador). Esquema anterior em `schema-before.dump`.
 
+### 30/11/2026 — Hub: redesenho visual, 2 direções em protótipo — SÓ STAGING (feat/hub-redesign)
+
+- **Pedido do Vinícius (via Chefe):** login, painel, biblioteca como estante 3D (CSS transforms, sem lib 3D), depois o resto.
+  Protótipo estático em `design/hub-redesign/` (não entra no build do app): A "Biblioteca noturna" (escura e quente,
+  serifa, tema claro opcional) e B "Estúdio" (grafite/vidro, coral→âmbar, bento). Tokens OKLCH; `prefers-reduced-motion`.
+- **Capas (Codex, agente Canal Dark):** 27 por coleção×nível + `login-hero.webp` em `/data/OpenBot/Shared/wisewolf/hub/capas/`
+  (`LISTA.md`, `mapa-capas.json`: 70 materiais → arquivo). Sem texto na arte: título/nível por código; capa por código é o
+  fallback de material novo. ⚠️ Fontes do protótipo vêm do Google Fonts; na versão do app, hospedar no próprio Hub.
+- **Staging:** `https://staging-hub-redesign-wisewolf.179-236-255-4.sslip.io/` (container `wisewolf-staging-hub-redesign`,
+  `/opt/wisewolf/staging-hub-redesign`, bloco no Caddy, backup `/opt/wisewolf/backups/caddy-staging-hub-redesign-20261130T172038Z/`).
+  **Remover:** `docker rm -f wisewolf-staging-hub-redesign && rm -rf /opt/wisewolf/staging-hub-redesign` + bloco do Caddyfile,
+  validate + reload. Prints: `/data/OpenBot/Shared/wisewolf/hub/redesign-direcoes/`.
+
 ### 29/11/2026 — Professora em experiência (acesso temporário de professor, 30 dias)
 
 - **O quê (Vinícius via Chefe):** a aluna Gabriela Lopes (também afiliada) experimenta o painel do professor antes

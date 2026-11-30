@@ -57,7 +57,7 @@ html[data-dir="b"] .login__hero h1 em { background: linear-gradient(90deg, oklch
   html[data-dir="b"] .students .stu { border: 1px solid var(--line); border-radius: 20px; padding: 14px; background: var(--surface-2); }
 }
 /* login: livros em órbita */
-html[data-dir="b"] .login { grid-template-columns: 1.2fr .8fr; }
+@media (min-width: 761px) { html[data-dir="b"] .login { grid-template-columns: 1.2fr .8fr; } }
 html[data-dir="b"] .stack { right: 6%; bottom: 8%; width: 560px; height: 440px; transform-style: preserve-3d; transform: rotateX(14deg); }
 html[data-dir="b"] .stack .book { left: 50%; top: 50%; margin: -108px 0 0 -72px; }
 html[data-dir="b"] .stack .book:nth-child(1) { transform: rotateY(0deg) translateZ(210px) rotateY(-20deg); }
@@ -73,5 +73,5 @@ html[data-dir="b"] .stack__ring { position: absolute; left: 50%; top: 50%; width
 html[data-dir="b"] .stack__spin { position: absolute; inset: 0; transform-style: preserve-3d; }
 @keyframes orbit { to { transform: rotateY(360deg); } }
 @media (max-width: 760px) {
-  html[data-dir="b"] .stack { width: 100%; height: 260px; transform: rotateX(10deg) scale(.62); margin: -20px 0 -30px; }
+  html[data-dir="b"] .stack { width: 100%; height: 300px; transform: rotateX(10deg) scale(.58); margin: 40px 0 -40px; }
 }

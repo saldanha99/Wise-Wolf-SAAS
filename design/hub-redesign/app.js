@@ -39,7 +39,7 @@
   const openBook = (id) => {
     const it = byId[id]; if (!it || !reader) return;
     lastFocus = document.activeElement;
-    reader.querySelector('.reader__cover').innerHTML = coverHTML(it);
+    reader.querySelector('.reader__cover').innerHTML = `${coverHTML(it)}<div class="reader__endpaper">${esc(SERIES[it.collection])}</div>`;
     reader.querySelector('.reader__cover').style.setProperty('--w', 'min(300px, 38vw)');
     reader.querySelector('.reader__page').innerHTML = `<span class="kicker" style="color:inherit;opacity:.7">${esc(SERIES[it.collection])} · ${it.level} ${LEVEL[it.level]}</span>
       <h3 id="reader-title">${esc(it.title)}</h3>
