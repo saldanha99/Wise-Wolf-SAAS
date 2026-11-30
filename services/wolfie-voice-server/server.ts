@@ -17,6 +17,17 @@ const SERVICE_KEY = process.env.SERVICE_ROLE_KEY ?? '';
 const GEMINI_KEY = process.env.GEMINI_API_KEY ?? '';
 const MODEL = (process.env.GEMINI_LIVE_MODEL ?? 'gemini-3.1-flash-live-preview').replace(/^models\//, '');
 const ORIGINS = new Set((process.env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean));
+// Escolas white label abrem no próprio subdomínio (*.wisewolflanguage.com.br). O bilhete (uso único, 60 s,
+// emitido com o login do aluno) é a autorização; a origem só barra página de terceiros.
+const ORIGIN_SUFFIXES = (process.env.ALLOWED_ORIGIN_SUFFIXES ?? '.wisewolflanguage.com.br').split(',').map((s) => s.trim()).filter(Boolean);
+function originAllowed(origin: string): boolean {
+  if (ORIGINS.size === 0) return true;
+  if (ORIGINS.has(origin)) return true;
+  try {
+    const u = new URL(origin);
+    return u.protocol === 'https:' && ORIGIN_SUFFIXES.some((suffix) => u.hostname.endsWith(suffix));
+  } catch { return false; }
+}
 const GEMINI_URL = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
 const MAX_AUDIO_FRAME = 64_000; // ~2 s de PCM16 16 kHz por mensagem
 const MAX_MSGS_PER_SEC = 60;
@@ -68,7 +79,7 @@ const wss = new WebSocketServer({
 http.on('upgrade', (req, socket, head) => {
   const path = (req.url ?? '').split('?')[0];
   const origin = String(req.headers.origin ?? '');
-  if (!path.startsWith('/wolfie-voice-ws') || (ORIGINS.size > 0 && !ORIGINS.has(origin))) {
+  if (!path.startsWith('/wolfie-voice-ws') || !originAllowed(origin)) {
     socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return;
   }
   const protocols = String(req.headers['sec-websocket-protocol'] ?? '').split(',').map((s) => s.trim());
