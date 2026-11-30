@@ -1,3 +1,21 @@
+### 30/11/2026 — Convite de PARCEIRO e afiliado do Hub NO AR (release/hub-parceiro df206ab, ~18:55 UTC)
+
+- **Banco:** migration `20261201020000_hub_parceiro_afiliado.sql` (supabase_admin, transação + marcador). Teste
+  `supabase/tests/hub_parceiro_afiliado.sql` (rollback) passou depois de aplicada. Revisor Ok.
+- **Convite:** `select public.hub_create_partner_invite('<rótulo>', 7);` (só service_role/supabase_admin) devolve o token
+  (64 hex, uso único, só o hash fica no banco). Link: `https://hub.wisewolflanguage.com.br/parceiro/<token>`. Aceitar cria a
+  conta se faltar (sem gastar o teste), troca o plano vivo por MASTER de cortesia (internal, `exclude_from_metrics`) e gera o
+  código de afiliado. **Converter alguém em parceiro = mandar o link**, não SQL à mão.
+- **Afiliado:** `?ref=<código>` (primeiro toque, imutável, sem autoindicação, conta até 30 dias e sem pagamento). Comissão por
+  trigger em `hub_subscription_payments` (30% de `checkout.metadata.commission_base` ou `amount`, 12 primeiros meses, anual uma vez,
+  estorno negativo; falha nunca bloqueia o pagamento). Fechamento e Pix: manuais (`hub_affiliate_commissions.settled_at`).
+  ⚠️ Quando o parcelamento com juros entrar, o checkout PRECISA gravar `metadata.commission_base` (valor sem juros).
+- **Conta demo** (`f1a218aa…`) também é parceira (código `bcpegmeh`, plano dela inalterado), para mostrar a tela "Indicações".
+- **nginx:** rotas `/parceiro/<64hex>` (host do Hub) e `/hub/parceiro/<64hex>` (system), `noindex`, `no-store`. O arquivo é
+  montado pelo inode: atualize com `cat novo > /opt/wisewolf/frontend/nginx.conf` + `nginx -t` + `nginx -s reload` (sem restart).
+  O Caddy sobrescreve o `Referrer-Policy` para `strict-origin-when-cross-origin` (o token não vaza para outro domínio).
+- **Rollback:** `/opt/wisewolf/backup-hub-parceiro-20261130T185336Z/rollback.sh` (front + nginx; o banco tem rollback comentado na migration).
+
 ### 30/11/2026 — Estúdio do Hub NO AR (release/hub-studio 75cdc16, 18:33:47 UTC)
 
 - **O que foi:** branch no ar (fix/contrato-cpf-perfis) + preços (20261130250000, já aplicada às 17:59) + Estúdio. Build com
