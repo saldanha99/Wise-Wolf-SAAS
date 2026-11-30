@@ -96,7 +96,7 @@ const rail = (n, label, level) => `<aside class="rail"><div class="num">${String
 const foot = (m, n) => `<div class="foot"><span>Conversation · ${esc(m.level)} · ${esc(m.niche.en)}</span><span>${esc(m.title)} · ${n}/8</span></div>`;
 const tnote = (pt) => pt ? `<div class="tnote">${orb('note', 'sm', '#ff7a93', '#ff3d63')}<b>Nota do professor</b>${esc(pt)}</div>` : '';
 const head = (icon, kicker, title, instr, colors = []) => `<div class="head"><div style="display:flex;align-items:center;gap:4mm">${orb(icon, 'lg', ...colors)}<div><div class="kicker">${esc(kicker)}</div><h2>${esc(title)}</h2></div></div>${instr ? `<p class="instr">${esc(instr)}</p>` : ''}</div>`;
-const page = (m, n, label, inner) => `<section class="page">${rail(n, label, m.level)}<div class="body">${inner}${foot(m, n)}</div></section>`;
+const page = (m, n, label, inner) => `<section class="page lvl-${m.level}">${rail(n, label, m.level)}<div class="body">${inner}${foot(m, n)}</div></section>`;
 
 function cover(m) {
   const fadeUrl = RESOLVED.get(`${m.id}:capa-fade`);
@@ -168,8 +168,8 @@ function infogap(m) {
     ${head('swap', 'Pair work', ig.title, ig.instruction, CYAN)}
     <div class="grid" style="grid-template-columns:1fr 1fr;align-items:stretch">${card('A')}${card('B')}</div>
     <div class="grid" style="grid-template-columns:1.25fr 1fr;flex:1;min-height:0">
-      <div class="card hot" style="display:flex;flex-direction:column;gap:2mm"><h3>${orb('chat', 'sm')}Ask like this</h3><div>${ig.model.map((q) => `<span class="chip">${esc(q)}</span>`).join('')}</div>
-        ${ig.decision ? `<div style="margin-top:auto;display:flex;gap:2.4mm;align-items:center">${orb('target', 'sm', ...CYAN)}<b style="font-size:10.6pt">${esc(ig.decision)}</b></div>` : `<div style="margin-top:auto;display:flex;gap:2.4mm;align-items:center">${orb('check', 'sm', ...CYAN)}<b style="font-size:10.6pt">Finished? Compare your tables. Then choose one destination and tell your partner why.</b></div>`}</div>
+      <div class="card hot" style="display:flex;flex-direction:column;gap:2mm;justify-content:space-between"><h3>${orb('chat', 'sm')}Ask like this</h3><div>${ig.model.map((q) => `<span class="chip">${esc(q)}</span>`).join('')}</div>${ig.answers ? `<div class="kicker" style="color:var(--muted);margin-top:1mm">Answer like this</div><div>${ig.answers.map((q) => `<span class="chip hot">${esc(q)}</span>`).join('')}</div>` : ''}
+        ${ig.decision ? `<div style="display:flex;gap:2.4mm;align-items:center">${orb('target', 'sm', ...CYAN)}<b style="font-size:10.6pt">${esc(ig.decision)}</b></div>` : `<div style="display:flex;gap:2.4mm;align-items:center">${orb('check', 'sm', ...CYAN)}<b style="font-size:10.6pt">Finished? Compare your tables. Then choose one destination and tell your partner why.</b></div>`}</div>
       ${imgBox(imageFor(m, '4-info-gap'), 'min-height:30mm', 'img')}
     </div>
     ${tnote(ig.teacher_pt)}`);
@@ -271,13 +271,15 @@ export function validateMaterial(m) {
 }
 
 async function main() {
-  const files = fs.readdirSync(path.join(HERE, 'materials')).filter((f) => f.endsWith('.json')).sort();
+  // --materials <pasta>: um lote (ex.: materials/a1). Sem a opção, a pasta materials/ (pilotos).
+  const MATERIALS = args.materials ? path.resolve(args.materials) : path.join(HERE, 'materials');
+  const files = fs.readdirSync(MATERIALS).filter((f) => f.endsWith('.json')).sort();
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
   encoderPage = await browser.newPage();
   const report = [];
   for (const f of files) {
-    const m = JSON.parse(fs.readFileSync(path.join(HERE, 'materials', f), 'utf8'));
+    const m = JSON.parse(fs.readFileSync(path.join(MATERIALS, f), 'utf8'));
     if (args.only && m.id !== args.only) continue;
     const problems = validateMaterial(m);
     await resolveImages(m);

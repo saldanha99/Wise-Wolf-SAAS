@@ -1,0 +1,356 @@
+{
+  "id": "conv-a1-health-feelings",
+  "imagesDir": "conv-a1-health-feelings",
+  "level": "A1",
+  "niche": {
+    "en": "Health & Wellbeing",
+    "pt": "Saúde e bem-estar"
+  },
+  "title": "How Do You Feel?",
+  "subtitle": "Talking about how you feel",
+  "situation_pt": "Dizer como se sente",
+  "duration": 60,
+  "cando": [
+    "I can say how I feel today.",
+    "I can say what hurts.",
+    "I can give simple advice: drink water, rest."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "How are you today?",
+      "How many hours do you sleep?",
+      "What do you do when you are tired?",
+      "Do you drink a lot of water?",
+      "What makes you happy?"
+    ],
+    "followups": [
+      "Why?",
+      "Really?",
+      "Every day?",
+      "And you?"
+    ],
+    "teacher_pt": "Use carinhas no quadro (feliz, cansado, doente). Cada aluno aponta e diz \"I'm…\". Não force temas pessoais delicados."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Feelings",
+        "items": [
+          "I'm happy.",
+          "I'm tired.",
+          "I'm stressed.",
+          "I'm sick."
+        ]
+      },
+      {
+        "title": "What hurts",
+        "items": [
+          "I have a headache.",
+          "My back hurts.",
+          "I have a cold.",
+          "I have a stomachache."
+        ]
+      },
+      {
+        "title": "Asking",
+        "items": [
+          "How do you feel?",
+          "What's wrong?",
+          "Are you OK?",
+          "Do you need help?"
+        ]
+      },
+      {
+        "title": "Simple advice",
+        "items": [
+          "Drink some water.",
+          "Rest a little.",
+          "Go to bed early.",
+          "See a doctor."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Oh no! I'm sorry.",
+          "I hope you feel better.",
+          "Take care!",
+          "Can you say that again?"
+        ]
+      }
+    ],
+    "teacher_pt": "Faça mímica: um aluno mostra dor de cabeça ou cansaço e o outro pergunta \"What's wrong?\" e dá um conselho.",
+    "dialogue": [
+      [
+        "A",
+        "Hi! Are you OK?"
+      ],
+      [
+        "B",
+        "Not really. I have a headache."
+      ],
+      [
+        "A",
+        "Oh no! I'm sorry. Do you need some water?"
+      ],
+      [
+        "B",
+        "Yes, please. I'm very tired too."
+      ],
+      [
+        "A",
+        "Rest a little and go to bed early."
+      ],
+      [
+        "B",
+        "Thanks. Good idea!"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: feelings, pains, advice."
+  },
+  "infogap": {
+    "title": "Information gap: at the clinic",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Name",
+      "Feels",
+      "Problem",
+      "Since",
+      "Advice"
+    ],
+    "rows": [
+      {
+        "dest": "Rosa",
+        "cells": [
+          "tired",
+          "a cold",
+          "Monday",
+          "rest"
+        ]
+      },
+      {
+        "dest": "Dan",
+        "cells": [
+          "sick",
+          "a stomachache",
+          "today",
+          "drink tea"
+        ]
+      },
+      {
+        "dest": "Lia",
+        "cells": [
+          "stressed",
+          "a headache",
+          "Friday",
+          "walk outside"
+        ]
+      },
+      {
+        "dest": "Joe",
+        "cells": [
+          "sad",
+          "back pain",
+          "Sunday",
+          "see a doctor"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How does Rosa feel?",
+      "What's Dan's problem?",
+      "Since when does Lia have a headache?",
+      "What's the advice for Joe?"
+    ],
+    "answers": [
+      "She feels tired.",
+      "He has a stomachache.",
+      "Since Friday.",
+      "See a doctor."
+    ],
+    "teacher_pt": "Confira com a turma. Depois peça um conselho diferente para cada pessoa da tabela.",
+    "colWidths": [
+      15,
+      17,
+      26,
+      17,
+      25
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: are you OK?",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — A friend",
+        "cards": [
+          {
+            "role": "Friend A",
+            "points": [
+              "You have a cold and a headache.",
+              "You feel very tired.",
+              "Answer your friend's questions."
+            ],
+            "say": "I have a cold and a headache."
+          },
+          {
+            "role": "Friend B",
+            "points": [
+              "Your friend looks sick.",
+              "Ask what's wrong.",
+              "Give two pieces of advice."
+            ],
+            "say": "What's wrong? Are you OK?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — At the pharmacy",
+        "cards": [
+          {
+            "role": "Customer",
+            "points": [
+              "Your stomach hurts.",
+              "It started today.",
+              "Ask what to do."
+            ],
+            "say": "I have a stomachache. What can I do?"
+          },
+          {
+            "role": "Pharmacist",
+            "points": [
+              "Ask since when.",
+              "Give the customer a tea.",
+              "Say: drink water and rest."
+            ],
+            "say": "Since when? Drink this tea and rest."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A está doente. Cena 2: troquem. Lembre: é teatro, nada de dados reais de saúde dos alunos.",
+    "flow": [
+      "Ask: \"Are you OK?\"",
+      "Say the problem",
+      "Give advice",
+      "Say: \"Take care!\""
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Sleep is more important than food.",
+      "Coffee helps when you are tired.",
+      "Walking is good for stress.",
+      "It's OK to stay home when you are sick."
+    ],
+    "story": "Tell your partner what you do to feel better on a bad day. Use: First… Then… After that…",
+    "followups": [
+      "Why?",
+      "Does it help?",
+      "How often?",
+      "And you?"
+    ],
+    "teacher_pt": "Mantenha o tom leve e geral. Se alguém não quiser falar de si, pode falar de \"a friend\"."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Make a \"feel better\" list with your partner: three things to do on a stressful day. Tell another pair and choose the best idea.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Talk about a stressful day.",
+      "Write three ideas together.",
+      "Tell another pair and choose the best one."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I'm with headache.",
+        "right": "I have a headache.",
+        "why_pt": "Dor/sintoma usa \"have\"."
+      },
+      {
+        "wrong": "I'm with cold.",
+        "right": "I have a cold.",
+        "why_pt": "Resfriado: \"have a cold\"."
+      },
+      {
+        "wrong": "My head is hurting me.",
+        "right": "My head hurts.",
+        "why_pt": "Forma simples e natural."
+      },
+      {
+        "wrong": "I'm feel tired.",
+        "right": "I feel tired.",
+        "why_pt": "Use \"feel\" ou \"I'm\", não os dois."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno diz em um áudio curto como se sente em três momentos da semana (manhã, noite, fim de semana).",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

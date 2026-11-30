@@ -131,3 +131,8 @@ table.tt.fixed { table-layout: fixed; }
 .card.role .badge { margin-bottom: 1.4mm; }
 
 .say { display: block; font-size: 9.6pt; font-weight: 600; line-height: 1.35; padding: 1.6mm 3mm; border-radius: 2.4mm; background: #fff1f2; border: 1px solid #f5c2ca; color: #8f1424; }
+
+/* A1/A2: menos texto por cartão, letra maior e mais respiro (sem buraco vazio) */
+.lvl-A1 .card.role ul.ph { gap: 2.4mm; }
+.lvl-A1 .card.role ul.ph li { font-size: 11pt; line-height: 1.38; }
+.lvl-A1 .card.role .say { font-size: 10.6pt; }

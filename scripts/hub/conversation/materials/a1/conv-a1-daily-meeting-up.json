@@ -1,0 +1,356 @@
+{
+  "id": "conv-a1-daily-meeting-up",
+  "imagesDir": "conv-a1-daily-meeting-up",
+  "level": "A1",
+  "niche": {
+    "en": "Daily Life",
+    "pt": "Dia a dia"
+  },
+  "title": "See You There!",
+  "subtitle": "Making plans: time and place",
+  "situation_pt": "Combinar hora e lugar para um encontro",
+  "duration": 60,
+  "cando": [
+    "I can invite a friend to meet.",
+    "I can say days, times and places.",
+    "I can say yes, say no and suggest another time."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "What do you do on weekends?",
+      "Where do you meet your friends?",
+      "Are you usually early or late?",
+      "What's your favorite day of the week? Why?",
+      "Do you plan your week?"
+    ],
+    "followups": [
+      "Really? Why?",
+      "With who?",
+      "What time?",
+      "And you?"
+    ],
+    "teacher_pt": "Escreva no quadro os dias da semana e três horários. Faça os alunos dizerem as horas em voz alta antes do aquecimento."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Inviting",
+        "items": [
+          "Are you free on Saturday?",
+          "Do you want to have coffee?",
+          "Let's meet on Friday.",
+          "How about lunch?"
+        ]
+      },
+      {
+        "title": "Time",
+        "items": [
+          "What time is good for you?",
+          "At three o'clock.",
+          "In the morning.",
+          "On Sunday afternoon."
+        ]
+      },
+      {
+        "title": "Place",
+        "items": [
+          "Where do we meet?",
+          "Let's meet at the café.",
+          "In front of the station.",
+          "At my place."
+        ]
+      },
+      {
+        "title": "Yes or no",
+        "items": [
+          "Sure, sounds good!",
+          "Sorry, I can't.",
+          "I'm busy on Monday.",
+          "How about Tuesday?"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Sorry, what time?",
+          "Can you repeat the place?",
+          "Great, see you there!",
+          "Text me, OK?"
+        ]
+      }
+    ],
+    "teacher_pt": "Treine \"How about…?\": um aluno recusa e o outro sempre propõe outra hora. É a estrutura que destrava o combinado.",
+    "dialogue": [
+      [
+        "A",
+        "Hi! Are you free on Saturday?"
+      ],
+      [
+        "B",
+        "Yes, I am. Why?"
+      ],
+      [
+        "A",
+        "Let's have coffee. How about three o'clock?"
+      ],
+      [
+        "B",
+        "Sorry, I can't at three. How about four?"
+      ],
+      [
+        "A",
+        "Four is good. Let's meet at the café."
+      ],
+      [
+        "B",
+        "Great, see you there!"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: days, times, places."
+  },
+  "infogap": {
+    "title": "Information gap: plans for the weekend",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Plan",
+      "Day",
+      "Time",
+      "Place",
+      "With"
+    ],
+    "rows": [
+      {
+        "dest": "Coffee",
+        "cells": [
+          "Saturday",
+          "4:00",
+          "Blue Café",
+          "Lucy"
+        ]
+      },
+      {
+        "dest": "Movie",
+        "cells": [
+          "Friday",
+          "8:00",
+          "City Cinema",
+          "Tom"
+        ]
+      },
+      {
+        "dest": "Lunch",
+        "cells": [
+          "Sunday",
+          "1:00",
+          "Park Restaurant",
+          "Mom"
+        ]
+      },
+      {
+        "dest": "Soccer",
+        "cells": [
+          "Saturday",
+          "10:00",
+          "Sports Club",
+          "Ben"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What day is the coffee?",
+      "What time is the movie?",
+      "Where is the lunch?",
+      "Who is the soccer with?"
+    ],
+    "answers": [
+      "It's on Saturday.",
+      "It's at eight.",
+      "At the Park Restaurant.",
+      "With Ben."
+    ],
+    "teacher_pt": "Ao conferir, pergunte: \"What's on Saturday?\" (café e futebol). Isso revisa dias e horários de uma vez.",
+    "colWidths": [
+      16,
+      18,
+      13,
+      31,
+      22
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: making plans",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — Coffee",
+        "cards": [
+          {
+            "role": "Friend A",
+            "points": [
+              "Invite your friend for coffee on Saturday.",
+              "You are free at 3:00 or 5:00.",
+              "Choose a place."
+            ],
+            "say": "Are you free on Saturday?"
+          },
+          {
+            "role": "Friend B",
+            "points": [
+              "You are free on Saturday, but not at 3:00.",
+              "You like the Blue Café.",
+              "Say yes to 5:00."
+            ],
+            "say": "Sorry, I can't at three. How about five?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — A busy week",
+        "cards": [
+          {
+            "role": "Friend A",
+            "points": [
+              "You are busy on Monday and Tuesday.",
+              "You are free on Thursday evening.",
+              "Say where to meet."
+            ],
+            "say": "I'm busy on Monday. How about Thursday?"
+          },
+          {
+            "role": "Friend B",
+            "points": [
+              "Invite your friend to the movies on Monday.",
+              "Thursday is also OK for you.",
+              "The movie is at 8:00."
+            ],
+            "say": "Do you want to see a movie on Monday?"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A convida. Cena 2: B convida. No fim, cada par diz o combinado para a turma: dia, hora e lugar.",
+    "flow": [
+      "Invite: \"Are you free…?\"",
+      "Choose a day and a time",
+      "Choose a place",
+      "Confirm: \"See you there!\""
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Being late is not a big problem.",
+      "Weekends are for friends.",
+      "It's better to plan your week.",
+      "Texting is better than calling."
+    ],
+    "story": "Tell your partner about a good weekend with friends. Use: On Saturday… First… Then…",
+    "followups": [
+      "Why?",
+      "Where?",
+      "What time?",
+      "And you?"
+    ],
+    "teacher_pt": "Atenção a \"on Saturday\" e \"at three\": repita a frase certa do aluno em voz alta, sem parar a conversa."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Plan a class meeting this week. Talk to three classmates and find a day and time that is good for everyone. Then tell the class.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Ask: \"Are you free on…?\"",
+      "Find one day and one time for all.",
+      "Tell the class: \"We meet on… at…\""
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "In Saturday.",
+        "right": "On Saturday.",
+        "why_pt": "Dias da semana usam \"on\"."
+      },
+      {
+        "wrong": "In three o'clock.",
+        "right": "At three o'clock.",
+        "why_pt": "Horário usa \"at\"."
+      },
+      {
+        "wrong": "Let's to meet.",
+        "right": "Let's meet.",
+        "why_pt": "Depois de \"let's\", o verbo vem sem \"to\"."
+      },
+      {
+        "wrong": "I don't can.",
+        "right": "I can't.",
+        "why_pt": "Negativa de \"can\" é \"can't\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno manda uma mensagem de voz convidando um colega para um café, com dia, hora e lugar.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

@@ -1,0 +1,356 @@
+{
+  "id": "conv-a1-money-prices",
+  "imagesDir": "conv-a1-money-prices",
+  "level": "A1",
+  "niche": {
+    "en": "Money & Shopping",
+    "pt": "Dinheiro e consumo"
+  },
+  "title": "How Much Is It?",
+  "subtitle": "Asking prices and choosing",
+  "situation_pt": "Perguntar preço e escolher numa loja",
+  "duration": 60,
+  "cando": [
+    "I can ask the price of things.",
+    "I can say numbers and prices.",
+    "I can choose and pay for something."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "Where do you usually go shopping?",
+      "Do you like shopping? Why?",
+      "What's the last thing you bought?",
+      "Do you pay with cash or card?",
+      "Do you buy things online?"
+    ],
+    "followups": [
+      "How much was it?",
+      "Where?",
+      "Why?",
+      "And you?"
+    ],
+    "teacher_pt": "Revise números de 1 a 100 com um jogo rápido: você diz um preço e a turma escreve no ar com o dedo."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Asking prices",
+        "items": [
+          "How much is this?",
+          "How much are these?",
+          "Is it on sale?",
+          "Do you have a cheaper one?"
+        ]
+      },
+      {
+        "title": "Saying prices",
+        "items": [
+          "It's ten dollars.",
+          "They're fifteen dollars.",
+          "It's $4.50.",
+          "That's $20 in total."
+        ]
+      },
+      {
+        "title": "Choosing",
+        "items": [
+          "I like this one.",
+          "Do you have it in blue?",
+          "Can I try it on?",
+          "I'll take it."
+        ]
+      },
+      {
+        "title": "Paying",
+        "items": [
+          "Can I pay by card?",
+          "Cash, please.",
+          "Here you are.",
+          "Can I have a bag, please?"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Sorry, how much?",
+          "Fifteen or fifty?",
+          "OK, thank you!",
+          "Have a nice day!"
+        ]
+      }
+    ],
+    "teacher_pt": "Treine \"fifteen\" × \"fifty\": diga um e a turma levanta 1 ou 2 dedos. É o erro de escuta mais comum com preços.",
+    "dialogue": [
+      [
+        "A",
+        "Excuse me, how much is this T-shirt?"
+      ],
+      [
+        "B",
+        "It's fifteen dollars."
+      ],
+      [
+        "A",
+        "Fifteen or fifty?"
+      ],
+      [
+        "B",
+        "Fifteen. One five."
+      ],
+      [
+        "A",
+        "Do you have it in blue?"
+      ],
+      [
+        "B",
+        "Yes, here you are. Card or cash?"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: things, colors, prices."
+  },
+  "infogap": {
+    "title": "Information gap: the corner store",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Item",
+      "Price",
+      "Color",
+      "Size",
+      "Pay"
+    ],
+    "rows": [
+      {
+        "dest": "T-shirt",
+        "cells": [
+          "$15",
+          "blue",
+          "medium",
+          "card"
+        ]
+      },
+      {
+        "dest": "Sneakers",
+        "cells": [
+          "$60",
+          "white",
+          "large",
+          "cash"
+        ]
+      },
+      {
+        "dest": "Backpack",
+        "cells": [
+          "$35",
+          "black",
+          "small",
+          "card"
+        ]
+      },
+      {
+        "dest": "Cap",
+        "cells": [
+          "$12",
+          "red",
+          "one size",
+          "cash"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How much is the T-shirt?",
+      "What color are the sneakers?",
+      "What size is the backpack?",
+      "Can I pay for the cap by card?"
+    ],
+    "answers": [
+      "It's fifteen dollars.",
+      "They're white.",
+      "It's small.",
+      "No, cash only."
+    ],
+    "teacher_pt": "Confira lendo os preços em voz alta. Pergunte: \"What's the total for the T-shirt and the cap?\" ($27).",
+    "colWidths": [
+      20,
+      14,
+      18,
+      22,
+      26
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: at the store",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — A T-shirt",
+        "cards": [
+          {
+            "role": "Customer",
+            "points": [
+              "You want a T-shirt.",
+              "You have $20.",
+              "Ask the price and the color."
+            ],
+            "say": "Excuse me, how much is this T-shirt?"
+          },
+          {
+            "role": "Salesperson",
+            "points": [
+              "The T-shirt is $15.",
+              "You have it in blue and white.",
+              "You take card and cash."
+            ],
+            "say": "It's fifteen dollars. Card or cash?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — At the market",
+        "cards": [
+          {
+            "role": "Customer",
+            "points": [
+              "You want apples and bananas.",
+              "Ask the prices.",
+              "Pay with cash."
+            ],
+            "say": "How much are the apples?"
+          },
+          {
+            "role": "Seller",
+            "points": [
+              "Apples are $3 a bag.",
+              "Bananas are $2.",
+              "Say the total: $5."
+            ],
+            "say": "That's five dollars in total."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o cliente. Cena 2: troquem. O cliente sempre confere o preço (\"Fifteen or fifty?\").",
+    "flow": [
+      "Say hello and ask the price",
+      "Ask about color or size",
+      "Choose: \"I'll take it.\"",
+      "Pay and say thank you"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Shopping online is better than in stores.",
+      "Cheap things are not good.",
+      "Paying with cash is old-fashioned.",
+      "I always compare prices."
+    ],
+    "story": "Tell your partner about a good or bad thing you bought. Use: I bought… It was… because…",
+    "followups": [
+      "How much was it?",
+      "Where did you buy it?",
+      "Do you still use it?",
+      "And you?"
+    ],
+    "teacher_pt": "Incentive números: peça que digam sempre o preço na resposta."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Open a mini-store in pairs: choose five things in the classroom and give them prices. Other pairs come to buy. Who sells the most?",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose five things and give them prices.",
+      "Sell to two other pairs.",
+      "Say your total to the class."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "How much costs this?",
+        "right": "How much is this?",
+        "why_pt": "Pergunte com \"How much is/are…?\"."
+      },
+      {
+        "wrong": "It's fifteen dollar.",
+        "right": "It's fifteen dollars.",
+        "why_pt": "Mais de um: \"dollars\"."
+      },
+      {
+        "wrong": "I will to take it.",
+        "right": "I'll take it.",
+        "why_pt": "Depois de \"will\", sem \"to\"."
+      },
+      {
+        "wrong": "Can I pay in card?",
+        "right": "Can I pay by card?",
+        "why_pt": "Forma de pagamento: \"by card\", \"in cash\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno traz uma foto de algo que comprou e conta o preço e onde comprou, em inglês.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

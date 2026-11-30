@@ -1,0 +1,356 @@
+{
+  "id": "conv-a1-travel-directions",
+  "imagesDir": "conv-a1-travel-directions",
+  "level": "A1",
+  "niche": {
+    "en": "Travel",
+    "pt": "Viagem"
+  },
+  "title": "Where Is It?",
+  "subtitle": "Asking for and giving directions in town",
+  "situation_pt": "Pedir e dar direções na cidade",
+  "duration": 60,
+  "cando": [
+    "I can ask where a place is.",
+    "I can understand simple directions: left, right, straight ahead.",
+    "I can say thank you and check the way."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "Is there a supermarket near your home?",
+      "How do you go to the city center?",
+      "Do you use a map on your phone?",
+      "What's your favorite place in your city?",
+      "Do you like to walk in the city?"
+    ],
+    "followups": [
+      "Where is it?",
+      "Is it far?",
+      "Why do you like it?",
+      "And you?"
+    ],
+    "teacher_pt": "Desenhe no quadro um mapa simples com 3 ruas. Pergunte a um aluno \"Where is the bank?\" antes de começar."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Asking the way",
+        "items": [
+          "Excuse me, where is the bank?",
+          "Is there a pharmacy near here?",
+          "How do I get to the station?",
+          "Is it far?"
+        ]
+      },
+      {
+        "title": "Giving directions",
+        "items": [
+          "Go straight ahead.",
+          "Turn left.",
+          "Turn right at the corner.",
+          "It's on the left."
+        ]
+      },
+      {
+        "title": "Places",
+        "items": [
+          "It's next to the café.",
+          "It's across from the park.",
+          "It's between the bank and the hotel.",
+          "It's on Main Street."
+        ]
+      },
+      {
+        "title": "Distance",
+        "items": [
+          "It's five minutes on foot.",
+          "It's very close.",
+          "It's two blocks away.",
+          "Take the bus."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Sorry, can you say that again?",
+          "Left or right?",
+          "So, straight ahead and then left?",
+          "Thank you so much!"
+        ]
+      }
+    ],
+    "teacher_pt": "Faça \"direção corporal\": você fala \"Turn left!\" e a turma vira para a esquerda. 1 minuto de jogo fixa o vocabulário.",
+    "dialogue": [
+      [
+        "A",
+        "Excuse me, where is the pharmacy?"
+      ],
+      [
+        "B",
+        "Go straight ahead and turn right."
+      ],
+      [
+        "A",
+        "Turn right. Is it far?"
+      ],
+      [
+        "B",
+        "No, it's five minutes on foot."
+      ],
+      [
+        "A",
+        "So, straight ahead and then right?"
+      ],
+      [
+        "B",
+        "Yes! It's next to the café."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: places, directions, minutes."
+  },
+  "infogap": {
+    "title": "Information gap: around the square",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Place",
+      "Street",
+      "Next to",
+      "Open",
+      "On foot"
+    ],
+    "rows": [
+      {
+        "dest": "Bank",
+        "cells": [
+          "Main Street",
+          "the hotel",
+          "9:00",
+          "5 minutes"
+        ]
+      },
+      {
+        "dest": "Pharmacy",
+        "cells": [
+          "Park Road",
+          "the café",
+          "8:00",
+          "3 minutes"
+        ]
+      },
+      {
+        "dest": "Post office",
+        "cells": [
+          "High Street",
+          "the school",
+          "10:00",
+          "10 minutes"
+        ]
+      },
+      {
+        "dest": "Museum",
+        "cells": [
+          "River Street",
+          "the park",
+          "11:00",
+          "15 minutes"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What street is the bank on?",
+      "What's next to the pharmacy?",
+      "What time does the post office open?",
+      "How far is the museum on foot?"
+    ],
+    "answers": [
+      "It's on Main Street.",
+      "It's next to the café.",
+      "It opens at ten.",
+      "It's fifteen minutes on foot."
+    ],
+    "teacher_pt": "Confira lendo a tabela inteira. Se sobrar tempo, cada par escolhe um lugar e explica o caminho a partir da sala de aula.",
+    "colWidths": [
+      19,
+      21,
+      21,
+      14,
+      25
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: lost in town",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The station",
+        "cards": [
+          {
+            "role": "Tourist",
+            "points": [
+              "You are at the park.",
+              "You want to go to the train station.",
+              "Ask how to get there and if it's far."
+            ],
+            "say": "Excuse me, how do I get to the station?"
+          },
+          {
+            "role": "Local",
+            "points": [
+              "Go straight ahead. Turn left at the bank.",
+              "The station is across from the hotel.",
+              "It's ten minutes on foot."
+            ],
+            "say": "Go straight ahead and turn left at the bank."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — A pharmacy",
+        "cards": [
+          {
+            "role": "Tourist",
+            "points": [
+              "You have a headache.",
+              "Ask for a pharmacy near here.",
+              "Check the directions."
+            ],
+            "say": "Is there a pharmacy near here?"
+          },
+          {
+            "role": "Local",
+            "points": [
+              "The pharmacy is on Park Road.",
+              "Turn right at the corner. It's next to the café.",
+              "It opens at 8:00."
+            ],
+            "say": "Turn right. It's next to the café."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o turista. Cena 2: troquem. O turista tem que repetir a direção (\"So, left and then…?\") antes de agradecer.",
+    "flow": [
+      "Say excuse me and ask",
+      "Listen to the directions",
+      "Check: \"So, left and then…?\"",
+      "Say thank you"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Asking people for directions is easy.",
+      "Phone maps are always right.",
+      "Walking is the best way to see a city.",
+      "It's fun to get lost in a new city."
+    ],
+    "story": "Tell your partner how to go from this place to your home or your favorite café. Use: First… Then… It's next to…",
+    "followups": [
+      "Why?",
+      "Is it far?",
+      "What do you see on the way?",
+      "And you?"
+    ],
+    "teacher_pt": "Peça que o colega desenhe o caminho enquanto o outro explica. Depois troquem."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Choose a place in your city. Explain the way from the main square. Your partner draws the route. Then check it together.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose a place in your city.",
+      "Explain the way: straight ahead, left, right.",
+      "Your partner draws it. Check together."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "Where is the bank, please?",
+        "right": "Excuse me, where is the bank?",
+        "why_pt": "Comece com \"Excuse me\" para chamar a pessoa."
+      },
+      {
+        "wrong": "Turn to left.",
+        "right": "Turn left.",
+        "why_pt": "Sem \"to\" em \"turn left/right\"."
+      },
+      {
+        "wrong": "It's in front the café.",
+        "right": "It's across from the café.",
+        "why_pt": "Do outro lado da rua: \"across from\"."
+      },
+      {
+        "wrong": "Is far?",
+        "right": "Is it far?",
+        "why_pt": "Em inglês a pergunta precisa do \"it\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno manda um áudio de 30 segundos explicando o caminho da estação mais próxima até a casa dele.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

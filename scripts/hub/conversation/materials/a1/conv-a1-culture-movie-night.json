@@ -1,0 +1,356 @@
+{
+  "id": "conv-a1-culture-movie-night",
+  "imagesDir": "conv-a1-culture-movie-night",
+  "level": "A1",
+  "niche": {
+    "en": "Culture & Entertainment",
+    "pt": "Cultura e entretenimento"
+  },
+  "title": "Movie Night",
+  "subtitle": "Inviting a friend and choosing a movie",
+  "situation_pt": "Convidar um colega e escolher um filme",
+  "duration": 60,
+  "cando": [
+    "I can say what kind of movies I like.",
+    "I can invite a friend to the movies.",
+    "I can agree on a movie, a time and a place."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "Do you like movies? What kind?",
+      "Do you watch movies at home or at the movies?",
+      "What's a good movie for you?",
+      "Do you eat popcorn at the movies?",
+      "Who do you watch movies with?"
+    ],
+    "followups": [
+      "Why?",
+      "When?",
+      "With who?",
+      "And you?"
+    ],
+    "teacher_pt": "Escreva tipos de filme no quadro (comedy, action, drama, horror, animation). Cada aluno diz o que gosta e o que não gosta."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Kinds of movies",
+        "items": [
+          "I love comedies.",
+          "I don't like horror movies.",
+          "Action movies are exciting.",
+          "Animation is fun."
+        ]
+      },
+      {
+        "title": "Inviting",
+        "items": [
+          "Do you want to see a movie?",
+          "Let's go to the movies!",
+          "Are you free tonight?",
+          "How about Friday?"
+        ]
+      },
+      {
+        "title": "Choosing",
+        "items": [
+          "What do you want to see?",
+          "How about this one?",
+          "It's a comedy.",
+          "It starts at eight."
+        ]
+      },
+      {
+        "title": "Agreeing",
+        "items": [
+          "Sounds great!",
+          "Good idea!",
+          "Hmm, I'm not sure.",
+          "OK, let's see that one."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "What's it about?",
+          "Is it long?",
+          "Sorry, what time?",
+          "See you there!"
+        ]
+      }
+    ],
+    "teacher_pt": "Faça \"gosto / não gosto\" com gestos: polegar para cima ou para baixo para cada tipo de filme, sempre com frase completa.",
+    "dialogue": [
+      [
+        "A",
+        "Are you free on Friday? Let's go to the movies!"
+      ],
+      [
+        "B",
+        "Good idea! What do you want to see?"
+      ],
+      [
+        "A",
+        "How about \"Big Day\"? It's a comedy."
+      ],
+      [
+        "B",
+        "Sounds great! What time is it?"
+      ],
+      [
+        "A",
+        "It starts at eight."
+      ],
+      [
+        "B",
+        "OK, let's meet at seven thirty. See you there!"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: movies, days, times."
+  },
+  "infogap": {
+    "title": "Information gap: at the cinema this week",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Movie",
+      "Kind",
+      "Day",
+      "Time",
+      "Ticket"
+    ],
+    "rows": [
+      {
+        "dest": "Big Day",
+        "cells": [
+          "comedy",
+          "Friday",
+          "8:00",
+          "$10"
+        ]
+      },
+      {
+        "dest": "Fast Road",
+        "cells": [
+          "action",
+          "Saturday",
+          "9:30",
+          "$12"
+        ]
+      },
+      {
+        "dest": "Snow Cat",
+        "cells": [
+          "animation",
+          "Sunday",
+          "3:00",
+          "$8"
+        ]
+      },
+      {
+        "dest": "Dark House",
+        "cells": [
+          "horror",
+          "Friday",
+          "10:00",
+          "$12"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What kind of movie is Big Day?",
+      "What day is Fast Road?",
+      "What time is Snow Cat?",
+      "How much is a ticket for Dark House?"
+    ],
+    "answers": [
+      "It's a comedy.",
+      "It's on Saturday.",
+      "It's at three.",
+      "It's twelve dollars."
+    ],
+    "teacher_pt": "Os filmes são inventados. No fim, cada par escolhe um filme da tabela e explica por quê.",
+    "colWidths": [
+      21,
+      21,
+      19,
+      15,
+      24
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: movie night",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The invitation",
+        "cards": [
+          {
+            "role": "Friend A",
+            "points": [
+              "Invite your friend to the movies.",
+              "You want to see a comedy on Friday.",
+              "You are free after 7:00."
+            ],
+            "say": "Do you want to see a movie on Friday?"
+          },
+          {
+            "role": "Friend B",
+            "points": [
+              "You don't like comedies very much.",
+              "You like action movies.",
+              "Suggest another movie."
+            ],
+            "say": "Hmm, I'm not sure. How about an action movie?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Choosing",
+        "cards": [
+          {
+            "role": "Friend A",
+            "points": [
+              "You have $10 for the ticket.",
+              "Ask about the time and the price.",
+              "Agree on one movie."
+            ],
+            "say": "How much is the ticket?"
+          },
+          {
+            "role": "Friend B",
+            "points": [
+              "The animation movie is $8, on Sunday at 3:00.",
+              "The action movie is $12.",
+              "Choose together."
+            ],
+            "say": "The animation is eight dollars. Sunday at three?"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A convida. Cena 2: troquem. Use a tabela da página 4 como programação do cinema.",
+    "flow": [
+      "Invite: \"Do you want to…?\"",
+      "Say what you like",
+      "Choose a movie and a time",
+      "Confirm: \"See you there!\""
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Movies are better at the movies than at home.",
+      "Popcorn is the best part.",
+      "Comedies are better than action movies.",
+      "Watching movies alone is fun."
+    ],
+    "story": "Tell your partner about a movie you love. Use: It's a… It's about… I like it because…",
+    "followups": [
+      "Why?",
+      "Who is in it?",
+      "Is it long?",
+      "And you?"
+    ],
+    "teacher_pt": "Peça que não contem o final do filme (\"No spoilers!\"). Os alunos adoram e falam mais."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Plan a class movie night. Each pair suggests one movie. The class votes. Say the movie, the day, the time and the place.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Suggest one movie with your partner.",
+      "Tell the class: kind, day and time.",
+      "Vote and choose one movie."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I like very much comedies.",
+        "right": "I like comedies very much.",
+        "why_pt": "\"very much\" vai no fim da frase."
+      },
+      {
+        "wrong": "Let's go to the cinema in Friday.",
+        "right": "Let's go to the movies on Friday.",
+        "why_pt": "Dia da semana usa \"on\"."
+      },
+      {
+        "wrong": "The movie start at eight.",
+        "right": "The movie starts at eight.",
+        "why_pt": "Com \"it/the movie\": \"starts\"."
+      },
+      {
+        "wrong": "Do you want see a movie?",
+        "right": "Do you want to see a movie?",
+        "why_pt": "\"want\" pede \"to\" antes do verbo."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno traz a recomendação de um filme em 3 frases: tipo, assunto e por que gosta.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

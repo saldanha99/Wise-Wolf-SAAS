@@ -1,0 +1,356 @@
+{
+  "id": "conv-a1-work-new-colleague",
+  "imagesDir": "conv-a1-work-new-colleague",
+  "level": "A1",
+  "niche": {
+    "en": "Work",
+    "pt": "Trabalho e reuniões"
+  },
+  "title": "Nice to Meet You",
+  "subtitle": "Meeting a new colleague at work",
+  "situation_pt": "Conhecer um colega novo no trabalho",
+  "duration": 60,
+  "cando": [
+    "I can say hello and introduce myself at work.",
+    "I can ask a new colleague simple questions about their job.",
+    "I can say where I work and what I do."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "What's your name, and where are you from?",
+      "Do you work or study? Where?",
+      "How do you get to work or school?",
+      "Who do you talk to every day at work or school?",
+      "What do you usually do at lunchtime?"
+    ],
+    "followups": [
+      "Really? Why?",
+      "Do you like it?",
+      "Where is it?",
+      "And you?"
+    ],
+    "teacher_pt": "Comece se apresentando para a turma em 2 frases. Depois peça que cada par troque de parceiro após 3 perguntas."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Saying hello",
+        "items": [
+          "Hi, I'm Ana. Nice to meet you.",
+          "Nice to meet you too.",
+          "Welcome to the team!",
+          "How are you?"
+        ]
+      },
+      {
+        "title": "Asking about work",
+        "items": [
+          "What do you do?",
+          "Which team are you in?",
+          "Where do you sit?",
+          "How long have you been here?"
+        ]
+      },
+      {
+        "title": "Talking about you",
+        "items": [
+          "I'm a designer.",
+          "I work in sales.",
+          "I'm new here.",
+          "I work from home on Fridays."
+        ]
+      },
+      {
+        "title": "Offering help",
+        "items": [
+          "Can I help you?",
+          "The kitchen is over there.",
+          "Lunch is at twelve.",
+          "Ask me anytime."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Sorry, what's your name again?",
+          "Can you say that again, please?",
+          "Oh, nice!",
+          "See you later!"
+        ]
+      }
+    ],
+    "teacher_pt": "Pratique os nomes: cada aluno diz \"Sorry, what's your name again?\" para o colega. É a frase que mais salva no primeiro dia.",
+    "dialogue": [
+      [
+        "A",
+        "Hi, I'm Paulo. I'm new here."
+      ],
+      [
+        "B",
+        "Hi, Paulo! I'm Lucy. Welcome to the team!"
+      ],
+      [
+        "A",
+        "Thanks! What do you do, Lucy?"
+      ],
+      [
+        "B",
+        "I'm a designer. And you?"
+      ],
+      [
+        "A",
+        "I work in sales."
+      ],
+      [
+        "B",
+        "Nice! Lunch is at twelve. Come with us!"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: names, jobs, times."
+  },
+  "infogap": {
+    "title": "Information gap: the new team",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Name",
+      "Job",
+      "Team",
+      "Floor",
+      "Lunch"
+    ],
+    "rows": [
+      {
+        "dest": "Lucy",
+        "cells": [
+          "Designer",
+          "Marketing",
+          "2",
+          "12:00"
+        ]
+      },
+      {
+        "dest": "Tom",
+        "cells": [
+          "Engineer",
+          "IT",
+          "4",
+          "12:30"
+        ]
+      },
+      {
+        "dest": "Maria",
+        "cells": [
+          "Manager",
+          "Sales",
+          "3",
+          "1:00"
+        ]
+      },
+      {
+        "dest": "Ken",
+        "cells": [
+          "Assistant",
+          "Finance",
+          "1",
+          "12:00"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What does Lucy do?",
+      "Which team is Tom in?",
+      "What floor is Maria on?",
+      "What time is Ken's lunch?"
+    ],
+    "answers": [
+      "She's a designer.",
+      "He's in IT.",
+      "She's on floor 3.",
+      "At twelve o'clock."
+    ],
+    "teacher_pt": "Cada aluno tem metade da tabela. No fim, peça: \"Who has lunch at twelve?\" para conferir (Lucy e Ken).",
+    "colWidths": [
+      18,
+      20,
+      22,
+      14,
+      26
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: first day at work",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — Hello!",
+        "cards": [
+          {
+            "role": "New employee",
+            "points": [
+              "Today is your first day.",
+              "Say hello and say your name and job.",
+              "Ask where the kitchen is."
+            ],
+            "say": "Hi, I'm new here. I'm a designer."
+          },
+          {
+            "role": "Colleague",
+            "points": [
+              "You work in sales. You sit on floor 3.",
+              "Say welcome and ask one question.",
+              "The kitchen is next to the elevator."
+            ],
+            "say": "Welcome! The kitchen is next to the elevator."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Lunch",
+        "cards": [
+          {
+            "role": "New employee",
+            "points": [
+              "You don't know the lunch time.",
+              "Ask about lunch.",
+              "Say yes to the invitation."
+            ],
+            "say": "What time is lunch here?"
+          },
+          {
+            "role": "Colleague",
+            "points": [
+              "Lunch is at twelve.",
+              "Invite your new colleague.",
+              "Say where you meet: in the kitchen."
+            ],
+            "say": "Lunch is at twelve. Come with us!"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o novo funcionário. Cena 2: troquem. Peça que usem o nome do colega pelo menos uma vez.",
+    "flow": [
+      "Say hello and your name",
+      "Say your job or team",
+      "Ask one question",
+      "Say goodbye: \"See you later!\""
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "It's easy to meet new people at work.",
+      "Lunch with colleagues is important.",
+      "Working from home is better.",
+      "The first day at a new job is fun."
+    ],
+    "story": "Tell your partner about your first day at a job or a school. Use: First… Then… In the end…",
+    "followups": [
+      "Why?",
+      "Can you give an example?",
+      "How did you feel?",
+      "And now?"
+    ],
+    "teacher_pt": "Em A1, aceite respostas curtas com \"because\". Modele: \"I agree because…\"."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Stand up and meet three classmates as new colleagues. Learn their name, job and lunch time. Then tell the class about one person.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Say hello and your name.",
+      "Ask about their job and team.",
+      "Tell the class: \"This is Ana. She's a…\""
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I have 30 years.",
+        "right": "I'm 30 years old.",
+        "why_pt": "Idade usa \"be\", não \"have\"."
+      },
+      {
+        "wrong": "I work in a designer.",
+        "right": "I'm a designer.",
+        "why_pt": "Profissão: \"I'm a/an…\"."
+      },
+      {
+        "wrong": "Nice to meet you also.",
+        "right": "Nice to meet you too.",
+        "why_pt": "No fim da frase, use \"too\"."
+      },
+      {
+        "wrong": "What is your work?",
+        "right": "What do you do?",
+        "why_pt": "Pergunta natural sobre profissão."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno grava um áudio de 30 segundos se apresentando como novo funcionário (nome, profissão, equipe) e traz para ouvirem juntos.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

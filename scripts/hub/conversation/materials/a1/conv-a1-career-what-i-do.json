@@ -1,0 +1,356 @@
+{
+  "id": "conv-a1-career-what-i-do",
+  "imagesDir": "conv-a1-career-what-i-do",
+  "level": "A1",
+  "niche": {
+    "en": "Career",
+    "pt": "Entrevista e carreira"
+  },
+  "title": "This Is What I Do",
+  "subtitle": "Talking about your job and your skills",
+  "situation_pt": "Dizer o que faz e o que sabe fazer",
+  "duration": 60,
+  "cando": [
+    "I can say my job and where I work.",
+    "I can say what I can and can't do.",
+    "I can ask simple questions about someone's work."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "What do you do?",
+      "Where do you work or study?",
+      "What time do you start work or class?",
+      "What's a dream job for you?",
+      "Can you cook? Can you drive?"
+    ],
+    "followups": [
+      "Do you like it?",
+      "Why?",
+      "Since when?",
+      "And you?"
+    ],
+    "teacher_pt": "Mostre fotos de profissões (sem marcas) e pergunte \"What does she do?\". Depois cada aluno diz a própria profissão ou curso."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Jobs",
+        "items": [
+          "I'm a teacher.",
+          "I'm an engineer.",
+          "I'm a student.",
+          "I work in a hospital."
+        ]
+      },
+      {
+        "title": "Skills",
+        "items": [
+          "I can speak Spanish.",
+          "I can use Excel.",
+          "I can't drive.",
+          "I'm good at math."
+        ]
+      },
+      {
+        "title": "Asking",
+        "items": [
+          "What do you do?",
+          "Where do you work?",
+          "Can you…?",
+          "What are you good at?"
+        ]
+      },
+      {
+        "title": "Work routine",
+        "items": [
+          "I start at eight.",
+          "I work from home.",
+          "I work with people.",
+          "I travel a lot."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Oh, interesting!",
+          "Do you like it?",
+          "Can you say that again?",
+          "Me too!"
+        ]
+      }
+    ],
+    "teacher_pt": "Faça uma enquete rápida: \"Can you cook? Can you drive?\". Os alunos levantam a mão e respondem com frase completa.",
+    "dialogue": [
+      [
+        "A",
+        "So, what do you do?"
+      ],
+      [
+        "B",
+        "I'm a nurse. I work in a hospital."
+      ],
+      [
+        "A",
+        "Oh, interesting! Do you like it?"
+      ],
+      [
+        "B",
+        "Yes, I do. I work with people. And you?"
+      ],
+      [
+        "A",
+        "I'm a designer. I can use a lot of programs."
+      ],
+      [
+        "B",
+        "Nice! Can you draw too?"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: jobs, places, skills."
+  },
+  "infogap": {
+    "title": "Information gap: job fair",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Name",
+      "Job",
+      "Works in",
+      "Can",
+      "Starts"
+    ],
+    "rows": [
+      {
+        "dest": "Bia",
+        "cells": [
+          "nurse",
+          "a hospital",
+          "speak Spanish",
+          "7:00"
+        ]
+      },
+      {
+        "dest": "Carl",
+        "cells": [
+          "chef",
+          "a restaurant",
+          "make pizza",
+          "10:00"
+        ]
+      },
+      {
+        "dest": "Dina",
+        "cells": [
+          "designer",
+          "an office",
+          "draw",
+          "9:00"
+        ]
+      },
+      {
+        "dest": "Raj",
+        "cells": [
+          "driver",
+          "a taxi",
+          "drive at night",
+          "6:00"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What does Bia do?",
+      "Where does Carl work?",
+      "What can Dina do?",
+      "What time does Raj start?"
+    ],
+    "answers": [
+      "She's a nurse.",
+      "In a restaurant.",
+      "She can draw.",
+      "At six o'clock."
+    ],
+    "teacher_pt": "Ao conferir, faça perguntas com \"Can…?\" (\"Can Bia speak Spanish?\") para treinar a resposta curta \"Yes, she can.\".",
+    "colWidths": [
+      14,
+      18,
+      22,
+      28,
+      18
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: a quick interview",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The café job",
+        "cards": [
+          {
+            "role": "Candidate",
+            "points": [
+              "You want a job in a café.",
+              "You can make coffee and speak English.",
+              "You can't work on Sundays."
+            ],
+            "say": "I can make coffee and speak English."
+          },
+          {
+            "role": "Manager",
+            "points": [
+              "You need a person for weekends.",
+              "Ask about skills and days.",
+              "Ask when they can start."
+            ],
+            "say": "Can you work on weekends?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — New neighbors",
+        "cards": [
+          {
+            "role": "Neighbor A",
+            "points": [
+              "You are a teacher.",
+              "You work at a school near here.",
+              "Ask about your neighbor's job."
+            ],
+            "say": "I'm a teacher. What do you do?"
+          },
+          {
+            "role": "Neighbor B",
+            "points": [
+              "You are a mechanic.",
+              "You can fix cars and bikes.",
+              "Offer help."
+            ],
+            "say": "I'm a mechanic. I can fix your bike!"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o candidato. Cena 2: troquem. Peça pelo menos uma frase com \"can\" e uma com \"can't\".",
+    "flow": [
+      "Say hello",
+      "Say your job or skills",
+      "Ask one question",
+      "Finish: \"Nice to meet you!\""
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "A good job is more important than money.",
+      "Everybody can learn to cook.",
+      "Working from home is better.",
+      "English is important for my job."
+    ],
+    "story": "Tell your partner about your first job or your dream job. Use: I want to be… because… I can…",
+    "followups": [
+      "Why?",
+      "What can you do?",
+      "Where?",
+      "And you?"
+    ],
+    "teacher_pt": "Quem não trabalha fala do curso ou do trabalho dos sonhos. Ninguém fica de fora."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Make a mini profile card for your partner: name, job, three things they can do. Then present your partner to the class.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Ask about job and skills.",
+      "Write three \"can\" sentences.",
+      "Present: \"This is Bia. She's a… She can…\""
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I am nurse.",
+        "right": "I'm a nurse.",
+        "why_pt": "Profissão leva \"a/an\"."
+      },
+      {
+        "wrong": "I can to speak Spanish.",
+        "right": "I can speak Spanish.",
+        "why_pt": "Depois de \"can\", sem \"to\"."
+      },
+      {
+        "wrong": "She work in a hospital.",
+        "right": "She works in a hospital.",
+        "why_pt": "Com he/she: \"works\"."
+      },
+      {
+        "wrong": "What you do?",
+        "right": "What do you do?",
+        "why_pt": "Pergunta precisa do \"do\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno grava um áudio de 30 segundos se apresentando para uma vaga: profissão, onde trabalha e três coisas que sabe fazer.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

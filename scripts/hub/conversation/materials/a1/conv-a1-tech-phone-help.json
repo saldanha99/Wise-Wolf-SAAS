@@ -1,0 +1,356 @@
+{
+  "id": "conv-a1-tech-phone-help",
+  "imagesDir": "conv-a1-tech-phone-help",
+  "level": "A1",
+  "niche": {
+    "en": "Technology",
+    "pt": "Tecnologia"
+  },
+  "title": "Can You Help Me?",
+  "subtitle": "Asking for help with your phone",
+  "situation_pt": "Pedir ajuda com o celular",
+  "duration": 60,
+  "cando": [
+    "I can say there is a problem with my phone.",
+    "I can ask someone to help me.",
+    "I can follow simple instructions: tap, open, close."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "How many hours a day do you use your phone?",
+      "What apps do you use every day?",
+      "Do you play games on your phone?",
+      "Who helps you with technology?",
+      "Do you take a lot of photos?"
+    ],
+    "followups": [
+      "Really?",
+      "Which app?",
+      "Why?",
+      "And you?"
+    ],
+    "teacher_pt": "Mostre o próprio celular e diga 3 ações (\"I tap here. I open the app.\"). Os alunos imitam com o celular deles."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Asking for help",
+        "items": [
+          "Can you help me, please?",
+          "I have a problem with my phone.",
+          "How do I do this?",
+          "Do you know how to…?"
+        ]
+      },
+      {
+        "title": "Problems",
+        "items": [
+          "My phone is very slow.",
+          "The battery is low.",
+          "I can't connect to the Wi-Fi.",
+          "The sound doesn't work."
+        ]
+      },
+      {
+        "title": "Instructions",
+        "items": [
+          "Tap here.",
+          "Open the settings.",
+          "Turn it off and on again.",
+          "Close the app."
+        ]
+      },
+      {
+        "title": "Wi-Fi and passwords",
+        "items": [
+          "What's the Wi-Fi password?",
+          "Is there Wi-Fi here?",
+          "Can I charge my phone?",
+          "Where is the charger?"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Sorry, slowly, please.",
+          "Here?",
+          "It works now!",
+          "Thank you, you're great!"
+        ]
+      }
+    ],
+    "teacher_pt": "Faça \"siga a instrução\": um aluno dá a ordem (\"Open the camera!\") e o outro faz no próprio celular.",
+    "dialogue": [
+      [
+        "A",
+        "Can you help me, please? My phone is very slow."
+      ],
+      [
+        "B",
+        "Sure. Close the apps first."
+      ],
+      [
+        "A",
+        "OK. How do I close the apps?"
+      ],
+      [
+        "B",
+        "Tap here and swipe up."
+      ],
+      [
+        "A",
+        "Like this? Oh, it's fast now!"
+      ],
+      [
+        "B",
+        "Great! Turn it off at night too."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: problems, apps, instructions."
+  },
+  "infogap": {
+    "title": "Information gap: phone help desk",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Name",
+      "Problem",
+      "App",
+      "Day",
+      "Fix"
+    ],
+    "rows": [
+      {
+        "dest": "Ana",
+        "cells": [
+          "slow phone",
+          "Photos",
+          "Monday",
+          "close apps"
+        ]
+      },
+      {
+        "dest": "Leo",
+        "cells": [
+          "no Wi-Fi",
+          "Settings",
+          "Tuesday",
+          "new password"
+        ]
+      },
+      {
+        "dest": "Mia",
+        "cells": [
+          "no sound",
+          "Music",
+          "Friday",
+          "turn it up"
+        ]
+      },
+      {
+        "dest": "Sam",
+        "cells": [
+          "low battery",
+          "Maps",
+          "Sunday",
+          "charge it"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What's Ana's problem?",
+      "Which app is Leo's problem in?",
+      "What day does Mia come?",
+      "What's the fix for Sam?"
+    ],
+    "answers": [
+      "Her phone is slow.",
+      "In Settings.",
+      "On Friday.",
+      "Charge it."
+    ],
+    "teacher_pt": "Confira em dupla com a turma toda. Pergunte também: \"Who has a problem like this?\" para personalizar.",
+    "colWidths": [
+      15,
+      23,
+      17,
+      17,
+      28
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: phone problems",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — No Wi-Fi",
+        "cards": [
+          {
+            "role": "Customer",
+            "points": [
+              "You are in a café.",
+              "You can't connect to the Wi-Fi.",
+              "Ask for the password."
+            ],
+            "say": "Excuse me, what's the Wi-Fi password?"
+          },
+          {
+            "role": "Café staff",
+            "points": [
+              "The password is on the menu.",
+              "It's \"coffee123\".",
+              "Tell the customer to open the settings."
+            ],
+            "say": "It's coffee123. Open the settings."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Low battery",
+        "cards": [
+          {
+            "role": "Friend A",
+            "points": [
+              "Your battery is very low.",
+              "You need to call home.",
+              "Ask for a charger."
+            ],
+            "say": "My battery is low. Can I charge my phone?"
+          },
+          {
+            "role": "Friend B",
+            "points": [
+              "Your charger is in your bag.",
+              "There is a socket next to the window.",
+              "Help your friend."
+            ],
+            "say": "Sure. Here is my charger."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o cliente. Cena 2: troquem. Quem ajuda dá pelo menos 2 instruções com verbo no imperativo.",
+    "flow": [
+      "Say hello and the problem",
+      "Ask for help",
+      "Follow the instructions",
+      "Say thank you"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "I use my phone too much.",
+      "Older people need help with technology.",
+      "Free Wi-Fi is very important.",
+      "Phones are better than computers."
+    ],
+    "story": "Tell your partner about a time your phone stopped working. Use: First… Then… In the end…",
+    "followups": [
+      "Why?",
+      "What did you do?",
+      "How do you feel without your phone?",
+      "And you?"
+    ],
+    "teacher_pt": "Aceite frases curtas. Modele a primeira: \"I agree. I use my phone a lot.\"."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Teach your partner to do one thing on their phone: take a photo, open a map or change the language. Use only English instructions.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose one thing to teach.",
+      "Give three instructions: tap, open, choose.",
+      "Your partner does it. Check together."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "My phone is broke.",
+        "right": "My phone is broken.",
+        "why_pt": "Quebrado: \"broken\"."
+      },
+      {
+        "wrong": "I can't to connect.",
+        "right": "I can't connect.",
+        "why_pt": "Depois de \"can't\", sem \"to\"."
+      },
+      {
+        "wrong": "What is the password of the Wi-Fi?",
+        "right": "What's the Wi-Fi password?",
+        "why_pt": "Forma natural da pergunta."
+      },
+      {
+        "wrong": "Help me, please?",
+        "right": "Can you help me, please?",
+        "why_pt": "Pedido educado com \"Can you…\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno grava um áudio de 30 segundos ensinando uma função do celular em inglês (passo a passo).",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}
