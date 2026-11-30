@@ -1,0 +1,77 @@
+/* Direção B — "Estúdio": grafite profundo, vidro, gradiente coral→âmbar, grotesca geométrica, painel em blocos (bento). */
+html[data-dir="b"] {
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-cover: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --display-tracking: -0.035em;
+  --bg: oklch(0.14 0.012 285);
+  --surface: oklch(0.2 0.014 285 / .72);
+  --surface-2: oklch(0.24 0.016 285 / .8);
+  --side-bg: oklch(0.12 0.01 285);
+  --line: oklch(1 0 0 / .09);
+  --line-strong: oklch(1 0 0 / .2);
+  --text: oklch(0.97 0.005 285);
+  --muted: oklch(0.76 0.015 285);
+  --accent: oklch(0.7 0.19 32);           /* coral */
+  --accent-text: oklch(0.8 0.14 50);
+  --on-accent: oklch(0.15 0.02 30);
+  --accent-glow: 0 0 0 1px oklch(1 0 0 / .08) inset, 0 12px 40px oklch(0.7 0.19 32 / .35);
+  --brand: linear-gradient(140deg, oklch(0.6 0.21 25), oklch(0.78 0.15 65));
+  --focus: oklch(0.8 0.14 50);
+  --chip-bg: oklch(1 0 0 / .06); --chip-text: oklch(0.9 0.01 285);
+  --nav-active-bg: oklch(1 0 0 / .07);
+  --icon-bg: oklch(0.7 0.19 32 / .14);
+  --tool-icon-bg: linear-gradient(140deg, oklch(0.68 0.2 25), oklch(0.8 0.15 70));
+  --avatar-bg: linear-gradient(140deg, oklch(0.68 0.2 25), oklch(0.8 0.15 70));
+  --track: oklch(1 0 0 / .08); --meter: linear-gradient(90deg, oklch(0.68 0.2 25), oklch(0.82 0.15 75));
+  --radius-card: 28px; --radius-btn: 999px;
+  --card-shadow: 0 1px 0 oklch(1 0 0 / .06) inset;
+  --google-bg: oklch(0.99 0 0); --google-text: oklch(0.2 0.01 285);
+  --input-bg: oklch(1 0 0 / .05);
+  --hero-bg: radial-gradient(50% 50% at 70% 55%, oklch(0.7 0.19 32 / .28), transparent 70%), radial-gradient(40% 40% at 20% 90%, oklch(0.55 0.2 300 / .25), transparent 70%), oklch(0.13 0.012 285);
+  --panel-bg: oklch(0.13 0.012 285);
+  --trial-bg: oklch(0.7 0.19 32 / .1);
+  --tabbar-bg: oklch(0.18 0.014 285 / .82);
+  --scrim: oklch(0.08 0.01 285 / .78);
+  --paper: oklch(0.98 0.004 285); --paper-ink: oklch(0.22 0.015 285);
+  --book-w: 144px; --book-t: 18px; --book-gap: 28px; --tilt: -24deg; --tilt-hover: -8deg;
+  --cover-shadow: inset 3px 0 4px oklch(0 0 0 / .3), 0 0 0 1px oklch(1 0 0 / .08);
+  --plank: linear-gradient(90deg, transparent, oklch(1 0 0 / .14) 20%, oklch(0.8 0.14 50 / .5) 50%, oklch(1 0 0 / .14) 80%, transparent);
+  --plank-shadow: 0 0 40px oklch(0.7 0.19 32 / .25);
+}
+html[data-dir="b"] .card, html[data-dir="b"] .side__foot, html[data-dir="b"] .top__search { backdrop-filter: blur(18px); }
+html[data-dir="b"] body { background: radial-gradient(60% 40% at 90% 0%, oklch(0.7 0.19 32 / .12), transparent 60%), radial-gradient(40% 30% at 0% 100%, oklch(0.55 0.2 300 / .12), transparent 70%), var(--bg) fixed; }
+html[data-dir="b"] .shelf__plank { height: 3px; margin-top: -10px; }
+html[data-dir="b"] .brand__mark { background: var(--brand); }
+html[data-dir="b"] .hello h1 { font-weight: 700; }
+html[data-dir="b"] .login__hero h1 { font-weight: 700; }
+html[data-dir="b"] .login__hero h1 em { background: linear-gradient(90deg, oklch(0.72 0.19 28), oklch(0.85 0.14 75)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* painel em bento */
+@media (min-width: 761px) {
+  html[data-dir="b"] .today { grid-column: span 8; grid-row: span 2; }
+  html[data-dir="b"] .usage { grid-column: span 4; }
+  html[data-dir="b"] .recent { grid-column: span 4; }
+  html[data-dir="b"] .quick { grid-column: span 12; }
+  html[data-dir="b"] .students { grid-column: span 12; }
+  html[data-dir="b"] .students .stu-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  html[data-dir="b"] .students .stu { border: 1px solid var(--line); border-radius: 20px; padding: 14px; background: var(--surface-2); }
+}
+/* login: livros em órbita */
+html[data-dir="b"] .login { grid-template-columns: 1.2fr .8fr; }
+html[data-dir="b"] .stack { right: 6%; bottom: 8%; width: 560px; height: 440px; transform-style: preserve-3d; transform: rotateX(14deg); }
+html[data-dir="b"] .stack .book { left: 50%; top: 50%; margin: -108px 0 0 -72px; }
+html[data-dir="b"] .stack .book:nth-child(1) { transform: rotateY(0deg) translateZ(210px) rotateY(-20deg); }
+html[data-dir="b"] .stack .book:nth-child(2) { transform: rotateY(72deg) translateZ(210px); }
+html[data-dir="b"] .stack .book:nth-child(3) { transform: rotateY(144deg) translateZ(210px); }
+html[data-dir="b"] .stack .book:nth-child(4) { transform: rotateY(216deg) translateZ(210px); }
+html[data-dir="b"] .stack .book:nth-child(5) { transform: rotateY(288deg) translateZ(210px); }
+html[data-dir="b"] .stack__ring { position: absolute; left: 50%; top: 50%; width: 480px; height: 480px; margin: -240px; border-radius: 50%;
+  border: 1px solid oklch(1 0 0 / .12); transform: rotateX(90deg); box-shadow: 0 0 60px oklch(0.7 0.19 32 / .25); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-dir="b"] .stack__spin { animation: orbit 40s linear infinite; }
+}
+html[data-dir="b"] .stack__spin { position: absolute; inset: 0; transform-style: preserve-3d; }
+@keyframes orbit { to { transform: rotateY(360deg); } }
+@media (max-width: 760px) {
+  html[data-dir="b"] .stack { width: 100%; height: 260px; transform: rotateX(10deg) scale(.62); margin: -20px 0 -30px; }
+}

@@ -1,0 +1,68 @@
+/* Direção A — "Biblioteca noturna": escura e quente, serifa editorial, estante de madeira com luz de luminária. */
+html[data-dir="a"] {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-cover: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --display-tracking: -0.02em;
+  --bg: oklch(0.17 0.022 265);
+  --surface: oklch(0.215 0.025 265);
+  --surface-2: oklch(0.255 0.028 265);
+  --side-bg: oklch(0.15 0.02 265);
+  --line: oklch(0.34 0.025 265);
+  --line-strong: oklch(0.48 0.03 265);
+  --text: oklch(0.96 0.012 85);
+  --muted: oklch(0.78 0.02 85);
+  --accent: oklch(0.78 0.14 70);          /* âmbar de luminária */
+  --accent-text: oklch(0.82 0.13 70);
+  --on-accent: oklch(0.2 0.03 60);
+  --accent-glow: 0 10px 30px oklch(0.78 0.14 70 / .25);
+  --brand: oklch(0.55 0.2 22);            /* vermelho Wise Wolf (#CC213B) */
+  --focus: oklch(0.82 0.13 70);
+  --chip-bg: oklch(0.27 0.03 265); --chip-text: oklch(0.9 0.02 85);
+  --nav-active-bg: oklch(0.26 0.03 265);
+  --icon-bg: oklch(0.3 0.05 60 / .5);
+  --tool-icon-bg: linear-gradient(140deg, oklch(0.78 0.14 70), oklch(0.6 0.18 35));
+  --avatar-bg: linear-gradient(140deg, oklch(0.78 0.14 70), oklch(0.55 0.2 22));
+  --track: oklch(0.3 0.025 265); --meter: linear-gradient(90deg, oklch(0.78 0.14 70), oklch(0.68 0.18 40));
+  --radius-card: 22px; --radius-btn: 14px;
+  --card-shadow: 0 1px 0 oklch(1 0 0 / .04) inset, 0 18px 40px oklch(0 0 0 / .25);
+  --google-bg: oklch(0.97 0.005 85); --google-text: oklch(0.25 0.02 265);
+  --input-bg: oklch(0.2 0.022 265);
+  --hero-bg: radial-gradient(70% 60% at 75% 70%, oklch(0.42 0.09 60 / .45), transparent 70%), radial-gradient(60% 50% at 10% 0%, oklch(0.3 0.06 265), transparent 70%), oklch(0.15 0.02 265);
+  --panel-bg: oklch(0.19 0.022 265);
+  --trial-bg: oklch(0.78 0.14 70 / .08);
+  --tabbar-bg: oklch(0.2 0.025 265 / .9);
+  --scrim: oklch(0.1 0.02 265 / .75);
+  --paper: oklch(0.96 0.015 85); --paper-ink: oklch(0.25 0.03 265);
+  --book-w: 150px; --book-t: 26px; --book-gap: 34px; --tilt: -14deg; --tilt-hover: -32deg;
+  --cover-shadow: inset 4px 0 6px oklch(0 0 0 / .35), inset -1px 0 0 oklch(1 0 0 / .15);
+  --plank: linear-gradient(180deg, oklch(0.5 0.07 55), oklch(0.36 0.06 45) 60%, oklch(0.27 0.05 40));
+  --plank-shadow: 0 16px 30px oklch(0 0 0 / .5), 0 -40px 60px -30px oklch(0.78 0.14 70 / .18);
+}
+html[data-dir="a"][data-theme="light"] {
+  color-scheme: light;
+  --bg: oklch(0.975 0.008 85); --surface: oklch(1 0 0); --surface-2: oklch(0.965 0.01 85); --side-bg: oklch(0.955 0.012 85);
+  --line: oklch(0.88 0.015 85); --line-strong: oklch(0.75 0.02 85);
+  --text: oklch(0.22 0.03 265); --muted: oklch(0.45 0.03 265);
+  --accent: oklch(0.55 0.2 22); --accent-text: oklch(0.5 0.19 22); --on-accent: oklch(0.99 0 0); --focus: oklch(0.5 0.19 22);
+  --accent-glow: 0 10px 24px oklch(0.55 0.2 22 / .22);
+  --chip-bg: oklch(0.95 0.015 85); --chip-text: oklch(0.3 0.03 265); --nav-active-bg: oklch(1 0 0);
+  --icon-bg: oklch(0.95 0.03 30); --track: oklch(0.92 0.01 85); --meter: linear-gradient(90deg, oklch(0.55 0.2 22), oklch(0.7 0.16 55));
+  --card-shadow: 0 1px 2px oklch(0.2 0.02 265 / .06), 0 12px 30px oklch(0.2 0.02 265 / .06);
+  --input-bg: oklch(1 0 0); --google-bg: oklch(0.22 0.03 265); --google-text: oklch(0.98 0 0);
+  --tabbar-bg: oklch(1 0 0 / .92);
+  --plank: linear-gradient(180deg, oklch(0.72 0.06 65), oklch(0.58 0.06 55) 60%, oklch(0.48 0.05 50));
+  --plank-shadow: 0 14px 24px oklch(0.3 0.03 60 / .25);
+}
+html[data-dir="a"] .shelf__track { background: radial-gradient(60% 90% at 50% 0%, oklch(0.78 0.14 70 / .08), transparent 70%); }
+html[data-dir="a"] .login__hero h1 { font-weight: 600; }
+html[data-dir="a"] .stack .book:nth-child(1) { left: 40px;  bottom: 30px; transform: rotateY(-28deg) rotateZ(-6deg); }
+html[data-dir="a"] .stack .book:nth-child(2) { left: 150px; bottom: 60px; transform: rotateY(-22deg) rotateZ(-1deg) translateZ(40px); }
+html[data-dir="a"] .stack .book:nth-child(3) { left: 260px; bottom: 40px; transform: rotateY(-16deg) rotateZ(4deg) translateZ(80px); }
+html[data-dir="a"] .stack .book:nth-child(4) { left: 360px; bottom: 80px; transform: rotateY(-30deg) rotateZ(8deg); }
+@media (max-width: 760px) {
+  html[data-dir="a"] .stack .book:nth-child(1) { left: 0; bottom: 20px; }
+  html[data-dir="a"] .stack .book:nth-child(2) { left: 26%; bottom: 40px; }
+  html[data-dir="a"] .stack .book:nth-child(3) { left: 52%; bottom: 24px; }
+  html[data-dir="a"] .stack .book:nth-child(4) { display: none; }
+}
