@@ -216,7 +216,27 @@ const StudentTermSign: React.FC = () => {
             </div>
 
             <div className="bg-white rounded-3xl shadow-xs border border-slate-200 p-6 space-y-4">
-                {view.needs_identity ? (
+                {isTeacher && view.general_contract_pending ? (
+                    <div data-testid="general-contract-pending" className="space-y-3">
+                        <p className="text-sm font-black text-slate-800">Antes, falta um passo: o contrato geral com a escola</p>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                            Este termo só pode ser assinado depois que você aceitar o contrato geral de prestação de serviços (uma vez só).
+                        </p>
+                        <ol className="text-xs text-slate-600 space-y-1.5 list-decimal pl-4">
+                            <li>Toque em “Abrir o portal” e entre com o seu login de professora/professor.</li>
+                            <li>Assine o contrato que aparece na tela. Sem CNPJ, escolha “Sou autônomo, sem CNPJ”.</li>
+                            <li>Volte a este link e toque em “Já assinei o contrato”.</li>
+                        </ol>
+                        <a href={view.portal_url || '/'} target="_blank" rel="noopener noreferrer"
+                            className="w-full py-4 bg-[#002366] text-white rounded-2xl font-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-2">
+                            Abrir o portal
+                        </a>
+                        <button type="button" onClick={() => void load()} className="w-full py-3 text-xs font-bold text-[#002366] underline">
+                            Já assinei o contrato
+                        </button>
+                        <p className="text-[10px] text-slate-400 text-center">Este link continua valendo até {new Date(view.expires_at).toLocaleDateString('pt-BR')}.</p>
+                    </div>
+                ) : view.needs_identity ? (
                     <>
                         <p className="text-sm font-black text-slate-800">Primeiro, seus dados de prestador (só desta vez)</p>
                         <div className="grid grid-cols-2 gap-2">

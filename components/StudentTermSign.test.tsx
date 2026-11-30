@@ -56,6 +56,17 @@ describe('aceite do termo pelo link do WhatsApp', () => {
     expect(screen.queryByRole('button', { name: /Aceitar aluno/i })).toBeNull();
   });
 
+  it('contrato geral pendente: mostra o passo do contrato e não deixa assinar', async () => {
+    rpc.mockResolvedValueOnce({ data: { ...view, general_contract_pending: true, portal_url: 'https://portal.fixture' }, error: null })
+      .mockResolvedValueOnce({ data: view, error: null });
+    render(<StudentTermSign />);
+    expect(await screen.findByTestId('general-contract-pending')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Aceitar aluno/i })).toBeNull();
+    expect(screen.getByRole('link', { name: /Abrir o portal/i }).getAttribute('href')).toBe('https://portal.fixture');
+    fireEvent.click(screen.getByRole('button', { name: /Já assinei o contrato/i }));
+    expect(await screen.findByRole('button', { name: /Aceitar aluno/i })).toBeTruthy();
+  });
+
   it('link usado, trocado ou inventado explica o motivo sem mostrar o termo', async () => {
     rpc.mockResolvedValueOnce({ data: { ok: false, reason: 'replaced' }, error: null });
     render(<StudentTermSign />);

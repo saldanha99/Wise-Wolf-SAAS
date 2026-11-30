@@ -41,6 +41,7 @@ export function termLinkErrorMessage(error: string | undefined): string {
     if (!error) return 'Não foi possível concluir agora. Tente de novo.';
     if (error === 'link_invalido') return 'Este link não vale mais. Atualize a página.';
     if (error === 'acao_invalida' || error === 'not_authorized') return 'Esta ação não está disponível por este link.';
+    if (/contrato geral do professor está pendente/i.test(error)) return 'Falta assinar o contrato geral com a escola. Entre no portal, assine o contrato e depois volte a este link.';
     if (/fonte alterada|Proposta indisponível/i.test(error)) return 'O termo mudou depois que o link foi enviado. Atualize a página para ver a versão atual.';
     return error;
 }
