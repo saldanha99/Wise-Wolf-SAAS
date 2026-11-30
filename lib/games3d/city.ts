@@ -56,7 +56,7 @@ export const NPCS: Record<string, Npc> = {
   maya: { id: 'maya', name: 'Maya', role: 'baker', rolePt: 'padeira', voice: 'coral', shirt: '#f97316', skin: '#8d5524', hair: '#1f1300' },
   leo: { id: 'leo', name: 'Leo', role: 'fruit seller', rolePt: 'vendedor de frutas', voice: 'ash', shirt: '#16a34a', skin: '#f1c27d', hair: '#4a2c0a' },
   nina: { id: 'nina', name: 'Nina', role: 'student', rolePt: 'estudante', voice: 'marin', shirt: '#8b5cf6', skin: '#c68642', hair: '#2b1b0e' },
-  sam: { id: 'sam', name: 'Sam', role: 'park guide', rolePt: 'guia do parque', voice: 'sage', shirt: '#0ea5e9', skin: '#e0ac69', hair: '#111827' },
+  sam: { id: 'sam', name: 'Sam', role: 'commuter', rolePt: 'passageiro no ponto', voice: 'sage', shirt: '#0ea5e9', skin: '#e0ac69', hair: '#111827' },
   ruth: { id: 'ruth', name: 'Ruth', role: 'librarian', rolePt: 'bibliotecária', voice: 'coral', shirt: '#4f46e5', skin: '#ffdbac', hair: '#9ca3af' },
   ben: { id: 'ben', name: 'Ben', role: 'waiter', rolePt: 'garçom', voice: 'ash', shirt: '#111827', skin: '#8d5524', hair: '#000000' },
   ana: { id: 'ana', name: 'Ana', role: 'pharmacist', rolePt: 'farmacêutica', voice: 'marin', shirt: '#ffffff', skin: '#f1c27d', hair: '#7c2d12' },

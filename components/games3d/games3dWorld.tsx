@@ -4,6 +4,7 @@
 // Tudo low-poly com formas do próprio Three.js: nenhum arquivo 3D para baixar.
 
 import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
+import type { MoveInput, Pos2 } from './games3dInput';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { fpsDecision, type Quality } from '../../lib/games3d/perf';
@@ -11,15 +12,7 @@ import { fpsDecision, type Quality } from '../../lib/games3d/perf';
 /** Caixa de colisão no chão: [xMin, xMax, zMin, zMax]. */
 export type Box = [number, number, number, number];
 
-export interface MoveInput {
-  /** -1..1 do joystick ou teclado. */
-  x: number;
-  z: number;
-  /** Destino do toque no chão (anda até lá). */
-  target: THREE.Vector3 | null;
-}
-
-export const newMoveInput = (): MoveInput => ({ x: 0, z: 0, target: null });
+export type { MoveInput } from './games3dInput';
 
 const RADIUS = 0.35;
 
@@ -38,30 +31,6 @@ export function slide(pos: { x: number; z: number }, dx: number, dz: number, box
   if (!hits(pos.x, nz, boxes)) pos.z = nz;
 }
 
-/** Teclado (WASD/setas) → MoveInput. */
-export function useKeyboard(input: MutableRefObject<MoveInput>) {
-  useEffect(() => {
-    const down = new Set<string>();
-    const apply = () => {
-      const l = down.has('ArrowLeft') || down.has('a');
-      const r = down.has('ArrowRight') || down.has('d');
-      const u = down.has('ArrowUp') || down.has('w');
-      const b = down.has('ArrowDown') || down.has('s');
-      input.current.x = (r ? 1 : 0) - (l ? 1 : 0);
-      input.current.z = (b ? 1 : 0) - (u ? 1 : 0);
-      if (l || r || u || b) input.current.target = null;
-    };
-    const isTyping = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
-    const kd = (e: KeyboardEvent) => { if (isTyping(e)) return; down.add(e.key.length === 1 ? e.key.toLowerCase() : e.key); apply(); };
-    const ku = (e: KeyboardEvent) => { down.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); apply(); };
-    const blur = () => { down.clear(); apply(); };
-    window.addEventListener('keydown', kd);
-    window.addEventListener('keyup', ku);
-    window.addEventListener('blur', blur);
-    return () => { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('blur', blur); };
-  }, [input]);
-}
-
 interface PlayerProps {
   input: MutableRefObject<MoveInput>;
   boxes: Box[];
@@ -69,7 +38,7 @@ interface PlayerProps {
   start: [number, number];
   color: string;
   /** Posição compartilhada (lida pelo jogo para cômodo/proximidade). */
-  posRef: MutableRefObject<THREE.Vector3>;
+  posRef: MutableRefObject<Pos2>;
   cameraOffset: [number, number, number];
   speed?: number;
   paused?: boolean;
@@ -86,7 +55,7 @@ export function Player({ input, boxes, bounds, start, color, posRef, cameraOffse
   const heading = useRef(0);
   const walkT = useRef(0);
 
-  useEffect(() => { posRef.current.set(start[0], 0, start[1]); }, [posRef, start]);
+  useEffect(() => { posRef.current.x = start[0]; posRef.current.z = start[1]; }, [posRef, start]);
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
@@ -113,7 +82,7 @@ export function Player({ input, boxes, bounds, start, color, posRef, cameraOffse
       heading.current = Math.atan2(pos.x - before.x, pos.z - before.z);
       walkT.current += dt * 10;
     }
-    posRef.current.set(pos.x, 0, pos.z);
+    posRef.current.x = pos.x; posRef.current.z = pos.z;
     if (group.current) {
       group.current.position.set(pos.x, 0, pos.z);
       const cur = group.current.rotation.y;
@@ -171,7 +140,7 @@ export function Kid({ color, skin = '#f1c27d', hair = '#3b2412' }: { color: stri
 }
 
 /** Wolfie low-poly que acompanha o jogador com atraso. */
-export function WolfieBuddy({ posRef, boxes, bounds }: { posRef: MutableRefObject<THREE.Vector3>; boxes: Box[]; bounds: Box }) {
+export function WolfieBuddy({ posRef, boxes, bounds }: { posRef: MutableRefObject<Pos2>; boxes: Box[]; bounds: Box }) {
   const g = useRef<THREE.Group>(null);
   const tail = useRef<THREE.Mesh>(null);
   const pos = useMemo(() => ({ x: 0, z: 0, init: false }), []);
@@ -254,6 +223,8 @@ export function FpsGuard({ quality, onDecision, onSample }: { quality: Quality; 
   const { gl } = useThree();
   useEffect(() => { samples.current = []; decided.current = null; }, [quality]);
   useFrame((_, dt) => {
+    // aba em segundo plano/volta: um quadro gigante não é lentidão do aparelho
+    if (dt > 0.5) { acc.current = { frames: 0, time: 0 }; return; }
     acc.current.frames++;
     acc.current.time += dt;
     if (acc.current.time >= 2) {

@@ -57,18 +57,29 @@ export function setGameVoiceVolume(v: number) {
   if (current) current.volume = volume;
 }
 
+/** Fala em andamento: encerrada (handlers, timer e Promise) quando outra começa. */
+let pending: { cancel: () => void } | null = null;
+
+function settlePending() {
+  const p = pending;
+  pending = null;
+  p?.cancel();
+}
+
 export function stopGameVoice() {
+  settlePending();
   if (current) { current.pause(); current.src = ''; current = null; }
   if (speechAvailable()) window.speechSynthesis.cancel();
 }
 
 /**
- * Toca a fala. Resolve quando termina (ou falha). A primeira chamada deve
- * acontecer dentro de um toque (regra de áudio do iOS); o mesmo elemento é
- * reaproveitado depois.
+ * Toca a fala. Resolve quando termina, falha ou é interrompida por outra fala.
+ * A primeira chamada deve acontecer dentro de um toque (regra de áudio do iOS);
+ * o mesmo elemento é reaproveitado depois.
  */
 export function playLine(line: VoiceLine): Promise<void> {
   if (typeof window === 'undefined' || volume <= 0) return Promise.resolve();
+  settlePending();
   if (!hasRecordedVoice(line)) {
     if (current) current.pause();
     return speakBrowser(line.text, DEFAULT_VOICE, volume).then(() => undefined);
@@ -80,19 +91,29 @@ export function playLine(line: VoiceLine): Promise<void> {
   audio.src = voiceUrl(line);
   return new Promise(resolve => {
     let done = false;
-    const finish = () => { if (!done) { done = true; audio.onended = null; audio.onerror = null; resolve(); } };
-    audio.onended = finish;
-    audio.onerror = () => {
+    let timer = 0;
+    const me = { cancel: () => finish() };
+    const detach = () => {
+      window.clearTimeout(timer);
+      // só mexe no elemento se ele ainda é desta fala
+      if (pending === me) pending = null;
+      if (audio.onended === onEnded) audio.onended = null;
+      if (audio.onerror === onError) audio.onerror = null;
+    };
+    const finish = () => { if (done) return; done = true; detach(); resolve(); };
+    const fallback = () => {
       if (done) return;
       done = true;
+      detach();
       speakBrowser(line.text, DEFAULT_VOICE, volume).then(() => resolve());
     };
-    audio.play().catch(() => {
-      if (done) return;
-      done = true;
-      speakBrowser(line.text, DEFAULT_VOICE, volume).then(() => resolve());
-    });
-    window.setTimeout(finish, Math.max(4000, line.text.length * 150));
+    const onEnded = () => finish();
+    const onError = () => fallback();
+    audio.onended = onEnded;
+    audio.onerror = onError;
+    pending = me;
+    audio.play().catch(() => { if (pending === me) fallback(); });
+    timer = window.setTimeout(finish, Math.max(4000, line.text.length * 150));
   });
 }
 

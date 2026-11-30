@@ -5,7 +5,9 @@ import { memo, useLayoutEffect, useMemo, useRef, type MutableRefObject } from 'r
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CITY_HALF, NPCS, PLACES, TALK_RADIUS, type Place } from '../../lib/games3d/city';
-import { Kid, Label, Marker, Player, useLabelTexture, type Box, type MoveInput } from './games3dWorld';
+import { Kid, Label, Marker, Player, useLabelTexture, FpsGuard, type Box, type MoveInput } from './games3dWorld';
+import type { Pos2 } from './games3dInput';
+import type { Quality } from '../../lib/games3d/perf';
 
 export const CITY_BOUNDS: Box = [-CITY_HALF + 1, CITY_HALF - 1, -CITY_HALF + 1, CITY_HALF - 1];
 export const CITY_START: [number, number] = [0, 16];
@@ -131,7 +133,7 @@ function NpcFigure({ npcId, position, facing, onTap }: { npcId: string; position
 }
 
 /** Seta no chão, em volta do jogador, apontando para o alvo. */
-function Compass({ posRef, target }: { posRef: MutableRefObject<THREE.Vector3>; target: [number, number] | null }) {
+function Compass({ posRef, target }: { posRef: MutableRefObject<Pos2>; target: [number, number] | null }) {
   const g = useRef<THREE.Group>(null);
   useFrame(() => {
     if (!g.current) return;
@@ -154,7 +156,7 @@ function Compass({ posRef, target }: { posRef: MutableRefObject<THREE.Vector3>; 
 }
 
 /** Avisa quando o jogador chega perto do morador da vez. */
-function Proximity({ posRef, target, onNear }: { posRef: MutableRefObject<THREE.Vector3>; target: [number, number] | null; onNear: () => void }) {
+function Proximity({ posRef, target, onNear }: { posRef: MutableRefObject<Pos2>; target: [number, number] | null; onNear: () => void }) {
   const fired = useRef<string | null>(null);
   useFrame(() => {
     if (!target) return;
@@ -169,12 +171,15 @@ function Proximity({ posRef, target, onNear }: { posRef: MutableRefObject<THREE.
 
 export interface CitySceneProps {
   input: MutableRefObject<MoveInput>;
-  posRef: MutableRefObject<THREE.Vector3>;
+  posRef: MutableRefObject<Pos2>;
   color: string;
   /** Moradores presentes nesta missão e onde. */
   npcs: Array<{ npcId: string; place: Place }>;
   targetNpc: string | null;
   paused: boolean;
+  quality: Quality;
+  onPerf: (d: 'downgrade' | 'suggest2d') => void;
+  onSample?: (fps: number, calls: number) => void;
   onTapNpc: (npcId: string) => void;
   onNearTarget: () => void;
 }
@@ -189,13 +194,13 @@ export function CityScene(props: CitySceneProps) {
       <fog attach="fog" args={['#bfdbfe', 28, 60]} />
       <hemisphereLight args={['#ffffff', '#94a3b8', 1.1]} />
       <directionalLight position={[10, 18, 6]} intensity={1.1} />
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.01} onClick={e => { e.stopPropagation(); props.input.current.target = e.point.clone(); }}>
+      <mesh rotation-x={-Math.PI / 2} position-y={-0.01} onClick={e => { e.stopPropagation(); props.input.current.target = { x: e.point.x, z: e.point.z }; }}>
         <planeGeometry args={[CITY_HALF * 2 + 20, CITY_HALF * 2 + 20]} />
         <meshLambertMaterial color="#bbf7d0" />
       </mesh>
       {/* ruas em cruz + anel */}
       {[[0, 0, 4, CITY_HALF * 2], [0, 0, CITY_HALF * 2, 4], [0, -7, CITY_HALF * 2, 2.6], [0, 9, CITY_HALF * 2, 2.6]].map(([x, z, w, d], i) => (
-        <mesh key={i} rotation-x={-Math.PI / 2} position={[x, 0.005, z]} onClick={e => { e.stopPropagation(); props.input.current.target = e.point.clone(); }}>
+        <mesh key={i} rotation-x={-Math.PI / 2} position={[x, 0.005, z]} onClick={e => { e.stopPropagation(); props.input.current.target = { x: e.point.x, z: e.point.z }; }}>
           <planeGeometry args={[w, d]} />
           <meshLambertMaterial color="#cbd5e1" />
         </mesh>
@@ -210,6 +215,7 @@ export function CityScene(props: CitySceneProps) {
       <Compass posRef={props.posRef} target={targetPos} />
       <Proximity posRef={props.posRef} target={props.paused ? null : targetPos} onNear={props.onNearTarget} />
       <Player input={props.input} boxes={colliders} bounds={CITY_BOUNDS} start={CITY_START} color={props.color} posRef={props.posRef} cameraOffset={[0, 15, 11]} speed={4.6} paused={props.paused} />
+      <FpsGuard quality={props.quality} onDecision={props.onPerf} onSample={props.onSample} />
     </>
   );
 }

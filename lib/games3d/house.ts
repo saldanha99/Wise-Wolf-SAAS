@@ -89,13 +89,20 @@ export const FURNITURE: HouseObject[] = [
 /** Coisas que mudam de lugar no A2 (sempre há duas: a certa e a pista falsa). */
 export type ThingId = 'ball' | 'cat' | 'book' | 'cup' | 'shoes';
 
-export const THINGS: Record<ThingId, { en: string; pt: string; emoji: string; plural?: boolean }> = {
-  ball: { en: 'ball', pt: 'bola', emoji: '⚽' },
+export const THINGS: Record<ThingId, { en: string; pt: string; emoji: string; fem?: boolean; plural?: boolean }> = {
+  ball: { en: 'ball', pt: 'bola', emoji: '⚽', fem: true },
   cat: { en: 'cat', pt: 'gato', emoji: '🐱' },
   book: { en: 'book', pt: 'livro', emoji: '📕' },
-  cup: { en: 'cup', pt: 'xícara', emoji: '☕' },
+  cup: { en: 'cup', pt: 'xícara', emoji: '☕', fem: true },
   shoes: { en: 'shoes', pt: 'sapatos', emoji: '👟', plural: true },
 };
+
+/** Artigo, demonstrativo e possessivo em pt-BR para cada coisa. */
+export function thingWords(id: ThingId) {
+  const t = THINGS[id];
+  if (t.plural) return { art: 'os', dem: 'Esses', my: 'meus', verb: 'estão' };
+  return t.fem ? { art: 'a', dem: 'Essa', my: 'minha', verb: 'está' } : { art: 'o', dem: 'Esse', my: 'meu', verb: 'está' };
+}
 
 export type Prep = 'on' | 'under' | 'in' | 'next to';
 
@@ -200,7 +207,7 @@ export function buildHouseRounds(level: KidsLevel, seed: string, count = 8): Hou
     return {
       kind: 'where', id: `where-${p.thing}-${p.target}`, thing: p.thing, targetSpot: p.target, decoySpot: p.decoy,
       prompt: W(whereLine(p.thing, spot)),
-      promptPt: `Ache ${t.plural ? 'meus' : p.thing === 'cup' || p.thing === 'ball' ? 'minha' : 'meu'} ${t.pt}: ${t.plural ? 'estão' : 'está'} ${spot.pt}.`,
+      promptPt: `Ache ${thingWords(p.thing).my} ${t.pt}: ${thingWords(p.thing).verb} ${spot.pt}.`,
       skill: 'possessive_adjectives',
     };
   });
@@ -273,7 +280,7 @@ export function judgeHouseTap(round: HouseRound, tap: HouseTap, index = 0): Hous
       return {
         correct: false,
         line: W(thatIsLine(wrong)),
-        pt: `Esse é ${wrong.pt} (${wrong.en}). Procure ${want.pt} (${want.en}) — fica ${roomPrep(want.room)}.`,
+        pt: `Isso é ${wrong.pt} (${wrong.en}). Procure ${want.pt} (${want.en}) — fica ${roomPrep(want.room)}.`,
       };
     }
     return { correct: false, line: W(`Find the ${FURNITURE.find(f => f.id === round.objectId)!.en}.`), pt: 'Agora é um móvel da casa, não um brinquedo.' };
@@ -290,12 +297,12 @@ export function judgeHouseTap(round: HouseRound, tap: HouseTap, index = 0): Hous
     return {
       correct: false,
       line: W(t.plural ? `No. These ${t.en} are ${spotPhrase(decoy)}.` : `No. This ${t.en} is ${spotPhrase(decoy)}.`),
-      pt: `Esse está ${decoy.pt} (${decoy.prep}). O pedido foi ${target.pt}: "${target.prep}" = ${prepPt(target.prep)}.`,
+      pt: `${thingWords(round.thing).dem} ${t.pt} ${thingWords(round.thing).verb} ${decoy.pt} (${decoy.prep}). O pedido foi ${target.pt}: "${target.prep}" = ${prepPt(target.prep)}.`,
     };
   }
   if (tap.type === 'object') {
     const wrong = FURNITURE.find(f => f.id === tap.objectId)!;
-    return { correct: false, line: W(thatIsLine(wrong)), pt: `Esse é ${wrong.pt}. Procure ${t.plural ? 'os' : 'o objeto'} ${t.pt} ${spotById(round.targetSpot).pt}.` };
+    return { correct: false, line: W(thatIsLine(wrong)), pt: `Isso é ${wrong.pt} (${wrong.en}). Procure ${thingWords(round.thing).art} ${t.pt} ${spotById(round.targetSpot).pt}.` };
   }
   return null;
 }

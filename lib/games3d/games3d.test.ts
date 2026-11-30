@@ -69,6 +69,23 @@ describe('Casa do Wolfie', () => {
     expect(decoy.pt).toContain(spotById(round.targetSpot).prep);
   });
 
+  it('pt-BR: concordância nas explicações', () => {
+    const all: string[] = [];
+    for (const level of [1, 2, 3, 4, 5] as KidsLevel[]) {
+      for (const r of buildHouseRounds(level, 'pt', 12)) {
+        all.push(r.promptPt);
+        if (r.kind === 'find') for (const o of FURNITURE) all.push(judgeHouseTap(r, { type: 'object', objectId: o.id })!.pt);
+        if (r.kind === 'where') {
+          all.push(judgeHouseTap(r, { type: 'thing', spotId: r.decoySpot })!.pt);
+          all.push(judgeHouseTap(r, { type: 'object', objectId: 'sofa' })!.pt);
+        }
+      }
+    }
+    const text = all.join('\n');
+    expect(text).not.toMatch(/Esse é a |o objeto|Esse está|meu bola|meu xícara|minha gato|Esse bola|Essa gato/);
+    expect(text).toMatch(/Essa bola está|Esse gato está|Esses sapatos estão|Ache minha bola|Ache meus sapatos/);
+  });
+
   it('cômodo: entrar em outro no caminho não é erro', () => {
     const round = buildHouseRounds(2, 's', 9).find(r => r.kind === 'room')!;
     if (round.kind !== 'room') throw new Error();

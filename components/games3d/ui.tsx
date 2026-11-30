@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { ArrowLeft, Gem, Volume2, VolumeX, Languages, Lightbulb, Layers } from 'lucide-react';
-import type { MoveInput } from './games3dWorld';
+import type { MoveInput } from './games3dInput';
 import { setGameVoiceVolume } from '../../lib/games3d/voice';
 
 export function Joystick({ input }: { input: MutableRefObject<MoveInput> }) {

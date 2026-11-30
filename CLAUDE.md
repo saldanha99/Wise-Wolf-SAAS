@@ -10,8 +10,8 @@
   que dá para ouvir, erro explicado em pt-BR (A1 "Picnic Day", A2 "The Lost Phone"). Regra pura e testada em
   `lib/games3d/` (`games3d.test.ts`); progresso por `withObservation` (mecânicas `house3d`/`city3d`) + cristais.
 - **Técnico:** Three.js 0.181 + `@react-three/fiber` 9, formas low-poly no código (sem modelo nem textura), DPR 1–1,5
-  (baixo: 0,75–1), FPS medido a cada 2 s (`lib/games3d/perf.ts`): cai para "low" e depois sugere o modo 2D; sem WebGL ou
-  `?modo=2d` = modo leve. `?fps` mostra FPS e draw calls (headless/software: casa 63–65, cidade 27–31). O motor
+  (baixo: 0,75–1), FPS medido a cada 2 s (`lib/games3d/perf.ts`, quadro > 0,5 s ignorado): cai para "low" e depois sugere o modo 2D; sem WebGL ou
+  `?modo=2d` = modo leve, que não baixa o motor 3D (entrada em `games3dInput.ts`, sem Three.js). `?fps` mostra FPS e draw calls (headless/software: casa 63–65, cidade 27–31). O motor
   (`games3dWorld-*.js`, ~250 KB gzip) só baixa ao abrir um jogo 3D e está fora do precache do PWA (`globIgnores` no
   `vite.config.ts`); a tela `/jogos` custa ~8 KB gzip. `@types/react` entrou junto com o fiber (1 ajuste em `VoicePoweredOrb.tsx`).
 - **Voz:** áudios estáticos em `public/games3d/voice/<voz>-<fnv1a>.mp3` + `manifest.json`; frase sem arquivo usa a voz do

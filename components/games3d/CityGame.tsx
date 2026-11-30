@@ -1,7 +1,6 @@
 // Missão na Cidade — jogo (Teens). Mesmo estado para o 3D e o modo leve (2D).
 
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import * as THREE from 'three';
 import { Volume2, MapPin } from 'lucide-react';
 import type { KidsLevel, SkillId } from '../../lib/kids/content';
 import { supportFrom } from '../../lib/kids/mastery';
@@ -14,7 +13,7 @@ import { finishGameSession, recordGameAnswer, stageLabel } from '../../lib/games
 import { loadVoiceManifest, playLine, preloadLines, stopGameVoice, type VoiceLine } from '../../lib/games3d/voice';
 import { DPR, initialQuality, readDeviceHints, wants2D, type Quality } from '../../lib/games3d/perf';
 import { Burst, EndScreen, Joystick, LightModeBanner, Loading3D, StartScreen, TopBar } from './ui';
-import { FpsGuard, newMoveInput, useKeyboard } from './games3dWorld';
+import { newMoveInput, useKeyboard, type Pos2 } from './games3dInput';
 
 const Canvas = lazy(() => import('@react-three/fiber').then(m => ({ default: m.Canvas })));
 const CityScene = lazy(() => import('./CityScene').then(m => ({ default: m.CityScene })));
@@ -45,7 +44,9 @@ export default function CityGame({ player, level, onBack, onPlayerChange }: Prop
   const [seed, setSeed] = useState(() => `city-${Date.now()}`);
   const [stats, setStats] = useState<{ fps: number; calls: number } | null>(null);
   const input = useRef(newMoveInput());
-  const posRef = useRef(new THREE.Vector3());
+  const posRef = useRef<Pos2>({ x: 0, z: 0 });
+  const timers = useRef<number[]>([]);
+  const later = (fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)); };
   const token = useRef(0);
   const profileRef = useRef(player);
   profileRef.current = player;
@@ -56,7 +57,10 @@ export default function CityGame({ player, level, onBack, onPlayerChange }: Prop
   const options = useMemo(() => (step ? shuffledOptions(step, seed) : []), [step, seed]);
   const showDebug = useMemo(() => new URLSearchParams(window.location.search).has('fps'), []);
 
-  useEffect(() => { void loadVoiceManifest(); return () => stopGameVoice(); }, []);
+  useEffect(() => {
+    void loadVoiceManifest();
+    return () => { token.current++; timers.current.forEach(t => window.clearTimeout(t)); stopGameVoice(); };
+  }, []);
   useEffect(() => { if (step) preloadLines([npcLine(step), ...step.options.map(optionLine)]); }, [step]);
 
   const say = useCallback(async (...lines: VoiceLine[]) => {
@@ -83,13 +87,13 @@ export default function CityGame({ player, level, onBack, onPlayerChange }: Prop
       const p = placeById(step.place).npcPos;
       const near = Math.hypot(p[0] - posRef.current.x, p[1] - posRef.current.z) < 4.5;
       if (near || mode === '2d') { openTalk(); return; }
-      input.current.target = new THREE.Vector3(p[0], 0, p[1] + 1.2); // anda até lá; a proximidade abre a conversa
+      input.current.target = { x: p[0], z: p[1] + 1.2 }; // anda até lá; a proximidade abre a conversa
       return;
     }
     const other = NPCS[npcId];
     setNotice(`${other.name} (${other.rolePt}) ainda não. Siga a seta amarela.`);
     void say(notNowLine(other.voice));
-    window.setTimeout(() => setNotice(null), 2500);
+    later(() => setNotice(null), 2500);
   };
 
   const choose = (text: string) => {
@@ -101,7 +105,7 @@ export default function CityGame({ player, level, onBack, onPlayerChange }: Prop
       void say(res.line);
       return;
     }
-    setBurst(true); window.setTimeout(() => setBurst(false), 700);
+    setBurst(true); later(() => setBurst(false), 700);
     const support = supportFrom(attempts + 1, false, false);
     const skills: SkillId[] = Array.from(new Set<SkillId>([step.skill, 'listening']));
     const updated = recordGameAnswer(profileRef.current, { skills, correct: true, support, mechanic: 'city3d', sessionId: seed });
@@ -134,9 +138,9 @@ export default function CityGame({ player, level, onBack, onPlayerChange }: Prop
               input={input} posRef={posRef} color={player?.color ?? '#8b5cf6'} npcs={npcs}
               targetNpc={phase === 'walk' && step ? step.npc : null} paused={phase !== 'walk'}
               onTapNpc={onTapNpc} onNearTarget={openTalk}
+              quality={quality} onSample={showDebug ? (fps, calls) => setStats({ fps, calls }) : undefined}
+              onPerf={d => { if (d === 'downgrade') setQuality('low'); else setSuggest2d(true); }}
             />
-            <FpsGuard quality={quality} onSample={showDebug ? (fps, calls) => setStats({ fps, calls }) : undefined}
-              onDecision={d => { if (d === 'downgrade') setQuality('low'); else setSuggest2d(true); }} />
           </Canvas>
         </Suspense>
       ) : (

@@ -5,7 +5,9 @@ import { memo, useMemo, useRef, type MutableRefObject } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { FURNITURE, ROOMS, THINGS, type HouseObject, type ObjectShape, type RoomId, type Spot, type ThingId, roomAt } from '../../lib/games3d/house';
-import { Glow, Label, Player, WolfieBuddy, useLabelTexture, type Box, type MoveInput } from './games3dWorld';
+import { Glow, Label, Player, WolfieBuddy, useLabelTexture, FpsGuard, type Box, type MoveInput } from './games3dWorld';
+import type { Pos2 } from './games3dInput';
+import type { Quality } from '../../lib/games3d/perf';
 
 const WALL_H = 1.3;
 const T = 0.2;
@@ -237,7 +239,7 @@ function Walls() {
 }
 
 /** Avisa o jogo quando o jogador muda de cômodo (sem re-render a cada quadro). */
-function RoomWatcher({ posRef, onRoom }: { posRef: MutableRefObject<THREE.Vector3>; onRoom: (r: RoomId) => void }) {
+function RoomWatcher({ posRef, onRoom }: { posRef: MutableRefObject<Pos2>; onRoom: (r: RoomId) => void }) {
   const last = useRef<RoomId | null>(null);
   useFrame(() => {
     const r = roomAt(posRef.current.x, posRef.current.z);
@@ -250,13 +252,16 @@ export interface FloatingWord { key: string; text: string; position: [number, nu
 
 export interface HouseSceneProps {
   input: MutableRefObject<MoveInput>;
-  posRef: MutableRefObject<THREE.Vector3>;
+  posRef: MutableRefObject<Pos2>;
   color: string;
   things: Array<{ thing: ThingId; spot: Spot }>;
   hint: [number, number, number] | null;
   words: FloatingWord[];
   showRoomNames: boolean;
   paused: boolean;
+  quality: Quality;
+  onPerf: (d: 'downgrade' | 'suggest2d') => void;
+  onSample?: (fps: number, calls: number) => void;
   onTapObject: (id: string, at: [number, number]) => void;
   onTapThing: (spotId: string) => void;
   onRoom: (r: RoomId) => void;
@@ -271,7 +276,7 @@ export function HouseScene(props: HouseSceneProps) {
       <hemisphereLight args={['#ffffff', '#a3a3a3', 1.1]} />
       <directionalLight position={[6, 12, 8]} intensity={1.2} />
       {/* grama em volta + chão de cada cômodo (toque = andar até lá) */}
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.02} onClick={e => { e.stopPropagation(); input.current.target = e.point.clone(); }}>
+      <mesh rotation-x={-Math.PI / 2} position-y={-0.02} onClick={e => { e.stopPropagation(); input.current.target = { x: e.point.x, z: e.point.z }; }}>
         <planeGeometry args={[40, 34]} />
         <meshLambertMaterial color="#86efac" />
       </mesh>
@@ -279,7 +284,7 @@ export function HouseScene(props: HouseSceneProps) {
         const [x0, x1, z0, z1] = r.bounds;
         return (
           <mesh key={r.id} rotation-x={-Math.PI / 2} position={[(x0 + x1) / 2, 0, (z0 + z1) / 2]}
-            onClick={e => { e.stopPropagation(); input.current.target = e.point.clone(); }}>
+            onClick={e => { e.stopPropagation(); input.current.target = { x: e.point.x, z: e.point.z }; }}>
             <planeGeometry args={[x1 - x0, z1 - z0]} />
             <meshLambertMaterial color={r.floor} />
           </mesh>
@@ -305,6 +310,7 @@ export function HouseScene(props: HouseSceneProps) {
       <Player input={input} boxes={colliders} bounds={HOUSE_BOUNDS} start={HOUSE_START} color={props.color} posRef={props.posRef} cameraOffset={[0, 8.5, 6.5]} paused={props.paused} />
       <WolfieBuddy posRef={props.posRef} boxes={colliders} bounds={HOUSE_BOUNDS} />
       <RoomWatcher posRef={props.posRef} onRoom={props.onRoom} />
+      <FpsGuard quality={props.quality} onDecision={props.onPerf} onSample={props.onSample} />
     </>
   );
 }

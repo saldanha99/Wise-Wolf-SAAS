@@ -29,7 +29,20 @@ def main():
     key = read_key(os.environ.get("ENV", "/opt/wisewolf/supabase-docker/.env"))
     os.makedirs(out_dir, exist_ok=True)
     lines = json.load(open(lines_path))
-    made, chars, failed = 0, 0, []
+    failed, counters = [], {"made": 0, "chars": 0}
+    try:
+        generate(lines, out_dir, key, failed, counters)
+    finally:
+        # manifest sempre reflete o que existe, mesmo se parou no meio (ex.: 429 sem crédito)
+        keys = sorted(f[:-4] for f in os.listdir(out_dir) if f.endswith(".mp3") and os.path.getsize(os.path.join(out_dir, f)) > 0)
+        json.dump(keys, open(os.path.join(out_dir, "manifest.json"), "w"))
+        made, chars = counters["made"], counters["chars"]
+        json.dump({"generated": made, "chars": chars, "failed": failed, "total": len(lines)},
+                  open(os.path.join(out_dir, "_cost.json"), "w"))
+        print(json.dumps({"generated": made, "chars": chars, "failed": len(failed), "total": len(lines), "ready": len(keys)}))
+
+
+def generate(lines, out_dir, key, failed, counters):
     for item in lines:
         path = os.path.join(out_dir, item["key"] + ".mp3")
         if os.path.exists(path) and os.path.getsize(path) > 0:
@@ -47,8 +60,8 @@ def main():
                     data = r.read()
                 with open(path, "wb") as f:
                     f.write(data)
-                made += 1
-                chars += len(item["text"])
+                counters["made"] += 1
+                counters["chars"] += len(item["text"])
                 break
             except urllib.error.HTTPError as e:
                 detail = e.read().decode("utf-8", "replace")
@@ -64,11 +77,6 @@ def main():
                     time.sleep(3)
                     continue
                 failed.append({"key": item["key"], "error": type(e).__name__})
-    keys = sorted(f[:-4] for f in os.listdir(out_dir) if f.endswith(".mp3") and os.path.getsize(os.path.join(out_dir, f)) > 0)
-    json.dump(keys, open(os.path.join(out_dir, "manifest.json"), "w"))
-    json.dump({"generated": made, "chars": chars, "failed": failed, "total": len(lines)},
-              open(os.path.join(out_dir, "_cost.json"), "w"))
-    print(json.dumps({"generated": made, "chars": chars, "failed": len(failed), "total": len(lines)}))
 
 
 if __name__ == "__main__":

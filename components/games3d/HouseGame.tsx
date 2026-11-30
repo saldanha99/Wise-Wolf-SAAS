@@ -1,7 +1,6 @@
 // Casa do Wolfie — jogo (Kids). O mesmo estado serve o 3D e o modo leve (2D).
 
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import * as THREE from 'three';
 import { Volume2 } from 'lucide-react';
 import type { KidsLevel, SkillId } from '../../lib/kids/content';
 import { supportFrom } from '../../lib/kids/mastery';
@@ -14,7 +13,7 @@ import { finishGameSession, recordGameAnswer, stageLabel } from '../../lib/games
 import { loadVoiceManifest, playLine, preloadLines, stopGameVoice, type VoiceLine } from '../../lib/games3d/voice';
 import { DPR, initialQuality, readDeviceHints, wants2D, type Quality } from '../../lib/games3d/perf';
 import { Burst, Caption, EndScreen, Joystick, LightModeBanner, Loading3D, StartScreen, TopBar } from './ui';
-import { FpsGuard, newMoveInput, useKeyboard } from './games3dWorld';
+import { newMoveInput, useKeyboard, type Pos2 } from './games3dInput';
 import type { FloatingWord } from './HouseScene';
 
 const Canvas = lazy(() => import('@react-three/fiber').then(m => ({ default: m.Canvas })));
@@ -59,7 +58,9 @@ export default function HouseGame({ player, level, onBack, onPlayerChange }: Pro
   const [tab2d, setTab2d] = useState<RoomId>('living_room');
   const [stats, setStats] = useState<{ fps: number; calls: number } | null>(null);
   const input = useRef(newMoveInput());
-  const posRef = useRef(new THREE.Vector3());
+  const posRef = useRef<Pos2>({ x: 0, z: 0 });
+  const timers = useRef<number[]>([]);
+  const later = useCallback((fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)); }, []);
   const token = useRef(0);
   const currentRoom = useRef<RoomId | null>('living_room');
   const profileRef = useRef(player);
@@ -70,7 +71,10 @@ export default function HouseGame({ player, level, onBack, onPlayerChange }: Pro
   const things = useMemo(() => thingsInScene(round), [round]);
   const showDebug = useMemo(() => new URLSearchParams(window.location.search).has('fps'), []);
 
-  useEffect(() => { void loadVoiceManifest(); return () => stopGameVoice(); }, []);
+  useEffect(() => {
+    void loadVoiceManifest();
+    return () => { token.current++; timers.current.forEach(t => window.clearTimeout(t)); stopGameVoice(); };
+  }, []);
   useEffect(() => {
     if (round) preloadLines([round.prompt, ...(rounds[idx + 1] ? [rounds[idx + 1].prompt] : [])]);
   }, [round, rounds, idx]);
@@ -87,8 +91,8 @@ export default function HouseGame({ player, level, onBack, onPlayerChange }: Pro
   const showWord = useCallback((text: string, at: [number, number], good: boolean, y = 1.9) => {
     const key = `${text}-${Date.now()}`;
     setWords(w => [...w.slice(-2), { key, text, position: [at[0], y, at[1]], good }]);
-    window.setTimeout(() => setWords(w => w.filter(x => x.key !== key)), 2600);
-  }, []);
+    later(() => setWords(w => w.filter(x => x.key !== key)), 2600);
+  }, [later]);
 
   const start = () => {
     setPhase('play');
@@ -108,7 +112,10 @@ export default function HouseGame({ player, level, onBack, onPlayerChange }: Pro
     let n = idx + 1;
     // "Go to the kitchen" com a criança já na cozinha: pula para não travar
     const r = rounds[n];
-    if (r.kind === 'room' && r.roomId === currentRoom.current && n + 1 < rounds.length) n += 1;
+    if (r.kind === 'room' && r.roomId === currentRoom.current) {
+      if (n + 1 >= rounds.length) { setPhase('end'); onPlayerChange(finishGameSession(profileRef.current, 'house3d')); void say(HOUSE_END); return; }
+      n += 1;
+    }
     setIdx(n);
     void say(rounds[n].prompt);
   }, [idx, rounds, onPlayerChange, say]);
@@ -132,7 +139,7 @@ export default function HouseGame({ player, level, onBack, onPlayerChange }: Pro
       return;
     }
     setBusy(true);
-    setBurst(true); window.setTimeout(() => setBurst(false), 700);
+    setBurst(true); later(() => setBurst(false), 700);
     const support = supportFrom(attempts + 1, usedHint, false);
     const skills: SkillId[] = Array.from(new Set<SkillId>([round.skill, 'listening']));
     const updated = recordGameAnswer(profileRef.current, { skills, correct: true, support, mechanic: 'house3d', sessionId: seed });
@@ -146,8 +153,8 @@ export default function HouseGame({ player, level, onBack, onPlayerChange }: Pro
       setLearned(l => (l.some(x => x.en === phrase) ? l : [...l, { en: phrase, emoji: t.emoji }]));
     }
     const tail = word ? [fb.line, W(word.en)] : [fb.line];
-    void say(...tail).then(ok => { if (ok) window.setTimeout(next, 500); });
-  }, [phase, round, busy, idx, attempts, usedHint, seed, onPlayerChange, next, say, showWord]);
+    void say(...tail).then(ok => { if (ok) later(next, 500); });
+  }, [phase, round, busy, idx, attempts, usedHint, seed, onPlayerChange, next, say, showWord, later]);
 
   // pediu o cômodo e a criança entrou nele
   const onRoom = useCallback((r: RoomId) => {
@@ -199,11 +206,9 @@ export default function HouseGame({ player, level, onBack, onPlayerChange }: Pro
               onTapObject={(id, at) => handle({ type: 'object', objectId: id }, at)}
               onTapThing={spotId => handle({ type: 'thing', spotId })}
               onRoom={onRoom}
-            />
-            <FpsGuard
               quality={quality}
               onSample={showDebug ? (fps, calls) => setStats({ fps, calls }) : undefined}
-              onDecision={d => { if (d === 'downgrade') setQuality('low'); else setSuggest2d(true); }}
+              onPerf={d => { if (d === 'downgrade') setQuality('low'); else setSuggest2d(true); }}
             />
           </Canvas>
         </Suspense>
