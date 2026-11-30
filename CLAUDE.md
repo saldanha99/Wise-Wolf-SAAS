@@ -1,3 +1,24 @@
+### 30/11/2026 — iZolve Kids: temas do livro (A1/A2), Roda sozinho, Memory com prévia, erro explicado (no ar)
+
+- **Pedido da Teacher Débora (29/11), OK do Vinícius (30/11):** etapas 1–3 = A1 e 4–5 = A2 (confirmado). Temas do livro em
+  `lib/kids/topics.ts` (emoções, dias, cômodos, rotina, animais, comida, escola, cores/números, família; A2: tempo livre, horas,
+  minha casa e minhas coisas), no botão Teacher, no link (`/kids?nivel=A1&tema=feelings,house,routine,days&solo=1`) e no
+  `KidsLinkCard`. Tema nunca traz desafio mais de 1 nível acima. Memory com prévia (3–8 s) e flip 3D (CSS), par errado em
+  vermelho com o porquê; Roda com modo sozinho (o WISE responde com `WISE_QA`, sem IA; fala sozinha conta como prática com
+  apoio); `adaptiveOptions` (mínimo 3 opções na mesma família, 4ª com acertos seguidos) e `explainWrong`. Teste `topics.test.ts`.
+  Tour `2026-11-30-izolve-kids-temas-e-sozinho`.
+- **No ar (30/11 ~01:25 UTC):** só o front, da `codex/wolfie-standalone-funnel` (b29a846, já com a main), `index-BcOXvDI4.js`
+  (57 arquivos fora de `assets/` iguais; `assets/` antigos mantidos). Leva junto o front do treinamento manual (30/11).
+  Conferido no ar: jogo (prévia, Roda sozinho, A1/A2 e temas) e, logado como diretora da `demo-escola`, Início, Mapa e Dinheiro sem erro.
+- **Rollback:** `/opt/wisewolf/backup-jogos-debora-20261130T012517Z/rollback.sh` (`mv dist` ↔ `dist.prev-jogos-debora-20261130T012517Z` + restart).
+- ⚠️ **Build exige Node 24:** `html2canvas` vira `html2canvas-pro@2.5.2` pelo override, que pede `node >= 24`; com Node 22 o
+  `npm ci` pula a cópia opcional dentro do `jspdf` e o `vite build` falha em "Rollup failed to resolve import html2canvas"
+  (o gate dos vídeos do Hub roda no `closeBundle` e esconde esse erro). O lock está certo; use Node 24.
+- **Marcadores** `20261126060000`/`20261127020000` em `.migration-checksums` já batiam com o GitHub (versão sem nomes).
+- **Staging dos jogos:** `https://staging-jogos-wisewolf.179-236-255-4.sslip.io` (container `wisewolf-staging-jogos`,
+  `/opt/wisewolf/staging-jogos`, bloco no Caddy da Everglades; backup do Caddyfile em
+  `/opt/wisewolf/backups/caddy-staging-jogos-20261130T011615Z/`). Remover ao encerrar.
+
 ### 29/11/2026 — Forgotten Realms: multiplayer em salas privadas de 2
 
 Servidor de salas próprio (`services/realms-server`, container `realms-server` em `/opt/wisewolf/realms-server`,
