@@ -24,8 +24,9 @@ import {
 import MaterialsLibrary, { type CollectionItem, type MaterialItem } from '../MaterialsLibrary';
 import ModernSidebar, { type SidebarMenuItem } from '../ModernSidebar';
 import { applyTenantBranding } from '../../lib/tenant-branding';
-import { HubStudentsBilling, HubTeacherSetup, useTeacherOps } from './teacher/HubTeacherOps';
-import { TEACHER_OPS_ENABLED } from './teacher/store';
+import { TEACHER_OPS_ENABLED, useTeacherOps } from './teacher/store';
+const HubStudentsBilling = React.lazy(() => import('./teacher/HubTeacherOps').then((m) => ({ default: m.HubStudentsBilling })));
+const HubTeacherSetup = React.lazy(() => import('./teacher/HubTeacherOps').then((m) => ({ default: m.HubTeacherSetup })));
 
 const SETUP_MENU_ID = 'guided-setup';
 import { supabase } from '../../lib/supabase';
@@ -703,7 +704,7 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
     [bootstrap.account.audience, canUseEducator, isInvitedLearner, wolfieAvailable],
   );
   const teacherOpsOn = TEACHER_OPS_ENABLED && canUseEducator && !isInvitedLearner;
-  const [teacherOps, setTeacherOps] = useTeacherOps(bootstrap.account.id, bootstrap.memberProfile?.display_name || bootstrap.account.name, userEmail.endsWith('@hub-demo.wisewolflanguage.com.br'));
+  const [teacherOps, setTeacherOps] = useTeacherOps(teacherOpsOn, bootstrap.account.id, bootstrap.memberProfile?.display_name || bootstrap.account.name, userEmail.endsWith('@hub-demo.wisewolflanguage.com.br'));
   const [setupOpen, setSetupOpen] = useState(() => teacherOpsOn && hasCurrentAccess && !teacherOps.steps.done && !teacherOps.setupDismissed);
   const menuItems = useMemo(() => teacherOpsOn
     ? [...visibleNavItems, { id: SETUP_MENU_ID, label: 'Configuração guiada', icon: ListChecks } as SidebarMenuItem & { id: string }]
@@ -771,7 +772,7 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
     if (tab === 'desk') return <React.Suspense fallback={<HubModuleLoading />}><HubStudentDesk bootstrap={bootstrap} /></React.Suspense>;
     if (!hasCurrentAccess && ['library', 'educator', 'wolfie'].includes(tab)) return <HubAccessRequired onChoosePlan={() => navigate('plans')} />;
     if (tab === 'educator' && !canUseEducator) return <HubAccessRequired onChoosePlan={() => navigate('overview')} />;
-    if (tab === 'students' && teacherOpsOn) return <HubStudentsBilling state={teacherOps} setState={setTeacherOps} onOpenSetup={() => setSetupOpen(true)} />;
+    if (tab === 'students' && teacherOpsOn) return <React.Suspense fallback={<HubModuleLoading />}><HubStudentsBilling state={teacherOps} setState={setTeacherOps} onOpenSetup={() => setSetupOpen(true)} /></React.Suspense>;
     if (tab === 'library') return <HubLibrary bootstrap={bootstrap} content={content} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} />;
     if (tab === 'educator') return <HubEducatorWorkspace bootstrap={bootstrap} userId={userId} userEmail={userEmail} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} />;
     if (tab === 'wolfie') return <React.Suspense fallback={<HubModuleLoading />}><HubWolfieStudio bootstrap={bootstrap} onRefresh={onRefresh} onUpgrade={() => navigate('plans')} /></React.Suspense>;
@@ -831,10 +832,10 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
           <div className="mx-auto w-full max-w-7xl p-4 pb-24 sm:p-7 lg:p-9 lg:pb-9">{render()}</div>
         </main>
       </div>
-      {teacherOpsOn && setupOpen && !personalizing && <HubTeacherSetup state={teacherOps} setState={setTeacherOps}
+      {teacherOpsOn && setupOpen && !personalizing && <React.Suspense fallback={null}><HubTeacherSetup state={teacherOps} setState={setTeacherOps}
         onClose={() => { setTeacherOps((p) => ({ ...p, setupDismissed: true })); setSetupOpen(false); }}
         onFirstLesson={() => { setSetupOpen(false); navigate('educator'); }}
-        onOpenStudents={() => { setSetupOpen(false); navigate('students'); }} />}
+        onOpenStudents={() => { setSetupOpen(false); navigate('students'); }} /></React.Suspense>}
       {personalizing && <HubPersonalization accountId={bootstrap.account.id} accountName={bootstrap.memberProfile?.display_name || bootstrap.account.name} audience={personalizationAudience} initial={bootstrap.memberProfile} onClose={bootstrap.memberProfile?.onboarding_completed ? () => setPersonalizing(false) : undefined} onComplete={async () => { await onRefresh(); setPersonalizing(false); }} />}
     </div>
   );

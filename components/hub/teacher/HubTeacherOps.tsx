@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Check, CheckCircle2, ChevronLeft, ChevronRight, Copy, CreditCard, MessageCircle, Plus, QrCode, Sparkles, UserRound, Users, Wallet, X } from 'lucide-react';
 import qrcode from './vendor/qrcode-generator.js';
 import { validatePixKey, type PixKeyType } from './pix';
 import {
-  SETUP_STEPS, brDate, chargeMessage, currentMonth, demoStudents, generateMonthCharges, loadState, monthLabel, money, newId, saveState,
+  SETUP_STEPS, brDate, chargeMessage, currentMonth, generateMonthCharges, localISODate, monthLabel, money, newId,
   type SetupStepId, type TeacherCharge, type TeacherOpsState, type TeacherStudent,
 } from './store';
 
@@ -17,16 +17,6 @@ const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl 
 const btnPrimary = `${btn} bg-tenant-primary text-white shadow-lg shadow-tenant-primary/20 hover:brightness-110`;
 const btnGhost = `${btn} border border-brand-border bg-brand-surface text-brand-text hover:border-tenant-primary`;
 
-export function useTeacherOps(accountId: string, teacherName: string, seedDemo: boolean) {
-  const [state, setState] = useState<TeacherOpsState>(() => {
-    const loaded = loadState(accountId, teacherName);
-    if (seedDemo && loaded.students.length === 0 && !loaded.steps.students) return { ...loaded, students: demoStudents() };
-    return loaded;
-  });
-  useEffect(() => { saveState(accountId, state); }, [accountId, state]);
-  return [state, setState] as const;
-}
-
 export const PixQr: React.FC<{ payload: string; size?: number }> = ({ payload, size = 200 }) => {
   const svg = useMemo(() => {
     const qr = qrcode(0, 'M');
@@ -37,18 +27,20 @@ export const PixQr: React.FC<{ payload: string; size?: number }> = ({ payload, s
   return <div data-testid="pix-qr" className="rounded-2xl bg-white p-2" style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: svg }} />;
 };
 
-const StudentForm: React.FC<{ initial?: TeacherStudent; onSave: (s: TeacherStudent) => void; onCancel?: () => void; compact?: boolean }> = ({ initial, onSave, onCancel, compact }) => {
+const StudentForm: React.FC<{ initial?: TeacherStudent; onSave: (s: TeacherStudent) => void; onCancel?: () => void; onDelete?: (s: TeacherStudent) => void; compact?: boolean }> = ({ initial, onSave, onCancel, onDelete, compact }) => {
   const [s, setS] = useState<TeacherStudent>(() => initial ?? { id: newId(), name: '', whatsapp: '', email: '', isMinor: false, guardianName: '', guardianWhatsapp: '', level: 'A1', objective: '', monthlyFee: 0, dueDay: 10, schedule: '', createdAt: new Date().toISOString() });
   const [error, setError] = useState('');
+  const [feeText, setFeeText] = useState(() => (initial?.monthlyFee ? String(initial.monthlyFee).replace('.', ',') : ''));
   const set = <K extends keyof TeacherStudent>(k: K, v: TeacherStudent[K]) => setS((p) => ({ ...p, [k]: v }));
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (s.name.trim().length < 2) return setError('Informe o nome do aluno.');
     if (s.isMinor && s.guardianName.trim().length < 2) return setError('Aluno menor de idade: informe o responsável.');
-    if (!(s.monthlyFee > 0)) return setError('Informe o valor da mensalidade.');
+    const fee = Math.round(Number(feeText.replace(/\./g, '').replace(',', '.')) * 100) / 100;
+    if (!(fee > 0)) return setError('Informe o valor da mensalidade (ex.: 320,50).');
     if (!(s.dueDay >= 1 && s.dueDay <= 31)) return setError('Dia de vencimento entre 1 e 31.');
     setError('');
-    onSave({ ...s, name: s.name.trim() });
+    onSave({ ...s, name: s.name.trim(), monthlyFee: fee });
   };
   return (
     <form onSubmit={submit} className="grid gap-4" aria-label="Cadastro do aluno">
@@ -67,7 +59,7 @@ const StudentForm: React.FC<{ initial?: TeacherStudent; onSave: (s: TeacherStude
         <label className={label}>WhatsApp do responsável<input className={field} value={s.guardianWhatsapp} onChange={(e) => set('guardianWhatsapp', e.target.value)} inputMode="tel" /></label>
       </div>}
       <div className={`grid gap-4 ${compact ? 'grid-cols-2' : 'sm:grid-cols-3'}`}>
-        <label className={label}>Mensalidade (R$)<input className={field} value={s.monthlyFee || ''} onChange={(e) => set('monthlyFee', Number(e.target.value.replace(',', '.')) || 0)} inputMode="decimal" placeholder="300" /></label>
+        <label className={label}>Mensalidade (R$)<input className={field} value={feeText} onChange={(e) => setFeeText(e.target.value.replace(/[^\d.,]/g, ''))} inputMode="decimal" placeholder="320,50" /></label>
         <label className={label}>Dia de vencimento<input className={field} value={s.dueDay} onChange={(e) => set('dueDay', Number(e.target.value) || 0)} inputMode="numeric" /></label>
         <label className={`${label} ${compact ? 'col-span-2' : ''}`}>Dias e horários<input className={field} value={s.schedule} onChange={(e) => set('schedule', e.target.value)} placeholder="Seg e Qua, 19h" /></label>
       </div>
@@ -76,6 +68,7 @@ const StudentForm: React.FC<{ initial?: TeacherStudent; onSave: (s: TeacherStude
       <div className="flex flex-wrap gap-3">
         <button type="submit" className={btnPrimary}><Check size={16} />{initial ? 'Salvar aluno' : 'Cadastrar aluno'}</button>
         {onCancel && <button type="button" onClick={onCancel} className={btnGhost}>Cancelar</button>}
+        {initial && onDelete && <button type="button" onClick={() => { if (window.confirm(`Excluir ${initial.name} e as cobranças dele? Não dá para desfazer.`)) onDelete(initial); }} className={`${btn} border border-rose-200 bg-rose-50 text-rose-800`}>Excluir aluno</button>}
       </div>
     </form>
   );
@@ -243,7 +236,7 @@ export const HubStudentsBilling: React.FC<{ state: TeacherOpsState; setState: Re
   const [editing, setEditing] = useState<TeacherStudent | 'new' | null>(null);
   const [openCharge, setOpenCharge] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localISODate();
   const charges = state.charges.filter((c) => c.month === month);
   const studentOf = (c: TeacherCharge) => state.students.find((s) => s.id === c.studentId);
   const total = charges.reduce((a, c) => a + c.amount, 0);
@@ -297,7 +290,7 @@ export const HubStudentsBilling: React.FC<{ state: TeacherOpsState; setState: Re
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button type="button" onClick={() => setOpenCharge(openCharge === c.id ? null : c.id)} className={`${btnGhost} min-h-10 px-4`}><QrCode size={15} />{openCharge === c.id ? 'Esconder Pix' : 'Ver Pix'}</button>
-                      <button type="button" onClick={() => copy(chargeMessage(s, c, state.profile.name), 'Mensagem copiada. Cole no WhatsApp do aluno.')} className={`${btnGhost} min-h-10 px-4`}><MessageCircle size={15} />Copiar mensagem</button>
+                      <button type="button" onClick={() => copy(chargeMessage(s, c, state.profile.name), s.isMinor ? 'Mensagem copiada. Cole no WhatsApp do responsável.' : 'Mensagem copiada. Cole no WhatsApp do aluno.')} className={`${btnGhost} min-h-10 px-4`}><MessageCircle size={15} />Copiar mensagem</button>
                       {c.status === 'PENDING'
                         ? <button type="button" onClick={() => setState((p) => ({ ...p, charges: p.charges.map((x) => x.id === c.id ? { ...x, status: 'PAID', paidAt: new Date().toISOString() } : x) }))} className={`${btnPrimary} min-h-10 px-4`}><Check size={15} />Marcar como pago</button>
                         : <button type="button" onClick={() => setState((p) => ({ ...p, charges: p.charges.map((x) => x.id === c.id ? { ...x, status: 'PENDING', paidAt: null } : x) }))} className={`${btnGhost} min-h-10 px-4`}>Desfazer pago</button>}
@@ -319,7 +312,7 @@ export const HubStudentsBilling: React.FC<{ state: TeacherOpsState; setState: Re
 
       {view === 'students' && (
         <section className="mt-4">
-          {editing ? <div className="rounded-3xl border border-brand-border bg-brand-surface p-5"><StudentForm initial={editing === 'new' ? undefined : editing} onCancel={() => setEditing(null)} onSave={(s) => { setState((p) => ({ ...p, students: p.students.some((x) => x.id === s.id) ? p.students.map((x) => x.id === s.id ? s : x) : [...p.students, s], steps: { ...p.steps, students: true } })); setEditing(null); setNotice(`${s.name} salvo.`); }} /></div> : (
+          {editing ? <div className="rounded-3xl border border-brand-border bg-brand-surface p-5"><StudentForm initial={editing === 'new' ? undefined : editing} onCancel={() => setEditing(null)} onDelete={(d) => { setState((p) => ({ ...p, students: p.students.filter((x) => x.id !== d.id), charges: p.charges.filter((c) => c.studentId !== d.id) })); setEditing(null); setNotice(`${d.name} e as cobranças dele foram excluídos.`); }} onSave={(s) => { setState((p) => ({ ...p, students: p.students.some((x) => x.id === s.id) ? p.students.map((x) => x.id === s.id ? s : x) : [...p.students, s], steps: { ...p.steps, students: true } })); setEditing(null); setNotice(`${s.name} salvo.`); }} /></div> : (
             <>
               <button type="button" onClick={() => setEditing('new')} className={btnPrimary}><Plus size={16} />Novo aluno</button>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">

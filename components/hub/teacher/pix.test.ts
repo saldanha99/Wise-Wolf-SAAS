@@ -39,7 +39,7 @@ describe('cobranças do mês', () => {
     for (const c of state.charges) expect(parsePixPayload(c.payload).crcOk).toBe(true);
     const lia = state.students.find((s) => s.isMinor)!;
     const msg = chargeMessage(lia, state.charges.find((c) => c.studentId === lia.id)!, 'Prof');
-    expect(msg).toContain('Olá, Marta!');
+    expect(msg).toContain('Olá, Marta! Segue a mensalidade das aulas de inglês de Lia de fevereiro de 2026');
     expect(msg).toMatch(/R\$\s280,00/);
   });
 
