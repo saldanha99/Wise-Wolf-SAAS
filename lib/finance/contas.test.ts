@@ -133,3 +133,18 @@ describe('tráfego e CAC por origem', () => {
     expect(r.geral.cac).toBe(498.89);
   });
 });
+
+import { mergeChunks } from './dreChunks';
+
+describe('DRE em pedaços', () => {
+  it('junta os pedaços em ordem, sem repetir mês nem alerta, e soma os totais', () => {
+    const r = mergeChunks('2026-11', [
+      { meses: [{ mes: '2026-10', resultado: 10, receita_bruta: 100 }, { mes: '2026-11', resultado: 20, receita_bruta: 200 }], alertas: [{ nivel: 'atencao', texto: 'Imposto não configurado' }] },
+      { meses: [{ mes: '2026-08', resultado: 5, receita_bruta: 50 }, { mes: '2026-09', resultado: -1, receita_bruta: 60 }], alertas: [{ nivel: 'atencao', texto: 'Imposto não configurado' }] },
+    ]);
+    expect(r.meses.map(m => m.mes)).toEqual(['2026-08', '2026-09', '2026-10', '2026-11']);
+    expect(r.total.resultado).toBe(34);
+    expect(r.total.receita_bruta).toBe(410);
+    expect(r.alertas).toHaveLength(1);
+  });
+});

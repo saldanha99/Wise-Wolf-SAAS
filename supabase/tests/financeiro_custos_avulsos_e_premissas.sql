@@ -24,6 +24,7 @@ begin
     perform public.finance_one_off_cost_cancel(v_id);
     raise exception 'cancelou custo pago';
   exception when sqlstate '23514' then null; end;
+  if jsonb_array_length(public.finance_dre_completo_meses(to_char(current_date, 'YYYY-MM'), 2)->'meses') <> 2 then raise exception 'DRE em pedaços não devolveu 2 meses'; end if;
   perform public.finance_valuation_assumptions_save('{"custosForaDoSistemaMensal":500}'::jsonb);
   if (public.finance_valuation_assumptions_get()->>'custosForaDoSistemaMensal') is distinct from '500' then raise exception 'premissas não salvas'; end if;
 

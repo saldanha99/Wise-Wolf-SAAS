@@ -6,6 +6,7 @@ import { localMonth } from '../../lib/dateUtils';
 import { DEFAULT_ASSUMPTIONS, mergeAssumptions, unitMetrics, valuate, type Assumptions, type Scenario, type ScenarioAssumptions } from '../../lib/finance/valuation';
 import { buildValuationInputs, monthLabel, type ValuationInputs } from '../../lib/finance/valuationInputs';
 import { Kpi, money, pct } from './financeUi';
+import { loadDre12 } from '../../lib/finance/dreChunks';
 import { TRAFFIC_MONTHS, TRAFFIC_SOURCE, cacBySource, trafficOf, type CacResult } from '../../lib/finance/traffic';
 
 // Valor da empresa (pedido do Vinícius, 30/11/2026). Dado real vem do banco (DRE, CRM,
@@ -59,7 +60,7 @@ const ValuationPanel: React.FC = () => {
     try {
       const month = localMonth();
       const [dre, leads, pays, studs, prem] = await Promise.all([
-        supabase.rpc('finance_dre_completo', { p_end_month: month }),
+        loadDre12(month).then(data => ({ data, error: null as null | { message: string } })).catch((e: Error) => ({ data: null, error: { message: e.message } })),
         supabase.from('crm_leads').select('created_at,source,status,phone,email').range(0, 9999),
         supabase.from('student_payments').select('student_id,status,value,payment_date,paid_at').range(0, 19999),
         supabase.from('profiles').select('id,lifecycle_status,is_test_account,phone,email').eq('role', 'STUDENT').range(0, 9999),

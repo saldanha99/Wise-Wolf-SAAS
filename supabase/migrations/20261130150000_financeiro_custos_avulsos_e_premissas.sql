@@ -188,3 +188,25 @@ grant execute on function public.finance_one_off_cost_pay(uuid, date, text) to a
 grant execute on function public.finance_one_off_cost_cancel(uuid, text) to authenticated, service_role;
 grant execute on function public.finance_valuation_assumptions_get(text) to authenticated, service_role;
 grant execute on function public.finance_valuation_assumptions_save(jsonb, text) to authenticated, service_role;
+
+-- DRE por pedaços: `finance_dre_completo` calcula 12 meses numa chamada e leva ~15 s
+-- (medido em 30/11/2026), acima do statement_timeout de 8 s do papel authenticated —
+-- a tela "DRE 12 meses" falhava sempre. `finance_dre_completo_meses` é a MESMA regra
+-- (cópia da definição viva) com o número de meses como parâmetro: a tela pede 6
+-- pedaços de 2 meses em paralelo (~4 s cada). A função antiga fica como está.
+do $mig$
+declare
+  d text := pg_get_functiondef('public.finance_dre_completo'::regproc);
+  h_old constant text := 'FUNCTION public.finance_dre_completo(p_end_month text DEFAULT NULL::text, p_tenant text DEFAULT NULL::text)';
+  h_new constant text := 'FUNCTION public.finance_dre_completo_meses(p_end_month text DEFAULT NULL::text, p_months integer DEFAULT 12, p_tenant text DEFAULT NULL::text)';
+  l_old constant text := 'for i in reverse 11 .. 0 loop';
+  l_new constant text := 'for i in reverse least(greatest(coalesce(p_months, 12), 1), 12) - 1 .. 0 loop';
+begin
+  if position(h_old in d) = 0 or position(l_old in d) = 0 then
+    raise exception 'finance_dre_completo mudou: âncoras do cabeçalho/laço não encontradas';
+  end if;
+  execute replace(replace(d, h_old, h_new), l_old, l_new);
+end
+$mig$;
+revoke all on function public.finance_dre_completo_meses(text, integer, text) from public, anon;
+grant execute on function public.finance_dre_completo_meses(text, integer, text) to authenticated, service_role;

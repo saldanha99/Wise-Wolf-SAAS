@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { localMonth } from '../../lib/dateUtils';
 import { Alerts, FinanceAlert, money, pct } from './financeUi';
 import { TRAFFIC_SOURCE, trafficOf } from '../../lib/finance/traffic';
+import { loadDre12 } from '../../lib/finance/dreChunks';
 
 // DRE mensal completo, 12 meses (RPC finance_dre_completo): o DRE gerencial de
 // cada mês mais as linhas que ele não tinha — taxas do Asaas, imposto estimado
@@ -44,9 +45,11 @@ const DreAnualPanel: React.FC = () => {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const { data: d, error: e } = await supabase.rpc('finance_dre_completo', { p_end_month: end });
-    if (e) setError(e.message || 'Não foi possível carregar o DRE.');
-    else setData(d as DreAnual);
+    try {
+      setData((await loadDre12(end)) as unknown as DreAnual);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível carregar o DRE.');
+    }
     setLoading(false);
   }, [end]);
 
