@@ -5,7 +5,8 @@
 // (sem a imagem, entra um fundo neutro marcado — só para rascunho).
 //
 // Uso: PLAYWRIGHT_DIR=<pasta com node_modules/playwright> node scripts/hub/conversation/render.mjs \
-//        --out <pasta> --images <pasta das imagens> [--only <id>] [--png]
+//        --out <pasta> --images <pasta das imagens> [--theme light|dark] [--only <id>] [--png]
+// Tema claro é o padrão (30/11/2026, pedido do Vinícius); o escuro fica como alternativa (theme-dark.css).
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -19,31 +20,42 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 }, []));
 const OUT = path.resolve(args.out || 'out-conversation');
 const IMAGES = path.resolve(args.images || '.');
+const THEME = args.theme === 'dark' ? 'dark' : 'light';
 const requireFrom = createRequire(path.join(process.env.PLAYWRIGHT_DIR || ROOT, 'package.json'));
 const { chromium } = requireFrom('playwright');
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const escRaw = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Número nunca fica sozinho na linha seguinte: "platform 3", "gate C4", "level 2", "$12" e horários.
+const esc = (s) => escRaw(String(s ?? '').replace(/\b(platform|gate|level|page|phase|card|Scene|at|in|for|from) (\$?[0-9A-Z][\w:.,$%]*)/g, '$1\u00a0$2'));
 const fontFace = (name, file) => {
   const b64 = fs.readFileSync(path.join(ROOT, 'remotion/public/assets/hub/videos/fonts', file)).toString('base64');
   return `@font-face{font-family:'${name}';src:url(data:font/woff2;base64,${b64}) format('woff2');font-weight:100 900;font-display:block;}`;
 };
-const CSS = fontFace('Inter', 'Inter-Variable.woff2') + fontFace('Outfit', 'Outfit-Variable.woff2') + fs.readFileSync(path.join(HERE, 'styles.css'), 'utf8');
+const CSS = fontFace('Inter', 'Inter-Variable.woff2') + fontFace('Outfit', 'Outfit-Variable.woff2') + fs.readFileSync(path.join(HERE, `theme-${THEME}.css`), 'utf8');
 
 // Imagens recomprimidas em JPEG (q 0,85, até 1600 px) pelo próprio Chromium: o PDF fica leve para mandar por WhatsApp.
 const IMAGE_CACHE = new Map();
 let encoderPage = null;
-async function compressImage(file) {
-  if (IMAGE_CACHE.has(file)) return IMAGE_CACHE.get(file);
+async function compressImage(file, fadeTo = null) {
+  const cacheKey = `${file}|${fadeTo || ''}`;
+  if (IMAGE_CACHE.has(cacheKey)) return IMAGE_CACHE.get(cacheKey);
   const ext = path.extname(file).slice(1).replace('jpg', 'jpeg');
   const src = `data:image/${ext};base64,${fs.readFileSync(file).toString('base64')}`;
-  const out = await encoderPage.evaluate(async (s) => {
+  const out = await encoderPage.evaluate(async ([s, fade]) => {
     const img = new Image(); img.src = s; await img.decode();
     const scale = Math.min(1, 1600 / img.naturalWidth);
     const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.85);
-  }, src);
-  IMAGE_CACHE.set(file, out);
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+    if (fade) {
+      // Esmaecimento da capa já nos pixels: no PDF, degradê transparente por cima da foto saía rosa em alguns leitores.
+      // A capa cobre a página inteira (sem emenda): esquerda sólida para o texto, esmaecendo até ~60%.
+      const g = x.createLinearGradient(0, 0, c.width * 0.62, 0);
+      g.addColorStop(0, fade); g.addColorStop(0.55, fade); g.addColorStop(0.8, fade + 'b3'); g.addColorStop(1, fade + '00');
+      x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    }
+    return c.toDataURL('image/jpeg', 0.86);
+  }, [src, fadeTo]);
+  IMAGE_CACHE.set(cacheKey, out);
   return out;
 }
 const IMAGE_KEYS = ['1-capa', '2-aquecimento', '4-info-gap', '5-role-play', '6-discussao'];
@@ -53,6 +65,7 @@ async function resolveImages(m) {
   for (const key of IMAGE_KEYS) {
     const file = ['webp', 'png', 'jpg'].map((e) => path.join(dir, `${key}.${e}`)).find((f) => fs.existsSync(f));
     RESOLVED.set(`${m.id}:${key}`, file ? await compressImage(file) : null);
+    if (key === '1-capa') RESOLVED.set(`${m.id}:capa-fade`, file && THEME === 'light' ? await compressImage(file, '#f5f6fa') : null);
   }
 }
 function imageFor(m, key) {
@@ -76,8 +89,9 @@ const ICONS = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
 };
-const orb = (name, size = '', c1, c2) => `<span class="orb ${size}" style="${c1 ? `--c1:${c1};` : ''}${c2 ? `--c2:${c2};` : ''}"><svg viewBox="0 0 24 24">${ICONS[name]}</svg></span>`;
-const CYAN = ['#3fe0ff', '#3a6bff'];
+// Cor do ícone escrita no próprio elemento (no PDF, gradiente com variável CSS perdia a cor em alguns leitores).
+const orb = (name, size = '', c1 = THEME === 'light' ? '#ff6b6b' : '#ff3d63', c2 = THEME === 'light' ? '#d7263d' : '#8b6bff') => `<span class="orb ${size}" style="--c1:${c1};--c2:${c2};--orb-bg:radial-gradient(circle at 32% 26%, #ffffff 0, ${c1} 45%, ${c2} 100%);background:radial-gradient(circle at 32% 26%, #ffffff 0, ${c1} 45%, ${c2} 100%)"><svg viewBox="0 0 24 24">${ICONS[name]}</svg></span>`;
+const CYAN = THEME === 'light' ? ['#6ea0ff', '#1b2a7a'] : ['#3fe0ff', '#3a6bff'];
 const rail = (n, label, level) => `<aside class="rail"><div class="num">${String(n).padStart(2, '0')}</div><div class="lbl">${esc(label)}</div><div class="lvl">${esc(level)}</div></aside>`;
 const foot = (m, n) => `<div class="foot"><span>Conversation · ${esc(m.level)} · ${esc(m.niche.en)}</span><span>${esc(m.title)} · ${n}/8</span></div>`;
 const tnote = (pt) => pt ? `<div class="tnote">${orb('note', 'sm', '#ff7a93', '#ff3d63')}<b>Nota do professor</b>${esc(pt)}</div>` : '';
@@ -85,9 +99,10 @@ const head = (icon, kicker, title, instr, colors = []) => `<div class="head"><di
 const page = (m, n, label, inner) => `<section class="page">${rail(n, label, m.level)}<div class="body">${inner}${foot(m, n)}</div></section>`;
 
 function cover(m) {
-  const img = imageFor(m, '1-capa');
+  const fadeUrl = RESOLVED.get(`${m.id}:capa-fade`);
+  const img = fadeUrl ? { url: fadeUrl, missing: false } : imageFor(m, '1-capa');
   const art = img.url ? `<div class="art" style="background-image:url('${img.url}')"></div>` : `<div class="art img placeholder">imagem · 1-capa</div>`;
-  return `<section class="page cover">${art}<div class="fade"></div><div class="ring"></div>
+  return `<section class="page cover">${art}${fadeUrl ? '' : '<div class="fade"></div>'}<div class="ring"></div>
   <div class="content">
     <div class="lvl"><b>${esc(m.level)}</b><span>Conversation · ${esc(m.niche.en)}</span></div>
     <h1>${esc(m.title)}</h1>
@@ -102,14 +117,14 @@ function cover(m) {
 
 function warmup(m) {
   const w = m.warmup;
-  const map = m.teacher.timing.map((t, i) => `<div style="display:grid;grid-template-columns:10mm 1fr;gap:2mm;align-items:center;font-size:9.4pt;padding:.9mm 0;${i ? 'border-top:1px solid rgba(255,255,255,.08)' : ''}"><b style="font-family:var(--display);color:var(--accent-2)">${t.min}′</b><span>${esc(lessonStepEn(t.step))}</span></div>`).join('');
+  const map = m.teacher.timing.map((t, i) => `<div style="display:grid;grid-template-columns:10mm 1fr;gap:2mm;align-items:center;font-size:9.4pt;padding:.9mm 0;${i ? 'border-top:1px solid var(--line, rgba(255,255,255,.08))' : ''}"><b style="font-family:var(--display);color:var(--red, var(--accent-2))">${t.min}′</b><span>${esc(lessonStepEn(t.step))}</span></div>`).join('');
   return page(m, 2, 'Warm-up', `
     ${head('spark', 'Get talking', w.title, w.instruction)}
     <div class="grid" style="grid-template-columns:1.3fr 1fr;flex:1;min-height:0">
       <div class="card" style="display:flex;flex-direction:column;gap:4mm"><div style="flex:1;min-height:0"><ol class="q">${w.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ol></div>
         <div><div class="kicker" style="color:var(--muted);margin-bottom:1.8mm">Keep it going</div>${w.followups.map((f) => `<span class="chip hot">${esc(f)}</span>`).join('')}</div></div>
       <div style="display:flex;flex-direction:column;gap:4.2mm;min-height:0">
-        ${imgBox(imageFor(m, '2-aquecimento'), 'flex:1;min-height:40mm', 'img tilt-r')}
+        ${imgBox(imageFor(m, '2-aquecimento'), 'flex:1;min-height:40mm', 'img')}
         <div class="card"><h3>${orb('clock', 'sm', ...CYAN)}Lesson map</h3>${map}</div>
       </div>
     </div>
@@ -127,7 +142,7 @@ function phrases(m) {
     ${head('book', 'Say it naturally', p.title, 'These phrases unlock the conversation. Use them in every activity and check (✓) the ones you use.')}
     <div class="grid" style="grid-template-columns:repeat(3,1fr);align-content:start">
       ${p.groups.map((g, i) => `<div class="card ${i === p.groups.length - 1 ? 'hot' : ''}"><h3>${orb(GROUP_ICON[i % 5], 'sm', ...GROUP_COLORS[i % 5])}${esc(g.title)}</h3><ul class="ph">${g.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
-      <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:2mm"><h3>${orb('target', 'sm', ...CYAN)}Your challenge</h3><p style="color:var(--soft)">Use at least <b style="color:#fff">five</b> of these phrases today. Your partner counts!</p><div style="display:flex;gap:2mm;margin-top:1mm">${[1, 2, 3, 4, 5].map(() => '<span class="scale"><span></span></span>').join('')}</div></div>
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:2mm"><h3>${orb('target', 'sm', ...CYAN)}Your challenge</h3><p style="color:var(--soft)">Use at least <b style="color:inherit;font-weight:800">five</b> of these phrases today. Your partner counts!</p><div style="display:flex;gap:2mm;margin-top:1mm">${[1, 2, 3, 4, 5].map(() => '<span class="scale"><span></span></span>').join('')}</div></div>
     </div>
     ${p.dialogue ? `<div class="card" style="flex:1;min-height:0;display:grid;grid-template-columns:52mm 1fr;gap:5mm;align-items:center">
       <div><h3>${orb('people', 'sm', '#ffcf6b', '#ff3d63')}Mini-dialogue</h3><p style="color:var(--soft);font-size:9.6pt">${esc(p.dialogue_hint || 'Read it in pairs. Then swap roles and change the details.')}</p></div>
@@ -136,10 +151,14 @@ function phrases(m) {
     ${tnote(p.teacher_pt)}`);
 }
 
+/** Larguras iguais nas tabelas A e B (e no gabarito): as colunas alinham entre os cartões. */
+const colgroup = (ig) => (ig.colWidths ? `<colgroup>${ig.colWidths.map((w) => `<col style="width:${w}%">`).join('')}</colgroup>` : '');
+/** Célula curta (horário, preço, duração) nunca quebra; texto longo pode quebrar. */
+const cellClass = (v) => (String(v).length <= 17 ? 'nw' : '');
 function gapTable(ig, who) {
   const known = new Set(ig.a_knows.map(([r, c]) => `${r}:${c}`));
   const has = (r, c) => (who === 'A' ? known.has(`${r}:${c}`) : !known.has(`${r}:${c}`));
-  return `<table class="tt"><thead><tr>${ig.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${ig.rows.map((row, r) => `<tr><td class="k">${esc(row.dest)}</td>${row.cells.map((v, c) => has(r, c) ? `<td>${esc(v)}</td>` : '<td class="blank">·</td>').join('')}</tr>`).join('')}</tbody></table>`;
+  return `<table class="tt fixed">${colgroup(ig)}<thead><tr>${ig.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${ig.rows.map((row, r) => `<tr><td class="k">${esc(row.dest)}</td>${row.cells.map((v, c) => has(r, c) ? `<td class="${cellClass(v)}">${esc(v)}</td>` : '<td class="blank">·</td>').join('')}</tr>`).join('')}</tbody></table>`;
 }
 function infogap(m) {
   const ig = m.infogap;
@@ -150,7 +169,7 @@ function infogap(m) {
     <div class="grid" style="grid-template-columns:1.25fr 1fr;flex:1;min-height:0">
       <div class="card hot" style="display:flex;flex-direction:column;gap:2mm"><h3>${orb('chat', 'sm')}Ask like this</h3><div>${ig.model.map((q) => `<span class="chip">${esc(q)}</span>`).join('')}</div>
         ${ig.decision ? `<div style="margin-top:auto;display:flex;gap:2.4mm;align-items:center">${orb('target', 'sm', ...CYAN)}<b style="font-size:10.6pt">${esc(ig.decision)}</b></div>` : `<div style="margin-top:auto;display:flex;gap:2.4mm;align-items:center">${orb('check', 'sm', ...CYAN)}<b style="font-size:10.6pt">Finished? Compare your tables. Then choose one destination and tell your partner why.</b></div>`}</div>
-      ${imgBox(imageFor(m, '4-info-gap'), 'min-height:30mm', 'img tilt-r')}
+      ${imgBox(imageFor(m, '4-info-gap'), 'min-height:30mm', 'img')}
     </div>
     ${tnote(ig.teacher_pt)}`);
 }
@@ -158,15 +177,15 @@ function infogap(m) {
 function roleplay(m) {
   const rp = m.roleplay;
   const cards = rp.scenes.flatMap((s) => s.cards.map((c, ci) => ({ s, c, letter: String.fromCharCode(65 + ci) })));
-  const cardHtml = ({ s, c, letter }) => `<div class="card cut" style="display:flex;flex-direction:column"><div class="badge ${letter === 'B' || letter === 'D' ? 'b' : ''}"><i>${letter}</i>${esc(c.role)}</div>${rp.scenes.length > 1 ? `<div class="scene">${esc(s.title)}</div>` : ''}<ul class="ph">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><div style="margin-top:auto;padding-top:2mm"><div class="kicker" style="color:var(--muted);font-size:6.6pt">Plan your first sentence</div><div class="write" style="height:7mm"></div></div></div>`;
+  const cardHtml = ({ s, c, letter }) => `<div class="card cut role" style="display:flex;flex-direction:column"><div class="badge ${letter === 'B' || letter === 'D' ? 'b' : ''}"><i>${letter}</i>${esc(c.role)}</div>${rp.scenes.length > 1 ? `<div class="scene">${esc(s.title)}</div>` : ''}<ul class="ph">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${c.say ? `<div style="margin-top:auto;padding-top:2mm"><div class="kicker" style="color:var(--muted);font-size:6.6pt;margin-bottom:1.2mm">Say it like this</div><span class="say">${esc(c.say)}</span></div>` : `<div style="margin-top:auto;padding-top:2mm"><div class="kicker" style="color:var(--muted);font-size:6.6pt">Plan your first sentence</div><div class="write" style="height:5.5mm"></div></div>`}</div>`;
   return page(m, 5, 'Role-play', `
     ${head('people', rp.scenes.length === 1 ? rp.scenes[0].title : 'Two scenes', rp.title, rp.instruction, ['#ffcf6b', '#ff3d63'])}
     <div class="grid" style="grid-template-columns:92mm 1fr;flex:1;min-height:0">
       <div style="display:flex;flex-direction:column;gap:4.2mm;min-height:0">
-        ${imgBox(imageFor(m, '5-role-play'), 'flex:1;min-height:45mm', 'img tilt-l')}
+        ${imgBox(imageFor(m, '5-role-play'), 'flex:1;min-height:45mm', 'img')}
         ${rp.flow ? `<div class="card"><h3>${orb('arrow', 'sm', ...CYAN)}How the conversation goes</h3><ol class="q" style="height:auto;gap:1.8mm">${rp.flow.map((f) => `<li style="font-size:9.8pt;grid-template-columns:7mm 1fr;gap:2.4mm">${esc(f)}</li>`).join('')}</ol></div>` : ''}
       </div>
-      <div class="grid" style="grid-template-columns:1fr 1fr;grid-auto-rows:1fr">${cards.map(cardHtml).join('')}</div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;grid-auto-rows:1fr;min-height:0">${cards.map(cardHtml).join('')}</div>
     </div>
     ${tnote(rp.teacher_pt)}`);
 }
@@ -182,7 +201,7 @@ function discussion(m) {
         <div class="card hot"><h3>${orb('bulb', 'sm', '#ffcf6b', '#ff7a3d')}Your story</h3><p style="font-size:10.8pt">${esc(d.story)}</p></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:4.2mm;min-height:0">
-        ${imgBox(imageFor(m, '6-discussao'), 'flex:1;min-height:35mm', 'img tilt-r')}
+        ${imgBox(imageFor(m, '6-discussao'), 'flex:1;min-height:35mm', 'img')}
         <div class="card"><h3>${orb('arrow', 'sm', ...CYAN)}Keep it going</h3>${d.followups.map((f) => `<span class="chip hot">${esc(f)}</span>`).join('')}</div>
       </div>
     </div>
@@ -196,7 +215,7 @@ function wrap(m) {
     ${head('target', 'Final challenge', w.title, w.challenge, CYAN)}
     <div class="grid" style="grid-template-columns:1.25fr 1fr;flex:1;min-height:0">
       <div style="display:flex;flex-direction:column;gap:4.2mm;min-height:0">
-        ${imgBox(imageFor(m, '1-capa'), 'flex:1;min-height:40mm;background-position:center 30%', 'img tilt-l')}
+        ${imgBox(imageFor(m, '1-capa'), 'flex:1;min-height:40mm;background-position:center 30%', 'img')}
         <div class="card hot"><h3>${orb('spark', 'sm', '#ffcf6b', '#ff3d63')}Your mission in 3 steps</h3><ol class="q" style="height:auto;gap:2mm">${(w.steps || []).map((x) => `<li style="font-size:10.8pt">${esc(x)}</li>`).join('')}</ol></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:4.2mm">
@@ -220,13 +239,13 @@ function teacher(m) {
     ${head('note', 'Para o professor', 'Notas do professor', `${m.situation_pt} · nível ${m.level} · ${m.duration} minutos`, ['#ff7a93', '#ff3d63'])}
     <div class="grid" style="grid-template-columns:0.85fr 1.35fr;flex:1;min-height:0">
       <div style="display:flex;flex-direction:column;gap:4.2mm">
-        <div class="card"><h3>${orb('clock', 'sm', ...CYAN)}Roteiro da aula</h3><table class="tt"><tbody>${t.timing.map((s) => `<tr><td class="k" style="width:11mm;color:var(--accent-2)">${s.min}′</td><td>${esc(s.step)}</td></tr>`).join('')}</tbody></table></div>
+        <div class="card"><h3>${orb('clock', 'sm', ...CYAN)}Roteiro da aula</h3><table class="tt"><tbody>${t.timing.map((s) => `<tr><td class="k nw" style="width:11mm;color:var(--red, var(--accent-2))">${s.min}′</td><td>${esc(s.step)}</td></tr>`).join('')}</tbody></table></div>
         <div class="card hot"><h3>${orb('bulb', 'sm', '#ffcf6b', '#ff7a3d')}Para ir além</h3><p style="font-size:9.8pt">${esc(t.extension_pt)}</p></div>
         <div class="card" style="flex:1"><h3>${orb('check', 'sm', ...CYAN)}Feedback rápido da fala</h3><ul class="ph" style="gap:1.2mm">${FEEDBACK_PT.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:4.2mm">
-        <div class="card"><h3>${orb('chat', 'sm')}Fique de ouvido: erros comuns na fala</h3><table class="tt"><thead><tr><th>Evite</th><th>Diga</th><th>Por quê</th></tr></thead><tbody>${t.errors.map((e) => `<tr><td style="color:#ff9aad;text-decoration:line-through">${esc(e.wrong)}</td><td class="k">${esc(e.right)}</td><td style="font-size:8.8pt;color:var(--soft)">${esc(e.why_pt)}</td></tr>`).join('')}</tbody></table></div>
-        <div class="card"><h3>${orb('swap', 'sm', ...CYAN)}${esc(t.answer_key_pt)}</h3><table class="tt"><thead><tr>${ig.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${ig.rows.map((r) => `<tr><td class="k">${esc(r.dest)}</td>${r.cells.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+        <div class="card"><h3>${orb('chat', 'sm')}Fique de ouvido: erros comuns na fala</h3><table class="tt"><thead><tr><th>Evite</th><th>Diga</th><th>Por quê</th></tr></thead><tbody>${t.errors.map((e) => `<tr><td style="color:var(--red, #ff9aad);text-decoration:line-through">${esc(e.wrong)}</td><td class="k">${esc(e.right)}</td><td style="font-size:8.8pt;color:var(--soft)">${esc(e.why_pt)}</td></tr>`).join('')}</tbody></table></div>
+        <div class="card" style="flex:1;display:flex;flex-direction:column"><h3>${orb('swap', 'sm', ...CYAN)}${esc(t.answer_key_pt)}</h3><table class="tt fixed" style="flex:1">${colgroup(ig)}<thead><tr>${ig.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${ig.rows.map((r) => `<tr><td class="k">${esc(r.dest)}</td>${r.cells.map((v) => `<td class="${cellClass(v)}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       </div>
     </div>`);
 }
@@ -265,6 +284,8 @@ async function main() {
     const htmlPath = path.join(OUT, `${m.id}.html`);
     fs.writeFileSync(htmlPath, html);
     const pg = await browser.newPage({ viewport: { width: 1123, height: 794 }, deviceScaleFactor: 2 });
+    // Checagens e prints no MESMO modo do PDF (impressão): a quebra de linha pode mudar entre tela e impressão.
+    await pg.emulateMedia({ media: 'print' });
     await pg.goto(`file://${htmlPath}`, { waitUntil: 'load' });
     await pg.evaluate(() => document.fonts.ready);
     // Nada pode vazar da página nem sair da área do conteúdo.
@@ -283,6 +304,57 @@ async function main() {
         .map((el) => `página ${i + 1}: bloco sobre a nota ("${(el.textContent || '').trim().slice(0, 40)}")`);
     }));
     overflow.push(...overlap);
+    // Esquadro: texto que não pode quebrar, cartões da mesma linha alinhados, nada vazado e sem buraco vazio.
+    const layout = await pg.evaluate(() => {
+      const out = []; const mm = 96 / 25.4;
+      [...document.querySelectorAll('.page')].forEach((p, i) => {
+        const tag = (el) => `página ${i + 1}: ${(el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 36)}`;
+        // 1) nada marcado como "uma linha" pode quebrar nem estourar a caixa
+        p.querySelectorAll('th, td.nw, .chip, .badge, .kicker, .card h3, .scene, .foot span, .agree span').forEach((el) => {
+          // linhas reais do texto: só nós de texto, agrupados pelo centro vertical
+          const rects = [];
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            if (!n.textContent.trim() || n.parentElement.closest('i, .orb')) continue;
+            const rg = document.createRange(); rg.selectNodeContents(n);
+            rects.push(...[...rg.getClientRects()].filter((r) => r.width > 0.5));
+          }
+          const centers = [];
+          rects.forEach((r) => { const c = (r.top + r.bottom) / 2; if (!centers.some((x) => Math.abs(x - c) < r.height * 0.5)) centers.push(c); });
+          const lines = centers.length;
+          if (lines > 1) out.push(`${tag(el)} → quebrou em ${lines} linhas`);
+          if (el.matches('th, td') ? el.scrollWidth > el.clientWidth + 1 : el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== 'visible') out.push(`${tag(el)} → texto passa da coluna`);
+          const box = el.closest('.card, .tnote, .head') || p;
+          if (el.getBoundingClientRect().right > box.getBoundingClientRect().right + 1) out.push(`${tag(el)} → passou da borda do cartão`);
+        });
+        // 2) blocos lado a lado na mesma grade: mesma altura, topo e base
+        p.querySelectorAll('.grid').forEach((g) => {
+          const kids = [...g.children].filter((k) => k.offsetParent !== null);
+          const rows = new Map();
+          kids.forEach((k) => { const r = k.getBoundingClientRect(); const key = Math.round(r.top / 3); (rows.get(key) || rows.set(key, []).get(key)).push(r); });
+          rows.forEach((rs) => { if (rs.length < 2) return; const b = rs.map((r) => r.bottom); if (Math.max(...b) - Math.min(...b) > 2) out.push(`página ${i + 1}: blocos da mesma linha com alturas diferentes (${rs.length} blocos, ${(Math.max(...b) - Math.min(...b)).toFixed(0)} px)`); });
+        });
+        // 2b) colunas lado a lado: o último bloco de cada coluna termina na mesma altura (sem buraco embaixo)
+        p.querySelectorAll('.grid').forEach((g) => {
+          const cols = [...g.children].filter((k) => !k.matches('.card, .img') && k.children.length);
+          if (cols.length < 1) return;
+          const ends = [...g.children].map((k) => (k.matches('.card, .img') ? k : k.lastElementChild)).filter(Boolean).map((e) => e.getBoundingClientRect().bottom);
+          if (ends.length > 1 && Math.max(...ends) - Math.min(...ends) > 3 * mm) out.push(`página ${i + 1}: colunas terminam em alturas diferentes (${((Math.max(...ends) - Math.min(...ends)) / mm).toFixed(0)} mm)`);
+        });
+        // 3) cartão com buraco vazio (mais de 35% e mais de 18 mm sem nada)
+        p.querySelectorAll('.card').forEach((c) => {
+          const cr = c.getBoundingClientRect(); if (cr.height < 30 * mm) return;
+          const kids = [...c.querySelectorAll('*')].filter((k) => k.children.length === 0 || k.matches('li, .write, td'));
+          let maxGap = 0; const ys = kids.map((k) => k.getBoundingClientRect()).filter((r) => r.height > 0).map((r) => [r.top, r.bottom]).sort((a, b) => a[0] - b[0]);
+          let cursor = cr.top + 4 * mm; ys.forEach(([t, bt]) => { maxGap = Math.max(maxGap, t - cursor); cursor = Math.max(cursor, bt); }); maxGap = Math.max(maxGap, cr.bottom - 4 * mm - cursor);
+          if (maxGap > Math.max(14 * mm, cr.height * 0.25)) out.push(`${tag(c)} → buraco vazio de ${(maxGap / mm).toFixed(0)} mm`);
+        });
+        // 4) nenhuma transformação 3D (no PDF ela distorce)
+        p.querySelectorAll('*').forEach((el) => { const t = getComputedStyle(el).transform; if (t && t !== 'none' && !el.closest('.rail')) out.push(`${tag(el)} → transformação ${t.slice(0, 20)}`); });
+      });
+      return [...new Set(out)];
+    });
+    overflow.push(...layout);
     const missing = ['1-capa', '2-aquecimento', '4-info-gap', '5-role-play', '6-discussao'].filter((k) => imageFor(m, k).missing);
     await pg.pdf({ path: path.join(OUT, `${m.id}.pdf`), format: 'A4', landscape: true, printBackground: true, preferCSSPageSize: true });
     if (args.png) {

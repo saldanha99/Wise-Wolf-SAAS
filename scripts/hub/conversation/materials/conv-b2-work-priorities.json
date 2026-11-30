@@ -117,7 +117,7 @@
     "columns": [
       "Project",
       "Cost",
-      "Time needed",
+      "Duration",
       "Main benefit",
       "Risk if delayed"
     ],
@@ -183,7 +183,14 @@
       "What happens if we delay the office move?"
     ],
     "teacher_pt": "Não há uma única resposta certa: o orçamento cobre duas combinações (mudança + treinamento = $80.000; app + treinamento = $65.000). O que vale é a justificativa. Gabarito da tabela na página do professor.",
-    "decision": "Decide together: which two projects will you fund? Prepare two reasons and one risk you accept."
+    "decision": "Decide together: which two projects will you fund? Prepare two reasons and one risk you accept.",
+    "colWidths": [
+      21,
+      14,
+      16,
+      24,
+      25
+    ]
   },
   "roleplay": {
     "title": "Role-play: the priorities meeting",
@@ -195,39 +202,43 @@
           {
             "role": "Product manager",
             "points": [
-              "You want the customer app update.",
+              "You want the customer app update: $40,000 for the full version.",
               "Support calls went up 20% this year.",
               "You could accept a smaller first phase for $25,000."
-            ]
+            ],
+            "say": "For me, the top priority has to be the app."
           },
           {
             "role": "Operations manager",
             "points": [
-              "You want the office move.",
+              "You want the office move: $55,000.",
               "If the team stays after June, there's a $20,000 penalty.",
               "The new office saves $30,000 a year."
-            ]
+            ],
+            "say": "If we don't move now, we'll pay a $20,000 penalty."
           },
           {
             "role": "HR lead",
             "points": [
-              "You want the training program.",
+              "You want the staff training program: $25,000.",
               "Twelve new hires start in March.",
               "Without training, managers lose hours every week answering basic questions."
-            ]
+            ],
+            "say": "I'd put the training ahead of the app because…"
           },
           {
             "role": "Finance director (chair)",
             "points": [
               "The budget is $80,000 and it's firm.",
-              "You can add 10% only if someone proposes a cut somewhere else.",
+              "You can go up to $88,000 (+10%) only if someone proposes a cut somewhere else.",
               "Close the meeting with a decision, an owner and a deadline."
-            ]
+            ],
+            "say": "So, to sum up, we've agreed to…"
           }
         ]
       }
     ],
-    "teacher_pt": "Dê 2 minutos para lerem e planejarem argumentos. Durante a reunião, anote frases boas e erros; não interrompa. Se não houver moderador (cartão D), a dupla A e B precisa chegar a um acordo sozinha.",
+    "teacher_pt": "Dê 2 minutos para lerem e planejarem argumentos. Combinações que fecham em $80.000: mudança + treinamento, mudança + 1ª fase do app ou app + treinamento ($65.000). Anote frases boas e erros sem interromper. Sem moderador (cartão D), a dupla A e B decide sozinha.",
     "flow": [
       "Open: the chair states the goal",
       "Positions: one minute each",

@@ -116,10 +116,10 @@
     "instruction": "Student A and Student B have different information. Ask your partner questions and complete your schedule. Don't show your card!",
     "columns": [
       "Destination",
-      "Next train",
+      "Departs",
       "Platform",
       "Travel time",
-      "One-way ticket"
+      "Ticket"
     ],
     "rows": [
       {
@@ -199,7 +199,14 @@
       "How long does it take to get to Old Town?",
       "How much is a one-way ticket to Harbor?"
     ],
-    "teacher_pt": "Cada aluno tem exatamente metade da tabela: juntos, completam tudo. Confira no fim lendo a tabela inteira (gabarito na página do professor). Se o par terminar cedo, peça que escolham um destino e expliquem por quê."
+    "teacher_pt": "Cada aluno tem exatamente metade da tabela: juntos, completam tudo. Confira no fim lendo a tabela inteira (gabarito na página do professor). Se o par terminar cedo, peça que escolham um destino e expliquem por quê.",
+    "colWidths": [
+      20,
+      15,
+      16,
+      30,
+      19
+    ]
   },
   "roleplay": {
     "title": "Role-play: plans change",
@@ -214,7 +221,8 @@
               "Your 10:40 train to Riverside is canceled.",
               "You have an important meeting in Riverside at 11:30.",
               "Ask about other options, the time, the price and how to get there."
-            ]
+            ],
+            "say": "Excuse me, my train is canceled. What can I do?"
           },
           {
             "role": "Station agent",
@@ -222,7 +230,8 @@
               "The next train to Riverside is at 11:20 from platform 1. It arrives at 11:35.",
               "There is also a bus at 10:55. It takes 30 minutes and costs $3.",
               "The bus stop is outside: exit the station, turn right, and it's across from the café."
-            ]
+            ],
+            "say": "The next train is at 11:20, from platform 1."
           }
         ]
       },
@@ -235,7 +244,8 @@
               "You are at gate B12. Your flight leaves in 35 minutes.",
               "The screen says your gate is now C4.",
               "Ask how to get there and how long it takes. You also want a bottle of water."
-            ]
+            ],
+            "say": "Excuse me, how do I get to gate C4?"
           },
           {
             "role": "Airport staff",
@@ -243,7 +253,8 @@
               "Go straight ahead, take the escalator up, and turn left.",
               "Gate C4 is next to the bookstore. It's about 10 minutes on foot.",
               "Boarding starts in 15 minutes. There's a water fountain next to gate C2."
-            ]
+            ],
+            "say": "Go straight ahead and take the escalator up."
           }
         ]
       }
