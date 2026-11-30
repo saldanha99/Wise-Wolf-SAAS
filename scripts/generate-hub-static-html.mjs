@@ -237,6 +237,19 @@ const assertSystemPageConfig = (pages) => {
   }
 };
 
+// Estúdio (30/11/2026): com VITE_HUB_STUDIO=true as páginas gerais do Hub usam a og-image nova, com a
+// logo oficial da Wise Wolf. Sem a flag, nada muda.
+export const HUB_STUDIO_SOCIAL_IMAGE = '/assets/hub/marketing/hub-estudio-og-20261130.png';
+const HUB_STUDIO_SOCIAL_PAGES = ['overview', 'teachers', 'terms', 'privacy'];
+export const withStudioSocialImage = (pages, enabled = process.env.VITE_HUB_STUDIO === 'true') => {
+  if (!enabled) return pages;
+  const next = { ...pages };
+  for (const key of HUB_STUDIO_SOCIAL_PAGES) {
+    if (next[key]) next[key] = { ...next[key], imagePath: HUB_STUDIO_SOCIAL_IMAGE, imageAlt: 'Wise Wolf Hub — sua próxima aula, pronta em minutos' };
+  }
+  return next;
+};
+
 const writeHtml = async (targetPath, html) => {
   await mkdir(path.dirname(targetPath), { recursive: true });
   await writeFile(targetPath, html, 'utf8');
@@ -249,7 +262,7 @@ export const generateHubStaticHtml = async ({ distDir = path.join(PROJECT_ROOT, 
     readFile(SYSTEM_PAGE_CONFIG_PATH, 'utf8'),
     readFile(PORTAL_PAGE_CONFIG_PATH, 'utf8'),
   ]);
-  const pages = JSON.parse(rawPages);
+  const pages = withStudioSocialImage(JSON.parse(rawPages));
   const systemPages = JSON.parse(rawSystemPages);
   assertPageConfig(pages);
   assertSystemPageConfig(systemPages);

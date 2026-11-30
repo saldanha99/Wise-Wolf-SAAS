@@ -543,6 +543,45 @@ professores em `wisewolflanguage.com.br/para-professores`), `aviso_do_numero_fin
   `VITE_HUB_PRICING_PREVIEW=true`). Remover: `docker rm -f wisewolf-staging-hub-precos && rm -rf
   /opt/wisewolf/staging-hub-precos` + bloco do Caddyfile, validate + reload.
 
+### 30/11/2026 — Hub: instalação guiada, alunos e cobrança por Pix do professor — SÓ STAGING (feat/hub-instalacao-guiada)
+
+- **Pedido urgente do Vinícius (via Chefe, demo de 30/11 às 16h BRT):** assistente de 5 passos (perfil, alunos, como recebe,
+  WhatsApp "em breve", pronto → gerar a primeira aula) com progresso, checklist e retomada; reabre no menu "Configuração
+  guiada". Cadastro do aluno (nome, WhatsApp, e-mail, responsável se menor, nível, objetivo, mensalidade, vencimento,
+  dias/horários). "Alunos" → "Cobranças do mês": gerar as do mês, pendente/pago/atrasado, marcar pago, copiar mensagem.
+- **Pix real:** `components/hub/teacher/pix.ts` monta o BR Code estático (EMV, `br.gov.bcb.pix`, valor, txid aluno+mês,
+  CRC16-CCITT-FALSE); teste bate com o exemplo do Manual do Pix do BCB (CRC 1D3D). QR por `teacher/vendor/qrcode-generator.js`
+  (qrcode-generator 2.0.4, MIT, vendorizado). E2E no staging: QR lido pelo jsQR = copia e cola, CRC e campos conferidos.
+- **Limites (de propósito, para não tocar produção):** tudo atrás de `VITE_HUB_TEACHER_OPS=true` (build de produção não
+  muda). Dados ficam no `localStorage` do navegador (`ww-hub-teacher-ops:v1:<conta>`). Asaas do professor (chave
+  criptografada no servidor + validação só de leitura), job mensal e WhatsApp = próxima etapa, ditos na tela. Conta demo
+  (`@hub-demo…`) nasce com 3 alunos fictícios.
+- **Staging:** `https://staging-hub-instalacao-wisewolf.179-236-255-4.sslip.io/hub/`, container `wisewolf-staging-hub-instalacao`
+  (nginx 64 MB/0,25 CPU), `/opt/wisewolf/staging-hub-instalacao`, bloco no Caddy (backup
+  `/opt/wisewolf/backups/caddy-staging-hub-instalacao-20261130T170737Z/`). **Remover:** `docker rm -f
+  wisewolf-staging-hub-instalacao && rm -rf /opt/wisewolf/staging-hub-instalacao`, apagar o bloco do Caddyfile, validate +
+  reload. Prints: `/data/OpenBot/Shared/wisewolf/hub/instalacao-guiada-staging/`.
+
+### 30/11/2026 — Hub "Estúdio": redesenho (direção B, cores da logo) nas telas reais — SÓ STAGING (feat/hub-studio)
+
+- **Aprovado pelo Vinícius (via Chefe):** estrutura da direção B com a paleta da logo oficial — vermelho do W `#CC213B`
+  (oklch 0.547 0.202 20.3) como CTA, marinho `#000066` (oklch 0.231 0.160 264.1) como base dos fundos, branco; erro em
+  matiz 40 (≠ vermelho da marca), sucesso 155, alerta 85. Valores extraídos de `wisewolf-institucional/public/logo*.{png,webp}`.
+  AA conferido (texto 18:1; branco no botão 5,5:1; vermelho como texto só no tom claro oklch 0.72 0.16 20.3, 7,4:1).
+- **Código:** `components/hub/studio/` — `studio.css` (tokens `--hs-*` em OKLCH no escopo `.hub-studio`; as telas antigas
+  herdam por `--brand-*`/`--tenant-primary-rgb`; white label troca `--hs-brand-*`/`--hs-logo`), `HubShelf` (estante 3D em
+  CSS, livro abrindo em diálogo), `covers.ts` (arte do Codex por coleção×nível + 10 variações por código; teste garante
+  nenhuma capa repetida na mesma prateleira), `HubStudioOverview` (painel: o que fazer hoje com dados reais, uso do plano,
+  alunos, últimas aulas), `HubNextLesson` (caminho único do Educador IA, seção 9 do plano), `HubStudioLogin` (login com o
+  `HubAuthDialog` inline + Google), `HubBrandMark` (logo oficial: `public/assets/brand/wise-wolf-logo-{light,ink}-20261130.webp`).
+  Capas em `public/assets/hub/capas/` (28 WebP, fora do precache do PWA). Tudo atrás de `VITE_HUB_STUDIO=true`; sem a flag o
+  Hub fica como está. Inclui o merge de `feat/hub-instalacao-guiada` ("Alunos" = Na plataforma + Cadastro e cobranças).
+- **Staging:** `https://staging-hub-studio-wisewolf.179-236-255-4.sslip.io/hub/` (build com `VITE_HUB_STUDIO=true` e
+  `VITE_HUB_TEACHER_OPS=true`), container `wisewolf-staging-hub-studio`, `/opt/wisewolf/staging-hub-studio`, bloco no Caddy
+  (backup `/opt/wisewolf/backups/caddy-staging-hub-studio-20261130T174934Z/`). **Remover:** `docker rm -f
+  wisewolf-staging-hub-studio && rm -rf /opt/wisewolf/staging-hub-studio` + bloco do Caddyfile, validate + reload.
+  Prints: `/data/OpenBot/Shared/wisewolf/hub/estudio-staging/`.
+
 ### 29/11/2026 — Professora em experiência (acesso temporário de professor, 30 dias)
 
 - **O quê (Vinícius via Chefe):** a aluna Gabriela Lopes (também afiliada) experimenta o painel do professor antes
