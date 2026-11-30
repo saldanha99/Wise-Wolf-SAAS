@@ -1251,6 +1251,13 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'wolfie-live-settings',view:'ai-costs',title:'Modelo e travas da voz ao vivo',text:'A conversa ao vivo do Wolfie voltou pelo Gemini, cerca de 74% mais barato; se ele falhar, a conversa cai sozinha na OpenAI. Aqui você troca o provedor na hora (Gemini, OpenAI mini ou o modelo anterior) e define o teto de minutos por aluno por dia (padrão 20), quando a conversa sem fala é encerrada e o tamanho máximo da resposta.'},
     ],
   },
+  {
+    id:'2026-11-30-zzzzzz-taxa-real-do-asaas',title:'Financeiro: taxa real do Asaas e imposto do MEI',roles:['SCHOOL_ADMIN'],
+    steps:[
+      {target:'dre-12-meses',view:'dre-12m',title:'Taxas reais do Asaas',text:'O DRE 12 meses passou a usar o extrato do Asaas, buscado todo dia: taxa de cobrança, de mensagens e de antecipação de verdade, desde janeiro. O imposto agora é o DAS do MEI (R$ 86,05), estimado só no mês sem DAS lançado.'},
+      {target:'dre-a-classificar',view:'dre-12m',title:'Cartão Asaas a classificar',text:'Faturas do Cartão Asaas e contas pagas pela conta Asaas aparecem aqui e ficam fora do resultado até serem classificadas. O tráfego pago lançado (Meta e Google) já está nas despesas e não é somado duas vezes.'},
+    ],
+  },
 ];
 
 /**

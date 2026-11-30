@@ -8,7 +8,9 @@ export interface DreChunked { ate: string; meses: DreChunkMonth[]; total: Record
 
 const addMonths = (ym: string, n: number) => new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1 + n, 1)).toISOString().slice(0, 7);
 
-export const TOTAL_KEYS = ['receita_bruta', 'taxas_asaas', 'imposto_estimado', 'custo_professores', 'custo_ia', 'despesas_operacionais', 'resultado'];
+const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+export const TOTAL_KEYS = ['receita_bruta', 'taxas_asaas', 'estornos', 'imposto_estimado', 'custo_professores', 'custo_ia', 'despesas_operacionais', 'resultado', 'a_classificar_asaas', 'trafego_pago'];
 
 export function mergeChunks(end: string, chunks: { meses?: DreChunkMonth[]; alertas?: DreChunked['alertas'] }[]): DreChunked {
   const byMonth = new Map<string, DreChunkMonth>();
@@ -17,7 +19,16 @@ export function mergeChunks(end: string, chunks: { meses?: DreChunkMonth[]; aler
   const total: Record<string, number> = {};
   TOTAL_KEYS.forEach(k => { total[k] = Math.round(meses.reduce((s, m) => s + (Number(m[k]) || 0), 0) * 100) / 100; });
   const seen = new Set<string>();
-  const alertas = chunks.flatMap(c => c.alertas ?? []).filter(a => (seen.has(a.texto) ? false : (seen.add(a.texto), true)));
+  // Avisos por mês do extrato do Asaas viram UM aviso com a soma dos 12 meses.
+  const porMes = (t: string) => /Cartão Asaas e contas pagas/.test(t) || /sem extrato completo do Asaas/.test(t);
+  const alertas = chunks.flatMap(c => c.alertas ?? []).filter(a => !porMes(a.texto)).filter(a => (seen.has(a.texto) ? false : (seen.add(a.texto), true)));
+  if (total.a_classificar_asaas > 0) {
+    alertas.push({ nivel: 'atencao', texto: `${brl(total.a_classificar_asaas)} em faturas do Cartão Asaas e contas pagas pela conta Asaas ainda sem classificação: ficam FORA do resultado até serem classificadas (podem ser o tráfego pago já lançado).` });
+  }
+  const estimados = meses.filter(m => m.taxas_asaas_fonte === 'estimativa' && m.mes >= '2026-01').length;
+  if (estimados > 0) {
+    alertas.push({ nivel: 'info', texto: `${estimados} mês(es) sem extrato completo do Asaas: a taxa desses meses é estimada (valor − líquido ou R$ 1,99 por cobrança).` });
+  }
   return { ate: end, meses, total, alertas };
 }
 

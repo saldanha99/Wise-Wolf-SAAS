@@ -7,7 +7,7 @@ import { DEFAULT_ASSUMPTIONS, mergeAssumptions, unitMetrics, valuate, type Assum
 import { buildValuationInputs, monthLabel, type ValuationInputs } from '../../lib/finance/valuationInputs';
 import { Kpi, money, pct } from './financeUi';
 import { loadDre12 } from '../../lib/finance/dreChunks';
-import { TRAFFIC_MONTHS, TRAFFIC_SOURCE, cacBySource, trafficOf, type CacResult } from '../../lib/finance/traffic';
+import { TRAFFIC_MONTHS, TRAFFIC_SOURCE, cacBySource, trafficOutsideSystem, type CacResult } from '../../lib/finance/traffic';
 
 // Valor da empresa (pedido do Vinícius, 30/11/2026). Dado real vem do banco (DRE, CRM,
 // mensalidades, alunos); premissa é estimativa de mercado e fica editável e marcada.
@@ -68,11 +68,13 @@ const ValuationPanel: React.FC = () => {
       ]);
       const firstError = dre.error || leads.error || pays.error || studs.error;
       if (firstError) throw new Error(firstError.message);
-      const meses = ((dre.data as { meses?: { mes: string; receita_bruta: number; resultado: number }[] })?.meses) ?? [];
+      const meses = ((dre.data as { meses?: { mes: string; receita_bruta: number; resultado: number; trafego_pago?: number }[] })?.meses) ?? [];
+      const lancado = new Map(meses.map(m => [m.mes, Number(m.trafego_pago) || 0]));
       const built = buildValuationInputs(leads.data ?? [], pays.data ?? [], studs.data ?? [], meses, month);
-      // Lucro real já sem o tráfego pago (aquisição + recrutamento) dos mesmos meses.
+      // Lucro real já sem o tráfego pago (aquisição + recrutamento) dos mesmos meses;
+      // mês com tráfego lançado no financeiro já o tem no resultado.
       const janela = built.months.slice(-3);
-      const trafegoMedio = janela.reduce((a, m) => { const t = trafficOf(m.mes); return a + (t ? t.aquisicao + t.recrutamento : 0); }, 0) / 3;
+      const trafegoMedio = janela.reduce((a, m) => { const t = trafficOutsideSystem(m.mes, lancado.get(m.mes) ?? 0); return a + (t ? t.aquisicao + t.recrutamento : 0); }, 0) / 3;
       setInputs({ ...built, data: { ...built.data, lucroMensal: Math.round((built.data.lucroMensal - trafegoMedio) * 100) / 100 } });
       setCac(cacBySource(leads.data ?? [], studs.data ?? [], pays.data ?? []));
       if (!prem.error) {

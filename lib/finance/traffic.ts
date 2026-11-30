@@ -22,6 +22,14 @@ export const TRAFFIC_MONTHS: TrafficMonth[] = [
 export const trafficOf = (mes: string): TrafficMonth | undefined => TRAFFIC_MONTHS.find(t => t.mes === mes);
 
 /**
+ * Tráfego que ainda está FORA do sistema num mês. Mês com tráfego lançado no
+ * financeiro (contas 6.1.04/6.1.05, `finance_traffic_cost_upsert`) já tem o
+ * valor nas despesas do DRE: a tabela fixa não soma de novo.
+ */
+export const trafficOutsideSystem = (mes: string, lancado: number): TrafficMonth | undefined =>
+  lancado > 0 ? undefined : trafficOf(mes);
+
+/**
  * Origens que recebem o tráfego pago (as campanhas do Meta apontam para a LP
  * Oportunidade e a LP Home). PREMISSA: o resto é orgânico/indicação.
  */

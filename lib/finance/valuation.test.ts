@@ -72,3 +72,23 @@ describe('premissas salvas', () => {
     expect(mergeAssumptions(null)).toEqual(DEFAULT_ASSUMPTIONS);
   });
 });
+
+import { trafficOf, trafficOutsideSystem } from './traffic';
+import { mergeChunks } from './dreChunks';
+
+describe('tráfego lançado no financeiro não conta duas vezes', () => {
+  it('mês com tráfego lançado sai da tabela fixa; sem lançamento, usa a tabela', () => {
+    expect(trafficOutsideSystem('2026-10', 98.72)).toBeUndefined();
+    expect(trafficOutsideSystem('2026-10', 0)).toEqual(trafficOf('2026-10'));
+  });
+  it('avisos mensais do extrato viram um aviso somado', () => {
+    const aviso = (v: string) => ({ nivel: 'atencao' as const, texto: `R$ ${v} em faturas do Cartão Asaas e contas pagas pela conta Asaas ainda sem classificação: x` });
+    const out = mergeChunks('2026-11', [
+      { meses: [{ mes: '2026-10', a_classificar_asaas: 120.23, taxas_asaas_fonte: 'extrato' }], alertas: [aviso('120,23')] },
+      { meses: [{ mes: '2026-11', a_classificar_asaas: 134.24, taxas_asaas_fonte: 'estimativa' }], alertas: [aviso('134,24')] },
+    ]);
+    expect(out.total.a_classificar_asaas).toBe(254.47);
+    expect(out.alertas.filter(a => a.texto.includes('Cartão Asaas'))).toHaveLength(1);
+    expect(out.alertas.some(a => a.texto.startsWith('1 mês(es) sem extrato'))).toBe(true);
+  });
+});

@@ -4,7 +4,7 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 import { supabase } from '../../lib/supabase';
 import { localMonth } from '../../lib/dateUtils';
 import { Alerts, FinanceAlert, money, pct } from './financeUi';
-import { TRAFFIC_SOURCE, trafficOf } from '../../lib/finance/traffic';
+import { TRAFFIC_SOURCE, trafficOutsideSystem } from '../../lib/finance/traffic';
 import { loadDre12 } from '../../lib/finance/dreChunks';
 
 // DRE mensal completo, 12 meses (RPC finance_dre_completo): o DRE gerencial de
@@ -13,6 +13,7 @@ import { loadDre12 } from '../../lib/finance/dreChunks';
 
 interface MesDre {
   mes: string; receita_bruta: number; deducoes_lancadas: number; taxas_asaas: number; imposto_estimado: number;
+  taxas_asaas_fonte?: 'extrato' | 'estimativa'; estornos?: number; a_classificar_asaas?: number; trafego_pago?: number;
   receita_liquida: number; custo_professores: number; custo_ia: number; lucro_bruto: number; margem_bruta_pct: number | null;
   despesas_operacionais: number; resultado: number; margem_liquida_pct: number | null; resultado_dre_gerencial: number;
   recebimentos_a_classificar: number; aulas: number; alunos_atendidos: number;
@@ -26,7 +27,8 @@ type LineKey = keyof MesDre;
 const LINES: { key: LineKey; label: string; sign?: '-' | '='; strong?: boolean }[] = [
   { key: 'receita_bruta', label: 'Receita bruta (mensalidades)', strong: true },
   { key: 'deducoes_lancadas', label: 'Deduções lançadas', sign: '-' },
-  { key: 'taxas_asaas', label: 'Taxas do Asaas', sign: '-' },
+  { key: 'taxas_asaas', label: 'Taxas do Asaas (extrato: cobrança, mensagens, antecipação)', sign: '-' },
+  { key: 'estornos', label: 'Estornos ainda na receita', sign: '-' },
   { key: 'imposto_estimado', label: 'Imposto estimado', sign: '-' },
   { key: 'receita_liquida', label: 'Receita líquida', sign: '=', strong: true },
   { key: 'custo_professores', label: 'Professores (repasse + ajustes + custos diretos)', sign: '-' },
@@ -35,6 +37,8 @@ const LINES: { key: LineKey; label: string; sign?: '-' | '='; strong?: boolean }
   { key: 'despesas_operacionais', label: 'Despesas operacionais', sign: '-' },
   { key: 'resultado', label: 'Resultado', sign: '=', strong: true },
 ];
+
+const outside = (m: MesDre) => trafficOutsideSystem(m.mes, Number(m.trafego_pago) || 0);
 
 const DreAnualPanel: React.FC = () => {
   const [end, setEnd] = useState(localMonth());
@@ -135,22 +139,32 @@ const DreAnualPanel: React.FC = () => {
                     </td>
                   </tr>
                 ))}
-                {/* Custos fora do sistema com valor real (tráfego do Meta; relatório Tráfego & GMN, 30/11/2026). */}
+                <tr className="text-brand-muted">
+                  <td className="sticky left-0 z-10 whitespace-nowrap bg-brand-surface px-3 py-2 text-left">Tráfego pago lançado (Meta/Google, já nas despesas)</td>
+                  {data.meses.map(m => <td key={m.mes} className="whitespace-nowrap px-2 py-2 text-right">{Number(m.trafego_pago) > 0 ? money(Number(m.trafego_pago)).replace('R$ ', '') : '—'}</td>)}
+                  <td className="whitespace-nowrap px-3 py-2 text-right">{money(data.meses.reduce((s, m) => s + (Number(m.trafego_pago) || 0), 0)).replace('R$ ', '')}</td>
+                </tr>
+                <tr className="text-brand-muted" data-tour="dre-a-classificar">
+                  <td className="sticky left-0 z-10 whitespace-nowrap bg-brand-surface px-3 py-2 text-left">Cartão Asaas e contas pagas pelo Asaas · a classificar (fora do resultado)</td>
+                  {data.meses.map(m => <td key={m.mes} className="whitespace-nowrap px-2 py-2 text-right">{Number(m.a_classificar_asaas) > 0 ? money(Number(m.a_classificar_asaas)).replace('R$ ', '') : '—'}</td>)}
+                  <td className="whitespace-nowrap px-3 py-2 text-right">{money(data.meses.reduce((s, m) => s + (Number(m.a_classificar_asaas) || 0), 0)).replace('R$ ', '')}</td>
+                </tr>
+                {/* Tráfego ainda fora do sistema (tabela do relatório Tráfego & GMN, 30/11/2026); mês já lançado não soma de novo. */}
                 {([['aquisicao', 'Tráfego pago · aquisição de alunos (fora do sistema)'], ['recrutamento', 'Tráfego pago · recrutamento de professores (fora do sistema)']] as const).map(([k, lbl]) => (
                   <tr key={k} className="text-amber-800">
                     <td className="sticky left-0 z-10 whitespace-nowrap bg-brand-surface px-3 py-2 text-left"><span className="mr-1 text-brand-muted">−</span>{lbl}</td>
-                    {data.meses.map(m => <td key={m.mes} className="whitespace-nowrap px-2 py-2 text-right">{trafficOf(m.mes) ? money(trafficOf(m.mes)![k]).replace('R$ ', '') : '—'}</td>)}
-                    <td className="whitespace-nowrap px-3 py-2 text-right">{money(data.meses.reduce((s, m) => s + (trafficOf(m.mes)?.[k] ?? 0), 0)).replace('R$ ', '')}</td>
+                    {data.meses.map(m => <td key={m.mes} className="whitespace-nowrap px-2 py-2 text-right">{outside(m) ? money(outside(m)![k]).replace('R$ ', '') : '—'}</td>)}
+                    <td className="whitespace-nowrap px-3 py-2 text-right">{money(data.meses.reduce((s, m) => s + (outside(m)?.[k] ?? 0), 0)).replace('R$ ', '')}</td>
                   </tr>
                 ))}
                 <tr className="bg-brand-surface-2/60 font-black" data-tour="dre-trafego">
                   <td className="sticky left-0 z-10 whitespace-nowrap bg-brand-surface px-3 py-2 text-left"><span className="mr-1 text-brand-muted">=</span>Resultado depois do tráfego</td>
                   {data.meses.map(m => {
-                    const t = trafficOf(m.mes);
+                    const t = outside(m);
                     const v = (Number(m.resultado) || 0) - (t ? t.aquisicao + t.recrutamento : 0);
                     return <td key={m.mes} className={`whitespace-nowrap px-2 py-2 text-right ${v < 0 ? 'text-red-600' : 'text-emerald-600'}`}>{money(v).replace('R$ ', '')}</td>;
                   })}
-                  <td className="whitespace-nowrap px-3 py-2 text-right">{money(data.meses.reduce((s, m) => { const t = trafficOf(m.mes); return s + (Number(m.resultado) || 0) - (t ? t.aquisicao + t.recrutamento : 0); }, 0)).replace('R$ ', '')}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-right">{money(data.meses.reduce((s, m) => { const t = outside(m); return s + (Number(m.resultado) || 0) - (t ? t.aquisicao + t.recrutamento : 0); }, 0)).replace('R$ ', '')}</td>
                 </tr>
                 <tr>
                   <td className="sticky left-0 z-10 bg-brand-surface px-3 py-2 text-left text-brand-muted">Margem líquida</td>
@@ -165,7 +179,7 @@ const DreAnualPanel: React.FC = () => {
               </tbody>
             </table>
           </section>
-          <p className="text-[11px] text-brand-muted">Receita e custos por competência, como no Resultado (DRE). Imposto estimado só entra no mês sem imposto lançado no caixa (conta 4.1.01). Recebimentos ainda sem classificação ficam fora, como no DRE do mês. Tráfego pago: {TRAFFIC_SOURCE}; novembro até 28/11. Impostos, pró-labore, servidor e outras ferramentas ainda não estão no sistema.</p>
+          <p className="text-[11px] text-brand-muted">Receita e custos por competência, como no Resultado (DRE). Imposto: MEI, DAS fixo; o estimado só entra no mês sem DAS lançado no caixa (conta 4.1.01). Taxas do Asaas pelo extrato sincronizado todo dia (mês sem extrato completo usa a estimativa). Recebimentos ainda sem classificação ficam fora, como no DRE do mês. Tráfego pago: {TRAFFIC_SOURCE}; novembro até 28/11. Impostos, pró-labore, servidor e outras ferramentas ainda não estão no sistema.</p>
         </>
       ) : null}
     </div>
