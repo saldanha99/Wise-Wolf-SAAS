@@ -1236,6 +1236,12 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'dre-trafego',view:'dre-12m',title:'Tráfego no DRE',text:'O DRE 12 meses agora desconta o tráfego pago do Meta, separado em aquisição de alunos e recrutamento de professores, e mostra o resultado depois do tráfego. Impostos, pró-labore e servidor ainda precisam ser lançados.'},
     ],
   },
+  {
+    id:'2026-11-30-zzzz-wolfie-ao-vivo-travas',title:'Wolfie ao vivo mais barato, com travas',roles:['SCHOOL_ADMIN'],
+    steps:[
+      {target:'wolfie-live-settings',view:'ai-costs',title:'Modelo e travas da voz ao vivo',text:'A conversa ao vivo do Wolfie passou para o modelo econômico, cerca de 74% mais barato. Se a qualidade cair, toque em "Completo" e a próxima conversa volta ao modelo anterior na hora. Aqui você também define o teto de minutos por aluno por dia (padrão 20), quando a conversa sem fala é encerrada e o tamanho máximo da resposta.'},
+    ],
+  },
 ];
 
 /**

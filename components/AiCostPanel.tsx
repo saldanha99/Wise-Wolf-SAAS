@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Bot, Loader2, Mic, RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import WolfieLiveSettingsCard from './finance/WolfieLiveSettingsCard';
 
 interface CostRow {
     feature: string;
@@ -162,6 +163,7 @@ const AiCostPanel: React.FC = () => {
 
     return (
         <div className="space-y-5">
+            <WolfieLiveSettingsCard />
             {porAluno && (
                 <div className="bg-brand-surface border border-brand-border rounded-2xl p-5">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
