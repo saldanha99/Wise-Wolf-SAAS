@@ -95,6 +95,8 @@ export const ADMIN_NAV: NavGroup[] = [
       { id: 'pricing', label: 'Preços e equilíbrio' },
       { id: 'cashflow-projection', label: 'Caixa projetado' },
       { id: 'dre-12m', label: 'DRE 12 meses' },
+      { id: 'finance-accounts', label: 'Contas a pagar e receber' },
+      { id: 'valuation', label: 'Valor da empresa' },
       { id: 'ai-costs', label: 'Custo de IA' },
     ],
   },

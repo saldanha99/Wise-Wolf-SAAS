@@ -1228,6 +1228,14 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'kids-link',view:'dashboard',title:'Mais desafio, menos resposta óbvia',text:'O Memory Temple mostra as cartas por alguns segundos antes de virar, e o par errado fica vermelho com o porquê. Ao errar, o WISE explica por que aquela palavra não serve. Quando a criança acerta de primeira várias vezes, aparecem mais opções da mesma família (am/is/are, his/her…).'},
     ],
   },
+  {
+    id:'2026-11-30-zz-financeiro-contas-e-valor-da-empresa',title:'Financeiro: contas a pagar e receber e valor da empresa',roles:['SCHOOL_ADMIN'],
+    steps:[
+      {target:'finance-accounts',view:'finance-accounts',title:'Contas a pagar e receber',text:'Mensalidades em aberto no Asaas, repasses de professores sem baixa e custos fixos dos próximos meses numa tela só. Toque num cartão (vencido, hoje, a vencer) para filtrar; a grade mostra os próximos 6 meses. Em "Novo custo" você lança tráfego, imposto, contador e outros custos avulsos: ao marcar "Pago", entram no caixa e no DRE.'},
+      {target:'finance-valuation',view:'valuation',title:'Quanto vale a escola',text:'Valor da empresa junta o que o sistema mede (receita, lucro, leads por dia, conversão, churn, LTV e o CAC do tráfego pago) com premissas de mercado que você edita. Mostra o valor por 3 métodos, os cenários pessimista, base e otimista e a projeção de 1, 3 e 5 anos. Dado real e premissa aparecem marcados.'},
+      {target:'dre-trafego',view:'dre-12m',title:'Tráfego no DRE',text:'O DRE 12 meses agora desconta o tráfego pago do Meta, separado em aquisição de alunos e recrutamento de professores, e mostra o resultado depois do tráfego. Impostos, pró-labore e servidor ainda precisam ser lançados.'},
+    ],
+  },
 ];
 
 /**

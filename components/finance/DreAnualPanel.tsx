@@ -4,6 +4,7 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 import { supabase } from '../../lib/supabase';
 import { localMonth } from '../../lib/dateUtils';
 import { Alerts, FinanceAlert, money, pct } from './financeUi';
+import { TRAFFIC_SOURCE, trafficOf } from '../../lib/finance/traffic';
 
 // DRE mensal completo, 12 meses (RPC finance_dre_completo): o DRE gerencial de
 // cada mês mais as linhas que ele não tinha — taxas do Asaas, imposto estimado
@@ -131,6 +132,23 @@ const DreAnualPanel: React.FC = () => {
                     </td>
                   </tr>
                 ))}
+                {/* Custos fora do sistema com valor real (tráfego do Meta; relatório Tráfego & GMN, 30/11/2026). */}
+                {([['aquisicao', 'Tráfego pago · aquisição de alunos (fora do sistema)'], ['recrutamento', 'Tráfego pago · recrutamento de professores (fora do sistema)']] as const).map(([k, lbl]) => (
+                  <tr key={k} className="text-amber-800">
+                    <td className="sticky left-0 z-10 whitespace-nowrap bg-brand-surface px-3 py-2 text-left"><span className="mr-1 text-brand-muted">−</span>{lbl}</td>
+                    {data.meses.map(m => <td key={m.mes} className="whitespace-nowrap px-2 py-2 text-right">{trafficOf(m.mes) ? money(trafficOf(m.mes)![k]).replace('R$ ', '') : '—'}</td>)}
+                    <td className="whitespace-nowrap px-3 py-2 text-right">{money(data.meses.reduce((s, m) => s + (trafficOf(m.mes)?.[k] ?? 0), 0)).replace('R$ ', '')}</td>
+                  </tr>
+                ))}
+                <tr className="bg-brand-surface-2/60 font-black" data-tour="dre-trafego">
+                  <td className="sticky left-0 z-10 whitespace-nowrap bg-brand-surface px-3 py-2 text-left"><span className="mr-1 text-brand-muted">=</span>Resultado depois do tráfego</td>
+                  {data.meses.map(m => {
+                    const t = trafficOf(m.mes);
+                    const v = (Number(m.resultado) || 0) - (t ? t.aquisicao + t.recrutamento : 0);
+                    return <td key={m.mes} className={`whitespace-nowrap px-2 py-2 text-right ${v < 0 ? 'text-red-600' : 'text-emerald-600'}`}>{money(v).replace('R$ ', '')}</td>;
+                  })}
+                  <td className="whitespace-nowrap px-3 py-2 text-right">{money(data.meses.reduce((s, m) => { const t = trafficOf(m.mes); return s + (Number(m.resultado) || 0) - (t ? t.aquisicao + t.recrutamento : 0); }, 0)).replace('R$ ', '')}</td>
+                </tr>
                 <tr>
                   <td className="sticky left-0 z-10 bg-brand-surface px-3 py-2 text-left text-brand-muted">Margem líquida</td>
                   {data.meses.map(m => <td key={m.mes} className="px-2 py-2 text-right text-brand-muted">{pct(m.margem_liquida_pct)}</td>)}
@@ -144,7 +162,7 @@ const DreAnualPanel: React.FC = () => {
               </tbody>
             </table>
           </section>
-          <p className="text-[11px] text-brand-muted">Receita e custos por competência, como no Resultado (DRE). Imposto estimado só entra no mês sem imposto lançado no caixa (conta 4.1.01). Recebimentos ainda sem classificação ficam fora, como no DRE do mês.</p>
+          <p className="text-[11px] text-brand-muted">Receita e custos por competência, como no Resultado (DRE). Imposto estimado só entra no mês sem imposto lançado no caixa (conta 4.1.01). Recebimentos ainda sem classificação ficam fora, como no DRE do mês. Tráfego pago: {TRAFFIC_SOURCE}; novembro até 28/11. Impostos, pró-labore, servidor e outras ferramentas ainda não estão no sistema.</p>
         </>
       ) : null}
     </div>
