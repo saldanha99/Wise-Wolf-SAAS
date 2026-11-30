@@ -320,7 +320,7 @@ begin
   select a.created_at into v_created from public.hub_accounts a where a.id = v_account;
   if v_created < now() - interval '30 days'
      or exists (select 1 from public.hub_subscription_payments sp
-                 where sp.account_id = v_account and sp.status = 'APPLIED')
+                 where sp.account_id = v_account and sp.status in ('APPLIED', 'REVERSED'))
   then
     return jsonb_build_object('ok', false, 'code', 'ACCOUNT_NOT_NEW');
   end if;
@@ -350,6 +350,7 @@ declare
   v_orig public.hub_affiliate_commissions%rowtype;
 begin
   begin -- falha na comissão nunca bloqueia o pagamento
+  if new.product_family <> 'HUB_CORE' then return new; end if;
   select * into v_ref from public.hub_referrals r where r.referred_account_id = new.account_id;
   if not found then return new; end if;
   select * into v_partner from public.hub_partners p where p.account_id = v_ref.affiliate_account_id;
@@ -364,7 +365,8 @@ begin
     if v_when >= v_first + make_interval(months => v_partner.commission_months) then
       return new; -- passou dos 12 primeiros meses
     end if;
-    select coalesce(nullif(c.metadata ->> 'commission_base', '')::numeric, c.amount)
+    select coalesce(case when (c.metadata ->> 'commission_base') ~ '^\d+(\.\d{1,2})?$'
+                          then (c.metadata ->> 'commission_base')::numeric end, c.amount)
       into v_base
       from public.hub_checkout_sessions c where c.id = new.checkout_id;
     if coalesce(v_base, 0) <= 0 then return new; end if;
@@ -420,7 +422,7 @@ begin
      or not exists (select 1 from public.hub_partners p where p.account_id = v_account and p.active) then
     return jsonb_build_object('is_partner', false);
   end if;
-  v_month := case when p_month ~ '^\d{4}-\d{2}$' then (p_month || '-01')::date
+  v_month := case when p_month ~ '^\d{4}-(0[1-9]|1[0-2])$' then (p_month || '-01')::date
                   else date_trunc('month', (now() at time zone 'America/Sao_Paulo'))::date end;
   select c.code into v_code from public.hub_affiliate_codes c where c.account_id = v_account;
 

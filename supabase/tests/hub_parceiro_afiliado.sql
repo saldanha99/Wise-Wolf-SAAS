@@ -120,15 +120,24 @@ begin
   if v is distinct from -23.70 then raise exception 'FALHA: estorno %', v; end if;
   if (select count(*) from public.hub_affiliate_commissions where payment_id = pay1) <> 2 then raise exception 'FALHA: duplicou'; end if;
 
+  -- 5b) commission_base inválido não derruba o pagamento: usa o amount
+  insert into public.hub_checkout_sessions (account_id, plan_id, requested_by, billing_cycle, billing_type, amount, status, metadata)
+  values (acc_r, plan_prof, u_r, 'MONTHLY', 'PIX', 79, 'PAID', '{"commission_base": "abc", "test_fixture": true}') returning id into ck_m;
+  insert into public.hub_subscription_payments (provider, provider_payment_id, checkout_id, account_id, product_family, status, period_starts_at, metadata)
+  values ('ASAAS', 'pay_test_bad_base', ck_m, acc_r, 'HUB_CORE', 'APPLIED', '2027-02-01', '{"renewal": true, "test_fixture": true}') returning id into pay1;
+  select amount into v from public.hub_affiliate_commissions where payment_id = pay1;
+  if v is distinct from 23.70 then raise exception 'FALHA: base inválida %', v; end if;
+
   -- 6) Isolamento da tela Indicações
   perform pg_temp.as_user(u_p);
   res := public.hub_my_referrals();
   if not (res ->> 'is_partner')::boolean or jsonb_array_length(res -> 'referrals') <> 1 then raise exception 'FALHA: P vê %', res; end if;
   if (res -> 'referrals' -> 0 ->> 'label_masked') <> 'Roberta S.' then raise exception 'FALHA: nome não mascarado %', res -> 'referrals' -> 0; end if;
-  if (res -> 'referrals' -> 0 ->> 'commission_total')::numeric <> 23.70 + 23.70 + 227.52 - 23.70 then
+  if (res -> 'referrals' -> 0 ->> 'commission_total')::numeric <> 23.70 + 23.70 + 227.52 - 23.70 + 23.70 then
     raise exception 'FALHA: total do indicado %', res -> 'referrals' -> 0;
   end if;
   if position(code_p in res ->> 'link') = 0 then raise exception 'FALHA: link'; end if;
+  if (public.hub_my_referrals('2026-99') ->> 'is_partner')::boolean is not true then raise exception 'FALHA: mês inválido'; end if;
   perform pg_temp.as_user(u_q);
   res := public.hub_my_referrals();
   if jsonb_array_length(res -> 'referrals') <> 0 or (res -> 'totals' ->> 'pending')::numeric <> 0 then
