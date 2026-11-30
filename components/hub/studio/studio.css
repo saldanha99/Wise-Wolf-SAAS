@@ -2,22 +2,34 @@
    Tokens em OKLCH no escopo .hub-studio; as telas antigas herdam pelas variáveis --brand-* e
    --tenant-primary-rgb. Escuro por padrão; .hub-studio.hub-studio--light é a opção clara. */
 .hub-studio {
-  --hs-bg: oklch(0.14 0.012 285);
-  --hs-surface: oklch(0.19 0.014 285);
-  --hs-surface-2: oklch(0.23 0.016 285);
-  --hs-glass: oklch(0.2 0.014 285 / .72);
-  --hs-line: oklch(1 0 0 / .1);
-  --hs-line-strong: oklch(1 0 0 / .2);
-  --hs-text: oklch(0.97 0.005 285);
-  --hs-muted: oklch(0.78 0.015 285);
-  --hs-accent: oklch(0.7 0.19 32);
-  --hs-accent-2: oklch(0.82 0.15 70);
-  --hs-accent-text: oklch(0.82 0.13 50);
-  --hs-on-accent: oklch(0.16 0.02 30);
-  --hs-grad: linear-gradient(135deg, oklch(0.68 0.2 25), oklch(0.82 0.15 70));
-  --hs-glow: 0 12px 40px oklch(0.7 0.19 32 / .32);
+  /* Marca (extraída da logo oficial, wisewolf-institucional/public/logo*.{png,webp}, 30/11/2026):
+     vermelho do W #CC213B = oklch(0.547 0.202 20.3); marinho "LANGUAGES" #000066 = oklch(0.231 0.160 264.1); branco.
+     White label: um tenant troca --hs-brand-* (e o resto deriva daqui). Contraste AA conferido nos pares de uso. */
+  --hs-brand-red: oklch(0.547 0.202 20.3);
+  --hs-brand-red-hover: oklch(0.487 0.202 20.3);
+  --hs-brand-red-deep: oklch(0.40 0.15 20.3);
+  --hs-brand-navy: oklch(0.231 0.160 264.1);
+  --hs-hue: 264.1;
+  --hs-bg: oklch(0.155 0.06 var(--hs-hue));
+  --hs-surface: oklch(0.205 0.07 var(--hs-hue));
+  --hs-surface-2: oklch(0.25 0.075 var(--hs-hue));
+  --hs-glass: oklch(0.205 0.07 var(--hs-hue) / .78);
+  --hs-line: oklch(0.97 0.008 var(--hs-hue) / .1);
+  --hs-line-strong: oklch(0.97 0.008 var(--hs-hue) / .22);
+  --hs-text: oklch(0.97 0.008 var(--hs-hue));
+  --hs-muted: oklch(0.80 0.03 var(--hs-hue));
+  --hs-accent: var(--hs-brand-red);
+  --hs-accent-2: var(--hs-brand-red-hover);
+  --hs-accent-text: oklch(0.72 0.16 20.3);   /* vermelho legível sobre o escuro (7,4:1) */
+  --hs-on-accent: oklch(1 0 0);              /* branco sobre #CC213B (5,5:1) */
+  --hs-grad: linear-gradient(135deg, var(--hs-brand-red), var(--hs-brand-red-deep));
+  --hs-glow: 0 12px 36px oklch(0.547 0.202 20.3 / .35);
+  --hs-success: oklch(0.78 0.15 155);
+  --hs-warning: oklch(0.84 0.15 85);
+  --hs-error: oklch(0.74 0.16 40);           /* erro ≠ vermelho da marca: matiz 40, sempre com ícone */
   --hs-radius: 24px;
   --hs-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --hs-logo: url('/assets/brand/wise-wolf-logo-light-20261130.webp');
 
   /* telas existentes */
   --brand-bg: var(--hs-bg);
@@ -27,27 +39,31 @@
   --brand-text: var(--hs-text);
   --brand-muted: var(--hs-muted);
   --brand-accent: var(--hs-accent-text);
-  --brand-accent-hover: var(--hs-accent-2);
-  --tenant-primary-rgb: 226 94 66;
+  --brand-accent-hover: var(--hs-text);
+  --tenant-primary-rgb: 204 33 59;
   color-scheme: dark;
   color: var(--hs-text);
   background:
-    radial-gradient(60% 40% at 92% 0%, oklch(0.7 0.19 32 / .12), transparent 60%),
-    radial-gradient(45% 35% at 0% 100%, oklch(0.55 0.2 300 / .12), transparent 70%),
+    radial-gradient(60% 40% at 92% 0%, oklch(0.547 0.202 20.3 / .14), transparent 60%),
+    radial-gradient(50% 40% at 0% 100%, oklch(0.231 0.16 264.1 / .8), transparent 70%),
     var(--hs-bg);
 }
 .hub-studio.hub-studio--light {
-  --hs-bg: oklch(0.975 0.006 60);
+  --hs-bg: oklch(0.985 0.004 var(--hs-hue));
   --hs-surface: oklch(1 0 0);
-  --hs-surface-2: oklch(0.96 0.008 60);
-  --hs-glass: oklch(1 0 0 / .78);
-  --hs-line: oklch(0.25 0.02 285 / .1);
-  --hs-line-strong: oklch(0.25 0.02 285 / .22);
-  --hs-text: oklch(0.2 0.015 285);
-  --hs-muted: oklch(0.45 0.02 285);
-  --hs-accent-text: oklch(0.52 0.19 30);
-  --tenant-primary-rgb: 205 70 45;
+  --hs-surface-2: oklch(0.955 0.012 var(--hs-hue));
+  --hs-glass: oklch(1 0 0 / .82);
+  --hs-line: oklch(0.22 0.08 var(--hs-hue) / .1);
+  --hs-line-strong: oklch(0.22 0.08 var(--hs-hue) / .22);
+  --hs-text: oklch(0.22 0.08 var(--hs-hue));
+  --hs-muted: oklch(0.45 0.05 var(--hs-hue));
+  --hs-accent-text: var(--hs-brand-red);     /* 5,2:1 no claro */
+  --hs-success: oklch(0.50 0.13 155);
+  --hs-warning: oklch(0.52 0.12 75);
+  --hs-error: oklch(0.52 0.18 40);
+  --hs-logo: url('/assets/brand/wise-wolf-logo-ink-20261130.webp');
   color-scheme: light;
+  background: radial-gradient(60% 40% at 92% 0%, oklch(0.547 0.202 20.3 / .06), transparent 60%), var(--hs-bg);
 }
 .hub-studio h1, .hub-studio h2, .hub-studio .hs-display { font-family: var(--hs-display); letter-spacing: -0.03em; }
 .hub-studio :focus-visible { outline: 3px solid var(--hs-accent-text); outline-offset: 2px; }
@@ -63,14 +79,16 @@
 .hub-studio:not(.hub-studio--light) .text-slate-500 { color: var(--hs-muted) !important; }
 .hub-studio:not(.hub-studio--light) .border-slate-200,
 .hub-studio:not(.hub-studio--light) .border-slate-100 { border-color: var(--hs-line) !important; }
+.hub-studio .text-tenant-primary { color: var(--hs-accent-text) !important; }
 .hub-studio .bg-tenant-primary { background-image: var(--hs-grad); color: var(--hs-on-accent) !important; box-shadow: var(--hs-glow); }
 .hub-studio .rounded-4xl, .hub-studio .rounded-\[2\.25rem\], .hub-studio .rounded-\[2\.5rem\] { border-radius: var(--hs-radius); }
 .hub-studio input, .hub-studio select, .hub-studio textarea { color-scheme: inherit; }
 
 /* ---------- Marca (lugar pronto para o logo novo) ---------- */
 .hs-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--hs-display); font-weight: 700; }
-.hs-brand__mark { width: 36px; height: 36px; border-radius: 11px; background: var(--hs-grad); display: grid; place-items: center; color: var(--hs-on-accent); font-weight: 800; overflow: hidden; flex: none; }
-.hs-brand__mark img { width: 100%; height: 100%; object-fit: contain; }
+.hs-brand__logo { display: block; height: 40px; width: 128px; background: var(--hs-logo) left center / contain no-repeat; flex: none; }
+.hs-brand__mark { width: 44px; height: 38px; display: block; flex: none; }
+.hs-brand__mark img { width: 44px; height: 38px; object-fit: contain; display: block; }
 .hs-brand small { display: block; font-family: Inter, system-ui, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--hs-muted); }
 
 /* ---------- Cartões e botões ---------- */
@@ -94,7 +112,7 @@
   .hs-dash__usage, .hs-dash__recent { grid-column: span 4; }
 }
 .hs-todo { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px; border-radius: 18px; background: var(--hs-surface-2); border: 1px solid var(--hs-line); }
-.hs-todo__icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: oklch(0.7 0.19 32 / .14); color: var(--hs-accent-text); }
+.hs-todo__icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: oklch(0.547 0.202 20.3 / .16); color: var(--hs-accent-text); }
 .hs-quick { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 900px) { .hs-quick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .hs-tool { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 20px; background: var(--hs-surface-2); border: 1px solid var(--hs-line); text-align: left; transition: transform .2s ease, border-color .2s ease; }
@@ -104,11 +122,11 @@
 /* ---------- Estante 3D ---------- */
 .hs-shelf { margin-top: 26px; }
 .hs-shelf__track { display: flex; gap: var(--hs-book-gap, 26px); overflow-x: auto; padding: 30px 22px 22px; scroll-snap-type: x proximity; perspective: 1400px; scrollbar-width: thin; }
-.hs-shelf__plank { position: relative; height: 10px; margin: -14px 8px 0; border-radius: 8px;
-  background: linear-gradient(180deg, oklch(1 0 0 / .18), oklch(1 0 0 / .05));
-  border-top: 1px solid oklch(0.85 0.12 60 / .55);
-  box-shadow: 0 14px 30px oklch(0 0 0 / .45), 0 0 34px oklch(0.7 0.19 32 / .28); }
-.hs-shelf__plank::after { content: ""; position: absolute; left: 10%; right: 10%; top: -1px; height: 2px; background: linear-gradient(90deg, transparent, oklch(0.85 0.14 55), transparent); filter: blur(1px); }
+.hs-shelf__plank { position: relative; height: 12px; margin: -14px 8px 0; border-radius: 8px;
+  background: linear-gradient(180deg, oklch(0.97 0.008 264.1 / .24), oklch(0.97 0.008 264.1 / .07));
+  border-top: 1px solid oklch(0.97 0.008 264.1 / .4);
+  box-shadow: 0 14px 30px oklch(0 0 0 / .5), 0 0 30px oklch(0.547 0.202 20.3 / .3); }
+.hs-shelf__plank::after { content: ""; position: absolute; left: 10%; right: 10%; top: -1px; height: 2px; background: linear-gradient(90deg, transparent, oklch(0.72 0.16 20.3), transparent); filter: blur(1px); }
 .hub-studio--light .hs-shelf__plank { background: linear-gradient(180deg, oklch(0.9 0.02 60), oklch(0.82 0.03 55)); box-shadow: 0 12px 24px oklch(0.3 0.03 60 / .22); }
 
 .hs-book { --w: var(--hs-book-w, 140px); --t: 18px; flex: none; width: var(--w); height: calc(var(--w) * 1.5); position: relative; border: 0; padding: 0; background: none;
@@ -159,19 +177,19 @@
 /* ---------- Login ---------- */
 .hs-login { min-height: 100dvh; display: grid; grid-template-columns: 1fr; color: var(--hs-text); }
 @media (min-width: 900px) { .hs-login { grid-template-columns: 1.2fr .8fr; } }
-.hs-login__hero { position: relative; overflow: hidden; padding: 28px 22px 8px; background: radial-gradient(50% 50% at 70% 55%, oklch(0.7 0.19 32 / .28), transparent 70%), radial-gradient(40% 40% at 20% 90%, oklch(0.55 0.2 300 / .25), transparent 70%); }
+.hs-login__hero { position: relative; overflow: hidden; padding: 28px 22px 8px; background: radial-gradient(50% 50% at 70% 55%, oklch(0.547 0.202 20.3 / .26), transparent 70%), radial-gradient(45% 45% at 15% 95%, oklch(0.231 0.16 264.1 / .9), transparent 70%); }
 @media (min-width: 900px) { .hs-login__hero { padding: 44px 56px; } }
 .hs-login__hero h1 { font-size: clamp(36px, 5vw, 68px); line-height: 1.02; max-width: 13ch; margin-top: 30px; font-weight: 700; }
-.hs-login__hero h1 em { font-style: normal; background: var(--hs-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hs-login__hero h1 em { font-style: normal; color: var(--hs-accent-text); }
 .hs-orbit { position: relative; height: 300px; perspective: 1600px; margin-top: 10px; pointer-events: none; }
-@media (min-width: 900px) { .hs-orbit { position: absolute; right: 4%; bottom: 6%; width: 560px; height: 440px; } }
+@media (min-width: 900px) { .hs-orbit { position: absolute; right: -60px; bottom: -70px; width: 560px; height: 440px; } .hs-login__hero > p, .hs-login__hero > ul, .hs-login__hero > h1 { position: relative; z-index: 2; max-width: 600px; } }
 .hs-orbit__stage { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(14deg) scale(var(--orbit-scale, .62)); }
-@media (min-width: 900px) { .hs-orbit__stage { --orbit-scale: 1; } }
+@media (min-width: 900px) { .hs-orbit__stage { --orbit-scale: .78; } }
 .hs-orbit__spin { position: absolute; inset: 0; transform-style: preserve-3d; }
 @media (prefers-reduced-motion: no-preference) { .hs-orbit__spin { animation: hs-orbit 42s linear infinite; } }
 @keyframes hs-orbit { to { transform: rotateY(360deg); } }
 .hs-orbit .hs-book { position: absolute; left: 50%; top: 50%; margin: -105px 0 0 -70px; --hs-book-w: 140px; }
-.hs-orbit__ring { position: absolute; left: 50%; top: 50%; width: 470px; height: 470px; margin: -235px; border-radius: 50%; border: 1px solid oklch(1 0 0 / .12); transform: rotateX(90deg); box-shadow: 0 0 60px oklch(0.7 0.19 32 / .25); }
+.hs-orbit__ring { position: absolute; left: 50%; top: 50%; width: 470px; height: 470px; margin: -235px; border-radius: 50%; border: 1px solid oklch(1 0 0 / .12); transform: rotateX(90deg); box-shadow: 0 0 60px oklch(0.547 0.202 20.3 / .3); }
 .hs-login__panel { display: grid; place-items: center; padding: 24px 20px 40px; }
 .hs-auth { width: min(400px, 100%); display: grid; gap: 12px; }
 

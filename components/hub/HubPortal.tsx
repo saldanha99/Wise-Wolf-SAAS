@@ -89,7 +89,7 @@ interface HubPortalProps {
   onPlanIntentConsumed?: () => void;
 }
 
-const BRAND_LOGO = 'https://wisewolflanguage.com.br/logo.png';
+const BRAND_LOGO = HUB_STUDIO ? '/assets/brand/wise-wolf-logo-light-20261130.webp' : 'https://wisewolflanguage.com.br/logo.png';
 
 const NAV_ITEMS: Array<SidebarMenuItem & { id: HubTab }> = [
   { id: 'desk', label: 'Meus estudos', icon: GraduationCap, primary: true },

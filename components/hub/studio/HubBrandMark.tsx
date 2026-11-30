@@ -1,19 +1,12 @@
-import React, { useState } from 'react';
+import React from 'react';
 
-// Lugar único da marca no Estúdio. Quando o logo novo chegar (Canal Dark/Codex), basta salvar
-// public/assets/hub/brand/hub-mark.svg (símbolo) — aparece aqui sem mudar código.
-export const HUB_BRAND_MARK_URL = '/assets/hub/brand/hub-mark.svg';
-
-const HubBrandMark: React.FC<{ subtitle?: string; compact?: boolean }> = ({ subtitle, compact }) => {
-  const [hasLogo, setHasLogo] = useState(true);
-  return (
-    <span className="hs-brand">
-      <span className="hs-brand__mark" aria-hidden="true">
-        {hasLogo ? <img src={HUB_BRAND_MARK_URL} alt="" onError={() => setHasLogo(false)} /> : 'W'}
-      </span>
-      {!compact && <span>Wise Wolf Hub{subtitle && <small>{subtitle}</small>}</span>}
-    </span>
-  );
-};
+// Logo oficial da Wise Wolf no Estúdio: a versão clara no escuro e a escura no claro, pelo token --hs-logo
+// (public/assets/brand/wise-wolf-logo-{light,ink}-20261130.webp, copiadas do site). White label troca o token.
+const HubBrandMark: React.FC<{ subtitle?: string }> = ({ subtitle }) => (
+  <span className="hs-brand">
+    <span className="hs-brand__logo" role="img" aria-label="Wise Wolf" />
+    {subtitle && <small style={{ borderLeft: '1px solid var(--hs-line-strong)', paddingLeft: 10 }}>Hub<br />{subtitle}</small>}
+  </span>
+);
 
 export default HubBrandMark;

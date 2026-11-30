@@ -53,6 +53,10 @@ const VARIANTS: HubCoverVariant[] = [
   { hue: -6, zoom: 132, x: 55, y: 80, band: 3, spine: 1 },
   { hue: 22, zoom: 108, x: 40, y: 45, band: 1, spine: 2 },
   { hue: -24, zoom: 126, x: 64, y: 72, band: 2, spine: 0 },
+  { hue: 8, zoom: 140, x: 20, y: 60, band: 3, spine: 2 },
+  { hue: -10, zoom: 118, x: 82, y: 40, band: 0, spine: 1 },
+  { hue: 28, zoom: 135, x: 48, y: 88, band: 1, spine: 0 },
+  { hue: -30, zoom: 112, x: 26, y: 52, band: 2, spine: 2 },
 ];
 
 export interface HubCover {

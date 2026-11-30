@@ -44,6 +44,7 @@ const HubAuthDialog: React.FC<HubAuthDialogProps> = ({
   const dialogRef = useRef<HTMLDivElement>(null);
   const confirmationTitleRef = useRef<HTMLHeadingElement>(null);
   const [theme] = useState<HubMarketingTheme>(() => {
+    if (inline) return 'dark';
     try {
       return window.localStorage.getItem(HUB_THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
     } catch {
