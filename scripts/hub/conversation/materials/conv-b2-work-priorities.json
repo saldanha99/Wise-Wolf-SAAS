@@ -1,0 +1,317 @@
+{
+  "id": "conv-b2-work-priorities",
+  "imagesDir": "conv-b2-work-meetings",
+  "level": "B2",
+  "niche": {
+    "en": "Work & Meetings",
+    "pt": "Trabalho e reuniões"
+  },
+  "title": "Negotiating Priorities",
+  "subtitle": "Opinions, disagreement and decisions in meetings",
+  "situation_pt": "Negociar prioridades numa reunião",
+  "duration": 60,
+  "cando": [
+    "I can state my position on priorities and justify it with facts.",
+    "I can disagree politely and suggest a compromise.",
+    "I can summarize a decision, who does what and by when."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "In your experience, what makes a meeting productive?",
+      "How do you usually react when a colleague disagrees with you in front of others?",
+      "Is it better to decide quickly or to wait for more information? Why?",
+      "Who should have the final word when a team can't agree?",
+      "Think of a recent meeting that really worked. What made it work?"
+    ],
+    "followups": [
+      "What makes you say that?",
+      "Could you give me a concrete example?",
+      "Has that ever backfired?",
+      "Would that work in a smaller team?"
+    ],
+    "teacher_pt": "Peça que cada par escolha a pergunta em que mais discordou e conte para a turma em uma frase: \"We disagreed about… because…\"."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Stating priorities",
+        "items": [
+          "For me, the top priority has to be…",
+          "What matters most right now is…",
+          "I'd put the training ahead of the app because…",
+          "If we don't do this now, we'll…"
+        ]
+      },
+      {
+        "title": "Disagreeing politely",
+        "items": [
+          "I see your point, but…",
+          "That's a fair point. However…",
+          "I'd push back a little on that.",
+          "I'm not sure that's the whole picture."
+        ]
+      },
+      {
+        "title": "Proposing a compromise",
+        "items": [
+          "What if we split it into two phases?",
+          "Could we meet halfway on this?",
+          "How about a pilot first and a review in two weeks?",
+          "I could live with that, as long as…"
+        ]
+      },
+      {
+        "title": "Clarifying and checking",
+        "items": [
+          "Just to make sure I understand, you're saying…?",
+          "What would that mean for the deadline?",
+          "Can you walk us through the numbers?",
+          "Where does that figure come from?"
+        ]
+      },
+      {
+        "title": "Wrapping up",
+        "items": [
+          "So, to sum up, we've agreed to…",
+          "Who's going to take care of…?",
+          "Let's set a deadline for that.",
+          "Shall we move on to the next point?"
+        ]
+      }
+    ],
+    "teacher_pt": "Peça que marquem as 3 frases que mais usariam no trabalho e as 2 que acham \"educadas demais\". Discuta registro: \"I'd push back a little\" é firme, mas respeitoso.",
+    "dialogue": [
+      [
+        "A",
+        "I see your point about the app, but the lease ends in June."
+      ],
+      [
+        "B",
+        "That's a fair point. However, support calls went up 20% this year."
+      ],
+      [
+        "A",
+        "What if we split the app update into two phases?"
+      ],
+      [
+        "B",
+        "I could live with that, as long as phase one starts this quarter."
+      ],
+      [
+        "A",
+        "So, to sum up, we've agreed to fund two projects and review the third in two weeks."
+      ],
+      [
+        "B",
+        "Agreed. Who's going to take care of the numbers?"
+      ]
+    ]
+  },
+  "infogap": {
+    "title": "Information gap: three projects, one budget",
+    "instruction": "Your team has $80,000 for this quarter. Student A and Student B have different information about three projects. Ask questions, complete your table, then decide together which projects to fund.",
+    "columns": [
+      "Project",
+      "Cost",
+      "Time needed",
+      "Main benefit",
+      "Risk if delayed"
+    ],
+    "rows": [
+      {
+        "dest": "Customer app update",
+        "cells": [
+          "$40,000",
+          "3 months",
+          "15% fewer support calls",
+          "Customers may switch to a competitor"
+        ]
+      },
+      {
+        "dest": "Office move",
+        "cells": [
+          "$55,000",
+          "2 months",
+          "Saves $30,000 a year",
+          "$20,000 penalty if still here after June"
+        ]
+      },
+      {
+        "dest": "Staff training program",
+        "cells": [
+          "$25,000",
+          "6 weeks",
+          "12 new hires productive sooner",
+          "12 new hires start in March untrained"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "model": [
+      "How much would the office move cost?",
+      "How long would the app update take?",
+      "What's the main benefit of the training program?",
+      "What happens if we delay the office move?"
+    ],
+    "teacher_pt": "Não há uma única resposta certa: o orçamento cobre duas combinações (mudança + treinamento = $80.000; app + treinamento = $65.000). O que vale é a justificativa. Gabarito da tabela na página do professor.",
+    "decision": "Decide together: which two projects will you fund? Prepare two reasons and one risk you accept."
+  },
+  "roleplay": {
+    "title": "Role-play: the priorities meeting",
+    "instruction": "Groups of 3 or 4 (in pairs, use cards A and B). Read only your card. The meeting must end with a decision, an owner and a deadline.",
+    "scenes": [
+      {
+        "title": "Meeting: Q2 budget",
+        "cards": [
+          {
+            "role": "Product manager",
+            "points": [
+              "You want the customer app update.",
+              "Support calls went up 20% this year.",
+              "You could accept a smaller first phase for $25,000."
+            ]
+          },
+          {
+            "role": "Operations manager",
+            "points": [
+              "You want the office move.",
+              "If the team stays after June, there's a $20,000 penalty.",
+              "The new office saves $30,000 a year."
+            ]
+          },
+          {
+            "role": "HR lead",
+            "points": [
+              "You want the training program.",
+              "Twelve new hires start in March.",
+              "Without training, managers lose hours every week answering basic questions."
+            ]
+          },
+          {
+            "role": "Finance director (chair)",
+            "points": [
+              "The budget is $80,000 and it's firm.",
+              "You can add 10% only if someone proposes a cut somewhere else.",
+              "Close the meeting with a decision, an owner and a deadline."
+            ]
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Dê 2 minutos para lerem e planejarem argumentos. Durante a reunião, anote frases boas e erros; não interrompa. Se não houver chefe, a dupla A e B precisa chegar a um acordo sozinha.",
+    "flow": [
+      "Open: the chair states the goal",
+      "Positions: one minute each",
+      "Debate: disagree politely and propose",
+      "Decide: who does what, by when"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "How far do you agree (1 = not at all, 5 = completely)? Explain your score.",
+    "statements": [
+      "A meeting without a clear decision is a waste of time.",
+      "Disagreeing with your manager in a meeting is too risky.",
+      "Remote meetings make negotiation harder.",
+      "The person with the best data should have the final word."
+    ],
+    "story": "Describe a time when you changed your mind during a discussion at work or school. What convinced you?",
+    "followups": [
+      "What makes you say that?",
+      "Could you give a concrete example?",
+      "How would that work in a smaller company?",
+      "What would change your mind?"
+    ],
+    "teacher_pt": "Incentive a nota 3: quem fica no meio precisa dizer \"it depends on…\" e completar."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Chair a three-minute mini-meeting about one real decision (for example, where the class will go for a team lunch). End with one decision, one owner and one deadline. Then summarize it in two sentences.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Pick one real decision and choose a chair.",
+      "Three minutes: positions, debate, decision.",
+      "Summarize it in two sentences: who does what, by when."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares + 1 frase para a turma"
+      },
+      {
+        "min": 8,
+        "step": "Useful language e registro"
+      },
+      {
+        "min": 14,
+        "step": "Information gap + decisão em dupla"
+      },
+      {
+        "min": 16,
+        "step": "Role-play: reunião de prioridades"
+      },
+      {
+        "min": 10,
+        "step": "Discussão com escala de 1 a 5"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up: minirreunião e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "We need to discuss about the budget.",
+        "right": "We need to discuss the budget.",
+        "why_pt": "\"Discuss\" não leva \"about\"."
+      },
+      {
+        "wrong": "I'm agree with you.",
+        "right": "I agree with you.",
+        "why_pt": "\"Agree\" é verbo: sem \"am\"."
+      },
+      {
+        "wrong": "Actually, we have three projects.",
+        "right": "Currently, we have three projects.",
+        "why_pt": "\"Actually\" é \"na verdade\"; \"atualmente\" é \"currently\"."
+      },
+      {
+        "wrong": "Let's do a meeting tomorrow.",
+        "right": "Let's have a meeting tomorrow.",
+        "why_pt": "Com reunião, use \"have\" ou \"hold\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno grava no celular um áudio de 1 minuto resumindo a decisão da reunião (decisão, responsável e prazo), como se avisasse um colega que faltou. Ouçam juntos no início da aula.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

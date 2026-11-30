@@ -1,0 +1,338 @@
+{
+  "id": "conv-a2-travel-back-on-track",
+  "imagesDir": "conv-a2-travel-getting-around",
+  "level": "A2",
+  "niche": {
+    "en": "Travel",
+    "pt": "Viagem"
+  },
+  "title": "Back on Track",
+  "subtitle": "Getting around when your plans change",
+  "situation_pt": "Voltar ao trajeto depois de um imprevisto",
+  "duration": 60,
+  "cando": [
+    "I can ask for and follow simple directions at a station or an airport.",
+    "I can ask about times, platforms, gates and prices.",
+    "I can explain a simple problem (a delay, a cancellation, a new gate) and ask for help."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "How do you usually get around your city: by bus, subway, car or bike?",
+      "When was the last time you took a train or a plane? Where did you go?",
+      "Have you ever missed a bus, a train or a flight? What happened?",
+      "When you are lost, what do you do: ask someone, check your phone or look at a map?",
+      "For a trip of three hours, do you prefer the train or the car? Why?"
+    ],
+    "followups": [
+      "Really? Why?",
+      "What happened next?",
+      "How did you feel?",
+      "Who were you with?"
+    ],
+    "teacher_pt": "Modele a primeira pergunta com um aluno e mostre como fazer uma pergunta de acompanhamento (\"What happened next?\"). Troque os pares depois de 3 perguntas."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Asking for help",
+        "items": [
+          "Excuse me, can you help me?",
+          "Where is platform 4, please?",
+          "How do I get to the airport?",
+          "Is this the right line for downtown?"
+        ]
+      },
+      {
+        "title": "Giving directions",
+        "items": [
+          "Go straight ahead.",
+          "Turn left at the escalator.",
+          "It's next to the information desk.",
+          "Take the elevator to level 2."
+        ]
+      },
+      {
+        "title": "Times and tickets",
+        "items": [
+          "What time is the next train to Riverside?",
+          "How long does it take?",
+          "How much is a one-way ticket?",
+          "Which platform does it leave from?"
+        ]
+      },
+      {
+        "title": "Explaining a problem",
+        "items": [
+          "I missed my train.",
+          "My flight is delayed.",
+          "My gate changed and I can't find it.",
+          "I think I'm on the wrong bus."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Sorry, can you say that again?",
+          "Could you speak more slowly, please?",
+          "So I turn left and then go up?",
+          "Great, thanks a lot!"
+        ]
+      }
+    ],
+    "teacher_pt": "Leia em voz alta e peça que repitam em coro só as frases de \"Keeping the conversation going\": são elas que salvam o aluno quando ele não entende.",
+    "dialogue": [
+      [
+        "A",
+        "Excuse me, is this the right platform for the airport?"
+      ],
+      [
+        "B",
+        "No, sorry. The airport train leaves from platform 3."
+      ],
+      [
+        "A",
+        "Platform 3? How do I get there?"
+      ],
+      [
+        "B",
+        "Go straight ahead and take the escalator down."
+      ],
+      [
+        "A",
+        "Great, thanks a lot! What time is the next train?"
+      ],
+      [
+        "B",
+        "At 10:15. You have ten minutes."
+      ]
+    ]
+  },
+  "infogap": {
+    "title": "Information gap: Northgate Station",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your timetable. Don't show your card!",
+    "columns": [
+      "Destination",
+      "Next train",
+      "Platform",
+      "Travel time",
+      "One-way ticket"
+    ],
+    "rows": [
+      {
+        "dest": "Airport",
+        "cells": [
+          "10:15",
+          "3",
+          "25 minutes",
+          "$12"
+        ]
+      },
+      {
+        "dest": "Riverside",
+        "cells": [
+          "10:40",
+          "1",
+          "15 minutes",
+          "$4"
+        ]
+      },
+      {
+        "dest": "Old Town",
+        "cells": [
+          "11:05",
+          "6",
+          "40 minutes",
+          "$7"
+        ]
+      },
+      {
+        "dest": "Harbor",
+        "cells": [
+          "11:30",
+          "2",
+          "1 hour 10 minutes",
+          "$9"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What time is the next train to the airport?",
+      "Which platform does the Riverside train leave from?",
+      "How long does it take to get to Old Town?",
+      "How much is a one-way ticket to Harbor?"
+    ],
+    "teacher_pt": "Cada aluno tem exatamente metade da tabela: juntos, completam tudo. Confira no fim lendo a tabela inteira (gabarito na página do professor). Se o par terminar cedo, peça que escolham um destino e expliquem por quê."
+  },
+  "roleplay": {
+    "title": "Role-play: plans change",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The train is canceled",
+        "cards": [
+          {
+            "role": "Traveler",
+            "points": [
+              "Your 10:40 train to Riverside is canceled.",
+              "You have an important meeting in Riverside at 11:30.",
+              "Ask about other options, the time, the price and how to get there."
+            ]
+          },
+          {
+            "role": "Station agent",
+            "points": [
+              "The next train to Riverside is at 11:20 from platform 1. It arrives at 11:35.",
+              "There is also a bus at 10:55. It takes 30 minutes and costs $3.",
+              "The bus stop is outside: exit the station, turn right, and it's across from the café."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — A new gate",
+        "cards": [
+          {
+            "role": "Traveler",
+            "points": [
+              "You are at gate B12. Your flight leaves in 35 minutes.",
+              "The screen says your gate is now C4.",
+              "Ask how to get there and how long it takes. You also want a bottle of water."
+            ]
+          },
+          {
+            "role": "Airport staff",
+            "points": [
+              "Go straight ahead, take the escalator up, and turn left.",
+              "Gate C4 is next to the bookstore. It's about 10 minutes on foot.",
+              "Boarding starts in 15 minutes. There's a water fountain next to gate C2."
+            ]
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o viajante, B o funcionário. Cena 2: troquem. Antes de começar, peça que cada um diga em uma frase qual é o seu problema ou a sua informação principal.",
+    "flow": [
+      "Say hello and explain your problem",
+      "Ask about the options",
+      "Check the details: time, place, price",
+      "Say thank you and confirm"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Trains are better than planes for short trips.",
+      "It's OK to ask strangers for directions.",
+      "Phone maps are always right.",
+      "Being late is a big problem when you travel."
+    ],
+    "story": "Tell your partner about a trip when something went wrong. Use: First… Then… After that… In the end…",
+    "followups": [
+      "Why do you think so?",
+      "Can you give me an example?",
+      "What did you do?",
+      "What would you do differently?"
+    ],
+    "teacher_pt": "Peça que o ouvinte faça pelo menos duas perguntas de acompanhamento da lista antes de mudar de afirmação."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In pairs, choose a place in your city. Explain how to get there from the main bus or train station. Then tell another pair in one minute.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose a place in your city.",
+      "Plan the route with your partner: bus, subway or on foot.",
+      "Explain it to another pair in one minute. They ask you one question."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 5,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e 2 minidiálogos"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 12,
+        "step": "Discussão e história de viagem"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I lost the train.",
+        "right": "I missed the train.",
+        "why_pt": "Perder um transporte é \"miss\"; \"lose\" é perder um objeto."
+      },
+      {
+        "wrong": "How much costs the ticket?",
+        "right": "How much is the ticket?",
+        "why_pt": "Com preço, use \"How much is/are…?\"."
+      },
+      {
+        "wrong": "The train is late 20 minutes.",
+        "right": "The train is 20 minutes late.",
+        "why_pt": "O tempo vem antes de \"late\"."
+      },
+      {
+        "wrong": "In the platform 3.",
+        "right": "On platform 3.",
+        "why_pt": "Plataforma usa \"on\" e não leva artigo antes do número."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno grava no celular uma mensagem de 30 segundos para um amigo explicando como chegar à casa dele a partir da estação mais próxima, e traz para ouvirem juntos.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}
