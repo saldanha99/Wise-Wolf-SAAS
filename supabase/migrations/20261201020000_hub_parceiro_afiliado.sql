@@ -349,6 +349,7 @@ declare
   v_when timestamptz := coalesce(new.period_starts_at, new.created_at);
   v_orig public.hub_affiliate_commissions%rowtype;
 begin
+  begin -- falha na comissão nunca bloqueia o pagamento
   select * into v_ref from public.hub_referrals r where r.referred_account_id = new.account_id;
   if not found then return new; end if;
   select * into v_partner from public.hub_partners p where p.account_id = v_ref.affiliate_account_id;
@@ -387,6 +388,9 @@ begin
       ) on conflict (payment_id, kind) do nothing;
     end if;
   end if;
+  exception when others then
+    raise warning 'hub_affiliate_commission_failed payment=% err=%', new.id, sqlerrm;
+  end;
   return new;
 end;
 $$;
