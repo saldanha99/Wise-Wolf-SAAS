@@ -48,6 +48,10 @@ vi.mock('../src/services/useWolfieRealtime', () => ({
   useWolfieRealtime: () => realtimeController,
 }));
 
+vi.mock('../src/services/useWolfieLiveVoice', () => ({
+  useWolfieLiveVoice: () => realtimeController,
+}));
+
 vi.mock('../src/components/wolfie/visuals/featureFlags', () => ({
   WOLFIE_SCENARIO_UI_V2_ENABLED: false,
 }));

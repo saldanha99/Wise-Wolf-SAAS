@@ -7,6 +7,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.93.3
 import { parseAiUsage, recordAiUsage } from "../_shared/ai-usage.ts";
 import {
   DEFAULT_LIVE_SETTINGS,
+  geminiVoiceFor,
   parseLiveSettings,
   type RealtimeLiveSettings,
 } from "./live-settings.ts";
@@ -602,6 +603,89 @@ async function liveSecondsUsedToday(
   return n;
 }
 
+const GEMINI_PROMPT_BYTES = 7_000;
+
+async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(text),
+  );
+  return Array.from(
+    new Uint8Array(digest),
+    (b) => b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+/**
+ * Gemini Live: a concessão já foi reservada; grava o bilhete de uso único (o banco guarda
+ * só o hash; instruções e travas ficam no servidor) e ativa a concessão. O navegador abre o
+ * WebSocket do wolfie-voice-server com o bilhete em até 60 s.
+ */
+async function issueGeminiTicket(input: {
+  db: SupabaseClient;
+  tenantId: string;
+  userId: string;
+  sessionId: string;
+  grantId: string;
+  maxSeconds: number;
+  instructions: string;
+  settings: RealtimeLiveSettings;
+  voiceGender: "male" | "female";
+}): Promise<Response> {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  const ticket = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
+    "",
+  );
+  const { error } = await input.db.rpc("wolfie_voice_ticket_create", {
+    p_token_hash: await sha256Hex(ticket),
+    p_grant_id: input.grantId,
+    p_tenant_id: input.tenantId,
+    p_student_id: input.userId,
+    p_session_id: input.sessionId,
+    p_instructions: input.instructions,
+    p_config: {
+      voice: geminiVoiceFor(input.voiceGender),
+      maxOutputTokens: input.settings.maxOutputTokens,
+      idleSeconds: input.settings.idleSeconds,
+    },
+  });
+  if (error) {
+    console.error("Wolfie Gemini ticket failed", { code: error.code });
+    await releaseRealtimeGrant(input.db, input.grantId);
+    return fallbackResponse(
+      503,
+      "REALTIME_PROVIDER_UNAVAILABLE",
+      "Não foi possível preparar a conversa ao vivo. Tente novamente.",
+    );
+  }
+  if (
+    !await activateRealtimeGrant(
+      input.db,
+      input.grantId,
+      `gemini-${crypto.randomUUID()}`,
+    )
+  ) {
+    await releaseRealtimeGrant(input.db, input.grantId);
+    return fallbackResponse(
+      503,
+      "REALTIME_RESERVATION_EXPIRED",
+      "A reserva da conversa ao vivo expirou durante a conexão. Tente novamente.",
+    );
+  }
+  return jsonResponse(
+    {
+      ok: true,
+      provider: "GEMINI",
+      ticket,
+      grantId: input.grantId,
+      maxSeconds: input.maxSeconds,
+      idleSeconds: input.settings.idleSeconds,
+    },
+    201,
+    { "Cache-Control": "no-store" },
+  );
+}
+
 /** Atomically reserves paid-live capacity before contacting OpenAI. */
 async function claimRealtimeGrant(
   db: SupabaseClient,
@@ -1121,6 +1205,9 @@ async function hangupRealtimeCall(
   openAiApiKey: string,
   providerCallId: string,
 ): Promise<boolean> {
+  // Conversa do Gemini: o wolfie-voice-server encerra sozinho no fim da concessão
+  // (e a conexão some com ele); não há chamada da OpenAI para desligar.
+  if (providerCallId.startsWith("gemini-")) return true;
   if (!/^[A-Za-z0-9_-]{1,200}$/.test(providerCallId)) return false;
   // Once a provider call exists, HTTP client cancellation must not cancel the
   // trusted teardown too. Use an independent bounded signal.
@@ -1531,7 +1618,10 @@ serve(async (req) => {
   const setupDeadlineAt = Date.now() + REALTIME_SETUP_DEADLINE_MS;
 
   const contentType = req.headers.get("content-type")?.toLowerCase() ?? "";
+  // 30/11/2026: corpo JSON = pedido do bilhete do Gemini Live (servidor wolfie-voice-server).
+  const isGeminiRequest = contentType.startsWith("application/json");
   if (
+    !isGeminiRequest &&
     !contentType.startsWith("application/sdp") &&
     !contentType.startsWith("text/plain")
   ) {
@@ -1582,7 +1672,7 @@ serve(async (req) => {
   }
 
   const openAiApiKey = Deno.env.get("OPENAI_API_KEY")?.trim() ?? "";
-  if (!openAiApiKey) {
+  if (!openAiApiKey && !isGeminiRequest) {
     return fallbackResponse(
       503,
       "REALTIME_UNAVAILABLE",
@@ -1592,7 +1682,8 @@ serve(async (req) => {
 
   const sdp = await req.text();
   if (
-    new TextEncoder().encode(sdp).byteLength > MAX_SDP_BYTES || !validSdp(sdp)
+    !isGeminiRequest &&
+    (new TextEncoder().encode(sdp).byteLength > MAX_SDP_BYTES || !validSdp(sdp))
   ) {
     return fallbackResponse(
       400,
@@ -1688,6 +1779,14 @@ serve(async (req) => {
   // Travas da escola (30/11/2026): modelo, teto diário por aluno e limite da
   // resposta. Leitura falhou → padrão seguro (mini, 20 min/dia, 300 tokens).
   const liveSettings = await loadRealtimeSettings(auth.context.admin, tenantId);
+  if (isGeminiRequest && liveSettings.provider !== "GEMINI") {
+    // A escola escolheu a OpenAI no interruptor: o app abre pelo WebRTC.
+    return fallbackResponse(
+      409,
+      "REALTIME_PROVIDER_OPENAI",
+      "Esta escola usa a voz ao vivo da OpenAI.",
+    );
+  }
   let dailyRemainingSeconds = MAX_REALTIME_GRANT_SECONDS;
   if (liveSettings.dailyCapMinutes > 0) {
     const used = await liveSecondsUsedToday(
@@ -1757,7 +1856,8 @@ serve(async (req) => {
       : loadedContext.profile as unknown as Record<string, unknown>,
     isGlobalMeeting ? null : loadedContext.intelligence,
   );
-  const knowledge = await retrieveKnowledge(
+  // Gemini: sem RAG (prompt enxuto, ~1,2 mil tokens) e sem depender do crédito da OpenAI.
+  const knowledge = isGeminiRequest ? [] : await retrieveKnowledge(
     auth.context.admin,
     tenantId,
     userId,
@@ -1802,6 +1902,20 @@ serve(async (req) => {
     ),
     schoolVoice?.gender ?? "male",
   );
+
+  if (isGeminiRequest) {
+    return await issueGeminiTicket({
+      db: auth.context.admin,
+      tenantId,
+      userId,
+      sessionId: loadedSession.session.id,
+      grantId: liveGrant.grantId,
+      maxSeconds: liveGrant.maxSeconds,
+      instructions: instructions.slice(0, GEMINI_PROMPT_BYTES),
+      settings: liveSettings,
+      voiceGender: schoolVoice?.gender ?? "male",
+    });
+  }
 
   const model = liveSettings.modelMode === "FULL"
     ? configuredIdentifier(
