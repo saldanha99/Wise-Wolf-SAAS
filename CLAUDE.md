@@ -1,3 +1,38 @@
+### 30/11/2026 — Extrato do Asaas no financeiro: taxa real, DAS do MEI, tráfego pago lançado (NO AR, branch feat/conciliacao-asaas)
+
+- **Extrato:** edge `asaas-statement-sync` (só service_role; cron `wisewolf-asaas-statement-sync` 10:47 UTC) lê
+  `GET /financialTransactions` **um mês por vez** (o ano inteiro numa janela estourou o tempo do Asaas) desde 7 dias antes
+  do último lançamento visto e grava em `private.asaas_statement_entries` (chave = id do Asaas; nunca apaga) por
+  `asaas_statement_ingest`; cada janela vira linha em `private.asaas_statement_syncs`. Carga de 30/11: 2.617
+  lançamentos de 02/01 a 30/11. ⚠️ Tabela criada como supabase_admin + função SECDEF de dono postgres = 42501: dono das
+  tabelas é postgres.
+- **Classificação (`private.asaas_statement_bucket`):** taxa de cobrança (`PAYMENT_FEE`, negativação…), mensageria
+  (`INSTANT_TEXT_MESSAGE_FEE`, `PAYMENT_MESSAGING_NOTIFICATION_FEE`), antecipação (`RECEIVABLE_ANTICIPATION_FEE`) →
+  contas 4.2.01–4.2.03; estorno 4.2.04 (só deduz se a cobrança ainda está RECEIVED na receita, senão já saiu);
+  Cartão Asaas e `BILL_PAYMENT` → 6.9.90 "a classificar", FORA do resultado; transferência, antecipação (principal), Pix
+  devolvido e bloqueio de saldo (`DEBIT`) não são custo; tipo novo cai em OUTRO.
+- **DRE (`finance_dre_completo(_meses)`):** mês coberto (cobertura contígua desde 01/01) usa a taxa real; senão a
+  estimativa antiga, com aviso. Campos novos: `taxas_asaas_fonte`, `taxas_asaas_detalhe`, `estornos`,
+  `a_classificar_asaas`, `trafego_pago`. Jan–nov: taxas R$ 597,00 estimadas → R$ 1.572,42 reais (média R$ 4,58 por
+  cobrança no ano, R$ 5,19 em ago–out).
+- **Imposto:** `finance_settings` da Wise Wolf = FIXED_MONTHLY R$ 86,05. O DRE estima o DAS só no mês sem 4.1.01 lançado
+  (só janeiro); precificação já tirava DAS das despesas do caixa. Não conta duas vezes.
+- **Tráfego pago:** `finance_traffic_cost_upsert(plataforma META|GOOGLE, 'AAAA-MM', valor, notas, tenant)` → custo avulso
+  PAGO no último dia do mês, conta 6.1.04/6.1.05, `external_ref = trafego:<plataforma>:<mês>` (chamar de novo corrige,
+  nunca duplica). Direção pelo app ou serviço (supabase_admin/service_role com `p_tenant`). Histórico mar–nov lançado
+  (11 linhas, R$ 2.404,57, valor veiculado). A tela (`trafficOutsideSystem`) não soma a tabela fixa de `traffic.ts` em
+  mês já lançado.
+- **Preços e equilíbrio dava 500 (statement timeout):** 6–9 s com a tela carregada. Último mês lido uma vez
+  (`20261130230000`) + cache `private.finance_pricing_inputs` (custo por aula e economia por aluno dos 3 meses fechados;
+  cron `wisewolf-finance-pricing-inputs` 03:05 e 11:00 UTC; `20261130231000`): 13 ms, resultado idêntico. Sem cache
+  fresco calcula na hora (pode estourar de novo). Taxa real média do extrato (`asaas_real_fee_per_charge`) também no
+  caixa projetado.
+- **Migrations:** `20261130210000`, `…220000`, `…230000`, `…231000` (numa transação cada, marcadas). Teste
+  `supabase/tests/financeiro_taxa_real_asaas.sql`. Tour `2026-11-30-zzzzzz-taxa-real-do-asaas`.
+- **No ar (30/11 15:13–15:40 UTC):** backup e rollback `/opt/wisewolf/backup-conciliacao-asaas-20261130T151340Z/rollback.sh` (front
+  `dist.prev-conciliacao-20261130T151340Z`, função, `funcs-before.sql`, crons, settings). O front no ar sai desta branch (inclui o
+  Realms e o termo da Gabriela).
+
 ### 30/11/2026 — Forgotten Realms: link do aluno abre sem login (NO AR, branch fix/realms-link-aluno-sem-login)
 
 - **Causa:** `private.realm_link_student` validava o aluno com `public.is_student_notifiable`, que só responde ao próprio
