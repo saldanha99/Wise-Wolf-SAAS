@@ -119,4 +119,4 @@ table.tt.fixed { table-layout: fixed; }
 .card.role ul.ph li { font-size: 9.7pt; line-height: 1.32; }
 .card.role .badge { margin-bottom: 1.4mm; }
 
-.say { display: block; font-size: 9.6pt; font-weight: 600; line-height: 1.35; padding: 1.6mm 3mm; border-radius: 2.4mm; background: #fff1f2; border: 1px solid #f5c2ca; color: #8f1424; }
+.say { display: flex; align-items: center; min-height: 12.4mm; font-size: 9.6pt; font-weight: 600; line-height: 1.35; padding: 1.6mm 3mm; border-radius: 2.4mm; background: #fff1f2; border: 1px solid #f5c2ca; color: #8f1424; }

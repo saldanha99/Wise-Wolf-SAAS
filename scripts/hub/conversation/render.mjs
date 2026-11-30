@@ -50,7 +50,7 @@ async function compressImage(file, fadeTo = null) {
       // Esmaecimento da capa já nos pixels: no PDF, degradê transparente por cima da foto saía rosa em alguns leitores.
       // A capa cobre a página inteira (sem emenda): esquerda sólida para o texto, esmaecendo até ~60%.
       const g = x.createLinearGradient(0, 0, c.width * 0.62, 0);
-      g.addColorStop(0, fade); g.addColorStop(0.55, fade); g.addColorStop(0.8, fade + 'b3'); g.addColorStop(1, fade + '00');
+      g.addColorStop(0, fade); g.addColorStop(0.55, fade); g.addColorStop(0.78, fade + 'b3'); g.addColorStop(0.95, fade + '00');
       x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
     }
     return c.toDataURL('image/jpeg', 0.86);
@@ -101,7 +101,8 @@ const page = (m, n, label, inner) => `<section class="page">${rail(n, label, m.l
 function cover(m) {
   const fadeUrl = RESOLVED.get(`${m.id}:capa-fade`);
   const img = fadeUrl ? { url: fadeUrl, missing: false } : imageFor(m, '1-capa');
-  const art = img.url ? `<div class="art" style="background-image:url('${img.url}')"></div>` : `<div class="art img placeholder">imagem · 1-capa</div>`;
+  // Posição da foto da capa por material (B2: pessoas mais à direita, longe do título).
+  const art = img.url ? `<div class="art" style="background-image:url('${img.url}');${m.coverPosition ? `background-position:${m.coverPosition};` : ''}"></div>` : `<div class="art img placeholder">imagem · 1-capa</div>`;
   return `<section class="page cover">${art}${fadeUrl ? '' : '<div class="fade"></div>'}<div class="ring"></div>
   <div class="content">
     <div class="lvl"><b>${esc(m.level)}</b><span>Conversation · ${esc(m.niche.en)}</span></div>
