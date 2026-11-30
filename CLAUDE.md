@@ -1,3 +1,26 @@
+### 30/11/2026 — Treinamento lançado pela direção aparece nas aulas (migration 20261130130000)
+
+- **Caso:** o Vinícius lançou o treinamento que o Teacher Mateus deu ao Teacher Daniel em "Lançamento manual no repasse"
+  (`closing_adjustments` `66b395ee`, R$ 16,00, "TREINAMENTO", 30/11 00:38 UTC). Gravou uma vez e entrou na prévia e no
+  financeiro do Mateus (R$ 1.032,00 = 127 aulas + 16), mas ajuste em reais **não é aula**: não aparece na agenda nem no
+  histórico. O convite do treinamento (`teacher_training_sessions` `aaecce15`, 25/11 21:00) ficou PENDING porque o Daniel
+  não aceitou pelo link, então não houve appointment nem `class_log`. O mesmo ajuste de R$ 8,00 do Daniel (trainee,
+  `08dee9f2`) ficou como estava.
+- **Correção:** Baixa manual de aulas ganhou o tipo `TREINAMENTO` ("Treinamento dado"): `class_log` subtype
+  `TREINAMENTO` do professor que treinou, nome de quem foi treinado em `guest_name` (aluno é recusado:
+  `treinamento_sem_nome`). `v_payable_class_logs` já paga R$ 16,00 a quem é `is_trainer`; os outros recebem a própria
+  tarifa (ou `rate_override`). Mesmo nome + dia + tipo é recusado (`ja_lancado_para_esta_pessoa`). Remendo por âncora em
+  `create_manual_lesson_entry` (idempotente). No `AjusteRepasseModal`, motivo com "treinament" mostra o aviso de que o
+  ajuste não aparece nas aulas e aponta para a baixa manual.
+- **Dados do Mateus:** baixa `TREINAMENTO` 25/11 21:00 (Daniel) e o ajuste `66b395ee` removido pela própria
+  `set_closing_adjustment`: continua UM repasse de R$ 16,00 (total do mês igual). Sessão `aaecce15` → COMPLETED com o
+  `class_log`. Nenhum aviso (fila e pg_net sem linhas novas).
+- **Teste:** `supabase/tests/baixa_manual_treinamento.sql` (trainer R$ 16, folha e relatório; duplicado recusado; aluno
+  recusado; não trainer na própria tarifa; tipos antigos; sem aviso; cancelar tira o valor). `baixa_manual_de_aulas.sql`
+  continua passando.
+- **No ar:** só o banco (migration numa transação como supabase_admin + marcador em `.migration-checksums`). A opção
+  "Treinamento dado" na tela e o aviso do ajuste são front: entram no próximo release completo.
+
 ### 30/11/2026 — Troca de professor aplica sozinha depois do termo assinado (migration 20261130120000)
 
 - **Por quê:** a troca da Milena (Bruna → Daniel, `b056b477`) ficou PENDING de 26/11 a 30/11 com o termo já
