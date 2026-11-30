@@ -124,13 +124,13 @@ const GROUP_COLORS = [[], CYAN, ['#ffcf6b', '#ff7a3d'], ['#8b6bff', '#3a6bff'], 
 function phrases(m) {
   const p = m.phrases;
   return page(m, 3, 'Useful language', `
-    ${head('book', 'Say it naturally', p.title, 'These phrases unlock the conversation. Use them in every activity and tick (✓) the ones you use.')}
+    ${head('book', 'Say it naturally', p.title, 'These phrases unlock the conversation. Use them in every activity and check (✓) the ones you use.')}
     <div class="grid" style="grid-template-columns:repeat(3,1fr);align-content:start">
       ${p.groups.map((g, i) => `<div class="card ${i === p.groups.length - 1 ? 'hot' : ''}"><h3>${orb(GROUP_ICON[i % 5], 'sm', ...GROUP_COLORS[i % 5])}${esc(g.title)}</h3><ul class="ph">${g.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
       <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:2mm"><h3>${orb('target', 'sm', ...CYAN)}Your challenge</h3><p style="color:var(--soft)">Use at least <b style="color:#fff">five</b> of these phrases today. Your partner counts!</p><div style="display:flex;gap:2mm;margin-top:1mm">${[1, 2, 3, 4, 5].map(() => '<span class="scale"><span></span></span>').join('')}</div></div>
     </div>
     ${p.dialogue ? `<div class="card" style="flex:1;min-height:0;display:grid;grid-template-columns:52mm 1fr;gap:5mm;align-items:center">
-      <div><h3>${orb('people', 'sm', '#ffcf6b', '#ff3d63')}Mini-dialogue</h3><p style="color:var(--soft);font-size:9.6pt">Read it in pairs. Then swap roles and change the details: places, times, problems.</p></div>
+      <div><h3>${orb('people', 'sm', '#ffcf6b', '#ff3d63')}Mini-dialogue</h3><p style="color:var(--soft);font-size:9.6pt">${esc(p.dialogue_hint || 'Read it in pairs. Then swap roles and change the details.')}</p></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:2mm 5mm">${p.dialogue.map(([who, line]) => `<div style="display:grid;grid-template-columns:7mm 1fr;gap:2mm;align-items:start"><span class="badge ${who === 'B' ? 'b' : ''}" style="margin:0"><i>${esc(who)}</i></span><span style="font-size:10.2pt;padding-top:.6mm">${esc(line)}</span></div>`).join('')}</div>
     </div>` : ''}
     ${tnote(p.teacher_pt)}`);

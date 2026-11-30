@@ -78,7 +78,7 @@
           "So, to sum up, we've agreed to…",
           "Who's going to take care of…?",
           "Let's set a deadline for that.",
-          "Shall we move on to the next point?"
+          "Should we move on to the next point?"
         ]
       }
     ],
@@ -108,7 +108,8 @@
         "B",
         "Agreed. Who's going to take care of the numbers?"
       ]
-    ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: projects, numbers, deadlines."
   },
   "infogap": {
     "title": "Information gap: three projects, one budget",
@@ -226,7 +227,7 @@
         ]
       }
     ],
-    "teacher_pt": "Dê 2 minutos para lerem e planejarem argumentos. Durante a reunião, anote frases boas e erros; não interrompa. Se não houver chefe, a dupla A e B precisa chegar a um acordo sozinha.",
+    "teacher_pt": "Dê 2 minutos para lerem e planejarem argumentos. Durante a reunião, anote frases boas e erros; não interrompa. Se não houver moderador (cartão D), a dupla A e B precisa chegar a um acordo sozinha.",
     "flow": [
       "Open: the chair states the goal",
       "Positions: one minute each",

@@ -108,11 +108,12 @@
         "B",
         "At 10:15. You have ten minutes."
       ]
-    ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: places, times, problems."
   },
   "infogap": {
     "title": "Information gap: Northgate Station",
-    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your timetable. Don't show your card!",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your schedule. Don't show your card!",
     "columns": [
       "Destination",
       "Next train",
