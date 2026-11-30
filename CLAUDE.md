@@ -1,3 +1,31 @@
+### 30/11/2026 — Wolfie ao vivo no gpt-realtime-2.1-mini com interruptor e travas (branch feat/wolfie-realtime-mini, PRONTO; falta crédito na OpenAI)
+
+- **Decisão do Vinícius (30/11):** trocar o realtime para o mini com travas e um interruptor para voltar na hora.
+  Teste ao vivo e publicação só depois da recarga da OpenAI (conta sem crédito desde 28/11).
+- **Modelo:** `wolfie_realtime_settings.model_mode` (MINI padrão | FULL). MINI = `OPENAI_REALTIME_MINI_MODEL` ou
+  `gpt-realtime-2.1-mini`; FULL = `OPENAI_REALTIME_MODEL` ou `gpt-realtime-2.1`. ⚠️ `gpt-realtime-mini` (sem 2.1) sai do ar em
+  20/01/2027 (conferido em `GET /v1/models` em 30/11); o 2.1-mini não tem data. O interruptor fica na tela da direção
+  (Relatórios → Financeiro → Custo de IA, `components/finance/WolfieLiveSettingsCard.tsx`) e vale na próxima conversa.
+- **Travas:** teto por aluno por dia (padrão 20 min, 0 = sem teto; `wolfie_live_seconds_today`, dia de São Paulo;
+  bateu → 429 `REALTIME_DAILY_LIMIT` e o aluno segue no clássico; a concessão nunca passa do que sobra no dia);
+  conversa sem fala registrada em `wolfie_turns` há mais de `idle_seconds` (75) → cron `wisewolf-wolfie-live-idle`
+  (15 s, `private.wolfie_live_close_idle`) vence a concessão e a limpeza de sempre desliga a chamada na OpenAI;
+  resposta até `max_output_tokens` (300); prompt com as regras fixas PRIMEIRO (cache por prefixo; nome, modo e
+  sessão foram para "THIS LEARNER AND SESSION" no fim), `MAX_PROMPT_BYTES` 12.000 → 9.000, 3 trechos de RAG. VAD
+  semântico + "Terminei de falar" continuam; apertar para falar NÃO entrou (pode piorar no Meet).
+- **Configuração lida pela edge** (`wolfie_realtime_settings_for`, service_role); leitura falhou → padrão (mini, 20,
+  300). Regra em `live-settings.ts` (+ teste). Migration `20261130170000` (aditiva), teste
+  `supabase/tests/wolfie_ao_vivo_mini_e_travas.sql`.
+- **Teste A1/A2 (precisa de crédito):** `/data/OpenBot/Shared/wisewolf/wolfie-voz-custo/teste-mini-a1-a2.mjs` na VPS
+  (mini × completo, latência, o que ouviu, o que disse, áudio de cada resposta em `/root/teste-mini/`). Rodado em 30/11:
+  protocolo ok até "You have no credits remaining".
+- **Publicar:** `publicar-mini.sh <worktree>` (backup → migration → função com md5 → front com a lista fora de
+  `assets/` igual) grava `rollback.sh` no backup. ⚠️ O front desta branch sai da `feat/financeiro-valuation` (o que está
+  no ar), sem a Contabilidade MEI: quem publicar a MEI depois faz merge desta branch (e vice-versa).
+- **Projeção do gasto de IA (30/11):** `/data/OpenBot/Shared/wisewolf/ia-custos/projecao-gasto-ia-20261130.md`
+  (≈ US$ 24,73/mês hoje com o mini, R$ 2,35 por aluno). Lançada como custo avulso PENDENTE "IA — custo previsto
+  dez/2026 (ESTIMATIVA)" R$ 136,02, conta 6.2.01 (`a80538d3`): não entra no DRE até ser paga.
+
 ### 30/11/2026 — Financeiro completo e valor da empresa (no ar, OK do Vinícius)
 
 - **Telas novas (Relatórios → Financeiro, só direção):** "Contas a pagar e receber" (`components/finance/ContasPanel.tsx`,
