@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { localYMD } from '../../lib/dateUtils';
 import { monthLabel } from '../../lib/finance/valuationInputs';
 import {
-  FAIXAS, FONTES, LIMITE_MEI, MEI, parseExtrato, projetarLimite, relatorioMensal, saidasDoExtrato, situacaoDas,
+  FAIXAS, FONTES, LIMITE_MEI, MEI, competencias, dasValorEstimado, parseExtrato, projetarLimite, relatorioMensal, saidasDoExtrato, situacaoDas, vencimentoDas,
   type DasStatus, type LinhaExtrato,
 } from '../../lib/finance/mei';
 import { money } from './financeUi';
@@ -24,6 +24,15 @@ const SIT: Record<DasStatus, { label: string; cls: string }> = {
   A_CONFIRMAR: { label: 'A confirmar', cls: 'bg-amber-100 text-amber-800' },
 };
 const CONTAS: Record<string, string> = { '4.1.01': 'Impostos', '6.1.03': 'Marketing', '6.2.01': 'Software', '6.2.02': 'Infraestrutura', '6.3.01': 'Administrativo' };
+// Sem a migration no banco (staging): a mesma carga inicial da migration, só para ver a tela.
+function previaDas(): DasItem[] {
+  return competencias('2026-12').map(c => {
+    const st: DasStatus = c <= '2025-12' ? 'A_CONFIRMAR' : c <= '2026-10' ? 'PAGO' : 'A_VENCER';
+    const due = vencimentoDas(c);
+    return { id: c, competence_month: c, amount: dasValorEstimado(Number(c.slice(0, 4))) ?? 0, due_date: due, status: st,
+      paid_on: st === 'PAGO' ? due : null, paid_on_estimated: st === 'PAGO', no_dre: false, source: 'prévia', notes: null };
+  });
+}
 const fmtDate = (d: string | null) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '—');
 const DASN_PRAZO = '2027-05-31';
 const DEZ_INFORMADO = 9643;
@@ -103,7 +112,7 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
     setLoading(true); setError(null);
     try {
       const [d, r] = await Promise.all([supabase.rpc('mei_das_list'), supabase.rpc('get_mei_radar', { p_tenant: tenantId ?? null })]);
-      if (d.error) { setDbOk(false); setDas([]); } else { setDbOk(true); setDas((d.data as DasItem[]) ?? []); }
+      if (d.error) { setDbOk(false); setDas(previaDas()); } else { setDbOk(true); setDas((d.data as DasItem[]) ?? []); }
       if (r.error || (r.data as { error?: string })?.error) throw new Error(r.error?.message || 'Radar do MEI indisponível');
       setRadar(r.data as Radar);
     } catch (e) {
@@ -167,7 +176,7 @@ const MeiPanel: React.FC<{ tenantId?: string }> = ({ tenantId }) => {
 
       {error && <div className="flex items-center gap-2 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3"><AlertCircle size={16} /> {error}</div>}
       {msg && <div className="flex items-center gap-2 text-sm text-brand-text bg-brand-surface-2 border border-brand-border rounded-xl p-3"><CheckCircle2 size={16} /> {msg}</div>}
-      {!dbOk && <div className="flex items-center gap-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3"><AlertTriangle size={16} /> O banco ainda não tem a tabela do DAS (migration 20261130160000). O resto da tela funciona.</div>}
+      {!dbOk && <div className="flex items-center gap-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3"><AlertTriangle size={16} /> Prévia: o banco ainda não tem a tabela do DAS (migration 20261130160000). A lista abaixo é a carga que ela vai gravar; marcar pago e importar extrato ficam desligados até a publicação.</div>}
 
       {/* 1. DAS mês a mês */}
       <div data-tour="mei-das">
