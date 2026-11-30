@@ -48,10 +48,16 @@ export const HubBookReader: React.FC<{
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const frame = requestAnimationFrame(() => setOpen(true));
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
-    return () => { cancelAnimationFrame(frame); document.removeEventListener('keydown', onKey); };
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', onKey);
+      // Devolve o foco ao livro que abriu o leitor (a11y).
+      if (opener?.isConnected) opener.focus();
+    };
   }, [onClose]);
   return (
     <div className={`hs-reader ${open ? 'hs-reader--open' : ''}`} role="dialog" aria-modal="true" aria-labelledby="hs-reader-title" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>

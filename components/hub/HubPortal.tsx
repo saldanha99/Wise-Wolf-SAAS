@@ -26,6 +26,7 @@ import ModernSidebar, { type SidebarMenuItem } from '../ModernSidebar';
 import { applyTenantBranding } from '../../lib/tenant-branding';
 import { TEACHER_OPS_ENABLED, useTeacherOps } from './teacher/store';
 import { HUB_STUDIO } from './studio/flag';
+import { hubStudioBrandStyle } from './studio/brandTokens';
 import './studio/studio.css';
 import HubStudioOverview, { type HubStudioTarget } from './studio/HubStudioOverview';
 import { HubBookReader, HubShelves, type HubShelfItem } from './studio/HubShelf';
@@ -854,7 +855,7 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
     return <HubOverview bootstrap={bootstrap} canUseEducator={canUseEducator} onNavigate={navigate} />;
   };
   return (
-    <div className={`app-shell flex h-dvh max-h-dvh w-full overflow-hidden ${HUB_STUDIO ? `hub-studio ${theme === 'light' ? 'hub-studio--light' : 'dark'}` : theme === 'dark' ? 'dark' : ''}`}>
+    <div style={HUB_STUDIO ? hubStudioBrandStyle(theme === 'light' ? 'light' : 'dark') as React.CSSProperties : undefined} className={`app-shell flex h-dvh max-h-dvh w-full overflow-hidden ${HUB_STUDIO ? `hub-studio ${theme === 'light' ? 'hub-studio--light' : 'dark'}` : theme === 'dark' ? 'dark' : ''}`}>
       <div className={`flex h-full min-h-0 w-full overflow-hidden font-sans ${HUB_STUDIO ? 'bg-transparent' : 'bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100'}`}>
         <ModernSidebar
           tenant={hubTenant}

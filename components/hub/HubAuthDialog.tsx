@@ -198,7 +198,7 @@ const HubAuthDialog: React.FC<HubAuthDialogProps> = ({
             <p className="mx-auto mt-6 max-w-sm leading-7 text-slate-300">
               Enviamos o link de confirmação para <strong className="text-white">{email}</strong>. Ao confirmar, você voltará ao Hub para concluir o acesso e retomar sua escolha. A confirmação do e-mail, sozinha, não ativa plano nem cria cobrança.
             </p>
-            <button onClick={onClose} className="mt-7 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-blue-950">Entendi</button>
+            <button onClick={inline ? () => { setConfirmationSent(false); setMode('login'); setError(''); } : onClose} className="mt-7 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-blue-950">Entendi</button>
           </div>
         ) : (
           <>

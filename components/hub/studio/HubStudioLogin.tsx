@@ -7,6 +7,7 @@ import HubBrandMark from './HubBrandMark';
 import { HubBook } from './HubShelf';
 import { hubShelfCovers } from './covers';
 import { HUB_LOGIN_SAMPLE } from './loginSample';
+import { hubStudioBrandStyle } from './brandTokens';
 
 const PROOF = ['70 aulas prontas, do A1 ao C2', '17 ferramentas de IA', 'Correção em português', 'Aluno entra sem cadastro'];
 
@@ -17,7 +18,7 @@ const HubStudioLogin: React.FC<{
 }> = ({ checkoutIntent, links, onAuthenticated }) => {
   const books = hubShelfCovers(HUB_LOGIN_SAMPLE.map((b) => ({ ...b })));
   return (
-    <div className="hub-studio hs-login">
+    <div className="hub-studio hs-login" style={hubStudioBrandStyle('dark') as React.CSSProperties}>
       <section className="hs-login__hero">
         <HubBrandMark subtitle="Para professores de inglês" />
         <h1>Sua próxima aula, <em>pronta em minutos.</em></h1>
