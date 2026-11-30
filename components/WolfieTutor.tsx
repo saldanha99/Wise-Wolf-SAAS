@@ -45,8 +45,8 @@ import {
   inferWolfieSocialTurnLanguage,
   isPedagogicallySubstantiveTurn,
 } from "../supabase/functions/wolfie-brain/turn-policy";
+import { useWolfieLiveVoice } from "../src/services/useWolfieLiveVoice";
 import {
-  useWolfieRealtime,
   type WolfieRealtimeCompletedTurn,
   type WolfieRealtimePreparedSession,
   type WolfieRealtimeServerGuidance,
@@ -1309,7 +1309,7 @@ const WolfieTutor: React.FC<WolfieTutorProps> = ({
     })();
   }, [hubModeRequested, isRealtimeMode, detachTransportSession]);
 
-  const realtime = useWolfieRealtime({
+  const realtime = useWolfieLiveVoice({
     enabled: !hubModeRequested && WOLFIE_REALTIME_ENABLED && isRealtimeMode,
     conversationId,
     sessionPreparationKey: restartNonce,

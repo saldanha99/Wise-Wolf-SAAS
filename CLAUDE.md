@@ -1,3 +1,66 @@
+### 30/11/2026 — Voz ao vivo do Wolfie pelo Gemini Live (NO AR), OpenAI mini de reserva
+
+- **Decisão do Vinícius (30/11, substitui "só o mini"):** Gemini 3.1 Flash Live principal, `gpt-realtime-2.1-mini` reserva
+  automática, modelo completo no interruptor. A voz estava fora do ar (OpenAI sem crédito desde 28/11) e voltou.
+- **Servidor de voz próprio:** `services/wolfie-voice-server` (Node + ws, container `wolfie-voice-server` em
+  `/opt/wisewolf/wolfie-voice-server`, rede `wisewolf`, 256 MB/0,5 CPU, `.env` 600 com `SUPABASE_URL`, `SERVICE_ROLE_KEY`,
+  `GEMINI_API_KEY`). ⚠️ Não dá para ser edge function: o `main` do edge runtime mata o worker em 150 s. O Caddy manda
+  `/wolfie-voice-ws*` para ele nos blocos `system.`, `wolfie.` e no curinga das escolas (`https:// { on_demand }`).
+  Publicar o servidor: `bash services/wolfie-voice-server/build.sh` + scp de `dist/server.mjs` + `docker compose up -d --build`.
+- **Fluxo:** app prepara a sessão (`wolfie-brain prepare_realtime_session`) → POST JSON `{"provider":"gemini"}` na
+  `wolfie-realtime-session?conversationId=` (mesmas checagens do WebRTC: acesso, pagamento, teto diário, reserva de minutos;
+  sem RAG) → bilhete de uso único (60 s; banco guarda só o sha256 em `private.wolfie_voice_tickets`) e concessão ativada com
+  `provider_call_id = gemini-<uuid>` → WebSocket `['wolfie-voice', bilhete]` → servidor troca o bilhete por instruções e
+  travas (`wolfie_voice_ticket_claim`), abre o Gemini e no fim fecha e liquida a concessão (`request_wolfie_live_grant_close` +
+  `settle_wolfie_live_grant`) e grava `ai_usage_events` (`feature = wolfie_realtime_gemini`, provider google).
+  `hangupRealtimeCall` devolve true para `gemini-*` (não há chamada da OpenAI a desligar).
+- **Cliente:** `src/services/useWolfieGeminiLive.ts` (mesma interface do `useWolfieRealtime`; PCM16 16 kHz em pacotes de
+  100 ms, voz 24 kHz; **meia via**: o microfone não sobe enquanto o tutor fala, contra eco; "Parar" corta a voz) e
+  `useWolfieLiveVoice.ts` (Gemini primeiro; `REALTIME_PROVIDER_OPENAI`, 5xx ou servidor de voz fora → OpenAI; escola na
+  OpenAI vai direto depois da 1ª resposta). `clientSessionId` tem de ser UUID (o `wolfie-brain` recusa outro).
+  `VITE_WOLFIE_REALTIME_FUNCTION` aponta o staging para uma cópia da função; `VITE_WOLFIE_VOICE_WS_URL` troca o WebSocket.
+- **Travas:** provedor/teto/ociosidade/resposta em `wolfie_realtime_settings` (tela Custo de IA). Resposta 200 tokens
+  ("da OpenAI"); no Gemini o servidor dobra (`geminiMaxOutputTokens`): o áudio conta 25 tokens/s e 200 cortou a frase no
+  teste. Ociosidade 75 s pelo próprio servidor (o cron `wisewolf-wolfie-live-idle` só olha a OpenAI). Duração somada em
+  `wolfie_sessions.duration_seconds` por gatilho ao encerrar a concessão (antes ficava 0). Prompt do Gemini corta em 7.000
+  caracteres (~1,7 mil tokens; só as regras fixas já são ~5,5 mil caracteres).
+- **Banco:** migrations `20261130170000` e `20261130180000` aplicadas (numa transação cada, marcadas). Teste SQL ok.
+- **Testes:** staging + produção com o aluno da `demo-escola` (minutos de teste dados e retirados): latência 0,47–0,95 s,
+  pt-BR entendido, correção de passado, persona Luna (white label); celular 390 px com microfone simulado; ociosidade fecha
+  em 75 s. Script `/data/OpenBot/Shared/wisewolf/wolfie-voz-custo/teste-gemini-e2e.mjs`; prints em `staging-gemini-20261130/`.
+  O A/B com a OpenAI não rodou: conta sem crédito.
+- **No ar (30/11 ~04:50 UTC):** função `wolfie-realtime-session` (md5 no manifest), front do sistema `index-CTJGinSw.js`
+  (57 arquivos fora de `assets/` iguais), app do Wolfie release `*-wolfie-voz-gemini` (`index-DPPYi-GB.js`), servidor de voz.
+- **Rollback:** `/opt/wisewolf/backup-wolfie-voz-gemini-20261130T043413Z/rollback.sh` (função, front, app do Wolfie, servidor). Atalho sem desfazer: interruptor na tela.
+- ⚠️ A `feat/contabilidade-mei` recebeu merge desta branch; quem publicar outra branch de front faz merge desta antes.
+
+### 30/11/2026 — Wolfie ao vivo no gpt-realtime-2.1-mini com interruptor e travas (branch feat/wolfie-realtime-mini, PRONTO; falta crédito na OpenAI)
+
+- **Decisão do Vinícius (30/11):** trocar o realtime para o mini com travas e um interruptor para voltar na hora.
+  Teste ao vivo e publicação só depois da recarga da OpenAI (conta sem crédito desde 28/11).
+- **Modelo:** `wolfie_realtime_settings.model_mode` (MINI padrão | FULL). MINI = `OPENAI_REALTIME_MINI_MODEL` ou
+  `gpt-realtime-2.1-mini`; FULL = `OPENAI_REALTIME_MODEL` ou `gpt-realtime-2.1`. ⚠️ `gpt-realtime-mini` (sem 2.1) sai do ar em
+  20/01/2027 (conferido em `GET /v1/models` em 30/11); o 2.1-mini não tem data. O interruptor fica na tela da direção
+  (Relatórios → Financeiro → Custo de IA, `components/finance/WolfieLiveSettingsCard.tsx`) e vale na próxima conversa.
+- **Travas:** teto por aluno por dia (padrão 20 min, 0 = sem teto; `wolfie_live_seconds_today`, dia de São Paulo;
+  bateu → 429 `REALTIME_DAILY_LIMIT` e o aluno segue no clássico; a concessão nunca passa do que sobra no dia);
+  conversa sem fala registrada em `wolfie_turns` há mais de `idle_seconds` (75) → cron `wisewolf-wolfie-live-idle`
+  (15 s, `private.wolfie_live_close_idle`) vence a concessão e a limpeza de sempre desliga a chamada na OpenAI;
+  resposta até `max_output_tokens` (300); prompt com as regras fixas PRIMEIRO (cache por prefixo; nome, modo e
+  sessão foram para "THIS LEARNER AND SESSION" no fim), `MAX_PROMPT_BYTES` 12.000 → 9.000, 3 trechos de RAG. VAD
+  semântico + "Terminei de falar" continuam; apertar para falar NÃO entrou (pode piorar no Meet).
+- **Configuração lida pela edge** (`wolfie_realtime_settings_for`, service_role); leitura falhou → padrão (mini, 20,
+  300). Regra em `live-settings.ts` (+ teste). Migration `20261130170000` (aditiva), teste
+  `supabase/tests/wolfie_ao_vivo_mini_e_travas.sql`.
+- **Teste A1/A2 (precisa de crédito):** `/data/OpenBot/Shared/wisewolf/wolfie-voz-custo/teste-mini-a1-a2.mjs` na VPS
+  (mini × completo, latência, o que ouviu, o que disse, áudio de cada resposta em `/root/teste-mini/`). Rodado em 30/11:
+  protocolo ok até "You have no credits remaining".
+- **Publicar:** `publicar-mini.sh <worktree>` (backup → migration → função com md5 → front com a lista fora de
+  `assets/` igual) grava `rollback.sh` no backup. ⚠️ O front desta branch sai da `feat/financeiro-valuation` (o que está
+  no ar), sem a Contabilidade MEI: quem publicar a MEI depois faz merge desta branch (e vice-versa).
+- **Projeção do gasto de IA (30/11):** `/data/OpenBot/Shared/wisewolf/ia-custos/projecao-gasto-ia-20261130.md`
+  (≈ US$ 24,73/mês hoje com o mini, R$ 2,35 por aluno). Lançada como custo avulso PENDENTE "IA — custo previsto
+  dez/2026 (ESTIMATIVA)" R$ 136,02, conta 6.2.01 (`a80538d3`): não entra no DRE até ser paga.
 ### 30/11/2026 — Contabilidade do MEI (branch feat/contabilidade-mei, STAGING; produção só com OK do Vinícius)
 
 - **Tela (Relatórios → Financeiro → "Contabilidade MEI", só direção):** `components/finance/MeiPanel.tsx`, regra pura

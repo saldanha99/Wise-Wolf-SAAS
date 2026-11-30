@@ -1,0 +1,24 @@
+# Servidor de voz do Wolfie (Gemini Live). O Caddy da Everglades encaminha
+# wss://system.wisewolflanguage.com.br/wolfie-voice-ws (e o mesmo caminho no app do Wolfie) para cá.
+# .env (600): SUPABASE_URL=http://supabase-kong:8000, SERVICE_ROLE_KEY, GEMINI_API_KEY.
+services:
+  wolfie-voice-server:
+    build: .
+    container_name: ${VOICE_CONTAINER:-wolfie-voice-server}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "8788"
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://system.wisewolflanguage.com.br,https://wolfie.wisewolflanguage.com.br}
+      GEMINI_LIVE_MODEL: ${GEMINI_LIVE_MODEL:-gemini-3.1-flash-live-preview}
+    networks: [wisewolf]
+    mem_limit: 256m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8788/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+networks:
+  wisewolf:
+    external: true

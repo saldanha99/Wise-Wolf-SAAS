@@ -1245,6 +1245,12 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'mei-extrato',view:'mei-accounting',title:'Extrato do banco',text:'Envie o OFX ou o CSV exportado do Nubank PJ: a tela sugere a conta do DRE de cada saída, você confirma e elas viram custo avulso pago. A mesma linha não entra duas vezes. Não há acesso à conta do banco.'},
     ],
   },
+  {
+    id:'2026-11-30-zzzz-wolfie-ao-vivo-travas',title:'Wolfie ao vivo de volta, mais barato e com travas',roles:['SCHOOL_ADMIN'],
+    steps:[
+      {target:'wolfie-live-settings',view:'ai-costs',title:'Modelo e travas da voz ao vivo',text:'A conversa ao vivo do Wolfie voltou pelo Gemini, cerca de 74% mais barato; se ele falhar, a conversa cai sozinha na OpenAI. Aqui você troca o provedor na hora (Gemini, OpenAI mini ou o modelo anterior) e define o teto de minutos por aluno por dia (padrão 20), quando a conversa sem fala é encerrada e o tamanho máximo da resposta.'},
+    ],
+  },
 ];
 
 /**

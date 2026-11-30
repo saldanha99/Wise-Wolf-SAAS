@@ -18,7 +18,8 @@ import {
 import { realtimePreparationAfterDisconnect } from "./wolfieConversationState";
 import { buildWolfieRealtimeSessionUrl } from "../../supabase/functions/wolfie-realtime-session/session-context";
 
-const DEFAULT_FUNCTION_URL = `${FUNCTIONS_URL}/wolfie-realtime-session`;
+// Staging aponta para uma cópia da função (VITE_WOLFIE_REALTIME_FUNCTION); produção usa a de sempre.
+const DEFAULT_FUNCTION_URL = `${FUNCTIONS_URL}/${(import.meta.env.VITE_WOLFIE_REALTIME_FUNCTION as string | undefined)?.trim() || "wolfie-realtime-session"}`;
 const SESSION_SETUP_TIMEOUT_MS = 25_000;
 const SESSION_PREPARATION_TIMEOUT_MS = 15_000;
 const TRANSPORT_READY_TIMEOUT_MS = 12_000;

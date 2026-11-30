@@ -5,6 +5,12 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 // deno-lint-ignore no-import-prefix
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.93.3";
 import { parseAiUsage, recordAiUsage } from "../_shared/ai-usage.ts";
+import {
+  DEFAULT_LIVE_SETTINGS,
+  geminiVoiceFor,
+  parseLiveSettings,
+  type RealtimeLiveSettings,
+} from "./live-settings.ts";
 import { authorizeRequest, methodNotAllowed } from "../_shared/request-auth.ts";
 import {
   OPEN_STUDENT_PAYMENT_STATUSES,
@@ -41,13 +47,19 @@ import { WOLFIE_REALTIME_SOCIAL_TURN_POLICY } from "./social-turn-policy.ts";
 const OPENAI_REALTIME_CALLS_URL = "https://api.openai.com/v1/realtime/calls";
 const OPENAI_EMBEDDINGS_URL = "https://api.openai.com/v1/embeddings";
 const DEFAULT_REALTIME_MODEL = "gpt-realtime-2.1";
+// 30/11/2026 (Vinícius): mini por padrão, com interruptor na tela da direção
+// (wolfie_realtime_settings.model_mode = FULL volta ao modelo acima na hora).
+// gpt-realtime-mini sai do ar em 20/01/2027; o 2.1-mini não tem data.
+const DEFAULT_REALTIME_MINI_MODEL = "gpt-realtime-2.1-mini";
 const DEFAULT_TRANSCRIPTION_MODEL = "gpt-4o-mini-transcribe";
 const DEFAULT_VOICE = "cedar";
 const MAX_SDP_BYTES = 256_000;
 // Custo: as instruções são reenviadas como input a CADA resposta do modelo.
 // O piso das políticas de segurança é ~2.000 caracteres; o resto era contexto
 // variável (RAG, memórias, fatos) que inflava a conta sem ganho proporcional.
-const MAX_PROMPT_BYTES = 12_000;
+// 30/11/2026: 12.000 → 9.000 (Vinícius: prompt enxuto). As regras fixas vêm primeiro
+// (cache da OpenAI pelo prefixo); o corte só alcança o contexto variável do fim.
+const MAX_PROMPT_BYTES = 9_000;
 // Global meetings add a reusable interaction/assessment contract. A dedicated
 // ceiling prevents the generic slice from cutting mandatory audio safety or
 // retry continuity in the middle of that policy.
@@ -56,7 +68,7 @@ const MAX_GLOBAL_MEETING_PROMPT_BYTES = 16_000;
 // ao quadrado da duração. `retention_ratio` faz a OpenAI podar o histórico e
 // mantém o gasto próximo de linear numa conversa longa.
 const CONTEXT_RETENTION_RATIO = 0.6;
-const MAX_KNOWLEDGE_MATCHES = 4;
+const MAX_KNOWLEDGE_MATCHES = 3;
 const MAX_KNOWLEDGE_CONTENT_CHARS = 600;
 const REALTIME_SETUP_DEADLINE_MS = 22_000;
 const EMBEDDING_STEP_TIMEOUT_MS = 5_000;
@@ -557,18 +569,138 @@ type RealtimeGrantClaim =
       | "unavailable";
   };
 
+async function loadRealtimeSettings(
+  db: SupabaseClient,
+  tenantId: string,
+): Promise<RealtimeLiveSettings> {
+  const { data, error } = await db.rpc("wolfie_realtime_settings_for", {
+    p_tenant_id: tenantId,
+  });
+  if (error) {
+    console.error("Wolfie Realtime settings read failed", { code: error.code });
+    return { ...DEFAULT_LIVE_SETTINGS };
+  }
+  return parseLiveSettings(data);
+}
+
+/** Segundos de voz ao vivo do aluno hoje (dia de São Paulo); null = leitura falhou. */
+async function liveSecondsUsedToday(
+  db: SupabaseClient,
+  tenantId: string,
+  studentId: string,
+): Promise<number | null> {
+  const { data, error } = await db.rpc("wolfie_live_seconds_today", {
+    p_tenant_id: tenantId,
+    p_student_id: studentId,
+  });
+  const n = Number(data);
+  if (error || !Number.isFinite(n) || n < 0) {
+    console.error("Wolfie Realtime daily usage read failed", {
+      code: error?.code ?? "invalid_result",
+    });
+    return null;
+  }
+  return n;
+}
+
+const GEMINI_PROMPT_BYTES = 7_000;
+
+async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(text),
+  );
+  return Array.from(
+    new Uint8Array(digest),
+    (b) => b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+/**
+ * Gemini Live: a concessão já foi reservada; grava o bilhete de uso único (o banco guarda
+ * só o hash; instruções e travas ficam no servidor) e ativa a concessão. O navegador abre o
+ * WebSocket do wolfie-voice-server com o bilhete em até 60 s.
+ */
+async function issueGeminiTicket(input: {
+  db: SupabaseClient;
+  tenantId: string;
+  userId: string;
+  sessionId: string;
+  grantId: string;
+  maxSeconds: number;
+  instructions: string;
+  settings: RealtimeLiveSettings;
+  voiceGender: "male" | "female";
+}): Promise<Response> {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  const ticket = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
+    "",
+  );
+  const { error } = await input.db.rpc("wolfie_voice_ticket_create", {
+    p_token_hash: await sha256Hex(ticket),
+    p_grant_id: input.grantId,
+    p_tenant_id: input.tenantId,
+    p_student_id: input.userId,
+    p_session_id: input.sessionId,
+    p_instructions: input.instructions,
+    p_config: {
+      voice: geminiVoiceFor(input.voiceGender),
+      maxOutputTokens: input.settings.maxOutputTokens,
+      idleSeconds: input.settings.idleSeconds,
+    },
+  });
+  if (error) {
+    console.error("Wolfie Gemini ticket failed", { code: error.code });
+    await releaseRealtimeGrant(input.db, input.grantId);
+    return fallbackResponse(
+      503,
+      "REALTIME_PROVIDER_UNAVAILABLE",
+      "Não foi possível preparar a conversa ao vivo. Tente novamente.",
+    );
+  }
+  if (
+    !await activateRealtimeGrant(
+      input.db,
+      input.grantId,
+      `gemini-${crypto.randomUUID()}`,
+    )
+  ) {
+    await releaseRealtimeGrant(input.db, input.grantId);
+    return fallbackResponse(
+      503,
+      "REALTIME_RESERVATION_EXPIRED",
+      "A reserva da conversa ao vivo expirou durante a conexão. Tente novamente.",
+    );
+  }
+  return jsonResponse(
+    {
+      ok: true,
+      provider: "GEMINI",
+      ticket,
+      grantId: input.grantId,
+      maxSeconds: input.maxSeconds,
+      idleSeconds: input.settings.idleSeconds,
+    },
+    201,
+    { "Cache-Control": "no-store" },
+  );
+}
+
 /** Atomically reserves paid-live capacity before contacting OpenAI. */
 async function claimRealtimeGrant(
   db: SupabaseClient,
   tenantId: string,
   studentId: string,
   sessionId: string,
+  maxSeconds: number = MAX_REALTIME_GRANT_SECONDS,
 ): Promise<RealtimeGrantClaim> {
   const { data, error } = await db.rpc("claim_wolfie_live_grant", {
     p_tenant_id: tenantId,
     p_student_id: studentId,
     p_session_id: sessionId,
-    p_max_seconds: Math.round(MAX_REALTIME_GRANT_SECONDS),
+    p_max_seconds: Math.round(
+      Math.min(MAX_REALTIME_GRANT_SECONDS, Math.max(35, maxSeconds)),
+    ),
   });
   if (error || !isRecord(data)) {
     console.error("Wolfie Realtime grant claim failed", {
@@ -964,16 +1096,12 @@ ${renderMemories(context.memories)}`;
   return `
 # ROLE
 You are Wolfie Tutor, Wise Wolf's warm, patient, concise real-time English tutor.
-The learner name is ${JSON.stringify(firstName)}.
-The configured language support mode is ${interfaceLanguage}; it is not evidence of the language currently being spoken.
 
 # VOICE IDENTITY
 - Keep one consistent adult male identity with a warm medium-low register.
 - In Portuguese, use neutral Brazilian Portuguese only; never use European Portuguese pronunciation, rhythm, or vocabulary.
 - In English, use clear, natural American English. Keep code-switching smooth and preserve the same personality in both languages.
 - Sound present and conversational, as if speaking directly to the learner on a personal video call. Avoid announcer, synthetic, exaggerated, childish, or feminine delivery.
-
-${sessionBrief}
 
 # REAL-TIME CONVERSATION
 - Sound natural and conversational. Usually answer in one or two short sentences, then ask at most one question.
@@ -1011,6 +1139,12 @@ ${storedContextTrust}
 
 ${globalMeetingPolicy}
 
+# THIS LEARNER AND SESSION
+The learner name is ${JSON.stringify(firstName)}.
+The configured language support mode is ${interfaceLanguage}; it is not evidence of the language currently being spoken.
+
+${sessionBrief}
+
 ${learnerContext}
 
 # APPROVED WOLFIE_TUTOR KNOWLEDGE EXCERPTS
@@ -1023,6 +1157,7 @@ function openAiSession(
   voice: string,
   transcriptionModel: string,
   instructions: string,
+  maxOutputTokens = 512,
 ): Record<string, unknown> {
   return {
     type: "realtime",
@@ -1031,7 +1166,7 @@ function openAiSession(
     output_modalities: ["audio"],
     instructions,
     reasoning: { effort: "low" },
-    max_output_tokens: 512,
+    max_output_tokens: maxOutputTokens,
     // Sem isto o histórico inteiro é recobrado como input a cada turno e a
     // conta cresce ao quadrado da duração da conversa.
     truncation: {
@@ -1070,6 +1205,9 @@ async function hangupRealtimeCall(
   openAiApiKey: string,
   providerCallId: string,
 ): Promise<boolean> {
+  // Conversa do Gemini: o wolfie-voice-server encerra sozinho no fim da concessão
+  // (e a conexão some com ele); não há chamada da OpenAI para desligar.
+  if (providerCallId.startsWith("gemini-")) return true;
   if (!/^[A-Za-z0-9_-]{1,200}$/.test(providerCallId)) return false;
   // Once a provider call exists, HTTP client cancellation must not cancel the
   // trusted teardown too. Use an independent bounded signal.
@@ -1480,7 +1618,10 @@ serve(async (req) => {
   const setupDeadlineAt = Date.now() + REALTIME_SETUP_DEADLINE_MS;
 
   const contentType = req.headers.get("content-type")?.toLowerCase() ?? "";
+  // 30/11/2026: corpo JSON = pedido do bilhete do Gemini Live (servidor wolfie-voice-server).
+  const isGeminiRequest = contentType.startsWith("application/json");
   if (
+    !isGeminiRequest &&
     !contentType.startsWith("application/sdp") &&
     !contentType.startsWith("text/plain")
   ) {
@@ -1531,7 +1672,7 @@ serve(async (req) => {
   }
 
   const openAiApiKey = Deno.env.get("OPENAI_API_KEY")?.trim() ?? "";
-  if (!openAiApiKey) {
+  if (!openAiApiKey && !isGeminiRequest) {
     return fallbackResponse(
       503,
       "REALTIME_UNAVAILABLE",
@@ -1541,7 +1682,8 @@ serve(async (req) => {
 
   const sdp = await req.text();
   if (
-    new TextEncoder().encode(sdp).byteLength > MAX_SDP_BYTES || !validSdp(sdp)
+    !isGeminiRequest &&
+    (new TextEncoder().encode(sdp).byteLength > MAX_SDP_BYTES || !validSdp(sdp))
   ) {
     return fallbackResponse(
       400,
@@ -1634,6 +1776,41 @@ serve(async (req) => {
     );
   }
 
+  // Travas da escola (30/11/2026): modelo, teto diário por aluno e limite da
+  // resposta. Leitura falhou → padrão seguro (mini, 20 min/dia, 300 tokens).
+  const liveSettings = await loadRealtimeSettings(auth.context.admin, tenantId);
+  if (isGeminiRequest && liveSettings.provider !== "GEMINI") {
+    // A escola escolheu a OpenAI no interruptor: o app abre pelo WebRTC.
+    return fallbackResponse(
+      409,
+      "REALTIME_PROVIDER_OPENAI",
+      "Esta escola usa a voz ao vivo da OpenAI.",
+    );
+  }
+  let dailyRemainingSeconds = MAX_REALTIME_GRANT_SECONDS;
+  if (liveSettings.dailyCapMinutes > 0) {
+    const used = await liveSecondsUsedToday(
+      auth.context.admin,
+      tenantId,
+      userId,
+    );
+    if (used === null) {
+      return fallbackResponse(
+        503,
+        "REALTIME_ACCESS_UNAVAILABLE",
+        "Não foi possível validar o acesso ao modo em tempo real.",
+      );
+    }
+    dailyRemainingSeconds = liveSettings.dailyCapMinutes * 60 - used;
+    if (dailyRemainingSeconds < 35) {
+      return fallbackResponse(
+        429,
+        "REALTIME_DAILY_LIMIT",
+        `Você já usou os ${liveSettings.dailyCapMinutes} minutos de conversa ao vivo de hoje; amanhã libera de novo.`,
+      );
+    }
+  }
+
   // Reserve capacity atomically. This also limits an unlimited-plan learner
   // to one paid connection at a time and applies a server-side hourly cap.
   const liveGrant = await claimRealtimeGrant(
@@ -1641,6 +1818,7 @@ serve(async (req) => {
     tenantId,
     userId,
     loadedSession.session.id,
+    dailyRemainingSeconds,
   );
   if (liveGrant.ok === false && liveGrant.reason === "quota_exceeded") {
     return fallbackResponse(
@@ -1678,7 +1856,8 @@ serve(async (req) => {
       : loadedContext.profile as unknown as Record<string, unknown>,
     isGlobalMeeting ? null : loadedContext.intelligence,
   );
-  const knowledge = await retrieveKnowledge(
+  // Gemini: sem RAG (prompt enxuto, ~1,2 mil tokens) e sem depender do crédito da OpenAI.
+  const knowledge = isGeminiRequest ? [] : await retrieveKnowledge(
     auth.context.admin,
     tenantId,
     userId,
@@ -1724,11 +1903,31 @@ serve(async (req) => {
     schoolVoice?.gender ?? "male",
   );
 
-  const model = configuredIdentifier(
-    "OPENAI_REALTIME_MODEL",
-    DEFAULT_REALTIME_MODEL,
-    /^[a-zA-Z0-9._:-]{1,100}$/,
-  );
+  if (isGeminiRequest) {
+    return await issueGeminiTicket({
+      db: auth.context.admin,
+      tenantId,
+      userId,
+      sessionId: loadedSession.session.id,
+      grantId: liveGrant.grantId,
+      maxSeconds: liveGrant.maxSeconds,
+      instructions: instructions.slice(0, GEMINI_PROMPT_BYTES),
+      settings: liveSettings,
+      voiceGender: schoolVoice?.gender ?? "male",
+    });
+  }
+
+  const model = liveSettings.modelMode === "FULL"
+    ? configuredIdentifier(
+      "OPENAI_REALTIME_MODEL",
+      DEFAULT_REALTIME_MODEL,
+      /^[a-zA-Z0-9._:-]{1,100}$/,
+    )
+    : configuredIdentifier(
+      "OPENAI_REALTIME_MINI_MODEL",
+      DEFAULT_REALTIME_MINI_MODEL,
+      /^[a-zA-Z0-9._:-]{1,100}$/,
+    );
   const voice = schoolVoice?.voice ?? configuredIdentifier(
     "OPENAI_REALTIME_VOICE",
     DEFAULT_VOICE,
@@ -1744,6 +1943,7 @@ serve(async (req) => {
     voice,
     transcriptionModel,
     instructions,
+    liveSettings.maxOutputTokens,
   );
   const form = buildRealtimeCallForm(sdp, session);
   const providerBudget = remainingSetupTime(
