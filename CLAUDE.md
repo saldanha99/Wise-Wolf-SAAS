@@ -1,3 +1,34 @@
+### 30/11/2026 — Hub: instalação guiada, alunos e cobranças Pix NO SERVIDOR (NO AR 19:13 UTC; camadas 19:19 UTC)
+
+- **Pedido do Vinícius (via Chefe, msg 7719cd94; produção autorizada):** a instalação guiada da demo (que guardava no
+  navegador) passa para o servidor, ligada por conta. Servidor = Dev Wise Wolf Plataforma (`feat/hub-teacher-ops-servidor`
+  b8da7c1; migration `20261201030000_hub_teacher_ops.sql`, sha256 `dd154e3a…`, NÃO alterar; tabelas `hub_teacher_settings`,
+  `hub_teacher_students`, `hub_teacher_charges`; liga/desliga em `hub_accounts.metadata.teacher_ops = true`; teste
+  `supabase/tests/hub_teacher_ops.sql`). Front = Dev Wise Wolf Hub (`feat/hub-teacher-ops-front` 242f2ab).
+- **Front:** `components/hub/teacher/store.ts` (`useTeacherOps(flagDeBuild, conta, nome)` → `[estado, setEstado, meta]`),
+  `sync.ts` (`planSync` antes × depois → RPCs; `normalizeServerState`), `api.ts` (7 RPCs `hub_teacher_ops_*`, conta como 1º
+  argumento; `upsert_charges` recebe o ARRAY JSON). Fila de gravação com **época**: cada recarga ou troca de conta descarta o
+  que estava enfileirado; falha → recarrega do servidor mantendo o aviso. Menu e assistente só com `VITE_HUB_TEACHER_OPS=true`
+  E `enabled` do servidor para a conta. Na 1ª abertura importa o `localStorage` antigo (`ww-hub-teacher-ops:v1:<conta>`) só se
+  o servidor estiver vazio e apaga a chave local após resposta ok. Foto reduzida a 256 px JPEG (< 300 mil caracteres; o
+  servidor aceita até 400 mil). BR Code continua montado no front (`pix.ts`); o servidor valida `000201…6304`+CRC e ignora
+  aluno+mês repetido. Testes: `sync.test.ts`, `store.hook.test.ts` (fila/época/troca de conta), `pix.test.ts`.
+- **Ligado só na demo** (`f1a218aa…`, 3 alunos fictícios, `setup_dismissed = false` para o assistente abrir sozinho). O
+  parceiro é ligado quando aceitar o convite. ⚠️ O staging da instalação usa o banco de PRODUÇÃO: teste com a demo e devolva
+  o estado (apagar as linhas de `hub_teacher_charges` da demo e restaurar as configurações pela RPC `save_settings`).
+- **Camadas (523ea2c, 19:19 UTC):** o menu lateral (`ModernSidebar`, `z-[100]`) cobria diálogos do portal no desktop. Regra:
+  overlay do portal do Hub fica em **z ≥ 110** (Configuração guiada 110, aviso 111, leitor `.hs-reader` 110, cancelamento 110).
+- **Build do front (lições de 30/11):** `npm run build` (nunca `vite build` puro). `scripts/verify-hub-public-videos.mjs` lê
+  `VITE_HUB_PUBLIC_VIDEOS` do AMBIENTE do shell, não do `.env.production`: exporte `VITE_HUB_PUBLIC_VIDEOS=true`,
+  `VITE_HUB_STUDIO=true` e `VITE_HUB_TEACHER_OPS=true` antes do build. Os mp4 e os posters do Hub NÃO estão no git: copie
+  `public/assets/hub/videos/` do checkout principal (`/data/projetos/wise-wolf-saas`) para o worktree antes do build. A troca
+  da `dist` em produção é por CÓPIA (rsync/cp por cima), não por renomear: o container monta a pasta pelo inode e um `mv`
+  deixaria o nginx servindo a pasta antiga.
+- **Rollback:** banco `/opt/wisewolf/backup-hub-teacher-ops-20261130T190051Z/rollback.sh`; front das camadas
+  `/opt/wisewolf/backup-hub-dialog-camada-20261130T191852Z/rollback.sh` (o do front 242f2ab está no backup do Plataforma
+  da mesma publicação). Desligar sem rollback: `update hub_accounts set metadata = metadata - 'teacher_ops' where id = '<conta>';`.
+- Prints: `/data/OpenBot/Shared/wisewolf/hub/teacher-ops-release/` (produção) e `.../teacher-ops-servidor/` (E2E).
+
 ### 30/11/2026 — Convite de PARCEIRO e afiliado do Hub NO AR (release/hub-parceiro df206ab, ~18:55 UTC)
 
 - **Banco:** migration `20261201020000_hub_parceiro_afiliado.sql` (supabase_admin, transação + marcador). Teste
