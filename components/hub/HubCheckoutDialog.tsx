@@ -25,7 +25,7 @@ import {
 import { hubMarketingPath } from './hubRoutes';
 import { HUB_CORE_PRODUCT_FAMILY, isHubCorePlan } from './hubService';
 import type { HubBillingCycle, HubPlan } from './types';
-import { hubAnnualSavings, hubInstallmentOptions, type HubInstallmentConfig } from '../../supabase/functions/_shared/hub-pricing';
+import { hubAnnualSavings, hubEffectiveAnnualRatePct, hubInstallmentOptions, type HubInstallmentConfig } from '../../supabase/functions/_shared/hub-pricing';
 import { HUB_PRICING_PREVIEW } from './hubPricingPreview';
 
 interface HubCheckoutDialogProps {
@@ -461,7 +461,7 @@ const HubCheckoutDialog: React.FC<HubCheckoutDialogProps> = ({
                   </label>
                   <p className="hub-checkout-legal">
                     {selectedInstallment && selectedInstallment.count > 1
-                      ? `Total parcelado: R$ ${formatMoney(selectedInstallment.total)} (à vista: R$ ${formatMoney(amount)}). Os juros do parcelamento, R$ ${formatMoney(selectedInstallment.interest)}, são pagos por você${installmentConfig?.monthlyRatePct != null ? ` (${installmentConfig.monthlyRatePct.toLocaleString('pt-BR')}% ao mês)` : ''}.`
+                      ? `Total parcelado: R$ ${formatMoney(selectedInstallment.total)} (à vista: R$ ${formatMoney(amount)}). Os juros do parcelamento, R$ ${formatMoney(selectedInstallment.interest)}, são pagos por você${installmentConfig?.monthlyRatePct != null ? ` (${installmentConfig.monthlyRatePct.toLocaleString('pt-BR')}% ao mês; ${hubEffectiveAnnualRatePct(installmentConfig.monthlyRatePct).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% ao ano)` : ''}.`
                       : 'À vista no cartão, sem juros. Pix e boleto também são à vista, com o mesmo desconto.'}
                   </p>
                 </fieldset>

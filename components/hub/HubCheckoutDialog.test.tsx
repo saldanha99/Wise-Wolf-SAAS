@@ -194,6 +194,7 @@ describe('Checkout do Hub até a fronteira segura do Asaas', () => {
     fireEvent.change(select, { target: { value: '12' } });
     expect(screen.getByTestId('hub-installments')).toHaveTextContent('Total parcelado: R$ 1.119,36 (à vista: R$ 929,04)');
     expect(screen.getByTestId('hub-installments')).toHaveTextContent('R$ 190,32');
+    expect(screen.getByTestId('hub-installments')).toHaveTextContent('2,99% ao mês; 42,41% ao ano');
     fireEvent.change(screen.getByLabelText(/cpf ou cnpj/i), { target: { value: '11222333000181' } });
     fireEvent.change(screen.getByLabelText(/telefone com ddd/i), { target: { value: '11999990000' } });
     fireEvent.click(screen.getByRole('checkbox', { name: /Termos de Uso/i }));

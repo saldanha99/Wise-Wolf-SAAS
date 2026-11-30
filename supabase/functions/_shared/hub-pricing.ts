@@ -70,6 +70,12 @@ export function hubInstallmentOptions(principal: number, config: Pick<HubInstall
   return options;
 }
 
+/** Taxa efetiva anual (CDC art. 52, II): ((1 + r)^12 - 1) x 100, 2 casas. */
+export function hubEffectiveAnnualRatePct(monthlyRatePct: number): number {
+  if (!Number.isFinite(monthlyRatePct) || monthlyRatePct <= 0) return 0;
+  return cents((Math.pow(1 + monthlyRatePct / 100, 12) - 1) * 100);
+}
+
 /** Base da comissão de afiliado: o valor do plano, sem os juros do parcelamento. */
 export function hubCommissionBase(option: Pick<HubInstallmentOption, 'total' | 'interest'>): number {
   return cents(option.total - option.interest);

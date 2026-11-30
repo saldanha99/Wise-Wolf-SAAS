@@ -3,6 +3,7 @@ import {
   hubAnnualPrice,
   hubAnnualSavings,
   hubCommissionBase,
+  hubEffectiveAnnualRatePct,
   hubInstallmentOptions,
   parseHubInstallmentConfig,
 } from '../../supabase/functions/_shared/hub-pricing';
@@ -32,6 +33,8 @@ describe('hub pricing', () => {
       expect(option.total).toBeGreaterThanOrEqual(929.04);
     }
     expect(hubCommissionBase(twelve)).toBe(929.04);
+    expect(hubEffectiveAnnualRatePct(2.99)).toBe(42.41);
+    expect(hubEffectiveAnnualRatePct(0)).toBe(0);
   });
 
   it('taxa zero divide sem juros e arredonda a parcela para cima', () => {

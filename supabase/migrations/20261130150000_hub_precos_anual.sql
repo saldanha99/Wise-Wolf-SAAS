@@ -45,7 +45,7 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-  if coalesce((new.metadata ->> 'yearly_from_discount')::boolean, false) then
+  if coalesce(pg_catalog.jsonb_typeof(new.metadata -> 'yearly_from_discount') = 'boolean' and (new.metadata ->> 'yearly_from_discount')::boolean, false) then
     new.price_yearly := private.hub_annual_price(new.price_monthly, private.hub_annual_discount_pct());
   end if;
   return new;
@@ -67,7 +67,7 @@ begin
   update public.hub_plans as plan
   set price_yearly = plan.price_yearly,
       updated_at = pg_catalog.now()
-  where coalesce((plan.metadata ->> 'yearly_from_discount')::boolean, false);
+  where coalesce(pg_catalog.jsonb_typeof(plan.metadata -> 'yearly_from_discount') = 'boolean' and (plan.metadata ->> 'yearly_from_discount')::boolean, false);
   return null;
 end;
 $$;
@@ -109,7 +109,7 @@ set metadata = metadata || '{"yearly_from_discount": true}'::jsonb,
     updated_at = pg_catalog.now()
 where code in ('PROFESSOR_PRO', 'PROFESSOR_ESCOLA')
   and product_family = 'HUB_CORE'
-  and not coalesce((metadata ->> 'yearly_from_discount')::boolean, false);
+  and not coalesce(pg_catalog.jsonb_typeof(metadata -> 'yearly_from_discount') = 'boolean' and (metadata ->> 'yearly_from_discount')::boolean, false);
 
 -- "Anual: 2 meses grátis" deixou de ser verdade (o desconto agora é configurável).
 update public.hub_plans

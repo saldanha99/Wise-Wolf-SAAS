@@ -518,10 +518,10 @@ const HubPlans: React.FC<{
               </div>
               {salesAssisted ? <p className="mt-4 text-3xl font-black">Sob medida</p> : showYearly ? (
                 <div className="mt-4" data-testid={`hub-plan-yearly-${plan.code}`}>
-                  <span className="whitespace-nowrap text-3xl font-black sm:text-4xl">R$ {money(yearlyPrice)}</span><span className="text-sm text-brand-muted">/ano</span>
+                  <p className="flex flex-wrap items-baseline gap-x-1"><span className="text-2xl font-black [overflow-wrap:anywhere]">R$ {money(yearlyPrice)}</span><span className="text-sm text-brand-muted">/ano</span></p>
                   <p className="mt-1 text-xs font-bold text-brand-muted">equivale a R$ {money(yearlyPrice / 12)}/mês · <s>R$ {money(monthlyPrice * 12)}</s></p>
                   {yearlySavings > 0 && <p className="mt-1 text-xs font-black text-emerald-700">Economia de R$ {money(yearlySavings)} no ano</p>}
-                  {maxInstallment && maxInstallment.count > 1 && <p className="mt-1 text-xs font-bold text-brand-muted">ou até {maxInstallment.count}× de R$ {money(maxInstallment.installmentValue)} no cartão (com juros)</p>}
+                  {maxInstallment && maxInstallment.count > 1 && <p className="mt-1 text-xs font-bold text-brand-muted">ou até {maxInstallment.count}× de R$ {money(maxInstallment.installmentValue)} no cartão (total R$ {money(maxInstallment.total)}, com juros)</p>}
                   <p className="mt-1 text-xs text-brand-muted">Pix ou boleto à vista com o mesmo desconto.</p>
                 </div>
               ) : (
