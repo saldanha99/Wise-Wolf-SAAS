@@ -49,6 +49,41 @@
 - **Rollback:** `/opt/wisewolf/backup-troca-aplica-apos-termo-20261130T003446Z/rollback.sh` (devolve as 2 funções
   antigas, tira o cron, apaga as 4 funções novas e o marcador). Esquema anterior em `schema-before.dump`.
 
+### 30/11/2026 — Hub: preços novos (Pro R$ 79, Escola R$ 249) e anual com desconto configurável — SÓ STAGING (feat/hub-precos-anual)
+
+- **Decisão do Vinícius (via Chefe, 30/11):** mensal Pro 79 / Escola 249; anual = 12× o mensal com desconto num lugar só
+  (`hub_settings('default').metadata.annual_discount_pct`, hoje 2 → Pro 929,04, Escola 2.928,24); anual no cartão em até
+  12× com juros pagos pelo cliente; Pix/boleto do anual à vista com o mesmo desconto. Assinante atual mantém o preço (o
+  valor da assinatura vive no Asaas; em 30/11 há **0 assinantes pagantes** do Hub, fora `provider = internal`).
+- **Banco (migration `20261130150000_hub_precos_anual.sql`, NÃO aplicada):** `private.hub_annual_price`, gatilho
+  `hub_plans_derive_yearly` (plano com `metadata.yearly_from_discount` tem o anual derivado do mensal), gatilho
+  `hub_settings_rederive_yearly` (mudou o %, os anuais acompanham), config `card_installments {enabled:false, max:12,
+  monthly_rate_pct:null}`; preços só trocam se ainda estiverem em 59/199; sai o item "Anual: 2 meses grátis". Teste
+  `supabase/tests/hub_precos_anual.sql` (migration aplicada 2× + teste numa transação com ROLLBACK na VPS: OK).
+- **Conta única:** `supabase/functions/_shared/hub-pricing.ts` (anual, economia, parcelas pela tabela Price com parcela
+  arredondada para cima e total = parcela × n, base de comissão = total − juros). Front: alternador Mensal | Anual em
+  Planos, "até 12× de R$ X (com juros)", escolha de parcelas no checkout com total e juros antes de pagar, revisão com a
+  conta; `installmentCount` só vai no corpo com o parcelamento ligado.
+- **Parcelamento ainda NÃO funciona de ponta a ponta:** o Asaas não tem repasse de juros na API e o
+  `payWithCreditCard` não aceita parcelas → o anual parcelado tem de ser criado em `POST /payments` com `installmentCount`
+  + `installmentValue` + cartão na mesma chamada (`hub-card-payment`), e o formulário do cartão do site
+  (`/pagamento/cartao.html`, Dev Next.js) precisa receber as parcelas. Taxa ao mês: decisão do Vinícius (staging usa
+  2,99% a.m. como EXEMPLO). Renovação do anual parcelado = nova cobrança no fim do ano (não é assinatura do Asaas).
+- **Comissão de afiliado (a construir):** base = valor do plano sem os juros (`hubCommissionBase`); no anual, 30% do
+  valor do ano quando o cliente pagar.
+- **Staging:** `https://staging-hub-precos-wisewolf.179-236-255-4.sslip.io/hub/` (build com `VITE_HUB_PRICING_PREVIEW=true`:
+  preços e parcelas de prévia no front, botão de gerar cobrança desligado; banco e funções são os de produção).
+  Container `wisewolf-staging-hub-precos` (nginx 64 MB/0,25 CPU), arquivos `/opt/wisewolf/staging-hub-precos`, bloco no
+  Caddy da Everglades (backup `/opt/wisewolf/backups/caddy-staging-hub-precos-20261130T163112Z/`). **Remover:**
+  `docker rm -f wisewolf-staging-hub-precos && rm -rf /opt/wisewolf/staging-hub-precos`, apagar o bloco "Staging dos
+  preços do Hub" do Caddyfile, `caddy validate` e `caddy reload`. Prints: `/data/OpenBot/Shared/wisewolf/hub/precos-anual-staging/`.
+- **Publicar (com OK do Vinícius, um deploy por vez com o Plataforma):** (1) só preços + anual: backup de `hub_plans` e
+  `hub_settings`, migration + teste, front sem a prévia; o site (`/para-professores`, Dev Next.js) mostra os preços
+  novos no mesmo dia. (2) 12×: depois do backend e do site. **Rollback (1):** `update hub_settings set metadata =
+  metadata - 'annual_discount_pct' - 'card_installments' where settings_key='default'; drop trigger
+  hub_settings_rederive_yearly on hub_settings; drop trigger hub_plans_derive_yearly on hub_plans;` + preços e features
+  de volta pelo backup + apagar o `.sha256` da migration + front anterior (`dist.prevN`).
+
 ### 29/11/2026 — Professora em experiência (acesso temporário de professor, 30 dias)
 
 - **O quê (Vinícius via Chefe):** a aluna Gabriela Lopes (também afiliada) experimenta o painel do professor antes

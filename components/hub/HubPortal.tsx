@@ -22,6 +22,8 @@ import {
 import MaterialsLibrary, { type CollectionItem, type MaterialItem } from '../MaterialsLibrary';
 import ModernSidebar, { type SidebarMenuItem } from '../ModernSidebar';
 import { applyTenantBranding } from '../../lib/tenant-branding';
+import { hubAnnualSavings, hubInstallmentOptions } from '../../supabase/functions/_shared/hub-pricing';
+import { HUB_PRICING_PREVIEW, hubInstallmentConfigFrom, withHubPricingPreview } from './hubPricingPreview';
 import { supabase } from '../../lib/supabase';
 import { UserRole, type Tenant, type TenantMembershipOption, type User as UserType } from '../../types';
 import {
@@ -411,6 +413,8 @@ const HubLibrary: React.FC<{
   );
 };
 
+const money = (value: number) => value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 const HubPlans: React.FC<{
   plans: HubPlan[];
   settings: HubSettings;
@@ -425,7 +429,14 @@ const HubPlans: React.FC<{
   onPlanIntentConsumed?: () => void;
   catalogReady: boolean;
 }> = ({ plans, settings, accountId, accountAudience, activePlan, activeBillingCycle, isManager, accountName, email, initialPlanIntent, onPlanIntentConsumed, catalogReady }) => {
-  const paidPlans = useMemo(() => plans.filter((plan) => plan.code !== 'DISCOVERY' && isHubPlanAvailableToAudience(plan, accountAudience)), [accountAudience, plans]);
+  const paidPlans = useMemo(() => plans.filter((plan) => plan.code !== 'DISCOVERY' && isHubPlanAvailableToAudience(plan, accountAudience)).map((plan) => withHubPricingPreview(plan)), [accountAudience, plans]);
+  const installmentConfig = useMemo(() => hubInstallmentConfigFrom(settings.metadata), [settings.metadata]);
+  const [displayCycle, setDisplayCycle] = useState<HubBillingCycle>(activeBillingCycle === 'YEARLY' ? 'YEARLY' : 'MONTHLY');
+  const bestYearlySavingPct = useMemo(() => Math.max(0, ...paidPlans.map((plan) => {
+    const monthly = Number(plan.price_monthly || 0);
+    const yearly = Number(plan.price_yearly || 0);
+    return monthly > 0 && yearly > 0 ? Math.round((hubAnnualSavings(monthly, yearly) / (monthly * 12)) * 100) : 0;
+  })), [paidPlans]);
   const [checkoutSelection, setCheckoutSelection] = useState<{ plan: HubPlan; billingCycle?: HubBillingCycle } | null>(null);
   const processedIntentRef = useRef<string | null>(null);
   useEffect(() => {
@@ -463,7 +474,7 @@ const HubPlans: React.FC<{
       else window.location.href = resolveSystemAppUrl(fallbackPath);
       return;
     }
-    setCheckoutSelection({ plan });
+    setCheckoutSelection({ plan, billingCycle: displayCycle });
   };
   return (
     <div>
@@ -472,6 +483,17 @@ const HubPlans: React.FC<{
         <h1 className="mt-2 text-4xl font-black tracking-tight text-brand-text">Cresça no seu ritmo</h1>
         <p className="mx-auto mt-3 max-w-2xl text-brand-muted">Comece com uma ferramenta e evolua para a operação escolar completa sem trocar de ecossistema.</p>
       </div>
+      {HUB_PRICING_PREVIEW && <p role="note" className="mx-auto mt-5 max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 p-3 text-center text-xs font-bold leading-5 text-amber-900">Prévia de staging: preços novos e parcelamento de exemplo. Nenhuma cobrança é criada aqui.</p>}
+      <div className="mt-7 flex justify-center">
+        <div role="radiogroup" aria-label="Ciclo de cobrança" className="inline-flex rounded-full border border-brand-border bg-brand-surface-2 p-1">
+          {(['MONTHLY', 'YEARLY'] as const).map((cycle) => (
+            <button key={cycle} type="button" role="radio" aria-checked={displayCycle === cycle} onClick={() => setDisplayCycle(cycle)} className={`rounded-full px-5 py-2.5 text-sm font-black transition ${displayCycle === cycle ? 'bg-tenant-primary text-white shadow' : 'text-brand-muted'}`}>
+              {cycle === 'MONTHLY' ? 'Mensal' : 'Anual'}
+              {cycle === 'YEARLY' && bestYearlySavingPct > 0 && <span className={`ml-2 rounded-full px-2 py-0.5 text-[10px] ${displayCycle === cycle ? 'bg-white/20' : 'bg-emerald-100 text-emerald-700'}`}>-{bestYearlySavingPct}%</span>}
+            </button>
+          ))}
+        </div>
+      </div>
       {!isManager && <p className="mx-auto mt-6 max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 p-4 text-center text-sm font-bold leading-6 text-amber-900">Somente o responsável ou um administrador pode contratar ou trocar o plano. Fale com o responsável desta conta para continuar.</p>}
       {!catalogReady && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-2xl border border-sky-200 bg-sky-50 p-4 text-center text-sm font-bold leading-6 text-sky-950 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100"><span className="block font-black">Catálogo em curadoria · abertura em breve</span>O teste gratuito e as assinaturas do Hub Core permanecem fechados até a publicação do acervo validado. Wolfie e School OS continuam disponíveis normalmente.</p>}
       <div className="mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -479,7 +501,9 @@ const HubPlans: React.FC<{
           const salesAssisted = plan.audience === 'INSTITUTION' || plan.metadata?.sales_assisted === true;
           const monthlyPrice = Number(plan.price_monthly || 0);
           const yearlyPrice = Number(plan.price_yearly || 0);
-          const yearlySavings = Math.max((monthlyPrice * 12) - yearlyPrice, 0);
+          const yearlySavings = hubAnnualSavings(monthlyPrice, yearlyPrice);
+          const showYearly = displayCycle === 'YEARLY' && yearlyPrice > 0;
+          const maxInstallment = installmentConfig.enabled ? hubInstallmentOptions(yearlyPrice, installmentConfig).at(-1) : undefined;
           const isCurrentPlan = plan.code === activePlan;
           const alternativeCycleAvailable = isCurrentPlan && (
             (activeBillingCycle === 'MONTHLY' && Number(plan.price_yearly || 0) > 0) ||
@@ -492,8 +516,19 @@ const HubPlans: React.FC<{
                 <p className="font-black text-tenant-primary">{plan.name}</p>
                 {isCurrentPlan && <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-black text-emerald-700">ATUAL</span>}
               </div>
-              {salesAssisted ? <p className="mt-4 text-3xl font-black">Sob medida</p> : <div className="mt-4"><span className="text-4xl font-black">R$ {monthlyPrice.toLocaleString('pt-BR')}</span><span className="text-sm text-brand-muted">/mês</span></div>}
-              {!salesAssisted && yearlyPrice > 0 && <p className="mt-1 text-xs font-bold text-emerald-700">R$ {yearlyPrice.toLocaleString('pt-BR')}/ano{yearlySavings > 0 ? ` · economia de R$ ${yearlySavings.toLocaleString('pt-BR')}` : ''}</p>}
+              {salesAssisted ? <p className="mt-4 text-3xl font-black">Sob medida</p> : showYearly ? (
+                <div className="mt-4" data-testid={`hub-plan-yearly-${plan.code}`}>
+                  <span className="whitespace-nowrap text-3xl font-black sm:text-4xl">R$ {money(yearlyPrice)}</span><span className="text-sm text-brand-muted">/ano</span>
+                  <p className="mt-1 text-xs font-bold text-brand-muted">equivale a R$ {money(yearlyPrice / 12)}/mês · <s>R$ {money(monthlyPrice * 12)}</s></p>
+                  {yearlySavings > 0 && <p className="mt-1 text-xs font-black text-emerald-700">Economia de R$ {money(yearlySavings)} no ano</p>}
+                  {maxInstallment && maxInstallment.count > 1 && <p className="mt-1 text-xs font-bold text-brand-muted">ou até {maxInstallment.count}× de R$ {money(maxInstallment.installmentValue)} no cartão (com juros)</p>}
+                  <p className="mt-1 text-xs text-brand-muted">Pix ou boleto à vista com o mesmo desconto.</p>
+                </div>
+              ) : (
+                <div className="mt-4"><span className="whitespace-nowrap text-4xl font-black">R$ {money(monthlyPrice)}</span><span className="text-sm text-brand-muted">/mês</span>
+                  {yearlyPrice > 0 && yearlySavings > 0 && <p className="mt-1 text-xs font-bold text-emerald-700">No anual: R$ {money(yearlyPrice)} · economia de R$ {money(yearlySavings)}</p>}
+                </div>
+              )}
               <p className="mt-3 min-h-12 text-sm leading-6 text-brand-muted">{plan.description}</p>
               <ul className="mt-5 space-y-3 text-sm">{(plan.features || []).map((feature) => <li key={feature} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-emerald-600" />{feature}</li>)}</ul>
               <button onClick={() => choose(plan)} disabled={!isManager || checkoutUnavailable} className="mt-6 w-full rounded-2xl bg-tenant-primary px-4 py-3.5 text-sm font-black text-white disabled:cursor-not-allowed disabled:bg-brand-surface-2 disabled:text-brand-muted">
@@ -513,6 +548,7 @@ const HubPlans: React.FC<{
           replacingSubscription={Boolean(activePlan)}
           currentBillingCycle={checkoutSelection.plan.code === activePlan ? activeBillingCycle : null}
           initialBillingCycle={checkoutSelection.billingCycle}
+          installmentConfig={installmentConfig}
           onClose={() => setCheckoutSelection(null)}
         />
       )}

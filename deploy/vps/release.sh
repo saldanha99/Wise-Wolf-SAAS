@@ -1720,6 +1720,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261124040000_wolfie_health_collect_by_request_id.sql"
   "supabase/migrations/20261130120000_troca_de_professor_aplica_apos_termo.sql"
   "supabase/migrations/20261130130000_baixa_manual_treinamento.sql"
+  "supabase/migrations/20261130150000_hub_precos_anual.sql"
 )
 DATABASE_TEST_RELATIVES=(
   "supabase/tests/troca_de_horario_com_termo_vigente.sql"
@@ -1946,6 +1947,7 @@ DATABASE_TEST_RELATIVES=(
   "supabase/tests/hub_aluno_convidado_sem_escola.sql"
   "supabase/tests/troca_de_professor_aplica_apos_termo.sql"
   "supabase/tests/baixa_manual_treinamento.sql"
+  "supabase/tests/hub_precos_anual.sql"
 )
 FUNCTION_RELATIVE="supabase/functions/wolfie-activity"
 CONVERSATION_FUNCTION_RELATIVE="supabase/functions/wolfie-brain"
