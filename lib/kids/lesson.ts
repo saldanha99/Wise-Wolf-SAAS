@@ -81,7 +81,8 @@ export function buildLesson(opts: LessonOptions): LessonPlan {
   // Com tema: os desafios do tema em toda a etapa do livro (A1 ou A2) vêm na frente;
   // o resto do nível completa quando o tema não tem itens suficientes para a mecânica.
   const stageLevels = STAGE_LEVELS[stageOfLevel(level)];
-  const onTopic = (c: KidsChallenge) => topics.length > 0 && !!c.topic && topics.includes(c.topic) && stageLevels.includes(c.level);
+  // No máximo um nível acima do aluno (etapa 1 não recebe a 3ª pessoa da etapa 3).
+  const onTopic = (c: KidsChallenge) => topics.length > 0 && !!c.topic && topics.includes(c.topic) && stageLevels.includes(c.level) && c.level <= level + 1;
   const topicItems = everything.filter(onTopic);
   const all = topics.length ? [...topicItems, ...everything.filter(c => !onTopic(c))] : everything;
   const atLevel = topics.length ? all.filter(c => onTopic(c) || c.level === level) : all.filter(c => c.level === level);

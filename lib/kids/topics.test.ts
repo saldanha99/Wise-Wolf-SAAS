@@ -52,8 +52,8 @@ describe('aula por tema', () => {
     expect(bridge.challenges.every(c => c.topic && (topics as readonly string[]).includes(c.topic))).toBe(true);
     const visual = plan.steps.find(s => s.id === 'visual')!;
     expect(visual.challenges.every(c => c.topic && (topics as readonly string[]).includes(c.topic))).toBe(true);
-    // nenhum desafio de A2 numa aula A1
-    plan.steps.flatMap(s => s.challenges).forEach(c => expect(c.level).toBeLessThanOrEqual(3));
+    // etapa 1 do A1: nada acima da etapa 2 (nem de A2)
+    plan.steps.flatMap(s => s.challenges).forEach(c => expect(c.level).toBeLessThanOrEqual(2));
   });
   it('sem tema a aula é a de antes (nível inteiro)', () => {
     const plan = buildLesson({ level: 2, records: {}, seed: 'x' });
