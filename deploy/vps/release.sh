@@ -1741,6 +1741,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261107120000_contrato_completo_para_aluno_antigo.sql"
   "supabase/migrations/20261130120000_troca_de_professor_aplica_apos_termo.sql"
   "supabase/migrations/20261130130000_baixa_manual_treinamento.sql"
+  "supabase/migrations/20261130140000_troca_com_aluno_suspenso_por_decisao.sql"
 )
 DATABASE_TEST_RELATIVES=(
   "supabase/tests/saida_do_professor.sql"
