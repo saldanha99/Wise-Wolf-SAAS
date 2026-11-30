@@ -25,6 +25,8 @@ import {
 import { hubMarketingPath } from './hubRoutes';
 import { HUB_CORE_PRODUCT_FAMILY, isHubCorePlan } from './hubService';
 import type { HubBillingCycle, HubPlan } from './types';
+import { hubAnnualSavings, hubEffectiveAnnualRatePct, hubInstallmentOptions, type HubInstallmentConfig } from '../../supabase/functions/_shared/hub-pricing';
+import { HUB_PRICING_PREVIEW } from './hubPricingPreview';
 
 interface HubCheckoutDialogProps {
   plan: HubPlan;
@@ -35,6 +37,8 @@ interface HubCheckoutDialogProps {
   replacingSubscription?: boolean;
   currentBillingCycle?: HubBillingCycle | null;
   initialBillingCycle?: HubBillingCycle;
+  /** Parcelamento do anual no cartão (juros do cliente). Desligado = anual à vista. */
+  installmentConfig?: HubInstallmentConfig;
   onClose: () => void;
 }
 
@@ -85,6 +89,7 @@ const HubCheckoutDialog: React.FC<HubCheckoutDialogProps> = ({
   replacingSubscription = false,
   currentBillingCycle,
   initialBillingCycle,
+  installmentConfig,
   onClose,
 }) => {
   const [name, setName] = useState(accountName);
@@ -110,7 +115,15 @@ const HubCheckoutDialog: React.FC<HubCheckoutDialogProps> = ({
   const amount = Number(billingCycle === 'YEARLY' ? plan.price_yearly : plan.price_monthly) || 0;
   const monthlyPrice = Number(plan.price_monthly || 0);
   const yearlyPrice = Number(plan.price_yearly || 0);
-  const yearlySaving = Math.max((monthlyPrice * 12) - yearlyPrice, 0);
+  const yearlySaving = hubAnnualSavings(monthlyPrice, yearlyPrice);
+  const [installmentCount, setInstallmentCount] = useState(1);
+  const installmentsAvailable = billingCycle === 'YEARLY' && billingType === 'CREDIT_CARD' && installmentConfig?.enabled === true;
+  const installmentOptions = installmentsAvailable && installmentConfig ? hubInstallmentOptions(amount, installmentConfig) : [];
+  const selectedInstallment = installmentOptions.find((option) => option.count === installmentCount) ?? null;
+  const chargedTotal = selectedInstallment ? selectedInstallment.total : amount;
+  const installmentLabel = selectedInstallment && selectedInstallment.count > 1
+    ? `${selectedInstallment.count}× de R$ ${formatMoney(selectedInstallment.installmentValue)}`
+    : null;
   const step = result ? 3 : reviewing ? 2 : 1;
   const cardOpen = Boolean(result?.checkoutId) && billingType === 'CREDIT_CARD' && !paid;
 
@@ -245,6 +258,7 @@ const HubCheckoutDialog: React.FC<HubCheckoutDialogProps> = ({
           productFamily: HUB_CORE_PRODUCT_FAMILY,
           billingCycle,
           billingType,
+          ...(selectedInstallment && selectedInstallment.count > 1 ? { installmentCount: selectedInstallment.count } : {}),
           name,
           email,
           cpfCnpj,
@@ -306,8 +320,8 @@ const HubCheckoutDialog: React.FC<HubCheckoutDialogProps> = ({
 
           <div className="hub-checkout-summary__price">
             <small>TOTAL DO CICLO</small>
-            <strong>R$ {formatMoney(amount)}</strong>
-            <span>{billingCycle === 'MONTHLY' ? 'Cobrança mensal' : `Cobrança anual · equivalente a R$ ${formatMoney(amount / 12)}/mês`}</span>
+            <strong>R$ {formatMoney(chargedTotal)}</strong>
+            <span>{billingCycle === 'MONTHLY' ? 'Cobrança mensal' : installmentLabel ? `${installmentLabel} no cartão · inclui R$ ${formatMoney(selectedInstallment?.interest ?? 0)} de juros do parcelamento` : `Cobrança anual · equivalente a R$ ${formatMoney(amount / 12)}/mês`}</span>
             {billingCycle === 'YEARLY' && yearlySaving > 0 && <em>Economia de R$ {formatMoney(yearlySaving)} no ciclo</em>}
           </div>
 
@@ -378,18 +392,20 @@ const HubCheckoutDialog: React.FC<HubCheckoutDialogProps> = ({
             </div>
           ) : reviewing ? (
             <div className="hub-checkout-review">
-              <div className="hub-checkout-review__plan"><div><small>PLANO E CICLO</small><b>{plan.name} · {billingCycle === 'MONTHLY' ? 'mensal' : 'anual'}</b></div><strong>R$ {formatMoney(amount)}</strong></div>
+              <div className="hub-checkout-review__plan"><div><small>PLANO E CICLO</small><b>{plan.name} · {billingCycle === 'MONTHLY' ? 'mensal' : 'anual'}</b></div><strong>R$ {formatMoney(chargedTotal)}</strong></div>
+              {installmentLabel && selectedInstallment && <p className="hub-checkout-info" data-testid="hub-installment-review">{installmentLabel} no cartão = R$ {formatMoney(selectedInstallment.total)}. À vista seria R$ {formatMoney(amount)}; a diferença de R$ {formatMoney(selectedInstallment.interest)} são os juros do parcelamento, pagos por você.</p>}
               <dl>
                 <div><dt>Responsável</dt><dd>{name}</dd></div>
                 <div><dt>Conta</dt><dd>{email}</dd></div>
                 <div><dt>Documento</dt><dd>Final {onlyDigits(cpfCnpj).slice(-4).padStart(4, '•')}</dd></div>
-                <div><dt>Pagamento</dt><dd>{BILLING_LABEL[billingType]}</dd></div>
+                <div><dt>Pagamento</dt><dd><span>{BILLING_LABEL[billingType]}</span>{installmentLabel ? ` · ${installmentLabel}` : billingCycle === 'YEARLY' ? ' · à vista' : ''}</dd></div>
                 <div><dt>Documentos legais</dt><dd>Termos e Privacidade · versão {HUB_CORE_TERMS_VERSION}</dd></div>
               </dl>
               {replacingSubscription && <p className="hub-checkout-info">A troca só entra em vigor após o pagamento. Até lá, seu acesso atual permanece intacto.</p>}
               <p className="hub-checkout-info">{HUB_PAYMENT_PROCESSOR_NOTICE}</p>
               {error && <p className="hub-checkout-error" role="alert">{error}</p>}
-              <button type="button" onClick={() => void submit()} disabled={loading} className="hub-button hub-button--primary hub-checkout-submit">
+              {HUB_PRICING_PREVIEW && <p className="hub-checkout-info" role="note">Prévia de staging: a cobrança fica desligada aqui. Nada é enviado ao Asaas.</p>}
+              <button type="button" onClick={() => void submit()} disabled={loading || HUB_PRICING_PREVIEW} className="hub-button hub-button--primary hub-checkout-submit">
                 {loading ? <Loader2 className="hub-checkout-spinner" size={18} /> : <ShieldCheck size={18} />}{loading ? 'Preparando o pagamento...' : billingType === 'CREDIT_CARD' ? 'Continuar para o cartão' : billingType === 'PIX' ? 'Gerar PIX' : 'Gerar boleto'}
               </button>
               <button type="button" onClick={() => { setReviewing(false); setError(''); }} disabled={loading} className="hub-checkout-link"><ArrowLeft size={15} />Corrigir dados</button>
@@ -424,9 +440,32 @@ const HubCheckoutDialog: React.FC<HubCheckoutDialogProps> = ({
               <fieldset className="hub-checkout-payment">
                 <legend>Como deseja pagar?</legend>
                 <button type="button" aria-pressed={billingType === 'PIX'} className={billingType === 'PIX' ? 'is-active' : ''} onClick={() => setBillingType('PIX')}><Smartphone size={20} /><span><b>PIX</b><small>Liberação após confirmação</small></span><i>{billingType === 'PIX' && <Check size={11} />}</i></button>
-                <button type="button" aria-pressed={billingType === 'CREDIT_CARD'} className={billingType === 'CREDIT_CARD' ? 'is-active' : ''} onClick={() => setBillingType('CREDIT_CARD')}><CreditCard size={20} /><span><b>Cartão de crédito</b><small>{billingCycle === 'MONTHLY' ? 'Renova todo mês no cartão' : 'Anual à vista'}</small></span><i>{billingType === 'CREDIT_CARD' && <Check size={11} />}</i></button>
+                <button type="button" aria-pressed={billingType === 'CREDIT_CARD'} className={billingType === 'CREDIT_CARD' ? 'is-active' : ''} onClick={() => setBillingType('CREDIT_CARD')}><CreditCard size={20} /><span><b>Cartão de crédito</b><small>{billingCycle === 'MONTHLY' ? 'Renova todo mês no cartão' : installmentConfig?.enabled ? `À vista ou em até ${installmentConfig.max}× (juros do parcelamento por sua conta)` : 'Anual à vista'}</small></span><i>{billingType === 'CREDIT_CARD' && <Check size={11} />}</i></button>
                 <button type="button" aria-pressed={billingType === 'BOLETO'} className={billingType === 'BOLETO' ? 'is-active' : ''} onClick={() => setBillingType('BOLETO')}><Barcode size={20} /><span><b>Boleto</b><small>Compensação bancária</small></span><i>{billingType === 'BOLETO' && <Check size={11} />}</i></button>
               </fieldset>
+
+              {installmentOptions.length > 1 && (
+                <fieldset className="hub-checkout-installments" data-testid="hub-installments">
+                  <legend>Parcelas no cartão</legend>
+                  <label className="hub-checkout-field">
+                    <span>Em quantas vezes?</span>
+                    <select value={installmentCount} onChange={(event) => setInstallmentCount(Number(event.target.value))}>
+                      {installmentOptions.map((option) => (
+                        <option key={option.count} value={option.count}>
+                          {option.count === 1
+                            ? `À vista: R$ ${formatMoney(option.total)}`
+                            : `${option.count}× de R$ ${formatMoney(option.installmentValue)} (total R$ ${formatMoney(option.total)})`}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <p className="hub-checkout-legal">
+                    {selectedInstallment && selectedInstallment.count > 1
+                      ? `Total parcelado: R$ ${formatMoney(selectedInstallment.total)} (à vista: R$ ${formatMoney(amount)}). Os juros do parcelamento, R$ ${formatMoney(selectedInstallment.interest)}, são pagos por você${installmentConfig?.monthlyRatePct != null ? ` (${installmentConfig.monthlyRatePct.toLocaleString('pt-BR')}% ao mês; ${hubEffectiveAnnualRatePct(installmentConfig.monthlyRatePct).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% ao ano)` : ''}.`
+                      : 'À vista no cartão, sem juros. Pix e boleto também são à vista, com o mesmo desconto.'}
+                  </p>
+                </fieldset>
+              )}
 
               <fieldset className="hub-checkout-consents">
                 <legend>Documentos da contratação</legend>

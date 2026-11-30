@@ -514,6 +514,35 @@ professores em `wisewolflanguage.com.br/para-professores`), `aviso_do_numero_fin
 - **Rollback:** `/opt/wisewolf/backup-troca-aplica-apos-termo-20261130T003446Z/rollback.sh` (devolve as 2 funções
   antigas, tira o cron, apaga as 4 funções novas e o marcador). Esquema anterior em `schema-before.dump`.
 
+### 30/11/2026 — Hub: preços novos no ar (Professor R$ 79, Escola R$ 249, Master R$ 597; anual −20%) — só banco
+
+- **Decisão do Vinícius (via Chefe, 30/11):** Professor (code `PROFESSOR_PRO`, nome "Pro"→"Professor") R$ 79; Escola R$ 249;
+  Master (code `INSTITUTIONAL`, nome "Institucional"→"Master", continua **venda assistida**: `sales_assisted`, audiência
+  INSTITUTION, sem checkout próprio) R$ 597. Anual = 12× o mensal com `hub_settings('default').metadata.annual_discount_pct`
+  = **20** → 758,40 / 2.390,40 / 5.731,20. Limites e codes iguais. 0 assinantes pagantes no dia (ninguém perde preço; o valor
+  de assinatura existente vive no Asaas). Parcelamento 12× **desligado** (`card_installments.enabled=false`, falta a taxa).
+- **Banco (migration `20261130250000_hub_precos_anual.sql`, sha256 `c11fbd36…`):** `private.hub_annual_price`, gatilhos
+  `hub_plans_derive_yearly` (plano com `metadata.yearly_from_discount`) e `hub_settings_rederive_yearly` (mudou o %, os
+  anuais acompanham). Reaplica nome/preço/recursos mesmo se `20260725220714` e `20261122220000` rodarem de novo (testado
+  em transação). Teste `supabase/tests/hub_precos_anual.sql`. ⚠️ Versão era `20261130150000`, que colidia com
+  `20261130150000_financeiro_custos_avulsos_e_premissas.sql` do Plataforma: renomeada antes de entrar na branch de produção.
+- **No ar (30/11 17:59 UTC, só banco, avisado o Plataforma):** aplicada como supabase_admin numa transação + marcador
+  `releases/.migration-checksums/20261130250000-c11fbd36….sha256`. Front e funções NÃO mudaram: o checkout cobra
+  `hub_plans.price_monthly/price_yearly` do banco (create-hub-checkout); a vitrine atual lê os mesmos campos. O front da
+  branch (alternador Mensal | Anual, parcelas) entra num release do Plataforma, com o arquivo da migration idêntico.
+- **Backup:** `/opt/wisewolf/backup-hub-precos-20261130T175914Z/` (`hub_plans_settings_entitlements.data.sql`, `hub_plans.tsv`,
+  `hub_settings.tsv`). **Rollback:** `update hub_plans set price_monthly=59, name='Pro' where code='PROFESSOR_PRO';`
+  `update hub_plans set price_monthly=199 where code='PROFESSOR_ESCOLA'; update hub_plans set price_monthly=397,
+  name='Institucional' where code='INSTITUTIONAL';` + `update hub_plans set metadata = metadata - 'yearly_from_discount'`
+  nos 3 e `price_yearly` 590/1990/3970 + features do `.tsv`; `drop trigger hub_settings_rederive_yearly on hub_settings;
+  drop trigger hub_plans_derive_yearly on hub_plans;` + `metadata - 'annual_discount_pct' - 'card_installments'` no
+  hub_settings + apagar o marcador `20261130250000-*.sha256`.
+- **Comissão de afiliado (decisão de 30/11, ainda não construída):** 30% recorrente nos **12 primeiros meses** de cada
+  indicado, sobre o valor sem juros (`hubCommissionBase`); no anual, 30% do ano, pago uma vez quando o cliente pagar.
+- **Staging do front de preços:** `https://staging-hub-precos-wisewolf.179-236-255-4.sslip.io/hub/` (prévia com
+  `VITE_HUB_PRICING_PREVIEW=true`). Remover: `docker rm -f wisewolf-staging-hub-precos && rm -rf
+  /opt/wisewolf/staging-hub-precos` + bloco do Caddyfile, validate + reload.
+
 ### 29/11/2026 — Professora em experiência (acesso temporário de professor, 30 dias)
 
 - **O quê (Vinícius via Chefe):** a aluna Gabriela Lopes (também afiliada) experimenta o painel do professor antes

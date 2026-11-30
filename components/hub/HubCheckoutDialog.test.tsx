@@ -173,6 +173,55 @@ describe('Checkout do Hub até a fronteira segura do Asaas', () => {
     expect(screen.getByTestId('hub-payment-processor')).toHaveTextContent('CNPJ 55.806.029/0001-57');
   });
 
+  it('anual no cartão: mostra parcela e total com juros antes de pagar e manda installmentCount', async () => {
+    getSession.mockResolvedValue({ data: { session: { access_token: 'jwt-fixture' } } });
+    invoke.mockResolvedValue({ data: { checkoutId: '00000000-0000-4000-8000-000000000302', amount: 929.04 }, error: null });
+    render(
+      <HubCheckoutDialog
+        plan={{ ...plan, code: 'PROFESSOR_PRO', price_monthly: 79, price_yearly: 929.04 }}
+        accountId="00000000-0000-4000-8000-000000000201"
+        accountName="Estúdio Marina"
+        email="marina@example.invalid"
+        initialBillingCycle="YEARLY"
+        installmentConfig={{ enabled: true, max: 12, monthlyRatePct: 2.99 }}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId('hub-installments')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /cartão de crédito/i }));
+    const select = screen.getByLabelText(/em quantas vezes/i);
+    expect(select.querySelectorAll('option')).toHaveLength(12);
+    fireEvent.change(select, { target: { value: '12' } });
+    expect(screen.getByTestId('hub-installments')).toHaveTextContent('Total parcelado: R$ 1.119,36 (à vista: R$ 929,04)');
+    expect(screen.getByTestId('hub-installments')).toHaveTextContent('R$ 190,32');
+    expect(screen.getByTestId('hub-installments')).toHaveTextContent('2,99% ao mês; 42,41% ao ano');
+    fireEvent.change(screen.getByLabelText(/cpf ou cnpj/i), { target: { value: '11222333000181' } });
+    fireEvent.change(screen.getByLabelText(/telefone com ddd/i), { target: { value: '11999990000' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Termos de Uso/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Política de Privacidade/i }));
+    fireEvent.click(screen.getByRole('button', { name: /revisar assinatura/i }));
+    expect(screen.getByTestId('hub-installment-review')).toHaveTextContent('12× de R$ 93,28 no cartão = R$ 1.119,36');
+    fireEvent.click(await screen.findByRole('button', { name: /continuar para o cartão/i }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledTimes(1));
+    expect(invoke.mock.calls[0]?.[1]?.body).toMatchObject({ billingCycle: 'YEARLY', billingType: 'CREDIT_CARD', installmentCount: 12 });
+  });
+
+  it('sem parcelamento ligado o anual no cartão é à vista e não manda installmentCount', async () => {
+    getSession.mockResolvedValue({ data: { session: { access_token: 'jwt-fixture' } } });
+    invoke.mockResolvedValue({ data: { checkoutId: '00000000-0000-4000-8000-000000000303', amount: 1190 }, error: null });
+    renderCheckout();
+    fireEvent.click(screen.getByRole('button', { name: /cartão de crédito/i }));
+    expect(screen.queryByTestId('hub-installments')).toBeNull();
+    fireEvent.change(screen.getByLabelText(/cpf ou cnpj/i), { target: { value: '11222333000181' } });
+    fireEvent.change(screen.getByLabelText(/telefone com ddd/i), { target: { value: '11999990000' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Termos de Uso/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Política de Privacidade/i }));
+    fireEvent.click(screen.getByRole('button', { name: /revisar assinatura/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /continuar para o cartão/i }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledTimes(1));
+    expect(invoke.mock.calls[0]?.[1]?.body).not.toHaveProperty('installmentCount');
+  });
+
   it('nenhum texto do checkout fala em Asaas', () => {
     renderCheckout();
     expect(document.body.textContent).not.toMatch(/asaas/i);
