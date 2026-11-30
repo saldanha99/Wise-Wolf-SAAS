@@ -1720,6 +1720,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261124040000_wolfie_health_collect_by_request_id.sql"
   "supabase/migrations/20261130120000_troca_de_professor_aplica_apos_termo.sql"
   "supabase/migrations/20261130130000_baixa_manual_treinamento.sql"
+  "supabase/migrations/20261130140000_troca_com_aluno_suspenso_por_decisao.sql"
 )
 DATABASE_TEST_RELATIVES=(
   "supabase/tests/troca_de_horario_com_termo_vigente.sql"
