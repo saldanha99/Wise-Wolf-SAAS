@@ -56,14 +56,14 @@ begin
   res := public.hub_teacher_ops_upsert_student(acc_a, jsonb_build_object('id', st_a, 'name', 'Ana Teste', 'monthlyFee', 320, 'dueDay', 10, 'level', 'A1'));
   if (res ->> 'monthlyFee')::numeric <> 320 then raise exception 'FALHA: aluno %', res; end if;
   perform public.hub_teacher_ops_upsert_student(acc_a, jsonb_build_object('id', st_minor, 'name', 'Lia Teste', 'isMinor', true, 'guardianName', 'Marta Teste', 'monthlyFee', 280, 'dueDay', 15));
-  res := public.hub_teacher_ops_upsert_charges(acc_a, array[jsonb_build_object('id', ch_a, 'studentId', st_a, 'month', '2026-12', 'amount', 320, 'dueDate', '2026-12-10', 'status', 'PENDING', 'txid', 'WWTESTE202612', 'payload', payload)]);
+  res := public.hub_teacher_ops_upsert_charges(acc_a, jsonb_build_array(jsonb_build_object('id', ch_a, 'studentId', st_a, 'month', '2026-12', 'amount', 320, 'dueDate', '2026-12-10', 'status', 'PENDING', 'txid', 'WWTESTE202612', 'payload', payload)));
   if jsonb_array_length(res) <> 1 then raise exception 'FALHA: cobrança %', res; end if;
   -- mesmo aluno+mês com outro id: ignorado
-  res := public.hub_teacher_ops_upsert_charges(acc_a, array[jsonb_build_object('id', gen_random_uuid(), 'studentId', st_a, 'month', '2026-12', 'amount', 999, 'dueDate', '2026-12-10', 'txid', 'X1', 'payload', payload)]);
+  res := public.hub_teacher_ops_upsert_charges(acc_a, jsonb_build_array(jsonb_build_object('id', gen_random_uuid(), 'studentId', st_a, 'month', '2026-12', 'amount', 999, 'dueDate', '2026-12-10', 'txid', 'X1', 'payload', payload)));
   if jsonb_array_length(res) <> 1 or (res -> 0 ->> 'amount')::numeric <> 320 then raise exception 'FALHA: duplicou aluno+mês %', res; end if;
   -- BR Code com CRC errado: recusado
   begin
-    perform public.hub_teacher_ops_upsert_charges(acc_a, array[jsonb_build_object('id', gen_random_uuid(), 'studentId', st_minor, 'month', '2026-12', 'amount', 280, 'dueDate', '2026-12-15', 'txid', 'X2', 'payload', left(payload, length(payload) - 4) || '0000')]);
+    perform public.hub_teacher_ops_upsert_charges(acc_a, jsonb_build_array(jsonb_build_object('id', gen_random_uuid(), 'studentId', st_minor, 'month', '2026-12', 'amount', 280, 'dueDate', '2026-12-15', 'txid', 'X2', 'payload', left(payload, length(payload) - 4) || '0000')));
     raise exception 'FALHA: BR Code inválido aceito';
   exception when sqlstate '22023' then null;
   end;
@@ -89,7 +89,7 @@ begin
   end;
   if (select name from public.hub_teacher_students where id = st_a) <> 'Ana Teste' then raise exception 'FALHA: aluno de A mudou'; end if;
   begin
-    perform public.hub_teacher_ops_upsert_charges(acc_b, array[jsonb_build_object('id', gen_random_uuid(), 'studentId', st_a, 'month', '2027-01', 'amount', 1, 'dueDate', '2027-01-10', 'txid', 'X3', 'payload', payload)]);
+    perform public.hub_teacher_ops_upsert_charges(acc_b, jsonb_build_array(jsonb_build_object('id', gen_random_uuid(), 'studentId', st_a, 'month', '2027-01', 'amount', 1, 'dueDate', '2027-01-10', 'txid', 'X3', 'payload', payload)));
     raise exception 'FALHA: B cobrou aluno de A';
   exception when sqlstate '42501' then null;
   end;

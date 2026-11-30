@@ -361,7 +361,7 @@ begin
 end;
 $$;
 
-create or replace function public.hub_teacher_ops_upsert_charges(p_account_id uuid, p jsonb[])
+create or replace function public.hub_teacher_ops_upsert_charges(p_account_id uuid, p jsonb)
 returns jsonb
 language plpgsql
 security definer
@@ -371,10 +371,13 @@ declare
   c jsonb;
 begin
   perform private.hub_teacher_ops_require(p_account_id);
-  if coalesce(array_length(p, 1), 0) > 500 then
+  if p is null or jsonb_typeof(p) <> 'array' then
+    raise exception 'invalid_charges' using errcode = '22023';
+  end if;
+  if jsonb_array_length(p) > 500 then
     raise exception 'too_many_charges' using errcode = '22023';
   end if;
-  foreach c in array coalesce(p, '{}'::jsonb[]) loop
+  for c in select * from jsonb_array_elements(p) loop
     perform private.hub_teacher_ops_write_charge(p_account_id, c);
   end loop;
   return private.hub_teacher_ops_state(p_account_id) -> 'charges';
@@ -447,7 +450,7 @@ begin
     'public.hub_teacher_ops_save_settings(uuid, jsonb)',
     'public.hub_teacher_ops_upsert_student(uuid, jsonb)',
     'public.hub_teacher_ops_delete_student(uuid, uuid)',
-    'public.hub_teacher_ops_upsert_charges(uuid, jsonb[])',
+    'public.hub_teacher_ops_upsert_charges(uuid, jsonb)',
     'public.hub_teacher_ops_set_charge_status(uuid, uuid, text)',
     'public.hub_teacher_ops_import(uuid, jsonb)'
   ] loop
@@ -473,7 +476,7 @@ commit;
 -- Rollback (manual): apaga só o que esta migration criou.
 -- begin;
 -- drop function if exists public.hub_teacher_ops_import(uuid, jsonb), public.hub_teacher_ops_set_charge_status(uuid, uuid, text),
---   public.hub_teacher_ops_upsert_charges(uuid, jsonb[]), public.hub_teacher_ops_delete_student(uuid, uuid),
+--   public.hub_teacher_ops_upsert_charges(uuid, jsonb), public.hub_teacher_ops_delete_student(uuid, uuid),
 --   public.hub_teacher_ops_upsert_student(uuid, jsonb), public.hub_teacher_ops_save_settings(uuid, jsonb),
 --   public.hub_teacher_ops_get(uuid), private.hub_teacher_ops_write_charge(uuid, jsonb),
 --   private.hub_teacher_ops_write_student(uuid, jsonb), private.hub_teacher_ops_write_settings(uuid, jsonb),
