@@ -20,7 +20,18 @@ const ERRORS: Record<string, string> = {
   endereco_invalido: 'Informe o endereço completo.',
   cpf_em_uso: 'Este CPF já está em outro cadastro de professor. Fale com a direção.',
   contrato_ja_assinado: 'Seu contrato já está assinado.',
+  nao_autenticado: 'Sua sessão expirou. Saia e entre de novo.',
+  apenas_professor: 'Este cadastro não é de professor. Fale com a direção.',
 };
+
+const GENERIC_ERROR = 'Não foi possível salvar agora. Confira a internet e tente de novo; se continuar, fale com a direção.';
+
+/** Mensagem clara para a resposta do servidor (nunca um erro genérico quando há causa conhecida). */
+export function contractIdentityErrorMessage(data: { error?: unknown } | null | undefined,
+  rpcError?: { code?: string } | null): string {
+  if (rpcError?.code === '23505') return ERRORS.cpf_em_uso;
+  return ERRORS[String(data?.error ?? '')] || GENERIC_ERROR;
+}
 
 export default function TeacherContractGate({ userId, blocked, onActiveChange, onLogout }: {
   userId: string;
@@ -70,12 +81,12 @@ export default function TeacherContractGate({ userId, blocked, onActiveChange, o
         p_cpf: form.cpf, p_rg: form.rg, p_birth_date: form.birthDate || null, p_address: form.address,
       });
       if (rpcError || data?.ok !== true) {
-        setError(ERRORS[data?.error as string] || 'Não foi possível salvar. Tente novamente.');
+        setError(contractIdentityErrorMessage(data, rpcError));
         return;
       }
       await check();
     } catch {
-      setError('Não foi possível salvar. Tente novamente.');
+      setError(GENERIC_ERROR);
     } finally {
       setSaving(false);
     }

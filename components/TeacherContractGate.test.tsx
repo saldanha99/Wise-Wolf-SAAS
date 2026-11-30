@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import TeacherContractGate from './TeacherContractGate';
+import TeacherContractGate, { contractIdentityErrorMessage } from './TeacherContractGate';
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc } }));
@@ -85,5 +85,13 @@ describe('contrato obrigatório do professor novo', () => {
     fireEvent.change(screen.getByLabelText(/Endereço completo/), { target: { value: 'Rua A, 10' } });
     fireEvent.click(screen.getByRole('button', { name: /Continuar para o contrato/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Confira o CPF.');
+  });
+
+  it('CPF já usado em outro cadastro vira mensagem clara, nunca o erro genérico (caso Gabriela, 30/11)', () => {
+    expect(contractIdentityErrorMessage({ error: 'cpf_em_uso' })).toMatch(/já está em outro cadastro de professor/);
+    // Servidor antigo: violação de unicidade chega como erro do Postgres.
+    expect(contractIdentityErrorMessage(null, { code: '23505' })).toMatch(/já está em outro cadastro de professor/);
+    expect(contractIdentityErrorMessage(null, { code: 'XX000' })).toMatch(/Confira a internet/);
+    expect(contractIdentityErrorMessage({ error: 'nao_autenticado' })).toMatch(/sessão expirou/);
   });
 });

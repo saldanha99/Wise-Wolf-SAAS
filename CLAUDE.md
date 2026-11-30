@@ -1,3 +1,21 @@
+### 30/11/2026 — CPF único por papel: professora com o mesmo CPF da conta de aluna (NO AR, branch fix/contrato-cpf-perfis)
+
+- **Caso:** Gabriela Lopes (TEACHER 10a64c49) recebia "Não foi possível salvar" no pop-up do contrato geral. O CPF dela já
+  estava na conta de aluna (STUDENT a908688f); `save_my_teacher_contract_identity` só checava CPF repetido entre professores e
+  o UPDATE batia em `profiles_cpf_tenant_key UNIQUE (cpf, tenant_id)` → erro do Postgres → mensagem genérica.
+- **Regra nova (migration `20261130240000`):** `profiles_cpf_tenant_role_key UNIQUE (cpf, tenant_id, role)` (a antiga sai
+  depois que a nova existe). Mesma pessoa pode ter o CPF como aluna, vendedora e professora; dois perfis do MESMO papel não.
+  A matrícula pública continua recusando CPF que exista em qualquer perfil (sem mudança).
+- `find_authorized_profile_by_cpf` (matrícula manual da direção) agora prefere STUDENT, depois NON_STUDENT, para não
+  devolver o perfil de professora da mesma pessoa. `save_my_teacher_contract_identity` converte `unique_violation` em
+  `cpf_em_uso`. Tela: `contractIdentityErrorMessage` (23505 → "CPF já está em outro cadastro de professor"; sessão
+  expirada; genérico novo "Confira a internet…").
+- Teste `supabase/tests/cpf_unico_por_papel.sql` (rollback; roda como supabase_admin): professora salva, 2 alunos com o
+  mesmo CPF seguem bloqueados, busca da direção devolve a aluna.
+- **No ar (30/11 ~15:45 UTC):** migration numa transação (supabase_admin) + marcador; front `index-CryZigTF.js` (57 arquivos
+  fora de `assets/` iguais fora do hash; `assets/` antigos mantidos; `chmod -R u=rwX,go=rX` antes da troca).
+  Rollback: `/opt/wisewolf/backup-cpf-por-papel-20261130T154208Z/rollback.sh` (front `dist.prev-cpf-20261130T154208Z`).
+
 ### 30/11/2026 — Extrato do Asaas no financeiro: taxa real, DAS do MEI, tráfego pago lançado (NO AR, branch feat/conciliacao-asaas)
 
 - **Extrato:** edge `asaas-statement-sync` (só service_role; cron `wisewolf-asaas-statement-sync` 10:47 UTC) lê
