@@ -794,9 +794,17 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
         && (item.id !== 'saas' || bootstrap.account.audience === 'INSTITUTION')),
     [bootstrap.account.audience, canUseEducator, isInvitedLearner, wolfieAvailable],
   );
-  const teacherOpsOn = TEACHER_OPS_ENABLED && canUseEducator && !isInvitedLearner;
-  const [teacherOps, setTeacherOps] = useTeacherOps(teacherOpsOn, bootstrap.account.id, bootstrap.memberProfile?.display_name || bootstrap.account.name, userEmail.endsWith('@hub-demo.wisewolflanguage.com.br'));
-  const [setupOpen, setSetupOpen] = useState(() => teacherOpsOn && hasCurrentAccess && !teacherOps.steps.done && !teacherOps.setupDismissed);
+  // Instalação guiada no servidor: a flag de build permite; o servidor liga por conta (parceiro e demo primeiro).
+  const teacherOpsAllowed = TEACHER_OPS_ENABLED && canUseEducator && !isInvitedLearner;
+  const [teacherOps, setTeacherOps, teacherOpsMeta] = useTeacherOps(teacherOpsAllowed, bootstrap.account.id, bootstrap.memberProfile?.display_name || bootstrap.account.name);
+  const teacherOpsOn = teacherOpsAllowed && teacherOpsMeta.enabled;
+  const [setupOpen, setSetupOpen] = useState(false);
+  const setupAutoOpenedRef = useRef(false);
+  useEffect(() => {
+    if (setupAutoOpenedRef.current || teacherOpsMeta.loading || !teacherOpsOn) return;
+    setupAutoOpenedRef.current = true;
+    if (hasCurrentAccess && !teacherOps.steps.done && !teacherOps.setupDismissed) setSetupOpen(true);
+  }, [hasCurrentAccess, teacherOps.setupDismissed, teacherOps.steps.done, teacherOpsMeta.loading, teacherOpsOn]);
   const menuItems = useMemo(() => teacherOpsOn
     ? [...visibleNavItems, { id: SETUP_MENU_ID, label: 'Configuração guiada', icon: ListChecks } as SidebarMenuItem & { id: string }]
     : visibleNavItems, [teacherOpsOn, visibleNavItems]);
@@ -942,6 +950,7 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
           <div className="mx-auto w-full max-w-7xl p-4 pb-24 sm:p-7 lg:p-9 lg:pb-9">{render()}</div>
         </main>
       </div>
+      {teacherOpsOn && teacherOpsMeta.error && <div role="alert" className="fixed inset-x-4 bottom-4 z-[96] mx-auto max-w-xl rounded-2xl border border-amber-200 bg-amber-50 p-4 text-center text-sm font-bold text-amber-900 shadow-xl">{teacherOpsMeta.error}</div>}
       {teacherOpsOn && setupOpen && !personalizing && <React.Suspense fallback={null}><HubTeacherSetup state={teacherOps} setState={setTeacherOps}
         onClose={() => { setTeacherOps((p) => ({ ...p, setupDismissed: true })); setSetupOpen(false); }}
         onFirstLesson={() => { setSetupOpen(false); navigate('educator'); }}

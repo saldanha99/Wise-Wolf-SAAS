@@ -1,6 +1,8 @@
-// Instalação guiada, alunos e cobranças do professor — versão de STAGING:
-// os dados ficam no navegador (localStorage, por conta do Hub). A versão de servidor é a próxima etapa.
-import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+// Instalação guiada, alunos e cobranças do professor. Desde 30/11/2026 os dados ficam NO SERVIDOR
+// (RPCs hub_teacher_ops_*, liga/desliga por conta); o localStorage antigo só é lido uma vez para importar.
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { hasBrowserData, normalizeServerState, planSync } from './sync';
+import { teacherOpsApi } from './api';
 import type { PixKeyType } from './pix';
 import { buildPixPayload, pixTxid } from './pix';
 
@@ -134,17 +136,100 @@ export function demoStudents(): TeacherStudent[] {
   ];
 }
 
-/** Estado do professor; só lê/grava com a flag ligada e recarrega ao trocar de conta. */
-export function useTeacherOps(enabled: boolean, accountId: string, teacherName: string, seedDemo: boolean) {
-  const init = (): TeacherOpsState => {
-    if (!enabled) return emptyState(teacherName);
-    const loaded = loadState(accountId, teacherName);
-    return seedDemo && loaded.students.length === 0 && !loaded.steps.students ? { ...loaded, students: demoStudents() } : loaded;
+/** Lê o que ficou no navegador (versão de staging) para importar ao servidor uma vez. */
+export function readBrowserState(accountId: string): TeacherOpsState | null {
+  try {
+    const raw = localStorage.getItem(keyFor(accountId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as TeacherOpsState;
+    return parsed?.version === 1 ? { ...emptyState(), ...parsed, steps: { ...emptyState().steps, ...parsed.steps } } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearBrowserState(accountId: string) {
+  try { localStorage.removeItem(keyFor(accountId)); } catch {}
+}
+
+export interface TeacherOpsMeta {
+  /** O servidor ligou a instalação guiada para esta conta (liga/desliga por conta). */
+  enabled: boolean;
+  loading: boolean;
+  saving: boolean;
+  error: string;
+}
+
+/**
+ * Estado do professor, guardado NO SERVIDOR (RPCs hub_teacher_ops_*). Só chama o servidor com a
+ * flag de build ligada; o menu só aparece quando o servidor diz `enabled` para a conta. Cada mudança
+ * da tela vira uma chamada (planSync); se alguma falhar, o estado é recarregado do servidor.
+ */
+export function useTeacherOps(enabled: boolean, accountId: string, teacherName: string) {
+  const [slot, setSlot] = useState(() => ({ accountId, state: emptyState(teacherName) }));
+  const [meta, setMeta] = useState<TeacherOpsMeta>({ enabled: false, loading: enabled, saving: false, error: '' });
+  const confirmedRef = useRef<TeacherOpsState>(emptyState(teacherName));
+  const queueRef = useRef<Promise<void>>(Promise.resolve());
+  const epochRef = useRef(0);
+
+  const reload = useCallback(async () => {
+    const epoch = ++epochRef.current;
+    if (!enabled) { setMeta({ enabled: false, loading: false, saving: false, error: '' }); return; }
+    setMeta((m) => ({ ...m, loading: true }));
+    try {
+      let result = await teacherOpsApi.get(accountId);
+      if (epoch !== epochRef.current) return;
+      const base = emptyState(teacherName);
+      if (result.enabled) {
+        // Migração única do que estava no navegador (o servidor só aceita se estiver vazio).
+        const browser = readBrowserState(accountId);
+        if (hasBrowserData(browser)) {
+          const imported = await teacherOpsApi.importState(accountId, browser);
+          if (epoch !== epochRef.current) return;
+          clearBrowserState(accountId);
+          result = { enabled: true, state: imported.state };
+        }
+      }
+      const state = normalizeServerState(result.state, base);
+      confirmedRef.current = state;
+      setSlot({ accountId, state });
+      setMeta({ enabled: result.enabled, loading: false, saving: false, error: '' });
+    } catch (caught) {
+      if (epoch !== epochRef.current) return;
+      console.error('Hub teacher ops load failed', caught);
+      setMeta({ enabled: false, loading: false, saving: false, error: '' });
+    }
+  }, [enabled, accountId, teacherName]);
+
+  useEffect(() => { void reload(); }, [reload]);
+
+  const stateRef = useRef<TeacherOpsState>(slot.state);
+  const metaRef = useRef(meta);
+  metaRef.current = meta;
+  if (slot.accountId === accountId) stateRef.current = slot.state;
+
+  const setState: Dispatch<SetStateAction<TeacherOpsState>> = (next) => {
+    const cur = stateRef.current;
+    const nextState = typeof next === 'function' ? (next as (p: TeacherOpsState) => TeacherOpsState)(cur) : next;
+    stateRef.current = nextState;
+    setSlot({ accountId, state: nextState });
+    const ops = planSync(cur, nextState);
+    if (!ops.length || !metaRef.current.enabled) return;
+    const target = accountId;
+    setMeta((m) => ({ ...m, saving: true, error: '' }));
+    queueRef.current = queueRef.current.then(async () => {
+      try {
+        for (const op of ops) await teacherOpsApi.apply(target, op);
+        confirmedRef.current = nextState;
+        setMeta((m) => ({ ...m, saving: false }));
+      } catch (caught) {
+        console.error('Hub teacher ops save failed', caught);
+        setMeta((m) => ({ ...m, saving: false, error: 'Não foi possível salvar agora. Recarregamos o que está guardado; tente de novo.' }));
+        await reload();
+      }
+    });
   };
-  const [slot, setSlot] = useState(() => ({ accountId, state: init() }));
-  useEffect(() => { if (slot.accountId !== accountId) setSlot({ accountId, state: init() }); }, [accountId]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (enabled && slot.accountId === accountId) saveState(slot.accountId, slot.state); }, [enabled, accountId, slot]);
-  const setState: Dispatch<SetStateAction<TeacherOpsState>> = (next) =>
-    setSlot((cur) => ({ ...cur, state: typeof next === 'function' ? (next as (p: TeacherOpsState) => TeacherOpsState)(cur.state) : next }));
-  return [slot.accountId === accountId ? slot.state : init(), setState] as const;
+
+  const state = slot.accountId === accountId ? slot.state : emptyState(teacherName);
+  return [state, setState, meta] as const;
 }

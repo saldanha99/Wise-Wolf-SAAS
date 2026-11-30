@@ -207,8 +207,26 @@ const ProfileStep: React.FC<{ state: TeacherOpsState; onSave: (p: TeacherOpsStat
   const [error, setError] = useState('');
   const onPhoto = (file?: File) => {
     if (!file) return;
-    if (file.size > 400_000) return setError('Foto até 400 KB.');
-    const r = new FileReader(); r.onload = () => setP((x) => ({ ...x, photo: String(r.result) })); r.readAsDataURL(file);
+    if (!file.type.startsWith('image/')) return setError('Escolha uma imagem (JPG ou PNG).');
+    if (file.size > 8_000_000) return setError('Foto até 8 MB.');
+    // Reduz para 256 px em JPEG: a foto fica no servidor (limite de ~300 KB por foto).
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const side = 256;
+      const scale = Math.min(1, side / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      const data = canvas.toDataURL('image/jpeg', 0.85);
+      if (data.length > 300_000) return setError('Não consegui reduzir esta foto. Tente outra.');
+      setError('');
+      setP((x) => ({ ...x, photo: data }));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); setError('Não consegui abrir esta imagem.'); };
+    img.src = url;
   };
   return (
     <div className="mt-2">
@@ -257,7 +275,7 @@ export const HubStudentsBilling: React.FC<{ state: TeacherOpsState; setState: Re
         <div><p className="text-xs font-black uppercase tracking-[0.18em] text-tenant-primary">Meus alunos</p><h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">Alunos e cobranças</h1></div>
         <button type="button" onClick={onOpenSetup} className={btnGhost}><Sparkles size={16} />Configuração guiada</button>
       </div>
-      <p className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900">Versão de demonstração (staging): alunos e cobranças ficam guardados neste navegador.</p>
+      <p className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900">Seus alunos e cobranças ficam guardados na sua conta, só para você. Asaas, WhatsApp e a geração automática todo mês chegam na próxima etapa.</p>
 
       <div className="mt-5 grid grid-cols-3 gap-3">
         {[['A receber', money(total - paid)], ['Recebido', money(paid)], ['Atrasados', String(late.length)]].map(([l, v]) => (
