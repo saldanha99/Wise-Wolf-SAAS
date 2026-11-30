@@ -1,15 +1,19 @@
 -- Liga a instalação guiada/alunos/cobranças Pix (servidor) só na conta demo e
 -- na do professor parceiro. Uso:
---   psql -v partner_email="'email@dominio'" -f 20261201-hub-teacher-ops-ligar.sql
+--   psql -v partner_email=email@dominio -f 20261201-hub-teacher-ops-ligar.sql
 -- (sem partner_email: liga só a demo). Idempotente.
 \set ON_ERROR_STOP on
+\if :{?partner_email}
+\else
+\set partner_email ''
+\endif
 begin;
 update public.hub_accounts a
-   set metadata = a.metadata || '{"teacher_ops": true}'::jsonb, updated_at = now()
+   set metadata = coalesce(a.metadata, '{}'::jsonb) || '{"teacher_ops": true}'::jsonb, updated_at = now()
   from auth.users u
  where a.owner_user_id = u.id and a.account_type = 'PERSONAL' and a.status = 'ACTIVE'
    and (lower(u.email) = 'professor.demo@hub-demo.wisewolflanguage.com.br'
-        or lower(u.email) = lower(coalesce(nullif(:partner_email, ''), '-')));
+        or lower(u.email) = lower(coalesce(nullif(:'partner_email', ''), '-')));
 
 -- 3 alunos fictícios na demo (sem dado real), só se ela ainda não tem alunos.
 insert into public.hub_teacher_students (id, account_id, name, whatsapp, email, is_minor, guardian_name, guardian_whatsapp, level, objective, monthly_fee, due_day, schedule)

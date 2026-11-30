@@ -15,7 +15,7 @@ create table if not exists public.hub_teacher_settings (
   account_id uuid primary key references public.hub_accounts(id) on delete cascade,
   profile_name text not null default '' check (char_length(profile_name) <= 120),
   profile_photo text check (profile_photo is null or (char_length(profile_photo) <= 400000
-    and (profile_photo like 'data:image/%' or profile_photo like 'https://%'))),
+    and (profile_photo ~ '^data:image/(png|jpeg|webp);base64,' or profile_photo like 'https://%'))),
   lesson_type text not null default '' check (lesson_type in ('', 'online', 'presencial', 'ambos')),
   payment_method text not null default '' check (payment_method in ('', 'pix', 'asaas')),
   pix_key_type text not null default 'email' check (pix_key_type in ('cpf', 'cnpj', 'email', 'phone', 'random')),
@@ -345,7 +345,8 @@ begin
                   where st.id = (p ->> 'studentId')::uuid and st.account_id = p_account_id) then
     raise exception 'student_not_found' using errcode = '42501';
   end if;
-  if v_payload !~ '^000201.*6304[0-9A-F]{4}$'
+  if char_length(v_payload) > 512
+     or v_payload !~ '^000201.*6304[0-9A-F]{4}$'
      or private.hub_pix_crc16(left(v_payload, length(v_payload) - 4)) <> right(v_payload, 4) then
     raise exception 'invalid_pix_payload' using errcode = '22023';
   end if;
@@ -426,15 +427,15 @@ begin
   then
     return jsonb_build_object('imported', false, 'state', private.hub_teacher_ops_state(p_account_id));
   end if;
-  if jsonb_array_length(coalesce(p_state -> 'students', '[]')) > 500
-     or jsonb_array_length(coalesce(p_state -> 'charges', '[]')) > 2000 then
+  if jsonb_array_length((case when jsonb_typeof(p_state -> 'students') = 'array' then p_state -> 'students' else '[]'::jsonb end)) > 500
+     or jsonb_array_length((case when jsonb_typeof(p_state -> 'charges') = 'array' then p_state -> 'charges' else '[]'::jsonb end)) > 2000 then
     raise exception 'import_too_large' using errcode = '22023';
   end if;
   perform private.hub_teacher_ops_write_settings(p_account_id, p_state);
-  for s in select * from jsonb_array_elements(coalesce(p_state -> 'students', '[]')) loop
+  for s in select * from jsonb_array_elements((case when jsonb_typeof(p_state -> 'students') = 'array' then p_state -> 'students' else '[]'::jsonb end)) loop
     perform private.hub_teacher_ops_write_student(p_account_id, s);
   end loop;
-  for c in select * from jsonb_array_elements(coalesce(p_state -> 'charges', '[]')) loop
+  for c in select * from jsonb_array_elements((case when jsonb_typeof(p_state -> 'charges') = 'array' then p_state -> 'charges' else '[]'::jsonb end)) loop
     perform private.hub_teacher_ops_write_charge(p_account_id, c);
   end loop;
   return jsonb_build_object('imported', true, 'state', private.hub_teacher_ops_state(p_account_id));
