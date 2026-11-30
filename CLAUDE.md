@@ -1,3 +1,16 @@
+### 30/11/2026 — Estúdio do Hub NO AR (release/hub-studio 75cdc16, 18:33:47 UTC)
+
+- **O que foi:** branch no ar (fix/contrato-cpf-perfis) + preços (20261130250000, já aplicada às 17:59) + Estúdio. Build com
+  `VITE_HUB_STUDIO=true`, `VITE_HUB_PUBLIC_VIDEOS=true`, **sem** `VITE_HUB_TEACHER_OPS` (instalação guiada e cobrança Pix da demo
+  ficam inertes). Revisor Ok. Os vídeos do Hub (`public/assets/hub/videos/`) não estão no git: copie para a worktree antes do build.
+- ⚠️ **O container `frontend-frontend-1` monta `/opt/wisewolf/frontend/src/dist` pelo INODE.** Renomear pastas (`mv dist …`)
+  NÃO troca o que o nginx serve. Publique copiando para DENTRO de `dist/` (`rsync -a` sem `--delete` em `assets/` para manter os
+  chunks antigos) e `chmod -R u=rwX,go=rX dist`.
+- Conferido logado (professor demo) em 390 px e desktop: menu sem "Configuração guiada"/"Cobranças", anual R$ 758,40 /
+  R$ 2.390,40 / economia R$ 189,60, 0 erros, og:image `hub-estudio-og-20261130.png` 200. Prints:
+  `/data/OpenBot/Shared/wisewolf/hub/estudio-release/producao/`.
+- **Rollback:** `/opt/wisewolf/backup-hub-estudio-20261130T183315Z/rollback.sh` (rsync de `dist.prev-estudio-20261130T183315Z`).
+
 ### 30/11/2026 — CPF único por papel: professora com o mesmo CPF da conta de aluna (NO AR, branch fix/contrato-cpf-perfis)
 
 - **Caso:** Gabriela Lopes (TEACHER 10a64c49) recebia "Não foi possível salvar" no pop-up do contrato geral. O CPF dela já
