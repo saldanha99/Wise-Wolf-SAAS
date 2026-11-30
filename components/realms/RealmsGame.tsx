@@ -3,6 +3,7 @@
 // Modo professor (?mode=teacher): exige sessão de professor/direção no portal; não salva.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import RealmsLinkCard from './RealmsLinkCard';
 import { ITEMS, MAP_H, MAP_W, MISSIONS, NPCS, QUICK_PHRASES, RECIPES, TILE, WISPLINGS, type ItemId, type MissionId, type NpcId, type Point, type WisplingId } from '../../lib/realms/data';
 import { interact, objective, objectiveTarget, quickChat, talkTo, type Line, type Talk, type TalkEvent, type Choice } from '../../lib/realms/dialogs';
 import { completeMission, craft, feed, findPath, MAX_HEARTS, newGame, parseSave, pet, setFlag, walkable, type GameState } from '../../lib/realms/state';
@@ -402,14 +403,14 @@ const RealmsGame: React.FC = () => {
       no_link: 'Ask your teacher for your adventure link!',
       invalid: 'This link does not work anymore. Ask your teacher for a new one.',
       inactive: 'This adventure is closed now. Talk to your school.',
-      teacher_login: 'Teacher mode: please sign in to the school portal first.',
+      teacher_login: 'This is your teacher’s screen. Ask your teacher for YOUR game link: it opens right away, no password! 🐺',
       error: 'Oops! We can’t open the valley right now. Try again in a moment.',
     };
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-gradient-to-b from-pink-100 to-sky-100 p-6 text-center">
         <h1 className="text-4xl font-black text-slate-800">🐺 Wise Wolves<br /><span className="text-pink-600">The Forgotten Realms</span></h1>
         <p className="max-w-md text-xl font-bold text-slate-700">{msg[lockReason] ?? msg.error}</p>
-        {lockReason === 'teacher_login' && <a href="/login" className="rounded-2xl bg-slate-900 px-6 py-3 font-black text-white">Sign in</a>}
+        {lockReason === 'teacher_login' && <a href={`/login?redirectTo=${encodeURIComponent('/realms?mode=teacher')}`} className="text-sm font-bold text-slate-500 underline">Professor(a)? Entre no portal para abrir o Modo professor.</a>}
       </div>
     );
   }
@@ -597,6 +598,7 @@ const RealmsGame: React.FC = () => {
 
             {panel === 'teacher' && (
               <div className="space-y-3">
+                <RealmsLinkCard inGame />
                 <p className="text-sm text-slate-600">Escolha uma missão para mostrar na aula (3–10 min). O jogo do aluno é todo em inglês; este painel é só seu. Nada é salvo no modo professor.</p>
                 {MISSIONS.map(m => (
                   <div key={m.id} className="rounded-2xl bg-slate-50 p-3">
