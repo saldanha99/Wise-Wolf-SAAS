@@ -1,3 +1,26 @@
+### 30/11/2026 — Contabilidade do MEI (branch feat/contabilidade-mei, STAGING; produção só com OK do Vinícius)
+
+- **Tela (Relatórios → Financeiro → "Contabilidade MEI", só direção):** `components/finance/MeiPanel.tsx`, regra pura
+  `lib/finance/mei.ts` (+ teste). (1) DAS mês a mês desde jul/2024 com link do PGMEI e "Marcar pago" (só registra; nada
+  gera nem paga DAS); (2) Relatório Mensal das Receitas Brutas em PDF (modelo do Portal do Empreendedor; receita =
+  `get_mei_radar.por_mes`, Asaas + manual, regime de caixa; "com nota" informado na tela); (3) rascunho da DASN-SIMEI
+  2026 (prazo 31/05/2027); (4) limite: acumulado + "a receber até 31/12" (começa em R$ 9.643, informado em 30/11) e as 3
+  faixas da LC 123/2006 art. 18-A (§1º, §7º III, §7º IV) com "conferir com contador"; (5) extrato OFX/CSV do Nubank PJ:
+  só saídas, conta do DRE sugerida (`sugerirConta`), a direção confirma. Tour `2026-11-30-zzz-contabilidade-mei`.
+- **Banco (migration `20261130160000`, aditiva, NÃO aplicada):** `public.mei_das` (competência única por escola; carga da
+  Wise Wolf: jul/2024–dez/2025 A_CONFIRMAR pelo valor da regra, jan–out/2026 PAGO com data = vencimento (estimada),
+  nov/dez 2026 A_VENCER 21/12/2026 e 20/01/2027); DAS pago vira SAÍDA `das_mei` na conta 4.1.01
+  (`private.mei_das_post_payment`, uma vez só); RPCs `mei_das_list`, `mei_das_set`, `finance_bank_import` (custo avulso
+  pago; `finance_one_off_costs.external_ref` único por escola evita repetir linha do extrato). Guarda
+  `private.finance_director_tenant`. Medido antes: nenhum DAS/imposto em `financial_transactions` (não duplica).
+  Teste `supabase/tests/contabilidade_mei.sql` (rodado com rollback). Sem a migration a tela mostra a prévia do DAS.
+- **Junto:** os botões de `ContasPanel`/`ValuationPanel` (no ar desde 30/11) usavam `bg-brand-primary`, que não existe no
+  tema: texto branco sem fundo. Agora `brand-accent`. Sobe com a próxima publicação do front.
+- **Staging:** `https://staging-mei-wisewolf.179-236-255-4.sslip.io` (container `wisewolf-staging-mei`, `/opt/wisewolf/staging-mei`,
+  bloco no Caddy da Everglades; backup `/opt/wisewolf/backups/caddy-staging-mei-20261130T035742Z/`). Prints:
+  `/data/OpenBot/Shared/wisewolf/contabilidade-mei/staging-20261130/`. ⚠️ O QA logado grava "tour visto" no banco de
+  produção: apague a linha de `feature_tour_views` depois (feito para os tours de 30/11).
+
 ### 30/11/2026 — Financeiro completo e valor da empresa (no ar, OK do Vinícius)
 
 - **Telas novas (Relatórios → Financeiro, só direção):** "Contas a pagar e receber" (`components/finance/ContasPanel.tsx`,
