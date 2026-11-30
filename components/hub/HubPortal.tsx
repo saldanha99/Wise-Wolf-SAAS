@@ -688,7 +688,7 @@ const HubSubscriptionCancellation: React.FC<{
       </div>
       {error && <p role="alert" className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-900 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-100">{error}</p>}
       {confirming && (
-        <div role="dialog" aria-modal="true" aria-labelledby="hub-cancellation-title" className="fixed inset-0 z-100 grid place-items-center bg-slate-950/70 p-4 backdrop-blur-xs">
+        <div role="dialog" aria-modal="true" aria-labelledby="hub-cancellation-title" className="fixed inset-0 z-110 grid place-items-center bg-slate-950/70 p-4 backdrop-blur-xs">
           <div className="w-full max-w-lg rounded-4xl border border-brand-border bg-brand-surface p-6 shadow-2xl sm:p-8">
             <div className="flex items-start justify-between gap-4">
               <div><p className="text-[10px] font-black uppercase tracking-[0.18em] text-rose-600">Confirmação final</p><h2 id="hub-cancellation-title" className="mt-2 text-2xl font-black text-brand-text">Cancelar somente a renovação?</h2></div>
@@ -957,7 +957,7 @@ const HubPortal: React.FC<HubPortalProps> = ({ bootstrap, accounts = [], plans, 
           <div className="mx-auto w-full max-w-7xl p-4 pb-24 sm:p-7 lg:p-9 lg:pb-9">{render()}</div>
         </main>
       </div>
-      {teacherOpsOn && teacherOpsMeta.error && <div role="alert" className="fixed inset-x-4 bottom-4 z-[96] mx-auto max-w-xl rounded-2xl border border-amber-200 bg-amber-50 p-4 text-center text-sm font-bold text-amber-900 shadow-xl">{teacherOpsMeta.error}</div>}
+      {teacherOpsOn && teacherOpsMeta.error && <div role="alert" className="fixed inset-x-4 bottom-4 z-[111] mx-auto max-w-xl rounded-2xl border border-amber-200 bg-amber-50 p-4 text-center text-sm font-bold text-amber-900 shadow-xl">{teacherOpsMeta.error}</div>}
       {teacherOpsOn && setupOpen && !personalizing && <React.Suspense fallback={null}><HubTeacherSetup state={teacherOps} setState={setTeacherOps}
         onClose={() => { setTeacherOps((p) => ({ ...p, setupDismissed: true })); setSetupOpen(false); }}
         onFirstLesson={() => { setSetupOpen(false); navigate('educator'); }}

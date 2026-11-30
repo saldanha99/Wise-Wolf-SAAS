@@ -128,7 +128,7 @@ export const HubTeacherSetup: React.FC<{
   };
   const [addingStudent, setAddingStudent] = useState(false);
   return (
-    <div className="fixed inset-0 z-[95] flex items-end justify-center bg-slate-950/60 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-slate-950/60 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="setup-title">
       <div className="flex max-h-[100dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[2rem] bg-brand-surface text-brand-text shadow-2xl sm:max-h-[92vh] sm:rounded-[2rem] md:flex-row">
         <aside className="shrink-0 border-b border-brand-border bg-brand-surface-2 p-5 md:w-72 md:border-b-0 md:border-r md:p-7">
           <div className="flex items-center justify-between gap-3">
