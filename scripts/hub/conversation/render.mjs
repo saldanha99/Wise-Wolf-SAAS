@@ -216,7 +216,7 @@ function wrap(m) {
     ${head('target', 'Final challenge', w.title, w.challenge, CYAN)}
     <div class="grid" style="grid-template-columns:1.25fr 1fr;flex:1;min-height:0">
       <div style="display:flex;flex-direction:column;gap:4.2mm;min-height:0">
-        ${imgBox(imageFor(m, '1-capa'), 'flex:1;min-height:40mm;background-position:center 30%', 'img')}
+        ${imgBox(imageFor(m, '1-capa'), 'flex:1;min-height:40mm;background-position:right 30%', 'img')}
         <div class="card hot"><h3>${orb('spark', 'sm', '#ffcf6b', '#ff3d63')}Your mission in 3 steps</h3><ol class="q" style="height:auto;gap:2mm">${(w.steps || []).map((x) => `<li style="font-size:10.8pt">${esc(x)}</li>`).join('')}</ol></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:4.2mm">
