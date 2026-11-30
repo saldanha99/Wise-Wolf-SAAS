@@ -229,6 +229,71 @@ Aluno com troca já marcada saindo do professor (transferência PENDING/ACCEPTED
 professores em `wisewolflanguage.com.br/para-professores`), `aviso_do_numero_financeiro.sql` sem envelope
 `begin;`/`rollback;`, relatório de feriados (usa `\pset`) fora da suíte e `wolfie_standalone_subscriptions.sql`
 (teste do Hub agora é `PROFESSOR_PRO`). Antes de outro release, rodar os testes SQL um a um na VPS poupa tentativas.
+### 30/11/2026 — Treinamento lançado pela direção aparece nas aulas (migration 20261130130000)
+
+- **Caso:** o Vinícius lançou o treinamento que o Teacher Mateus deu ao Teacher Daniel em "Lançamento manual no repasse"
+  (`closing_adjustments` `66b395ee`, R$ 16,00, "TREINAMENTO", 30/11 00:38 UTC). Gravou uma vez e entrou na prévia e no
+  financeiro do Mateus (R$ 1.032,00 = 127 aulas + 16), mas ajuste em reais **não é aula**: não aparece na agenda nem no
+  histórico. O convite do treinamento (`teacher_training_sessions` `aaecce15`, 25/11 21:00) ficou PENDING porque o Daniel
+  não aceitou pelo link, então não houve appointment nem `class_log`. O mesmo ajuste de R$ 8,00 do Daniel (trainee,
+  `08dee9f2`) ficou como estava.
+- **Correção:** Baixa manual de aulas ganhou o tipo `TREINAMENTO` ("Treinamento dado"): `class_log` subtype
+  `TREINAMENTO` do professor que treinou, nome de quem foi treinado em `guest_name` (aluno é recusado:
+  `treinamento_sem_nome`). `v_payable_class_logs` já paga R$ 16,00 a quem é `is_trainer`; os outros recebem a própria
+  tarifa (ou `rate_override`). Mesmo nome + dia + tipo é recusado (`ja_lancado_para_esta_pessoa`). Remendo por âncora em
+  `create_manual_lesson_entry` (idempotente). No `AjusteRepasseModal`, motivo com "treinament" mostra o aviso de que o
+  ajuste não aparece nas aulas e aponta para a baixa manual.
+- **Dados do Mateus:** baixa `TREINAMENTO` 25/11 21:00 (Daniel) e o ajuste `66b395ee` removido pela própria
+  `set_closing_adjustment`: continua UM repasse de R$ 16,00 (total do mês igual). Sessão `aaecce15` → COMPLETED com o
+  `class_log`. Nenhum aviso (fila e pg_net sem linhas novas).
+- **Teste:** `supabase/tests/baixa_manual_treinamento.sql` (trainer R$ 16, folha e relatório; duplicado recusado; aluno
+  recusado; não trainer na própria tarifa; tipos antigos; sem aviso; cancelar tira o valor). `baixa_manual_de_aulas.sql`
+  continua passando.
+- **No ar:** só o banco (migration numa transação como supabase_admin + marcador em `.migration-checksums`). A opção
+  "Treinamento dado" na tela e o aviso do ajuste são front: entram no próximo release completo.
+
+### 30/11/2026 — Troca de professor aplica sozinha depois do termo assinado (migration 20261130120000)
+
+- **Por quê:** a troca da Milena (Bruna → Daniel, `b056b477`) ficou PENDING de 26/11 a 30/11 com o termo já
+  EXECUTED. O gatilho `zz_student_term_apply_transfer` tentava aceitar e aplicar, mas engolia o erro num WARNING (e o
+  banco só registra FATAL): ninguém soube. E o aviso "Tudo assinado" ao novo professor saía com a agenda em branco
+  ("📅 , a partir de"): a função de agenda do termo (`day`/`time`) recebia os horários da troca (`day_of_week`/`time_slot`).
+- **Agora (pedido do Vinícius, "tudo no automático depois de assinado o termo"):** `private.teacher_transfer_auto_apply(troca,
+  origem)` é a regra única e idempotente: exige o termo da troca EXECUTED (escola + novo professor; família só quando o
+  fluxo do termo pede), aceita e aplica com a mesma `apply_teacher_transfer` da aplicação manual (vínculo, aulas fixas
+  recriadas com o novo professor, histórico intacto). Data futura fica ACCEPTED e a rotina diária aplica no dia.
+  `audit_logs`: `teacher_transfer_auto_applied` / `_auto_accepted` / `_auto_apply_failed` (um por motivo). Falhou
+  (conflito de agenda, termo que deixou de valer, aluno mudou): nada é aplicado e o grupo da gestão
+  (`notify_management_group`) recebe UM aviso por motivo, chave `teacher-transfer:<id>:auto-apply-failed:<md5>`.
+  O gatilho do termo chama a regra; a varredura `wisewolf-teacher-transfer-auto-apply` (min 41, de hora em hora) pega
+  troca PENDING com termo executado que o gatilho não aplicou. Agenda do aviso: `private.teacher_transfer_agenda_text`
+  ("terças e quintas às 10:00"), remendo por âncora em `teacher_transfer_applied_notify_teachers`.
+- **Fora, de propósito:** mudar a data de início da troca invalida o termo já assinado
+  (`student_term_source_valid` compara `cutover_date` com `starts_on`): a data está no texto assinado. Para mudar a
+  data, reemitir o termo. No caso da Milena, só as aulas novas começaram em 30/11 (`bookings.start_date`).
+- **Teste:** `supabase/tests/troca_de_professor_aplica_apos_termo.sql` (todos assinam → APPLIED; falta assinatura →
+  PENDING; dupla execução; conflito → não aplica, 1 registro e 1 aviso, aplica depois de resolvido).
+  ⚠️ `termo_individual_por_link.sql` já falhava antes desta mudança (com e sem ela): depende da hora ("link fora do
+  horario de envio") e de uuid aleatório com "777" ("mensagem com valor do aluno"). Precisa de conserto próprio.
+- **No ar (30/11 00:35 UTC):** migration numa transação (supabase_admin) e marcada em `.migration-checksums`; sem
+  edge function nem front. Nenhuma troca PENDING/ACCEPTED no momento (a 1ª varredura não aplicou nada).
+- **Rollback:** `/opt/wisewolf/backup-troca-aplica-apos-termo-20261130T003446Z/rollback.sh` (devolve as 2 funções
+  antigas, tira o cron, apaga as 4 funções novas e o marcador). Esquema anterior em `schema-before.dump`.
+
+### 29/11/2026 — Professora em experiência (acesso temporário de professor, 30 dias)
+
+- **O quê (Vinícius via Chefe):** a aluna Gabriela Lopes (também afiliada) experimenta o painel do professor antes
+  de virar professora, sem CNPJ, remuneração, fechamento ou contrato. **Conta separada** (um papel por perfil; a de
+  aluna e a de afiliada não mudam): `10a64c49-18db-4480-8a70-a0c2dfe1d710`, "Gabriela Lopes (experiência)",
+  `status = 'Experiência'`, sem telefone nem `hourly_rate`. Vence 29/12/2026 23:59 BRT.
+- **Marca e expiração:** `auth.users.raw_app_meta_data` `teacher_trial: true` + `teacher_trial_until`. Cron
+  `wisewolf-teacher-trial-expiry` (min 23, de hora em hora) suspende perfil e membership e bane no Auth quem venceu;
+  sem a membership ACTIVE o `active_tenant_role` volta nulo e a RLS corta na hora. Detalhes, prorrogar, efetivar e
+  desfazer: `deploy/vps/one-shots/20261129-professora-em-experiencia.sql`.
+- **Conferido com o token dela:** 0 alunos, 398 materiais, `dre_gerencial` 42501, sem pagamentos e fechamentos;
+  `teacher_opportunity_recipient_eligible` = false. Como qualquer professor, lê nome/telefone/e-mail dos colegas.
+- **Backup:** `/opt/wisewolf/backup-professora-experiencia-gabriela-20261129T170120Z/` (perfis das 2 contas antigas,
+  memberships, `cron.job`).
 
 ### 24/11/2026 — Hub: 5 livros neutros redesenhados entram como versão nova; originais fora da vitrine
 

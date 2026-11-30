@@ -34,6 +34,12 @@ describe('baixa manual de aulas', () => {
     expect(parseRate('10,50')).toBe(10.5);
   });
 
+  it('treinamento dado exige o nome de quem foi treinado', () => {
+    expect(draftProblem({ ...base, kind: 'TREINAMENTO', guestName: 'Daniel' }, now)).toBeNull();
+    expect(draftProblem({ ...base, kind: 'TREINAMENTO', personMode: 'student', studentId: 's' }, now)).toMatch(/treinado/);
+    expect(manualLessonErrorMessage('treinamento_sem_nome')).toMatch(/treinado/);
+  });
+
   it('traduz os erros do servidor', () => {
     expect(manualLessonErrorMessage('mes_fechado')).toMatch(/fechamento/);
     expect(manualLessonErrorMessage('professor_ja_tem_aula_no_horario')).toMatch(/professor já tem/);

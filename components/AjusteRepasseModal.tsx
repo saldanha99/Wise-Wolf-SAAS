@@ -122,6 +122,17 @@ const AjusteRepasseModal: React.FC<Props> = ({
             </div>
           )}
 
+          {/treinament/i.test(descricao) && (
+            <div className="flex items-start gap-2 text-xs font-bold text-sky-700 dark:text-sky-400 bg-sky-500/10 border border-sky-500/30 rounded-xl px-3 py-2">
+              <AlertTriangle size={14} className="shrink-0 mt-0.5" />
+              <span>
+                Ajuste em reais entra no repasse, mas <b>não aparece nas aulas</b> do professor.
+                Para o treinamento aparecer na agenda e no fechamento, use
+                {' '}<b>Dinheiro → Baixa manual de aulas → Treinamento dado</b>.
+              </span>
+            </div>
+          )}
+
           {erro && (
             <div className="text-xs font-bold text-red-600 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2">
               {erro}

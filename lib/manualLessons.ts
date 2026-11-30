@@ -2,12 +2,15 @@
 // travas ficam no servidor; aqui só os rótulos, a validação do formulário e a
 // tradução dos erros.
 
-export type ManualLessonKind = 'EXPERIMENTAL' | 'TESTE_ORAL' | 'REPOSICAO' | 'OUTRO';
+export type ManualLessonKind = 'EXPERIMENTAL' | 'TESTE_ORAL' | 'REPOSICAO' | 'TREINAMENTO' | 'OUTRO';
 
 export const MANUAL_LESSON_KINDS: { value: ManualLessonKind; label: string }[] = [
   { value: 'TESTE_ORAL', label: 'Teste oral' },
   { value: 'EXPERIMENTAL', label: 'Aula experimental' },
   { value: 'REPOSICAO', label: 'Reposição' },
+  // Treinamento dado a outro professor: paga R$ 16,00 a quem é trainer e aparece
+  // nas aulas do professor (o ajuste em reais não aparece). Migration 20261130130000.
+  { value: 'TREINAMENTO', label: 'Treinamento dado' },
   { value: 'OUTRO', label: 'Outra aula' },
 ];
 
@@ -57,6 +60,7 @@ export function draftProblem(draft: ManualLessonDraft, now: Date = new Date()): 
   if (!draft.kind) return 'Escolha o tipo da aula.';
   if (!draft.date || !/^\d{2}:\d{2}$/.test(draft.time)) return 'Informe a data e o horário.';
   if (!/:(00|30)$/.test(draft.time)) return 'O horário é de meia em meia hora.';
+  if (draft.kind === 'TREINAMENTO' && draft.personMode !== 'guest') return 'No treinamento, escreva o nome de quem foi treinado.';
   if (draft.personMode === 'student' && !draft.studentId) return 'Escolha o aluno.';
   if (draft.personMode === 'guest' && draft.guestName.trim().length < 2) return 'Escreva o nome de quem fez a aula.';
   if (draft.reason.trim().length < MIN_REASON) return `Escreva o motivo (pelo menos ${MIN_REASON} letras).`;
@@ -92,6 +96,7 @@ const ERRORS: Record<string, string> = {
   professor_ja_tem_aula_no_horario: 'O professor já tem uma aula lançada nesse horário.',
   aluno_ja_tem_aula_no_horario: 'O aluno já tem uma aula lançada nesse horário.',
   mesmo_dia_ja_lancado: 'Já existe aula lançada desse professor com esse aluno no dia, e a folha não pagaria a baixa. Confira com a direção.',
+  treinamento_sem_nome: 'No treinamento, escreva o nome de quem foi treinado.',
   ja_lancado_para_esta_pessoa: 'Já existe baixa desse tipo para essa pessoa nesse dia.',
   baixa_nao_encontrada: 'Baixa não encontrada.',
   mes_invalido: 'Mês inválido.',
