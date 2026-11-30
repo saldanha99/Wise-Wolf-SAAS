@@ -97,6 +97,7 @@ export const ADMIN_NAV: NavGroup[] = [
       { id: 'dre-12m', label: 'DRE 12 meses' },
       { id: 'finance-accounts', label: 'Contas a pagar e receber' },
       { id: 'valuation', label: 'Valor da empresa' },
+      { id: 'mei-accounting', label: 'Contabilidade MEI' },
       { id: 'ai-costs', label: 'Custo de IA' },
     ],
   },

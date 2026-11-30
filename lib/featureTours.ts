@@ -1236,6 +1236,15 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'dre-trafego',view:'dre-12m',title:'Tráfego no DRE',text:'O DRE 12 meses agora desconta o tráfego pago do Meta, separado em aquisição de alunos e recrutamento de professores, e mostra o resultado depois do tráfego. Impostos, pró-labore e servidor ainda precisam ser lançados.'},
     ],
   },
+  {
+    id:'2026-11-30-zzz-contabilidade-mei',title:'Financeiro: contabilidade do MEI',roles:['SCHOOL_ADMIN'],
+    steps:[
+      {target:'mei-das',view:'mei-accounting',title:'DAS mês a mês',text:'Cada competência do DAS com valor, vencimento e situação, e o botão para abrir o PGMEI. Quando pagar no PGMEI, toque em "Marcar pago" com a data: o DAS entra no DRE como imposto. De jul/2024 a dez/2025 está "a confirmar" até você conferir o extrato no gov.br. A tela não gera nem paga DAS.'},
+      {target:'mei-relatorio',view:'mei-accounting',title:'Relatório mensal e declaração',text:'O Relatório Mensal das Receitas Brutas sai em PDF no modelo oficial, um por mês, com a receita do sistema. Logo abaixo fica o rascunho da DASN-SIMEI 2026, com o prazo de 31/05/2027.'},
+      {target:'mei-limite',view:'mei-accounting',title:'Limite do MEI',text:'Projeção até 31/12 com o que falta receber em dezembro e as 3 faixas do limite (até R$ 81 mil, até 20% a mais, acima de 20%), com o que acontece em cada uma. Confira com o contador.'},
+      {target:'mei-extrato',view:'mei-accounting',title:'Extrato do banco',text:'Envie o OFX ou o CSV exportado do Nubank PJ: a tela sugere a conta do DRE de cada saída, você confirma e elas viram custo avulso pago. A mesma linha não entra duas vezes. Não há acesso à conta do banco.'},
+    ],
+  },
 ];
 
 /**

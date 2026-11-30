@@ -99,6 +99,7 @@ const CashflowProjectionPanel = lazy(() => import('./components/finance/Cashflow
 const DreAnualPanel = lazy(() => import('./components/finance/DreAnualPanel'));
 const ContasPanel = lazy(() => import('./components/finance/ContasPanel'));
 const ValuationPanel = lazy(() => import('./components/finance/ValuationPanel'));
+const MeiPanel = lazy(() => import('./components/finance/MeiPanel'));
 const MeetingLinkVerifier = lazy(() => import('./components/MeetingLinkVerifier'));
 const AutomationPanel = lazy(() => import('./components/AutomationPanel'));
 const MaterialApprovals = lazy(() => import('./components/MaterialApprovals'));
@@ -241,6 +242,7 @@ const ROLE_NAVIGATION_ITEMS: Record<UserRole, NavigationSearchItem[]> = {
     { tab: 'dre-12m', label: 'DRE 12 meses', group: 'Financeiro', keywords: 'resultado anual demonstrativo asaas imposto ia' },
     { tab: 'finance-accounts', label: 'Contas a pagar e receber', group: 'Financeiro', keywords: 'contas pagar receber vencido custo avulso tráfego imposto' },
     { tab: 'valuation', label: 'Valor da empresa', group: 'Financeiro', keywords: 'valuation valor empresa ltv cac churn projeção leads' },
+    { tab: 'mei-accounting', label: 'Contabilidade MEI', group: 'Financeiro', keywords: 'mei das pgmei dasn simei limite relatório mensal receitas brutas extrato nubank contador imposto' },
     { tab: 'verify-rooms', label: 'Verificar Salas', group: 'Aulas' },
     { tab: 'financial', label: 'Lançamentos do Caixa', group: 'Financeiro' },
     { tab: 'reconciliation', label: 'Reconciliação Financeira', group: 'Financeiro' },
@@ -1556,6 +1558,7 @@ const App: React.FC = () => {
       'dre-12m': <DreAnualPanel />,
       'finance-accounts': <ContasPanel />,
       'valuation': <ValuationPanel />,
+      'mei-accounting': <MeiPanel tenantId={currentTenant?.id} />,
       'coverage': <CoveragePanel user={user} tenantId={currentTenant?.id} />,
       'ai-costs': <AiCostPanel />,
       'verify-rooms': <MeetingLinkVerifier />,
@@ -1733,6 +1736,7 @@ const App: React.FC = () => {
                       'dre-12m': 'DRE 12 meses',
                       'finance-accounts': 'Contas a pagar e receber',
                       'valuation': 'Valor da empresa',
+                      'mei-accounting': 'Contabilidade MEI',
                       'coverage': 'Cobertura de Professor',
                       'settings_school': 'Configurações da Escola',
                       'crm': 'CRM & Vendas',
