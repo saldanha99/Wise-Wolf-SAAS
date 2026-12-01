@@ -248,8 +248,10 @@ async function servePage(url: URL, req: IncomingMessage, res: ServerResponse) {
       cacheSet(overlayCache, overlayKey, overlay, 64);
     }
     // A faixa "Uso exclusivo de …" vai ABAIXO da página (extend), sem cobrir conteúdo.
-    const extended = await sharp(base).extend({ bottom: band, background: '#ffffff' }).toBuffer();
-    out = await sharp(extended).composite([{ input: overlay, top: 0, left: 0 }]).webp({ quality: 78 }).toBuffer();
+    // Uma etapa só (o composite roda depois do extend) e compressão rápida: ~0,28 s em vez de ~1,1 s por página
+    // com 0,5 CPU (medido em 01/12), ~76 KB por página.
+    out = await sharp(base).extend({ bottom: band, background: '#ffffff' })
+      .composite([{ input: overlay, top: 0, left: 0 }]).webp({ quality: 78, effort: 1 }).toBuffer();
     cacheSet(pageCache, pageKey, out, 300);
   }
   await log({ ev: 'page', u: s.u, a: s.a, c: s.c, k: s.k, p: page, ip: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() ?? null });

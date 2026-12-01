@@ -38,16 +38,58 @@ interface Props {
 export default function HubLibraryViewer({ title, accountId, contentId, asset, initial, onClose }: Props) {
   const [info, setInfo] = useState(initial);
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const renewing = useRef(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  // Páginas já baixadas desta sessão (blob na memória): a atual primeiro, depois as próximas, para virar sem espera.
+  const pagesRef = useRef(new Map<number, string>());
+  const inflight = useRef(new Set<number>());
+  const [, setTick] = useState(0);
 
   const go = useCallback((delta: number) => {
     setPage((p) => Math.min(info.pages, Math.max(1, p + delta)));
   }, [info.pages]);
 
-  useEffect(() => { setLoading(true); setError(''); }, [page, info.session]);
+  useEffect(() => { setError(''); }, [page, info.session]);
+
+  // Sessão nova (renovada): descarta o que era da anterior.
+  useEffect(() => {
+    const map = pagesRef.current;
+    const flight = inflight.current;
+    return () => { for (const u of map.values()) URL.revokeObjectURL(u); map.clear(); flight.clear(); };
+  }, [info.session]);
+
+  const fetchPage = useCallback(async (n: number, session: string, current: boolean) => {
+    if (pagesRef.current.has(n) || inflight.current.has(n)) return;
+    inflight.current.add(n);
+    try {
+      const r = await fetch(viewerPageUrl(session, n), { cache: 'no-store' });
+      if (!r.ok) {
+        if (current) await onPageError(r.status);
+        return;
+      }
+      const url = URL.createObjectURL(await r.blob());
+      if (session !== infoRef.current.session) { URL.revokeObjectURL(url); return; }
+      pagesRef.current.set(n, url);
+      renewing.current = false;
+      setTick((t) => t + 1);
+    } catch {
+      if (current) setError('Sem conexão. Confira a internet e tente de novo.');
+    } finally {
+      inflight.current.delete(n);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const session = info.session;
+    void (async () => {
+      await fetchPage(page, session, true);
+      for (const n of [page + 1, page + 2, page - 1]) if (n >= 1 && n <= info.pages) void fetchPage(n, session, false);
+    })();
+    // Guarda só uma janela pequena em volta da página atual.
+    for (const [n, u] of pagesRef.current) if (n < page - 3 || n > page + 3) { URL.revokeObjectURL(u); pagesRef.current.delete(n); }
+  }, [page, info.session, info.pages, fetchPage]);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -69,20 +111,26 @@ export default function HubLibraryViewer({ title, accountId, contentId, asset, i
     };
   }, [go, onClose]);
 
-  // A sessão vence em 15 min: na primeira falha da imagem pede outra (conta como uma nova abertura).
-  const onImgError = async () => {
-    if (renewing.current) { setLoading(false); setError('Não foi possível mostrar esta página agora.'); return; }
+  const infoRef = useRef(info);
+  infoRef.current = info;
+
+  // A sessão vence em 15 min: na primeira recusa da página pede outra (conta como uma nova abertura).
+  async function onPageError(status: number) {
+    if (status === 429) { setError('Muitas páginas em pouco tempo. Aguarde um minuto.'); return; }
+    if (renewing.current || status !== 401) { setError('Não foi possível mostrar esta página agora.'); return; }
     renewing.current = true;
     try {
       setInfo(await openViewerSession(accountId, contentId, asset));
     } catch (e) {
-      setLoading(false);
       const code = e instanceof Error ? e.message : '';
       setError(code === 'VIEWER_RATE_LIMITED' ? 'Muitas páginas em pouco tempo. Aguarde um minuto.' : 'Não foi possível mostrar esta página agora.');
     } finally {
       window.setTimeout(() => { renewing.current = false; }, 5000);
     }
-  };
+  }
+
+  const src = pagesRef.current.get(page);
+  const loading = !src;
 
   return (
     <div className="hub-viewer" role="dialog" aria-modal="true" aria-label={`${title}, página ${page} de ${info.pages}`} onContextMenu={(e) => e.preventDefault()}>
@@ -107,16 +155,16 @@ export default function HubLibraryViewer({ title, accountId, contentId, asset, i
         {error
           ? <p role="alert" style={{ maxWidth: 320, textAlign: 'center' }}>{error}</p>
           : (
-            <img
-              key={`${info.session.slice(-12)}-${page}`}
-              className="hub-viewer__page"
-              src={viewerPageUrl(info.session, page)}
-              alt={`Página ${page} de ${info.pages}`}
-              draggable={false}
-              onLoad={() => { setLoading(false); renewing.current = false; }}
-              onError={() => { void onImgError(); }}
-              style={{ visibility: loading ? 'hidden' : 'visible' }}
-            />
+            src && (
+              <img
+                key={`${info.session.slice(-12)}-${page}`}
+                className="hub-viewer__page"
+                src={src}
+                alt={`Página ${page} de ${info.pages}`}
+                draggable={false}
+                decoding="async"
+              />
+            )
           )}
       </div>
       <div className="hub-viewer__note">Uso dentro do Hub. Cada página leva o seu nome e e-mail.</div>
