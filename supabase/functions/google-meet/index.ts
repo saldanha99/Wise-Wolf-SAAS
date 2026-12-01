@@ -1171,7 +1171,12 @@ async function createSessionRoom(
     let space: { space_name: string; meeting_uri: string };
     try {
       space = await provider.createSpace(
-        lessonRoomSpaceOptions(roomMode, cfg.attendanceEnabled),
+        // A reserva do banco também decide: sala reservada com a documentação
+        // desligada (recusa chegou entre session_state e room_claim) nasce simples.
+        lessonRoomSpaceOptions(
+          claim.room.artifacts_state === "DISABLED" ? "PLAIN" : roomMode,
+          cfg.attendanceEnabled,
+        ),
       );
     } catch (creationError) {
       // Recusa do Google OU falha incerta: nos dois casos nenhum link foi

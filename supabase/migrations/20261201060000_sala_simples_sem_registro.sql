@@ -117,6 +117,15 @@ $old$'documentation_blocked',s.documentation_consent and not v_consent,$old$,
 $new$'documentation_blocked',s.documentation_consent and not v_consent,
           'plain_room',(not v_consent and private.lesson_session_plain_room(s.id)),$new$, 2);
 
+-- Nova tentativa da reserva (sala ainda sem link): a documentação segue o aceite
+-- de agora (o aceite pode ter mudado entre tentativas que falharam).
+select pg_temp.patch_function('public.google_meet_backend(text,text,uuid,uuid,jsonb)'::regprocedure,
+$old$           set state='CREATING', claim_id=pg_catalog.gen_random_uuid(),
+               creation_attempts=room.creation_attempts+1,$old$,
+$new$           set state='CREATING', claim_id=pg_catalog.gen_random_uuid(),
+               creation_attempts=room.creation_attempts+1,
+               artifacts_state=case when v_consent then 'ENABLED' else 'DISABLED' end,$new$, 1);
+
 -- 3) Aviso ao professor com o link (TEACHER_MEET_ROOM).
 select pg_temp.patch_function('private.teacher_meet_room_notice(uuid,uuid)'::regprocedure,
 $old$    or not s.documentation_consent or private.lesson_session_documentation_blocked(s.id)
