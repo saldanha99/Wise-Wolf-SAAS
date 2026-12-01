@@ -1,5 +1,10 @@
 // Chat de IA vai para a Anthropic (Haiku 5.5); o OpenRouter saiu em 22/11/2026. Ver _shared/ai-gateway.ts.
 import { aiFetch as fetch, textAiKey } from "../_shared/ai-gateway.ts";
+import {
+  GEMINI_FALLBACK_MODELS,
+  GEMINI_MAX_OUTPUT_TOKENS,
+  geminiResponseText,
+} from "./gemini-text.ts";
 import { teacherMayReceiveOpportunity } from "../_shared/opportunity-dispatch.ts";
 /// <reference lib="deno.ns" />
 
@@ -743,11 +748,8 @@ function greetName(raw: string | null): string {
 }
 
 const GEMINI_KEY = (Deno.env.get("GEMINI_API_KEY") ?? "").trim();
-const GEMINI_MODELS = [
-  "gemini-2.5-flash",
-  "gemini-2.5-flash-lite",
-  "gemini-flash-latest",
-];
+// Reserva da transcrição de áudio (depois do Whisper): família 3.x, ver gemini-text.ts.
+const GEMINI_MODELS = GEMINI_FALLBACK_MODELS;
 // Medido na VPS em 15/09/2026: os modelos `:free` desta lista responderam 404
 // (foram descontinuados ou viraram pagos) e o nemotron devolveu texto fora de
 // JSON. Os dois primeiros responderam 200 com a chave da escola. Lista curta de
@@ -929,7 +931,10 @@ async function transcreverAudioGemini(
                 { inline_data: { mime_type: mimetype, data: base64 } },
               ],
             }],
-            generationConfig: { temperature: 0, maxOutputTokens: 1200 },
+            generationConfig: {
+              temperature: 0,
+              maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS,
+            },
           }),
           signal: AbortSignal.timeout(45000),
         },
@@ -942,9 +947,7 @@ async function transcreverAudioGemini(
         continue;
       }
       const data = await resp.json().catch(() => null);
-      const texto = String(
-        data?.candidates?.[0]?.content?.parts?.[0]?.text || "",
-      ).trim();
+      const texto = geminiResponseText(data);
       if (texto) return texto.replace(/^['\"]|['\"]$/g, "").trim() || null;
     } catch (e) {
       console.warn("gestao: gemini transcrição falhou", {

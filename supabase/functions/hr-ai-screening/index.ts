@@ -36,7 +36,21 @@ async function sendWhats(instance: string, payload: unknown): Promise<Response> 
 // ---- IA: Gemini (free) primeiro, OpenRouter (free) fallback. Retorna TEXTO (a saida
 // eh JSON pedido no prompt; extractJson trata). OpenRouter free esgotou cota diária 04/07. ----
 const GEMINI_KEY = (Deno.env.get("GEMINI_API_KEY") ?? "").trim();
-const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"];
+// 01/12/2026: o Google redireciona gemini-2.5-* para a família 3.x (que "pensa"
+// e gasta a cota de saída nisso). Modelo 3.x explícito, teto folgado e todas as
+// parts de texto que não são pensamento (mesma regra de whatsapp-inbound/gemini-text.ts).
+const GEMINI_MODELS = ["gemini-3.6-flash"];
+const GEMINI_MAX_OUTPUT_TOKENS = 8192;
+// deno-lint-ignore no-explicit-any
+function geminiResponseText(data: any): string {
+  const parts = data?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return "";
+  return parts
+    .filter((p) => p && typeof p.text === "string" && p.thought !== true)
+    .map((p) => p.text)
+    .join("")
+    .trim();
+}
 const OR_MODELS = ["qwen/qwen3-next-80b-a3b-instruct:free", "nvidia/nemotron-3-super-120b-a12b:free", "openai/gpt-oss-120b:free", "meta-llama/llama-3.3-70b-instruct:free"];
 
 async function callAI(system: string, user: string): Promise<string | null> {
@@ -46,13 +60,13 @@ async function callAI(system: string, user: string): Promise<string | null> {
       try {
         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`, {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 1200, responseMimeType: "application/json" } }),
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { temperature: 0.3, maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS, responseMimeType: "application/json" } }),
           signal: AbortSignal.timeout(28000),
         });
         if (!resp.ok) continue;
         const d = await resp.json();
-        const t = d.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (t && t.trim().length > 5) return t.trim();
+        const t = geminiResponseText(d);
+        if (t.length > 5) return t;
       } catch { /* próximo */ }
     }
   }
