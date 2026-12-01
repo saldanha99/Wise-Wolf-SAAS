@@ -3,8 +3,11 @@ import {
   attendanceEvaluationPayload,
   attendanceIdentity,
   combineAttendanceReports,
+  csvHasMaskedEmail,
   findHeader,
+  isMaskedEmail,
   looksLikeAttendanceReport,
+  maskedEmailMatches,
   meetingCodeFromUri,
   mergeAttendanceRows,
   namesOtherMeeting,
@@ -509,4 +512,132 @@ Deno.test("avaliação de presença diz ao banco quando a reunião ainda está a
     attendanceEvaluationPayload([], false),
     { conference_count: 0, report_found: false, conference_open: false },
   );
+});
+
+// ── E-mail mascarado pelo Google (caso Daniel, 01/12/2026) ──────────────────
+// Relatório real: "Nome,Sobrenome,Enviar e-mail,Duração,Horário de entrada,Horário de saída".
+const MASKED_REPORT = [
+  "Nome,Sobrenome,Enviar e-mail,Duração,Horário de entrada,Horário de saída",
+  "Daniel Vitor,Barbosa Gonçalves Daniel,dani*********@***.com,22 min,10:02,10:24",
+  "Jorge,Miyashiro,jorg*******@***.com,20 min,10:03,10:23",
+].join("\n");
+
+Deno.test("e-mail mascarado: reconhece o professor pela conta confirmada", () => {
+  const parsed = parseAttendanceReport(MASKED_REPORT, START);
+  if (!("rows" in parsed)) throw new Error("relatório não lido");
+  assertEquals(parsed.rows.map((r) => r.email), [null, null]);
+  assertEquals(parsed.rows.map((r) => r.maskedEmail), [
+    "dani*********@***.com",
+    "jorg*******@***.com",
+  ]);
+  const summary = summarizeAttendance(parsed.rows, {
+    teacherEmails: ["danielvitorbg@gmail.com"],
+    organizerEmail: "escola@wisewolflanguage.com.br",
+  });
+  assertEquals(summary.participants.map((p) => p.role), ["TEACHER", "STUDENT"]);
+  assertEquals(summary.teacherSeconds, 22 * 60);
+  assertEquals(summary.studentSeconds, 20 * 60);
+  assertEquals(summary.teacherFirstJoinAt, "2026-09-26T13:02:00.000Z");
+});
+
+Deno.test("e-mail mascarado: mesmo começo e tamanho em duas linhas não vira professor", () => {
+  const rows = [
+    {
+      name: "A",
+      email: null,
+      maskedEmail: "dani*********@***.com",
+      joinedAt: null,
+      leftAt: null,
+      durationSeconds: 600,
+    },
+    {
+      name: "B",
+      email: null,
+      maskedEmail: "dani*********@***.com",
+      joinedAt: null,
+      leftAt: null,
+      durationSeconds: 600,
+    },
+  ];
+  const summary = summarizeAttendance(rows, {
+    teacherEmails: ["danielvitorbg@gmail.com"],
+    organizerEmail: null,
+  });
+  assertEquals(summary.participants.map((p) => p.role), ["STUDENT", "STUDENT"]);
+  assertEquals(summary.teacherSeconds, 0);
+});
+
+Deno.test("e-mail mascarado: tamanho, começo ou domínio diferente não casa", () => {
+  assertEquals(isMaskedEmail("dani*********@***.com"), true);
+  assertEquals(isMaskedEmail("daniel@gmail.com"), false);
+  assertEquals(
+    maskedEmailMatches("dani*********@***.com", "danielvitorbg@gmail.com"),
+    true,
+  );
+  assertEquals(
+    maskedEmailMatches("dani********@***.com", "danielvitorbg@gmail.com"),
+    false,
+  );
+  assertEquals(
+    maskedEmailMatches("mari*********@***.com", "danielvitorbg@gmail.com"),
+    false,
+  );
+  assertEquals(
+    maskedEmailMatches("dani*********@***.br", "danielvitorbg@gmail.com"),
+    false,
+  );
+  assertEquals(
+    maskedEmailMatches("lais********@***.com", "lais.conde07@gmail.com"),
+    true,
+  );
+  assertEquals(
+    maskedEmailMatches(
+      "fern**************@***.com.br",
+      "fernandesdebora240@uol.com.br",
+    ),
+    true,
+  );
+});
+
+Deno.test("e-mail mascarado: plano B da planilha acha o professor", () => {
+  assertEquals(
+    csvHasMaskedEmail(MASKED_REPORT, "danielvitorbg@gmail.com"),
+    true,
+  );
+  assertEquals(csvHasMaskedEmail(MASKED_REPORT, "outraconta@gmail.com"), false);
+  const picked = pickAttendanceReport(
+    [{ name: "Relatório sem código", csv: MASKED_REPORT }, {
+      name: "Outro",
+      csv: "Nome\nX",
+    }],
+    null,
+    "danielvitorbg@gmail.com",
+  );
+  assertEquals(picked?.name, "Relatório sem código");
+});
+
+Deno.test("e-mail completo continua valendo e tem prioridade", () => {
+  const rows = [
+    {
+      name: "Prof",
+      email: "danielvitorbg@gmail.com",
+      maskedEmail: null,
+      joinedAt: null,
+      leftAt: null,
+      durationSeconds: 60,
+    },
+    {
+      name: "Aluno",
+      email: null,
+      maskedEmail: "dani*********@***.com",
+      joinedAt: null,
+      leftAt: null,
+      durationSeconds: 60,
+    },
+  ];
+  const summary = summarizeAttendance(rows, {
+    teacherEmails: ["danielvitorbg@gmail.com"],
+    organizerEmail: null,
+  });
+  assertEquals(summary.participants.map((p) => p.role)[0], "TEACHER");
 });

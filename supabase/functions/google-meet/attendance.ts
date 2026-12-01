@@ -15,6 +15,13 @@
 export type AttendanceRow = {
   name: string;
   email: string | null;
+  /**
+   * E-mail mascarado pelo Google no relatório de quem é de fora do Workspace
+   * da escola ("dani*********@***.com"): mantém as 4 primeiras letras, o
+   * tamanho do nome e o fim do domínio. Desde pelo menos 24/11/2026 TODOS os
+   * professores e alunos vêm assim, e o professor nunca era reconhecido.
+   */
+  maskedEmail?: string | null;
   joinedAt: string | null;
   leftAt: string | null;
   durationSeconds: number | null;
@@ -88,7 +95,15 @@ const HEADER_PATTERNS: Record<keyof Columns, RegExp[]> = {
   firstName: [/^first name$/, /^nome$/, /^primeiro nome$/],
   lastName: [/^last name$/, /^sobrenome$/, /^ultimo nome$/],
   name: [/^name$/, /^participant$/, /^participante$/, /^nome completo$/],
-  email: [/^e-?mail$/, /^endereco de e-?mail$/, /^email address$/],
+  // "Enviar e-mail": cabeçalho real do relatório em português (01/12/2026);
+  // sem ele a coluna de e-mail nunca era lida.
+  email: [
+    /^e-?mail$/,
+    /^endereco de e-?mail$/,
+    /^email address$/,
+    /^enviar e-?mail$/,
+    /^send e-?mail$/,
+  ],
   joined: [/joined/, /entrou/, /entrada/, /^join time$/],
   exited: [/exited/, /left/, /^saiu/, /saida/, /^leave time$/],
   duration: [/duration/, /duracao/, /tempo/],
@@ -275,9 +290,10 @@ export function parseAttendanceReport(
     if (!name && !emailCell) continue;
     rows.push({
       name: name.slice(0, 200),
-      email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCell)
+      email: /^[^\s@*]+@[^\s@*]+\.[^\s@*]+$/.test(emailCell)
         ? emailCell.slice(0, 254)
         : null,
+      maskedEmail: isMaskedEmail(emailCell) ? emailCell.slice(0, 254) : null,
       joinedAt,
       leftAt,
       durationSeconds,
@@ -302,6 +318,10 @@ export function mergeAttendanceRows(rows: AttendanceRow[]): AttendanceRow[] {
   for (const row of rows) {
     const key = row.email
       ? `email:${row.email.toLowerCase()}`
+      : row.maskedEmail
+      ? `masked:${row.maskedEmail.toLowerCase()}|${
+        fold(row.name).replace(/\s+/g, " ")
+      }`
       : `name:${fold(row.name).replace(/\s+/g, " ")}`;
     const current = merged.get(key);
     if (!current) {
@@ -311,6 +331,7 @@ export function mergeAttendanceRows(rows: AttendanceRow[]): AttendanceRow[] {
     merged.set(key, {
       name: current.name || row.name,
       email: current.email || row.email,
+      maskedEmail: current.maskedEmail || row.maskedEmail || null,
       joinedAt: minIso(current.joinedAt, row.joinedAt),
       leftAt: maxIso(current.leftAt, row.leftAt),
       durationSeconds:
@@ -452,7 +473,24 @@ export function summarizeAttendance(
   const teacherEmails = new Set(emailList(identity.teacherEmails));
   const otherTeacherEmails = new Set(emailList(identity.otherTeacherEmails));
   const organizerEmail = identity.organizerEmail?.toLowerCase() || null;
-  const participants = rows.map((row) => {
+  // E-mail mascarado só vale quando UMA única pessoa da planilha casa com a
+  // conta: duas linhas com o mesmo começo, tamanho e domínio ficam como aluno.
+  const maskedOwner = (candidates: string[]): Map<number, true> => {
+    const hits = new Map<number, true>();
+    if (!candidates.length) return hits;
+    const matching = rows
+      .map((row, index) => ({ row, index }))
+      .filter(({ row }) =>
+        !row.email && row.maskedEmail &&
+        candidates.some((email) => maskedEmailMatches(row.maskedEmail!, email))
+      );
+    if (matching.length === 1) hits.set(matching[0].index, true);
+    return hits;
+  };
+  const maskedTeacher = maskedOwner([...teacherEmails]);
+  const maskedOrganizer = maskedOwner(organizerEmail ? [organizerEmail] : []);
+  const maskedOther = maskedOwner([...otherTeacherEmails]);
+  const participants = rows.map((row, index) => {
     let role: ParticipantRole = "STUDENT";
     const email = row.email?.toLowerCase() || null;
     if (email && organizerEmail && email === organizerEmail) {
@@ -460,6 +498,12 @@ export function summarizeAttendance(
     } else if (email && teacherEmails.has(email)) {
       role = "TEACHER";
     } else if (email && otherTeacherEmails.has(email)) {
+      role = "OTHER_TEACHER";
+    } else if (!email && maskedOrganizer.has(index)) {
+      role = "ORGANIZER";
+    } else if (!email && maskedTeacher.has(index)) {
+      role = "TEACHER";
+    } else if (!email && maskedOther.has(index)) {
       role = "OTHER_TEACHER";
     }
     return { ...row, role };
@@ -538,7 +582,9 @@ export function pickAttendanceReport<T extends { name: string; csv?: string }>(
   if (emails.length) {
     const byTeacher = candidates.filter((c) => {
       const csv = (c.csv || "").toLowerCase();
-      return emails.some((email) => csv.includes(email));
+      return emails.some((email) =>
+        csv.includes(email) || csvHasMaskedEmail(csv, email)
+      );
     });
     if (byTeacher.length === 1) return byTeacher[0];
   }
@@ -586,3 +632,34 @@ export const meetingCodeFromUri = (
   );
   return match ? match[1].toLowerCase() : null;
 };
+
+/** "dani*********@***.com": começo visível, asteriscos, domínio mascarado. */
+export function isMaskedEmail(value: string): boolean {
+  return /^[^\s@*]{1,8}\*+@\*+(\.[a-z0-9-]+)+$/i.test(value.trim());
+}
+
+/**
+ * O e-mail mascarado do relatório é desta conta? Mesmo começo, mesmo tamanho
+ * do nome (cada letra escondida vira um *) e mesmo fim de domínio (".com",
+ * ".com.br"). Não identifica sozinho: quem chama exige um único candidato.
+ */
+export function maskedEmailMatches(masked: string, email: string): boolean {
+  const m = masked.trim().toLowerCase();
+  const e = email.trim().toLowerCase();
+  if (!isMaskedEmail(m)) return false;
+  const [maskedLocal, maskedDomain] = m.split("@");
+  const [local, domain] = e.split("@");
+  if (!local || !domain) return false;
+  const visible = maskedLocal.replace(/\*+$/, "");
+  if (maskedLocal.length !== local.length) return false;
+  if (!local.startsWith(visible)) return false;
+  const suffix = maskedDomain.replace(/^\*+/, "");
+  return suffix.length > 1 && domain.endsWith(suffix);
+}
+
+/** A planilha cita esta conta mascarada (mesmo começo, tamanho e domínio)? */
+export function csvHasMaskedEmail(csv: string, email: string): boolean {
+  const found =
+    csv.toLowerCase().match(/[^\s,;"@*]{1,8}\*+@\*+(?:\.[a-z0-9-]+)+/g) || [];
+  return found.some((masked) => maskedEmailMatches(masked, email));
+}
