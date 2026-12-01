@@ -1752,6 +1752,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261130250000_hub_precos_anual.sql"
   "supabase/migrations/20261201020000_hub_parceiro_afiliado.sql"
   "supabase/migrations/20261201030000_hub_teacher_ops.sql"
+  "supabase/migrations/20261201200000_turbo_visivel_ao_proprio_professor.sql"
 )
 DATABASE_TEST_RELATIVES=(
   "supabase/tests/saida_do_professor.sql"
@@ -1771,6 +1772,7 @@ DATABASE_TEST_RELATIVES=(
   "supabase/tests/forgotten_realms_multiplayer.sql"
   "supabase/tests/escola_assina_sozinha_o_termo.sql"
   "supabase/tests/turbo_visivel_e_experimental_pelo_meet.sql"
+  "supabase/tests/turbo_visivel_ao_proprio_professor.sql"
   "supabase/tests/matricula_ate_o_fim_antes_dos_termos.sql"
   "supabase/tests/cancelar_experimental.sql"
   "supabase/tests/oral_test_scheduling_lifecycle.sql"

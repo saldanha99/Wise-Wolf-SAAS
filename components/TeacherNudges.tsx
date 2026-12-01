@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { X, CalendarClock, FileText, ShieldAlert, Flame, AlertTriangle, BellRing } from 'lucide-react';
 import { describePayTiers } from '../lib/payTiers';
+import { isTurboStatusUnknown } from '../lib/turboStatus';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CENTRAL DE AVISOS DO PROFESSOR (funil pós-contratação)
@@ -112,7 +113,8 @@ const TeacherNudges: React.FC<Props> = ({ userId, pendingLessons = 0, onNavigate
                 // mínima vêm do estado autoritativo do Turbo.
                 const { data: proj } = await supabase.rpc('teacher_pay_projection', { p_teacher: userId });
                 const turbo = proj?.turbo;
-                if (turbo) {
+                // Status não calculado (ex.: sem permissão) não vira aviso de "faltam 30 dias".
+                if (turbo && !isTurboStatusUnknown(turbo)) {
                     const faixas = describePayTiers(proj?.tiers);
                     const comFaixas = (frase: string) => faixas ? `${frase} Na sua carteira: ${faixas}.` : frase;
                     const studentsMissing = Number(turbo.students_missing || 0);
