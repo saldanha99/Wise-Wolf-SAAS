@@ -1,3 +1,21 @@
+### 01/12/2026 — Protocolo do contrato no PDF e aviso do "Recuperar senha" (NO AR 03:04 UTC, fix/protocolo-contrato-e-recuperar-senha)
+
+- **Caso Gabriel (aluno bb4fbe97, OK do Vinícius via Chefe):** o selo do PDF mostrava "Protocolo: PENDING". Não era falta de
+  aprovação (`documentation_status` já era APPROVED; o botão só reenvia o aviso de aprovação por WhatsApp — não clicar à toa):
+  o protocolo era `profiles.subscription_id` (assinatura do Asaas), que ele ainda não tem (plano começa 10/12). Agora
+  `get_student_signed_contract` devolve `record_id` (id de `tenant_contract_records`) e `ContractDocument` usa
+  `subscriptionId || contractRecordId || 'PENDING'`. Migration `20261201050000` (só acrescenta o campo). Conferido no PDF
+  gerado pela tela: "Protocolo: ab9b7b3c-…". Print sem CPF: `/data/OpenBot/Shared/wisewolf/gabriel-protocolo/`.
+- **Recuperar senha:** continua neutra de propósito (não revela se o e-mail existe = sem enumeração de contas), mas diz
+  "Se X estiver cadastrado… Confira o e-mail digitado e a caixa de spam. Não chegou? Talvez o seu login seja outro e-mail:
+  fale com a escola." O Gabriel tentou o e-mail do trabalho; o login dele é outro.
+- **No ar:** migration como supabase_admin numa transação + marcador; front `index-CjGqGxp8.js` (57 arquivos fora de
+  `assets/` iguais; `assets/` antigos mantidos; `chmod -R u=rwX,go=rX dist`). ⚠️ O front no ar sai desta branch (= main).
+- **Rollback:** `/opt/wisewolf/backup-protocolo-e-senha-20261201T030330Z/rollback.sh` (front `dist.prev-protocolo-20261201T030330Z`,
+  função anterior em `func-before.sql`).
+- ⚠️ Lição: `ssh host bash -s <<EOF` com `docker exec -i` no meio — o docker engole o resto do script pelo stdin. Mande o
+  script por scp e rode `bash arquivo`.
+
 ### 30/11/2026 — Hub: instalação guiada, alunos e cobranças Pix NO SERVIDOR (NO AR 19:13 UTC; camadas 19:19 UTC)
 
 - **Pedido do Vinícius (via Chefe, msg 7719cd94; produção autorizada):** a instalação guiada da demo (que guardava no
