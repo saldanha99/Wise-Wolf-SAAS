@@ -75,6 +75,13 @@ serve(async (req) => {
   });
   if (auth.ok === false) return auth.response;
 
+  // Biblioteca só leitura (decisão do Vinícius, 01/12/2026): com HUB_LIBRARY_VIEW_ONLY=true nenhuma conta recebe o
+  // link do PDF (FULL nem PREVIEW); o material abre só no visualizador (services/hub-library-viewer).
+  // Rollback: tirar a variável do .env.functions e recriar o container das funções.
+  if (Deno.env.get("HUB_LIBRARY_VIEW_ONLY") === "true") {
+    return json(410, { error: "CONTENT_VIEW_ONLY", code: "CONTENT_VIEW_ONLY" });
+  }
+
   let hubReservation: HubReservation | null = null;
   let hubReleaseReason = "REQUEST_FAILED";
   try {

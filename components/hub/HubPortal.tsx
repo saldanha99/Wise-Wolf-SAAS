@@ -124,6 +124,8 @@ const friendlyAccessError = (error: unknown) => {
   if (message.includes('FEATURE_NOT_INCLUDED')) return 'Este recurso não está incluído no seu plano atual.';
   if (message.includes('SUBSCRIPTION_REQUIRED')) return 'Seu teste terminou. Escolha um plano para continuar.';
   if (message.includes('CONTENT_ASSET_UNAVAILABLE')) return 'Este arquivo ainda está sendo preparado pela curadoria.';
+  if (message.includes('CONTENT_VIEW_ONLY')) return 'Este material abre só dentro do Hub. Atualize a página para usar o visualizador.';
+  if (message.includes('VIEWER_RATE_LIMITED')) return 'Muitas páginas em pouco tempo. Aguarde um minuto e tente de novo.';
   return 'Não foi possível abrir este conteúdo agora.';
 };
 
