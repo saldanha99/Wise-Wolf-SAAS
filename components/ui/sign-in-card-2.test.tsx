@@ -19,7 +19,9 @@ describe('SignInCard2 — recuperar senha', () => {
         fireEvent.change(screen.getByPlaceholderText(/e-?mail/i), { target: { value: ' aluna@example.com ' } });
         fireEvent.click(screen.getByRole('button', { name: 'Recuperar senha?' }));
         await waitFor(() => expect(onForgotPassword).toHaveBeenCalledWith('aluna@example.com'));
-        expect(await screen.findByRole('status')).toHaveTextContent('Se aluna@example.com tiver acesso');
+        expect(await screen.findByRole('status')).toHaveTextContent('Se aluna@example.com estiver cadastrado');
+        expect(screen.getByRole('status')).toHaveTextContent('Confira o e-mail digitado');
+        expect(screen.getByRole('status')).toHaveTextContent('fale com a escola');
     });
 
     it('avisa quando o envio falha', async () => {

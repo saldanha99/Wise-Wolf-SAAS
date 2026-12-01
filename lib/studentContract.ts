@@ -227,6 +227,8 @@ export interface SignedStudentContract {
     };
     acceptedAt: string;
     acceptedIp: string | null;
+    /** Id do registro congelado da assinatura: protocolo do PDF quando não há assinatura no Asaas. */
+    recordId: string | null;
 }
 
 /** Cópia incompleta devolve `null`: a tela cai no caminho de sempre. */
@@ -263,6 +265,7 @@ export function parseSignedStudentContract(value: unknown): SignedStudentContrac
         },
         acceptedAt: row.accepted_at,
         acceptedIp: typeof row.accepted_ip === 'string' ? row.accepted_ip : null,
+        recordId: typeof row.record_id === 'string' && row.record_id ? row.record_id : null,
     };
 }
 
@@ -294,5 +297,6 @@ export function signedContractDocumentProps(signed: SignedStudentContract) {
         acceptedAt: signed.acceptedAt,
         userIp: signed.acceptedIp ?? undefined,
         termsVersion: commercial.contractTermsVersion,
+        contractRecordId: signed.recordId ?? undefined,
     };
 }

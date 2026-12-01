@@ -94,6 +94,8 @@ interface ContractDocumentProps {
     acceptedAt?: string;
     userIp?: string;
     subscriptionId?: string;
+    /** Id do registro da assinatura; vira o protocolo quando ainda não há assinatura no Asaas. */
+    contractRecordId?: string;
     /**
      * Versão do texto (ver `lib/contractTerms.ts`): a gravada no aceite, ou,
      * no contrato ainda não assinado, a que a escola oferece. Ausente, o
@@ -354,6 +356,7 @@ export function ContractDocument({
     acceptedAt,
     userIp,
     subscriptionId,
+    contractRecordId,
     termsVersion,
     school,
     showPrintButton = true,
@@ -781,7 +784,7 @@ export function ContractDocument({
                                 <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-[9px] text-gray-600 font-mono">
                                     <p><strong>Assinado em:</strong> {new Date(acceptedAt).toLocaleString('pt-BR')}</p>
                                     <p><strong>IP de Registro:</strong> {userIp || 'Não registrado'}</p>
-                                    <p><strong>Protocolo:</strong> {subscriptionId || 'PENDING'}</p>
+                                    <p><strong>Protocolo:</strong> {subscriptionId || contractRecordId || 'PENDING'}</p>
                                     <p><strong>Plataforma:</strong> {s.name}</p>
                                     {/* Só a partir da versão 2: o selo dos contratos de antes fica como era. */}
                                     {contractVersion > 1 && <p><strong>Versão do texto:</strong> {contractVersion}</p>}

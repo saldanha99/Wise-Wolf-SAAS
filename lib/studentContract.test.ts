@@ -58,6 +58,12 @@ describe('contrato assinado', () => {
     expect(props.acceptedAt).toBe(signed.accepted_at);
     expect(props.userIp).toBe('10.0.0.1');
     expect(props.termsVersion).toBe(2);
+    expect(props.contractRecordId).toBeUndefined();
+  });
+
+  it('o id do registro da assinatura vira o protocolo do PDF', () => {
+    const props = signedContractDocumentProps(parseSignedStudentContract({ ...signed, record_id: 'ab9b7b3c-0000-4000-8000-000000000000' })!);
+    expect(props.contractRecordId).toBe('ab9b7b3c-0000-4000-8000-000000000000');
   });
 
   it('cópia incompleta não vira documento', () => {

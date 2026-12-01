@@ -52,7 +52,9 @@ export function SignInCard2({ onLogin, isLoading, error, onForgotPassword, brand
         setRecoverySending(true);
         try {
             await onForgotPassword(typed);
-            setRecoveryNotice({ ok: true, text: `Se ${typed} tiver acesso, enviamos um link para criar uma nova senha. Confira a caixa de entrada e o spam.` });
+            // Resposta neutra de propósito: dizer se o e-mail existe permitiria descobrir quem é aluno.
+            // Por isso a mensagem pede para conferir o e-mail e indica a escola se nada chegar.
+            setRecoveryNotice({ ok: true, text: `Se ${typed} estiver cadastrado, você receberá o link para criar uma nova senha em alguns minutos. Confira o e-mail digitado e a caixa de spam. Não chegou? Talvez o seu login seja outro e-mail: fale com a escola.` });
         } catch {
             setRecoveryNotice({ ok: false, text: 'Não foi possível enviar agora. Se você já pediu há pouco, espere um minuto e tente de novo.' });
         } finally {
