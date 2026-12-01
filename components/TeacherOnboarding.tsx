@@ -9,6 +9,7 @@ import { offeredContractTermsVersion } from '../services/contractTermsService';
 import { openGoogleAuthorization } from '../lib/googleAuthorizationWindow';
 import { parseTeacherProviderIdentity } from '../lib/teacherProviderIdentity';
 import { normalizeMeetLink } from '../lib/meetLink';
+import { clearTeacherDraft, formFieldForServerField, loadTeacherDraft, saveTeacherDraft } from '../lib/teacherOnboardingDraft';
 
 const TeacherOnboarding: React.FC = () => {
     const [loading, setLoading] = useState(false);
@@ -41,6 +42,10 @@ const TeacherOnboarding: React.FC = () => {
     const [companyAddress, setCompanyAddress] = useState('');
     const [userIp, setUserIp] = useState('');
     const [contractAccepted, setContractAccepted] = useState(false);
+    // Rascunho só no navegador deste aparelho (lib/teacherOnboardingDraft.ts):
+    // nunca senha, aceite ou assinatura.
+    const [draftRestored, setDraftRestored] = useState(false);
+    const [draftReady, setDraftReady] = useState(false);
 
     useEffect(() => {
         // 1. Decode Query Params
@@ -91,6 +96,42 @@ const TeacherOnboarding: React.FC = () => {
     const providerIdentity = { companyName, cnpj, companyAddress, representativeCpf: cpf, representativeHasAuthority: true };
     const providerReady = contractTermsVersion < 3 || Boolean(parseTeacherProviderIdentity(providerIdentity));
     useEffect(() => { setContractAccepted(false); }, [companyName, cnpj, companyAddress, cpf, name, contractTermsVersion]);
+    const draftOfferId = (new URLSearchParams(window.location.search).get('offer') || '').trim();
+    const draftOfferExpiresAt = (offerData?.expiresAt ?? offerData?.expires_at ?? null) as string | null;
+    useEffect(() => {
+        if (!offerData || draftReady || !draftOfferId) return;
+        const draft = loadTeacherDraft(draftOfferId);
+        if (draft) {
+            if (draft.name) setName(draft.name);
+            if (draft.email) setEmail(draft.email);
+            if (draft.phone) setPhone(draft.phone);
+            if (draft.pixKey) setPixKey(draft.pixKey);
+            if (draft.meetLink) setMeetLink(draft.meetLink);
+            if (draft.avatarUrl) setAvatarUrl(draft.avatarUrl);
+            if (draft.rg) setRg(draft.rg);
+            if (draft.cpf) setCpf(draft.cpf);
+            if (draft.address) setAddress(draft.address);
+            if (draft.birthDate) setBirthDate(draft.birthDate);
+            if (draft.companyName) setCompanyName(draft.companyName);
+            if (draft.cnpj) setCnpj(draft.cnpj);
+            if (draft.companyAddress) setCompanyAddress(draft.companyAddress);
+            setDraftRestored(true);
+        }
+        setDraftReady(true);
+    }, [offerData, draftReady, draftOfferId]);
+    useEffect(() => {
+        if (!draftReady || !draftOfferId || step === 'SUCCESS') return;
+        saveTeacherDraft(draftOfferId, {
+            name, email, phone, pixKey, meetLink, avatarUrl, rg, cpf, address, birthDate,
+            companyName, cnpj, companyAddress,
+        }, Date.now(), draftOfferExpiresAt);
+    }, [draftReady, draftOfferId, draftOfferExpiresAt, step, name, email, phone, pixKey, meetLink, avatarUrl, rg, cpf, address, birthDate, companyName, cnpj, companyAddress]);
+    const clearDraftAndRestart = () => {
+        clearTeacherDraft(draftOfferId);
+        setName(''); setEmail(''); setPassword(''); setPhone(''); setPixKey(''); setMeetLink(''); setAvatarUrl('');
+        setRg(''); setCpf(''); setAddress(''); setBirthDate(''); setCompanyName(''); setCnpj(''); setCompanyAddress('');
+        setContractAccepted(false); setDraftRestored(false); setContractError(null);
+    };
     const withLessonRecording = contractIncludesLessonRecording('TEACHER', contractTermsVersion);
     const googleAccountRequired = offerData?.googleAccountRequired === true;
     const offerId = new URLSearchParams(window.location.search).get('offer') || '';
@@ -266,8 +307,13 @@ const TeacherOnboarding: React.FC = () => {
                 // non-2xx status code" (caso Márcia, 01/12/2026).
                 if (fnError.context instanceof Response) {
                     let serverMessage = '';
-                    try { serverMessage = String((await fnError.context.json())?.error || ''); } catch { /* resposta sem JSON */ }
-                    if (serverMessage) throw new Error(serverMessage);
+                    let serverField = '';
+                    try {
+                        const body = await fnError.context.json();
+                        serverMessage = String(body?.error || '');
+                        serverField = String(body?.field || '');
+                    } catch { /* resposta sem JSON */ }
+                    if (serverMessage) throw Object.assign(new Error(serverMessage), { field: serverField });
                     if (fnError.context.status === 409) {
                         throw new Error('O contrato, o convite ou a confirmação Google mudou. Recarregue a página e tente novamente.');
                     }
@@ -280,12 +326,26 @@ const TeacherOnboarding: React.FC = () => {
             // server-side. Repetir o consumo aqui fazia a tela acusar erro depois
             // de o professor já ter sido criado com sucesso.
 
+            clearTeacherDraft(draftOfferId);
             setStep('SUCCESS');
 
         } catch (err: any) {
             console.error(err);
-            let msg = err.message;
+            let msg = String(err?.message || 'Não foi possível concluir o cadastro.');
             if (msg.includes('already registered')) msg = "Este e-mail já está cadastrado.";
+            // Campo recusado: volta ao formulário com tudo preenchido e o cursor nele.
+            const formField = formFieldForServerField(err?.field);
+            if (formField) {
+                setContractAccepted(false);
+                setContractError(msg);
+                setStep('FORM');
+                window.setTimeout(() => {
+                    const input = document.querySelector<HTMLInputElement>(`[name="${formField}"]`);
+                    input?.scrollIntoView({ block: 'center' });
+                    input?.focus();
+                }, 50);
+                return;
+            }
             setError(msg);
         } finally {
             setLoading(false);
@@ -464,6 +524,12 @@ const TeacherOnboarding: React.FC = () => {
                                 {contractError}
                             </div>
                         )}
+                        {draftRestored && (
+                            <div role="status" data-testid="teacher-draft-restored" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-bold text-emerald-900">
+                                <span>Recuperamos o que você já tinha preenchido neste aparelho. A senha não é guardada: digite de novo.</span>
+                                <button type="button" onClick={clearDraftAndRestart} className="underline">Limpar e recomeçar</button>
+                            </div>
+                        )}
                         {/* Avatar Input (Simulated) */}
                         <div className="flex items-center gap-4 mb-6">
                             <div className="w-16 h-16 rounded-full bg-brand-surface-2 border-2 border-dashed border-brand-border flex items-center justify-center text-brand-muted overflow-hidden relative group cursor-pointer hover:border-tenant-primary hover:text-tenant-primary transition-colors">
@@ -484,12 +550,14 @@ const TeacherOnboarding: React.FC = () => {
                         <div className="space-y-5">
                             <Input
                                 label="Nome Completo"
+                                name="name"
                                 value={name} onChange={e => setName(e.target.value)}
                                 icon={<User size={16} />} required
                             />
 
                             <Input
                                 label="E-mail de Acesso"
+                                name="email"
                                 type="email"
                                 value={email} onChange={e => setEmail(e.target.value)}
                                 icon={<Mail size={16} />} required
@@ -497,6 +565,7 @@ const TeacherOnboarding: React.FC = () => {
 
                             <Input
                                 label="Senha"
+                                name="password"
                                 type="password"
                                 value={password} onChange={e => setPassword(e.target.value)}
                                 icon={<Lock size={16} />} required
@@ -505,11 +574,13 @@ const TeacherOnboarding: React.FC = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 <Input
                                     label="WhatsApp"
+                                    name="phone"
                                     value={phone} onChange={e => setPhone(e.target.value)}
                                     icon={<Phone size={16} />} required
                                 />
                                 <Input
                                     label="Chave Pix (Recebimentos)"
+                                    name="pixKey"
                                     value={pixKey} onChange={e => setPixKey(e.target.value)}
                                     icon={<Award size={16} />} required
                                 />
@@ -517,6 +588,7 @@ const TeacherOnboarding: React.FC = () => {
 
                             <Input
                                 label="Link da Sala (Meet/Zoom) - Opcional"
+                                name="meetLink"
                                 value={meetLink} onChange={e => setMeetLink(e.target.value)}
                                 icon={<LinkIcon size={16} />}
                             />
@@ -546,9 +618,9 @@ const TeacherOnboarding: React.FC = () => {
                         <div className="space-y-5 border-t border-brand-border pt-6">
                             {contractTermsVersion >= 3 && <div data-tour="teacher-provider-identity" className="space-y-4 rounded-xl border border-brand-border p-4">
                                 <p className="text-sm font-bold">Empresa que presta os serviços</p>
-                                <Input label="Razão social / nome empresarial" value={companyName} onChange={e => setCompanyName(e.target.value)} required maxLength={160} />
-                                <Input label="CNPJ da empresa" value={cnpj} onChange={e => setCnpj(e.target.value.toUpperCase())} required maxLength={18} />
-                                <Input label="Endereço completo da empresa" value={companyAddress} onChange={e => setCompanyAddress(e.target.value)} required maxLength={300} />
+                                <Input name="companyName" label="Razão social / nome empresarial" value={companyName} onChange={e => setCompanyName(e.target.value)} required maxLength={160} />
+                                <Input name="cnpj" label="CNPJ da empresa" value={cnpj} onChange={e => setCnpj(e.target.value.toUpperCase())} required maxLength={18} />
+                                <Input name="companyAddress" label="Endereço completo da empresa" value={companyAddress} onChange={e => setCompanyAddress(e.target.value)} required maxLength={300} />
                                 <p className="text-xs text-brand-muted">Ao assinar, você declara poderes para representar essa empresa. Confira os dados antes de concluir.</p>
                             </div>}
                             <h3 className="text-xs font-black uppercase tracking-widest text-brand-muted mb-2 flex items-center gap-2">
@@ -557,11 +629,13 @@ const TeacherOnboarding: React.FC = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 <Input
                                     label="CPF"
+                                    name="cpf"
                                     value={cpf} onChange={(e: any) => setCpf(e.target.value)}
                                     required placeholder="000.000.000-00"
                                 />
                                 <Input
                                     label="RG"
+                                    name="rg"
                                     value={rg} onChange={(e: any) => setRg(e.target.value)}
                                     required placeholder="00.000.000-0"
                                 />
@@ -569,12 +643,14 @@ const TeacherOnboarding: React.FC = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 <Input
                                     label="Data de Nascimento"
+                                    name="birthDate"
                                     type="date"
                                     value={birthDate} onChange={(e: any) => setBirthDate(e.target.value)}
                                     required
                                 />
                                 <Input
                                     label="Endereço Completo"
+                                    name="address"
                                     value={address} onChange={(e: any) => setAddress(e.target.value)}
                                     required placeholder="Rua, Número, Bairro, CEP"
                                 />
