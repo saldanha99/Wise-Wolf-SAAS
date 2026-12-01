@@ -1,0 +1,357 @@
+{
+  "id": "conv-a2-daily-weekend-plans",
+  "imagesDir": "conv-a2-daily-weekend-plans",
+  "level": "A2",
+  "niche": {
+    "en": "Daily Life",
+    "pt": "Dia a dia"
+  },
+  "title": "Weekend Plans",
+  "subtitle": "Making plans together for the weekend",
+  "situation_pt": "Organizar um fim de semana com amigos",
+  "duration": 60,
+  "cando": [
+    "I can talk about my plans with \"going to\".",
+    "I can make suggestions and react to them.",
+    "I can agree on a plan: what, when, where and who."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "What did you do last weekend?",
+      "What are you going to do this weekend?",
+      "Do you like to stay home or go out on weekends?",
+      "What's a perfect Saturday for you?",
+      "Do you plan your weekends or decide on the day?"
+    ],
+    "followups": [
+      "Who with?",
+      "Was it fun?",
+      "Why?",
+      "And on Sunday?"
+    ],
+    "teacher_pt": "Conte em 2 frases o que você vai fazer no fim de semana com \"I'm going to…\". Peça que cada aluno faça o mesmo antes das perguntas."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Plans",
+        "items": [
+          "I'm going to visit my parents.",
+          "We're going to have a barbecue.",
+          "I'm not going to work on Sunday.",
+          "What are you going to do?"
+        ]
+      },
+      {
+        "title": "Suggestions",
+        "items": [
+          "Why don't we go hiking?",
+          "How about a picnic?",
+          "We could go to the beach.",
+          "Let's try the new restaurant."
+        ]
+      },
+      {
+        "title": "Reacting",
+        "items": [
+          "That sounds fun!",
+          "I'm not sure. It's very far.",
+          "Good idea, but it's going to rain.",
+          "I'd prefer something quieter."
+        ]
+      },
+      {
+        "title": "Organizing",
+        "items": [
+          "What time should we leave?",
+          "Who's going to drive?",
+          "I can bring the food.",
+          "Let's meet at the station at nine."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "What do you think?",
+          "Are you sure?",
+          "OK, so the plan is…",
+          "I'll text the group."
+        ]
+      }
+    ],
+    "teacher_pt": "Faça uma rodada rápida: um aluno sugere (\"Why don't we…?\") e o próximo reage com uma frase da coluna \"Reacting\".",
+    "dialogue": [
+      [
+        "A",
+        "What are you going to do this weekend?"
+      ],
+      [
+        "B",
+        "Nothing special. Why don't we go hiking on Saturday?"
+      ],
+      [
+        "A",
+        "Good idea, but it's going to rain on Saturday."
+      ],
+      [
+        "B",
+        "OK. How about Sunday? The weather is going to be great."
+      ],
+      [
+        "A",
+        "Sunday works. Who's going to drive?"
+      ],
+      [
+        "B",
+        "I can drive. Let's leave at eight. I'll text the group!"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: activities, days, times."
+  },
+  "infogap": {
+    "title": "Information gap: the weekend guide",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Activity",
+      "Day",
+      "Starts",
+      "Price",
+      "Bring"
+    ],
+    "rows": [
+      {
+        "dest": "Hiking trip",
+        "cells": [
+          "Sunday",
+          "8:00",
+          "free",
+          "water"
+        ]
+      },
+      {
+        "dest": "Food market",
+        "cells": [
+          "Saturday",
+          "10:00",
+          "$5",
+          "a bag"
+        ]
+      },
+      {
+        "dest": "Outdoor movie",
+        "cells": [
+          "Saturday",
+          "7:30",
+          "$8",
+          "a blanket"
+        ]
+      },
+      {
+        "dest": "Bike tour",
+        "cells": [
+          "Sunday",
+          "9:00",
+          "$15",
+          "a helmet"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "When is the hiking trip?",
+      "What time does the food market start?",
+      "How much is the outdoor movie?",
+      "What do I need to bring for the bike tour?"
+    ],
+    "answers": [
+      "It's on Sunday.",
+      "At ten.",
+      "It's eight dollars.",
+      "A helmet."
+    ],
+    "finish": "Finished? Compare your tables. Then choose two activities for your weekend and say why.",
+    "teacher_pt": "Se sobrar tempo, peça que planejem um sábado inteiro usando duas atividades da tabela.",
+    "colWidths": [
+      24,
+      18,
+      14,
+      14,
+      30
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: planning the weekend",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — What should we do?",
+        "cards": [
+          {
+            "role": "Friend A",
+            "points": [
+              "You want to do something outside on Saturday.",
+              "You don't have a car.",
+              "Suggest two ideas."
+            ],
+            "say": "Why don't we go to the food market on Saturday?"
+          },
+          {
+            "role": "Friend B",
+            "points": [
+              "You don't like crowds.",
+              "You prefer the bike tour on Sunday.",
+              "You have a car and two helmets."
+            ],
+            "say": "I'm not sure. How about the bike tour on Sunday?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — The plan changes",
+        "cards": [
+          {
+            "role": "Friend A",
+            "points": [
+              "It's going to rain on Sunday morning.",
+              "Call your friend and change the plan.",
+              "Suggest an indoor activity."
+            ],
+            "say": "Bad news: it's going to rain. We could go to the movies."
+          },
+          {
+            "role": "Friend B",
+            "points": [
+              "You're OK with a new plan.",
+              "You want to go in the afternoon, not the morning.",
+              "Decide the time and place."
+            ],
+            "say": "OK, but let's go in the afternoon. Is four OK?"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A começa. Cena 2: troquem. Exija pelo menos uma frase com \"going to\" e uma sugestão em cada cena.",
+    "flow": [
+      "Ask about plans",
+      "Make a suggestion",
+      "React and agree",
+      "Decide: time, place, who does what"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Weekends are for resting, not for plans.",
+      "It's better to plan a weekend than to decide on the day.",
+      "A weekend at home can be perfect.",
+      "Doing things with a big group is more fun."
+    ],
+    "story": "Tell your partner about your best weekend this year. Use: First we… Then we… In the end…",
+    "followups": [
+      "What did you do?",
+      "Who went with you?",
+      "Would you do it again?",
+      "Why was it special?"
+    ],
+    "teacher_pt": "Incentive o passado simples na história (\"went\", \"had\", \"saw\"). Repita a forma certa em voz alta, sem interromper."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups of three, plan the perfect weekend for the class: two activities, the times and who is going to organize what. Present it in one minute.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose two activities from page 4 or your own.",
+      "Decide times and who's going to organize what.",
+      "Present your weekend in one minute."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I go to visit my parents tomorrow.",
+        "right": "I'm going to visit my parents tomorrow.",
+        "why_pt": "Plano futuro: \"be going to\"."
+      },
+      {
+        "wrong": "Why we don't go hiking?",
+        "right": "Why don't we go hiking?",
+        "why_pt": "Na sugestão, \"don't\" vem antes de \"we\"."
+      },
+      {
+        "wrong": "It's going to rain in Saturday.",
+        "right": "It's going to rain on Saturday.",
+        "why_pt": "Dia da semana usa \"on\"."
+      },
+      {
+        "wrong": "I prefer stay home.",
+        "right": "I'd prefer to stay home.",
+        "why_pt": "\"prefer\" pede \"to\" antes do verbo."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno grava um áudio de 40 segundos contando o que fez no fim de semana e o que vai fazer no próximo.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

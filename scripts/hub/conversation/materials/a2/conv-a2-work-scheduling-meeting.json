@@ -1,0 +1,357 @@
+{
+  "id": "conv-a2-work-scheduling-meeting",
+  "imagesDir": "conv-a2-work-scheduling-meeting",
+  "level": "A2",
+  "niche": {
+    "en": "Work",
+    "pt": "Trabalho e reuniões"
+  },
+  "title": "Let's Find a Time",
+  "subtitle": "Scheduling a meeting with colleagues",
+  "situation_pt": "Combinar uma reunião com colegas",
+  "duration": 60,
+  "cando": [
+    "I can suggest a day and time for a meeting.",
+    "I can say when I'm free or busy and give a reason.",
+    "I can confirm the details: day, time, place and topic."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "How many meetings do you have in a normal week?",
+      "Do you prefer meetings in the morning or in the afternoon? Why?",
+      "Do you use a calendar on your phone or on paper?",
+      "What was the last meeting you had? What was it about?",
+      "Which is better for you: online meetings or meetings in person?"
+    ],
+    "followups": [
+      "Why?",
+      "How long was it?",
+      "Who was there?",
+      "Is that normal for you?"
+    ],
+    "teacher_pt": "Escreva no quadro uma semana em branco. Peça que dois alunos digam quando estão livres e marque no quadro antes do aquecimento."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Suggesting a time",
+        "items": [
+          "Are you free on Tuesday morning?",
+          "How about Wednesday at ten?",
+          "Can we meet after lunch?",
+          "Does Thursday work for you?"
+        ]
+      },
+      {
+        "title": "Saying yes",
+        "items": [
+          "Tuesday works for me.",
+          "That's perfect.",
+          "Sure, see you then.",
+          "I can do that."
+        ]
+      },
+      {
+        "title": "Saying no",
+        "items": [
+          "Sorry, I'm busy then.",
+          "I have another meeting at ten.",
+          "I'm out of the office on Friday.",
+          "Can we make it later?"
+        ]
+      },
+      {
+        "title": "Details",
+        "items": [
+          "Where are we meeting?",
+          "Is it online or in person?",
+          "How long will it take?",
+          "What's the meeting about?"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Let me check my calendar.",
+          "Sorry, did you say two or ten?",
+          "I'll send you an invitation.",
+          "Great, talk to you then!"
+        ]
+      }
+    ],
+    "teacher_pt": "Pratique \"Does … work for you?\" e \"… works for me\": é o jeito mais natural de combinar horário no trabalho.",
+    "dialogue": [
+      [
+        "A",
+        "Hi, Sam. We need to talk about the new project. Are you free on Tuesday?"
+      ],
+      [
+        "B",
+        "Let me check my calendar. Sorry, I'm busy on Tuesday."
+      ],
+      [
+        "A",
+        "OK. How about Wednesday at ten?"
+      ],
+      [
+        "B",
+        "Wednesday works for me. Is it online or in person?"
+      ],
+      [
+        "A",
+        "In person, in room 4. It will take about an hour."
+      ],
+      [
+        "B",
+        "Perfect. I'll see you then!"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: days, times, rooms."
+  },
+  "infogap": {
+    "title": "Information gap: next week's meetings",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Meeting",
+      "Day",
+      "Time",
+      "Place",
+      "Length"
+    ],
+    "rows": [
+      {
+        "dest": "New project",
+        "cells": [
+          "Wednesday",
+          "10:00",
+          "Room 4",
+          "1 hour"
+        ]
+      },
+      {
+        "dest": "Budget",
+        "cells": [
+          "Monday",
+          "2:30",
+          "online",
+          "30 minutes"
+        ]
+      },
+      {
+        "dest": "Training",
+        "cells": [
+          "Thursday",
+          "9:00",
+          "Room 1",
+          "2 hours"
+        ]
+      },
+      {
+        "dest": "Team lunch",
+        "cells": [
+          "Friday",
+          "12:30",
+          "the café",
+          "1 hour"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What day is the new project meeting?",
+      "What time is the budget meeting?",
+      "Where is the training?",
+      "How long is the team lunch?"
+    ],
+    "answers": [
+      "It's on Wednesday.",
+      "It's at two thirty.",
+      "It's in Room 1.",
+      "About an hour."
+    ],
+    "finish": "Finished? Compare your tables. Then say which meeting you want to skip and why.",
+    "teacher_pt": "Ao conferir, pergunte: \"Which meetings are in the morning?\" (projeto e treinamento). Revisa horários e preposições.",
+    "colWidths": [
+      24,
+      20,
+      13,
+      18,
+      25
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: let's find a time",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — A project meeting",
+        "cards": [
+          {
+            "role": "Manager",
+            "points": [
+              "You need a 1-hour meeting this week.",
+              "You are free on Tuesday and Wednesday mornings.",
+              "Choose a room: Room 2 or Room 4."
+            ],
+            "say": "Are you free on Tuesday morning?"
+          },
+          {
+            "role": "Colleague",
+            "points": [
+              "You have a training on Tuesday from 9:00 to 12:00.",
+              "Wednesday morning is OK.",
+              "Ask about the topic and the place."
+            ],
+            "say": "Sorry, I have a training on Tuesday. How about Wednesday?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Moving a meeting",
+        "cards": [
+          {
+            "role": "Colleague",
+            "points": [
+              "Your meeting with your manager is on Friday at 3:00.",
+              "Now you have a doctor's appointment then.",
+              "Ask to move it."
+            ],
+            "say": "Sorry, can we make it earlier? I can't do three on Friday."
+          },
+          {
+            "role": "Manager",
+            "points": [
+              "You are free on Friday at 10:00 or on Monday at 2:00.",
+              "The meeting is short: 30 minutes.",
+              "Confirm the new time."
+            ],
+            "say": "No problem. Does Friday at ten work for you?"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o gerente. Cena 2: troquem. No fim, cada par diz o combinado em uma frase: dia, hora, lugar.",
+    "flow": [
+      "Say why you need to meet",
+      "Suggest a day and time",
+      "Agree or suggest another time",
+      "Confirm all the details"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Most meetings are too long.",
+      "Online meetings are better than meetings in person.",
+      "Meetings before 9:00 are a bad idea.",
+      "Every meeting needs a clear topic."
+    ],
+    "story": "Tell your partner about a very good or very bad meeting. Use: It was on… We talked about… In the end…",
+    "followups": [
+      "Why do you think so?",
+      "What happened?",
+      "How long was it?",
+      "What would you change?"
+    ],
+    "teacher_pt": "Peça que o ouvinte faça pelo menos uma pergunta com \"How long…?\" ou \"When…?\"."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Plan a 30-minute class meeting next week. Talk to three classmates, find one time for everyone and choose a place. Then tell the class.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Ask three classmates when they are free.",
+      "Find one day and time for all.",
+      "Tell the class: day, time, place and topic."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "Are you free in Tuesday?",
+        "right": "Are you free on Tuesday?",
+        "why_pt": "Dias da semana usam \"on\"."
+      },
+      {
+        "wrong": "Wednesday is good for me?",
+        "right": "Does Wednesday work for you?",
+        "why_pt": "Pergunta natural para propor horário."
+      },
+      {
+        "wrong": "Let me see my agenda.",
+        "right": "Let me check my calendar.",
+        "why_pt": "\"Agenda\" em inglês é a pauta da reunião."
+      },
+      {
+        "wrong": "We can do the meeting at ten.",
+        "right": "We can have the meeting at ten.",
+        "why_pt": "Reunião usa \"have\", não \"do\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve e lê em voz alta uma mensagem curta convidando um colega para uma reunião (dia, hora, lugar e assunto).",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

@@ -1,0 +1,357 @@
+{
+  "id": "conv-a2-tech-app-problem",
+  "imagesDir": "conv-a2-tech-app-problem",
+  "level": "A2",
+  "niche": {
+    "en": "Technology",
+    "pt": "Tecnologia"
+  },
+  "title": "It Doesn't Work!",
+  "subtitle": "Explaining a problem with an app",
+  "situation_pt": "Explicar um problema no aplicativo",
+  "duration": 60,
+  "cando": [
+    "I can explain what is wrong with an app.",
+    "I can say what I did and what happened.",
+    "I can follow simple steps from a support agent."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "Which apps do you use every day?",
+      "What was the last app you downloaded?",
+      "Did an app ever stop working for you? What happened?",
+      "When you have a problem with technology, who do you ask?",
+      "Do you read the instructions or just try things?"
+    ],
+    "followups": [
+      "What happened next?",
+      "Did you fix it?",
+      "How long did it take?",
+      "Really?"
+    ],
+    "teacher_pt": "Conte um problema seu com um aplicativo em 3 frases no passado. Depois os alunos contam os deles em pares."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Describing the problem",
+        "items": [
+          "The app keeps closing.",
+          "I can't log in.",
+          "The page doesn't load.",
+          "I didn't get the code."
+        ]
+      },
+      {
+        "title": "What happened",
+        "items": [
+          "I tried to pay, but it didn't work.",
+          "I updated the app yesterday.",
+          "Then I saw an error message.",
+          "It worked fine last week."
+        ]
+      },
+      {
+        "title": "Support questions",
+        "items": [
+          "What phone do you have?",
+          "When did the problem start?",
+          "Did you try to restart it?",
+          "Can you send me a screenshot?"
+        ]
+      },
+      {
+        "title": "Instructions",
+        "items": [
+          "Log out and log in again.",
+          "Update the app.",
+          "Clear the cache.",
+          "Check your internet connection."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Sorry, can you repeat that?",
+          "OK, I'm doing it now.",
+          "It still doesn't work.",
+          "Great, it works now!"
+        ]
+      }
+    ],
+    "teacher_pt": "Dramatize \"It keeps closing\": abra e feche a mão várias vezes. Os alunos adoram e lembram de \"keep + -ing\".",
+    "dialogue": [
+      [
+        "A",
+        "Hi, I have a problem with the app. I can't log in."
+      ],
+      [
+        "B",
+        "I'm sorry to hear that. When did the problem start?"
+      ],
+      [
+        "A",
+        "Yesterday. I updated the app, and then I saw an error message."
+      ],
+      [
+        "B",
+        "OK. Log out and clear the cache, please."
+      ],
+      [
+        "A",
+        "OK, I'm doing it now… It still doesn't work."
+      ],
+      [
+        "B",
+        "Let's try something else. Can you send me a screenshot?"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: problems, apps, solutions."
+  },
+  "infogap": {
+    "title": "Information gap: the help desk list",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Customer",
+      "App",
+      "Problem",
+      "Started",
+      "Solution"
+    ],
+    "rows": [
+      {
+        "dest": "Ana",
+        "cells": [
+          "Bank app",
+          "can't log in",
+          "Monday",
+          "new password"
+        ]
+      },
+      {
+        "dest": "Leo",
+        "cells": [
+          "Music app",
+          "keeps closing",
+          "yesterday",
+          "update it"
+        ]
+      },
+      {
+        "dest": "Rita",
+        "cells": [
+          "Food app",
+          "can't pay",
+          "today",
+          "new card"
+        ]
+      },
+      {
+        "dest": "Ben",
+        "cells": [
+          "Photo app",
+          "no sound",
+          "last week",
+          "restart phone"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "Which app is Ana's problem in?",
+      "What's wrong with Leo's app?",
+      "When did Rita's problem start?",
+      "What's the solution for Ben?"
+    ],
+    "answers": [
+      "The bank app.",
+      "It keeps closing.",
+      "Today.",
+      "Restart the phone."
+    ],
+    "finish": "Finished? Compare your tables. Then say which problem is the worst and why.",
+    "teacher_pt": "Ao conferir, peça que transformem cada linha numa frase no passado: \"Ana couldn't log in on Monday.\".",
+    "colWidths": [
+      19,
+      19,
+      22,
+      16,
+      24
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: calling support",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — I can't pay",
+        "cards": [
+          {
+            "role": "Customer",
+            "points": [
+              "You tried to pay for food in the app, but it didn't work.",
+              "You saw an error message.",
+              "Your card is new."
+            ],
+            "say": "Hi, I tried to pay in the app, but it didn't work."
+          },
+          {
+            "role": "Support agent",
+            "points": [
+              "Ask when the problem started.",
+              "Ask if the card is new.",
+              "Tell the customer to add the new card again."
+            ],
+            "say": "When did it start? Is your card new?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — No code",
+        "cards": [
+          {
+            "role": "Customer",
+            "points": [
+              "You want to log in, but you didn't get the code.",
+              "You waited 10 minutes.",
+              "Your phone number is new."
+            ],
+            "say": "I didn't get the code. I waited ten minutes."
+          },
+          {
+            "role": "Support agent",
+            "points": [
+              "Ask for the phone number.",
+              "Explain: the number in the app is old.",
+              "Tell the customer to update the number."
+            ],
+            "say": "Can you check your phone number in the app?"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o cliente. Cena 2: troquem. O cliente precisa usar pelo menos 2 verbos no passado (\"tried\", \"saw\", \"waited\").",
+    "flow": [
+      "Say hello and the problem",
+      "Say what you did and what happened",
+      "Follow the instructions",
+      "Check: it works or not?"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Phone support is better than chat support.",
+      "Most app problems are easy to fix.",
+      "Updating apps is always a good idea.",
+      "People use too many apps."
+    ],
+    "story": "Tell your partner about a time technology helped you or made your day difficult. Use: One day… I tried to… Then…",
+    "followups": [
+      "What did you do?",
+      "How did you feel?",
+      "Who helped you?",
+      "What did you learn?"
+    ],
+    "teacher_pt": "Peça histórias reais mas curtas. Em A2, uma história de 4–5 frases no passado já é ótima."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Write a short help-desk message for one app problem: what happened, when it started and what you tried. Read it to your partner, who answers as the support agent.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose one app problem.",
+      "Say what happened and what you tried.",
+      "Your partner answers with two instructions."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "The app is closing all the time alone.",
+        "right": "The app keeps closing.",
+        "why_pt": "Ação que se repete: \"keep + -ing\"."
+      },
+      {
+        "wrong": "I didn't received the code.",
+        "right": "I didn't get the code.",
+        "why_pt": "Depois de \"didn't\", o verbo fica na forma base."
+      },
+      {
+        "wrong": "I tried pay but no worked.",
+        "right": "I tried to pay, but it didn't work.",
+        "why_pt": "\"try to\" + verbo; negativa no passado com \"didn't\"."
+      },
+      {
+        "wrong": "Make a print of the screen.",
+        "right": "Take a screenshot.",
+        "why_pt": "\"Print\" é imprimir; captura de tela é \"screenshot\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno grava um áudio de 40 segundos explicando um problema real com um aplicativo, como se falasse com o suporte.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

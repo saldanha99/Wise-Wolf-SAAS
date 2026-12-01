@@ -1,0 +1,359 @@
+{
+  "id": "conv-a2-health-wellbeing-activity",
+  "imagesDir": "conv-a2-health-wellbeing-activity",
+  "level": "A2",
+  "niche": {
+    "en": "Health & Wellbeing",
+    "pt": "Saúde e bem-estar"
+  },
+  "title": "Let's Get Moving",
+  "subtitle": "Planning a wellbeing activity together",
+  "situation_pt": "Combinar uma atividade de bem-estar",
+  "duration": 60,
+  "cando": [
+    "I can talk about my habits and how often I do them.",
+    "I can compare activities: easier, cheaper, more relaxing.",
+    "I can invite someone and agree on an activity."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "How often do you exercise?",
+      "What do you do to relax?",
+      "Is it easy or difficult for you to sleep well?",
+      "Did you do any sport when you were younger?",
+      "What's one healthy habit you want to start?"
+    ],
+    "followups": [
+      "How often?",
+      "Since when?",
+      "Why?",
+      "Is it easy?"
+    ],
+    "teacher_pt": "Escreva \"always / usually / sometimes / never\" no quadro. Cada aluno diz uma frase verdadeira com uma dessas palavras."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Habits",
+        "items": [
+          "I go running twice a week.",
+          "I usually walk to work.",
+          "I never eat breakfast.",
+          "I sometimes do yoga."
+        ]
+      },
+      {
+        "title": "Comparing",
+        "items": [
+          "Yoga is more relaxing than running.",
+          "Swimming is better for my back.",
+          "The park is cheaper than the gym.",
+          "Walking is easier for beginners."
+        ]
+      },
+      {
+        "title": "Inviting",
+        "items": [
+          "Do you want to try a yoga class?",
+          "Would you like to go swimming?",
+          "Let's go for a walk after work.",
+          "Why don't we join a dance class?"
+        ]
+      },
+      {
+        "title": "Organizing",
+        "items": [
+          "How much is a class?",
+          "How long is it?",
+          "What should I bring?",
+          "Is it good for beginners?"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "That's a good idea!",
+          "I'm not a big fan of…",
+          "Maybe next week?",
+          "OK, let's do it!"
+        ]
+      }
+    ],
+    "teacher_pt": "Em pares, um aluno escolhe duas atividades e o outro compara com \"…er than\" ou \"more … than\". 2 minutos.",
+    "dialogue": [
+      [
+        "A",
+        "I want to start doing something healthy. Do you exercise?"
+      ],
+      [
+        "B",
+        "Yes, I go swimming twice a week. Would you like to come?"
+      ],
+      [
+        "A",
+        "Hmm, I'm not a big fan of swimming. Yoga is more relaxing for me."
+      ],
+      [
+        "B",
+        "OK! There's a yoga class in the park on Saturday."
+      ],
+      [
+        "A",
+        "Is it good for beginners?"
+      ],
+      [
+        "B",
+        "Yes, and it's free. Let's go together!"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: activities, days, prices."
+  },
+  "infogap": {
+    "title": "Information gap: the wellbeing center",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Activity",
+      "Day",
+      "Time",
+      "Price",
+      "Level"
+    ],
+    "rows": [
+      {
+        "dest": "Yoga",
+        "cells": [
+          "Saturday",
+          "9:00",
+          "free",
+          "beginners"
+        ]
+      },
+      {
+        "dest": "Swimming",
+        "cells": [
+          "Tuesday",
+          "7:00",
+          "$10",
+          "all levels"
+        ]
+      },
+      {
+        "dest": "Dance class",
+        "cells": [
+          "Thursday",
+          "6:30",
+          "$12",
+          "beginners"
+        ]
+      },
+      {
+        "dest": "Running club",
+        "cells": [
+          "Sunday",
+          "8:00",
+          "free",
+          "intermediate"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What day is the yoga class?",
+      "What time is swimming?",
+      "How much is the dance class?",
+      "Is the running club good for beginners?"
+    ],
+    "answers": [
+      "It's on Saturday.",
+      "At seven.",
+      "It's twelve dollars.",
+      "No, it's intermediate."
+    ],
+    "finish": "Finished? Compare your tables. Then choose the best activity for you and compare it with another one.",
+    "teacher_pt": "Ao conferir, peça comparações: \"Yoga is cheaper than dance.\". Revisa o comparativo de forma natural.",
+    "colWidths": [
+      24,
+      19,
+      13,
+      14,
+      30
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: let's get moving",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — An invitation",
+        "cards": [
+          {
+            "role": "Friend A",
+            "points": [
+              "You want to start an activity this week.",
+              "You can only go in the morning.",
+              "You don't want to spend money.",
+              "You prefer quiet activities."
+            ],
+            "say": "I want to start doing something. Any ideas?"
+          },
+          {
+            "role": "Friend B",
+            "points": [
+              "You go to the free yoga class on Saturday at 9:00.",
+              "You also like the dance class, but it's $12.",
+              "Invite your friend."
+            ],
+            "say": "Would you like to try yoga on Saturday? It's free."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — At the center",
+        "cards": [
+          {
+            "role": "New student",
+            "points": [
+              "You want to try swimming.",
+              "You are a beginner.",
+              "Ask about the time, the price and what to bring."
+            ],
+            "say": "Is the swimming class good for beginners?"
+          },
+          {
+            "role": "Receptionist",
+            "points": [
+              "Swimming is on Tuesday at 7:00, $10.",
+              "It's for all levels.",
+              "Students bring a towel and a cap.",
+              "The class is one hour long."
+            ],
+            "say": "Yes, it's for all levels. Bring a towel and a cap."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A começa. Cena 2: troquem. Lembre: é teatro sobre hábitos, ninguém precisa falar de saúde pessoal.",
+    "flow": [
+      "Talk about your habits",
+      "Suggest an activity",
+      "Compare and choose",
+      "Agree: day, time, what to bring"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Walking is the best exercise.",
+      "It's easier to exercise with a friend.",
+      "The gym is better than doing sport outside.",
+      "Sleeping well is more important than exercising."
+    ],
+    "story": "Tell your partner about a healthy habit you started or stopped. Use: I started… because… Now I…",
+    "followups": [
+      "How often do you do it?",
+      "Was it difficult?",
+      "How do you feel now?",
+      "Would you recommend it?"
+    ],
+    "teacher_pt": "Mantenha o tom leve. Quem não quiser falar de si pode falar de alguém da família."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Create a \"healthy week\" plan with your partner: three activities, the days and the times. Compare your plan with another pair. Which plan is easier to follow?",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose three activities.",
+      "Decide days and times.",
+      "Compare with another pair: which plan is easier?"
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I make exercise every day.",
+        "right": "I exercise every day.",
+        "why_pt": "\"Fazer exercício\" é \"exercise\" ou \"work out\"."
+      },
+      {
+        "wrong": "Yoga is more relax than running.",
+        "right": "Yoga is more relaxing than running.",
+        "why_pt": "Adjetivo certo: \"relaxing\"."
+      },
+      {
+        "wrong": "I go to the gym two times for week.",
+        "right": "I go to the gym twice a week.",
+        "why_pt": "Frequência: \"twice a week\"."
+      },
+      {
+        "wrong": "I exercise in the night.",
+        "right": "I exercise at night.",
+        "why_pt": "\"À noite\" é \"at night\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno anota as atividades da semana e conta em 40 segundos, comparando com a semana anterior.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

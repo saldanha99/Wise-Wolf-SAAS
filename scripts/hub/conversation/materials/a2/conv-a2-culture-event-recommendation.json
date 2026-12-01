@@ -1,0 +1,357 @@
+{
+  "id": "conv-a2-culture-event-recommendation",
+  "imagesDir": "conv-a2-culture-event-recommendation",
+  "level": "A2",
+  "niche": {
+    "en": "Culture & Entertainment",
+    "pt": "Cultura e entretenimento"
+  },
+  "title": "You Have to See This!",
+  "subtitle": "Recommending an event and making plans to go",
+  "situation_pt": "Recomendar um evento e combinar a ida",
+  "duration": 60,
+  "cando": [
+    "I can recommend an event and say why it's good.",
+    "I can describe an event I went to.",
+    "I can make plans to go together."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "What was the last event you went to?",
+      "Do you prefer concerts, festivals or exhibitions?",
+      "Where do you find out about events in your city?",
+      "Who do you usually go with?",
+      "What's an event you want to go to this year?"
+    ],
+    "followups": [
+      "How was it?",
+      "Who did you go with?",
+      "Was it expensive?",
+      "Why?"
+    ],
+    "teacher_pt": "Recomende um evento real ou inventado em 3 frases (\"You have to see… It's… It's on…\"). Os alunos fazem o mesmo em pares."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Recommending",
+        "items": [
+          "You have to see it!",
+          "It's really worth it.",
+          "You're going to love it.",
+          "I really recommend it."
+        ]
+      },
+      {
+        "title": "Describing",
+        "items": [
+          "The music was amazing.",
+          "It was a bit crowded.",
+          "The food was great.",
+          "It was cheaper than I thought."
+        ]
+      },
+      {
+        "title": "Asking",
+        "items": [
+          "What kind of event is it?",
+          "When and where is it?",
+          "How much are the tickets?",
+          "Is it good for families?"
+        ]
+      },
+      {
+        "title": "Making plans",
+        "items": [
+          "Do you want to go together?",
+          "Let's buy the tickets online.",
+          "Should we meet there?",
+          "I can pick you up."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Really? Tell me more!",
+          "Sounds great!",
+          "I'm not sure it's for me.",
+          "Count me in!"
+        ]
+      }
+    ],
+    "teacher_pt": "Treine \"You have to see it!\" com entusiasmo de verdade. Em A2, a entonação ajuda a convencer mais do que palavras difíceis.",
+    "dialogue": [
+      [
+        "A",
+        "I went to the food festival last weekend. You have to go!"
+      ],
+      [
+        "B",
+        "Really? What was it like?"
+      ],
+      [
+        "A",
+        "The food was amazing, and there was live music. It was a bit crowded, but it's really worth it."
+      ],
+      [
+        "B",
+        "When is it?"
+      ],
+      [
+        "A",
+        "It's on again next Saturday, from noon to ten. Do you want to go together?"
+      ],
+      [
+        "B",
+        "Count me in! Let's meet there at one."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: events, days, places."
+  },
+  "infogap": {
+    "title": "Information gap: what's on this month",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Event",
+      "Kind",
+      "Day",
+      "Ticket",
+      "Good for"
+    ],
+    "rows": [
+      {
+        "dest": "Food festival",
+        "cells": [
+          "festival",
+          "Saturday",
+          "free",
+          "families"
+        ]
+      },
+      {
+        "dest": "Jazz night",
+        "cells": [
+          "concert",
+          "Friday",
+          "$25",
+          "adults"
+        ]
+      },
+      {
+        "dest": "Photo exhibition",
+        "cells": [
+          "exhibition",
+          "every day",
+          "$8",
+          "everyone"
+        ]
+      },
+      {
+        "dest": "Street theater",
+        "cells": [
+          "show",
+          "Sunday",
+          "free",
+          "kids"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What kind of event is the jazz night?",
+      "When is the food festival?",
+      "How much is the photo exhibition?",
+      "Who is the street theater good for?"
+    ],
+    "answers": [
+      "It's a concert.",
+      "On Saturday.",
+      "It's eight dollars.",
+      "It's good for kids."
+    ],
+    "finish": "Finished? Compare your tables. Then recommend one event to your partner and convince them to go.",
+    "teacher_pt": "Os eventos são inventados. No fim, cada aluno recomenda um evento da tabela usando duas frases do quadro \"Recommending\".",
+    "colWidths": [
+      26,
+      19,
+      18,
+      13,
+      24
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: you have to see this!",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — A recommendation",
+        "cards": [
+          {
+            "role": "Friend A",
+            "points": [
+              "You went to the jazz night last Friday.",
+              "The music was amazing, but tickets were $25.",
+              "Recommend it and invite your friend."
+            ],
+            "say": "I went to the jazz night. You have to go!"
+          },
+          {
+            "role": "Friend B",
+            "points": [
+              "You like music, but you don't have much money.",
+              "Ask what it was like and how much it was.",
+              "Suggest a free event instead."
+            ],
+            "say": "Sounds great, but it's a bit expensive. Any free events?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Making plans",
+        "cards": [
+          {
+            "role": "Friend A",
+            "points": [
+              "You want to go to the food festival on Saturday.",
+              "You can go after 2:00.",
+              "Offer to pick your friend up."
+            ],
+            "say": "Do you want to go to the food festival on Saturday?"
+          },
+          {
+            "role": "Friend B",
+            "points": [
+              "You can go on Saturday, but only in the afternoon.",
+              "You don't have a car.",
+              "Agree on a time and meeting place."
+            ],
+            "say": "Count me in! Can you pick me up at two?"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A recomenda. Cena 2: troquem. Quem recomenda precisa descrever o evento no passado (\"The music was…\").",
+    "flow": [
+      "Recommend the event",
+      "Describe it: what was it like?",
+      "Answer questions: when, where, price",
+      "Make a plan to go"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Free events are the best events.",
+      "Festivals are too crowded.",
+      "It's more fun to go to events with friends.",
+      "Live music is better than recorded music."
+    ],
+    "story": "Tell your partner about the best event you ever went to. Use: It was… I went with… The best part was…",
+    "followups": [
+      "When was it?",
+      "What was the best part?",
+      "Would you go again?",
+      "Who would you take?"
+    ],
+    "teacher_pt": "Peça que o ouvinte decida no fim: \"Would you go? Why or why not?\". Isso gera opinião sem esforço."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Create a mini events guide for your city with your partner: two events, when, where, price and why people have to go. Present it and the class chooses one.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose two events in your city.",
+      "Write when, where, price and why.",
+      "Present them and let the class vote."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "You must to see it!",
+        "right": "You have to see it!",
+        "why_pt": "Recomendação: \"You have to…\" sem \"to\" depois de \"must\"."
+      },
+      {
+        "wrong": "How was the event? It was very crowd.",
+        "right": "It was very crowded.",
+        "why_pt": "Adjetivo: \"crowded\"."
+      },
+      {
+        "wrong": "It worth it.",
+        "right": "It's worth it.",
+        "why_pt": "\"Valer a pena\" pede \"is\": \"It's worth it\"."
+      },
+      {
+        "wrong": "I went in the festival.",
+        "right": "I went to the festival.",
+        "why_pt": "Ir a um lugar/evento: \"go to\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno traz uma recomendação de evento (real) e apresenta em 40 segundos para convencer a turma.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

@@ -1,0 +1,357 @@
+{
+  "id": "conv-a2-career-simple-interview",
+  "imagesDir": "conv-a2-career-simple-interview",
+  "level": "A2",
+  "niche": {
+    "en": "Career",
+    "pt": "Entrevista e carreira"
+  },
+  "title": "Tell Me About Yourself",
+  "subtitle": "Answering simple job interview questions",
+  "situation_pt": "Responder perguntas simples de entrevista",
+  "duration": 60,
+  "cando": [
+    "I can talk about my experience and studies.",
+    "I can say what I'm good at with an example.",
+    "I can ask a simple question at the end of an interview."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "Did you ever have a job interview? How was it?",
+      "What was your first job?",
+      "What do you like most about your work or studies?",
+      "What are you good at?",
+      "What's a job you would like to try?"
+    ],
+    "followups": [
+      "How did you feel?",
+      "How long did you work there?",
+      "Why?",
+      "Can you give an example?"
+    ],
+    "teacher_pt": "Simule a primeira pergunta de uma entrevista com um aluno (\"Tell me about yourself\"). Mostre que 3 frases bastam."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "About you",
+        "items": [
+          "I'm 28 and I live in São Paulo.",
+          "I studied business.",
+          "I worked in a hotel for two years.",
+          "I'm working in a store now."
+        ]
+      },
+      {
+        "title": "Strengths",
+        "items": [
+          "I'm good with people.",
+          "I'm very organized.",
+          "I learn fast.",
+          "For example, I trained three new colleagues."
+        ]
+      },
+      {
+        "title": "Interview questions",
+        "items": [
+          "Tell me about yourself.",
+          "Why do you want this job?",
+          "What are you good at?",
+          "When can you start?"
+        ]
+      },
+      {
+        "title": "Your questions",
+        "items": [
+          "What are the hours?",
+          "Is there training?",
+          "When will I hear from you?",
+          "What does a normal day look like?"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "That's a good question.",
+          "Let me think…",
+          "Could you repeat the question?",
+          "Thank you for your time."
+        ]
+      }
+    ],
+    "teacher_pt": "Ensine o truque da resposta: afirmação + exemplo. \"I'm organized. For example, I plan my week every Sunday.\"",
+    "dialogue": [
+      [
+        "A",
+        "Tell me about yourself."
+      ],
+      [
+        "B",
+        "I'm Clara. I studied tourism, and I worked in a hotel for two years."
+      ],
+      [
+        "A",
+        "What are you good at?"
+      ],
+      [
+        "B",
+        "I'm good with people. For example, I helped guests from many countries."
+      ],
+      [
+        "A",
+        "Great. Do you have any questions?"
+      ],
+      [
+        "B",
+        "Yes. What are the hours, and is there training?"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: names, studies, jobs, strengths."
+  },
+  "infogap": {
+    "title": "Information gap: the candidates",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Name",
+      "Studied",
+      "Experience",
+      "Good at",
+      "Start"
+    ],
+    "rows": [
+      {
+        "dest": "Clara",
+        "cells": [
+          "tourism",
+          "hotel, 2 years",
+          "languages",
+          "next month"
+        ]
+      },
+      {
+        "dest": "Pedro",
+        "cells": [
+          "IT",
+          "store, 1 year",
+          "computers",
+          "now"
+        ]
+      },
+      {
+        "dest": "Mei",
+        "cells": [
+          "design",
+          "café, 3 years",
+          "drawing",
+          "in June"
+        ]
+      },
+      {
+        "dest": "Omar",
+        "cells": [
+          "business",
+          "bank, 4 years",
+          "numbers",
+          "in 2 weeks"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What did Clara study?",
+      "Where did Pedro work?",
+      "What is Mei good at?",
+      "When can Omar start?"
+    ],
+    "answers": [
+      "Tourism.",
+      "In a store, for one year.",
+      "Drawing.",
+      "In two weeks."
+    ],
+    "finish": "Finished? Compare your tables. Then choose the best candidate for a hotel job and say why.",
+    "teacher_pt": "Ao conferir, peça frases completas no passado: \"Pedro worked in a store for one year.\".",
+    "colWidths": [
+      16,
+      18,
+      26,
+      20,
+      20
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: the interview",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — A hotel job",
+        "cards": [
+          {
+            "role": "Candidate",
+            "points": [
+              "You studied tourism.",
+              "You worked in a café for one year.",
+              "You speak Spanish and you're good with people."
+            ],
+            "say": "I studied tourism, and I worked in a café for a year."
+          },
+          {
+            "role": "Interviewer",
+            "points": [
+              "The job is at a hotel reception.",
+              "Ask three questions: experience, strengths, start date.",
+              "The hours are 7:00 to 3:00."
+            ],
+            "say": "Tell me about yourself."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — A store job",
+        "cards": [
+          {
+            "role": "Interviewer",
+            "points": [
+              "The job is in a clothes store on weekends.",
+              "Ask why the candidate wants the job.",
+              "Ask for an example of a strength."
+            ],
+            "say": "Why do you want this job?"
+          },
+          {
+            "role": "Candidate",
+            "points": [
+              "You are a student. You're free on weekends.",
+              "You're very organized.",
+              "At the end, ask about training."
+            ],
+            "say": "I'm free on weekends, and I'm very organized."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o candidato. Cena 2: troquem. O candidato faz pelo menos uma pergunta no final.",
+    "flow": [
+      "Greet and introduce yourself",
+      "Answer with one example",
+      "Ask your question",
+      "Say thank you"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Experience is more important than studies.",
+      "It's OK to be nervous in an interview.",
+      "Online interviews are easier.",
+      "You should always ask a question at the end."
+    ],
+    "story": "Tell your partner about your first job or your first day at school or university. Use: I started… At first… After a while…",
+    "followups": [
+      "How old were you?",
+      "What did you do there?",
+      "What did you learn?",
+      "Would you do it again?"
+    ],
+    "teacher_pt": "Ajude com \"for\" + período (\"for two years\") e \"ago\" (\"three years ago\"): são os mais usados em entrevista."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Prepare your answer to \"Tell me about yourself\" in four sentences. Say it to two classmates. They give you one tip each.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Write four sentences: who you are, studies, experience, a strength.",
+      "Say it to two classmates.",
+      "Listen to their tips and say it again."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I have 28 years.",
+        "right": "I'm 28.",
+        "why_pt": "Idade usa \"be\"."
+      },
+      {
+        "wrong": "I work in a hotel for two years.",
+        "right": "I worked in a hotel for two years.",
+        "why_pt": "Experiência que já terminou: passado simples."
+      },
+      {
+        "wrong": "I am formed in tourism.",
+        "right": "I studied tourism.",
+        "why_pt": "\"Sou formado\" = \"I studied…\" ou \"I have a degree in…\"."
+      },
+      {
+        "wrong": "I'm good in people.",
+        "right": "I'm good with people.",
+        "why_pt": "\"Bom com pessoas\" é \"good with people\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno grava a resposta a \"Tell me about yourself\" (até 45 segundos) e traz para ouvirem juntos.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

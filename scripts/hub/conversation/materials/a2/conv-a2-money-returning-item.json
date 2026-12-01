@@ -1,0 +1,358 @@
+{
+  "id": "conv-a2-money-returning-item",
+  "imagesDir": "conv-a2-money-returning-item",
+  "level": "A2",
+  "niche": {
+    "en": "Money & Shopping",
+    "pt": "Dinheiro e consumo"
+  },
+  "title": "Can I Exchange This?",
+  "subtitle": "Returning and exchanging something you bought",
+  "situation_pt": "Trocar ou devolver uma compra",
+  "duration": 60,
+  "cando": [
+    "I can explain what is wrong with something I bought.",
+    "I can ask for an exchange or a refund.",
+    "I can understand simple store rules: receipt, days, store credit."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Ask and answer in pairs. Ask one follow-up question each time.",
+    "questions": [
+      "Do you keep your receipts?",
+      "Did you ever return something to a store? What was it?",
+      "What do you do when a gift is the wrong size?",
+      "Do you prefer to shop online or in stores? Why?",
+      "What's the most useless thing you bought?"
+    ],
+    "followups": [
+      "What happened?",
+      "Did you get your money back?",
+      "Why?",
+      "Really?"
+    ],
+    "teacher_pt": "Mostre um objeto qualquer e diga \"It's too big\" / \"It doesn't work\". Os alunos inventam o problema de outro objeto da sala."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "The problem",
+        "items": [
+          "It's too small.",
+          "It doesn't work.",
+          "It has a hole here.",
+          "It's the wrong color."
+        ]
+      },
+      {
+        "title": "Asking",
+        "items": [
+          "Can I exchange this, please?",
+          "Can I get a refund?",
+          "Do you have it in a larger size?",
+          "Can I try the other one?"
+        ]
+      },
+      {
+        "title": "Store rules",
+        "items": [
+          "Do you have the receipt?",
+          "You can return it within 30 days.",
+          "We can give you store credit.",
+          "Sale items can't be returned."
+        ]
+      },
+      {
+        "title": "Solutions",
+        "items": [
+          "I'd like a refund, please.",
+          "I'll take the medium.",
+          "Can I choose something else?",
+          "That's fine, thanks."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "I see.",
+          "Is that possible?",
+          "What are my options?",
+          "Thanks for your help!"
+        ]
+      }
+    ],
+    "teacher_pt": "Treine \"too + adjetivo\" com mímica: um aluno mostra uma roupa imaginária e o outro diz \"It's too big!\".",
+    "dialogue": [
+      [
+        "A",
+        "Hi, I bought this sweater last week, but it's too small."
+      ],
+      [
+        "B",
+        "No problem. Do you have the receipt?"
+      ],
+      [
+        "A",
+        "Yes, here it is. Can I exchange it for a larger size?"
+      ],
+      [
+        "B",
+        "Sorry, we don't have it in large. We can give you a refund or store credit."
+      ],
+      [
+        "A",
+        "I'd like a refund, please."
+      ],
+      [
+        "B",
+        "Sure. The money goes back to your card in three days."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: items, problems, solutions."
+  },
+  "infogap": {
+    "title": "Information gap: the returns desk",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Item",
+      "Problem",
+      "Bought",
+      "Receipt",
+      "Solution"
+    ],
+    "rows": [
+      {
+        "dest": "Sweater",
+        "cells": [
+          "too small",
+          "last week",
+          "yes",
+          "refund"
+        ]
+      },
+      {
+        "dest": "Headphones",
+        "cells": [
+          "don't work",
+          "on Monday",
+          "yes",
+          "new pair"
+        ]
+      },
+      {
+        "dest": "Shoes",
+        "cells": [
+          "wrong color",
+          "a month ago",
+          "no",
+          "store credit"
+        ]
+      },
+      {
+        "dest": "Lamp",
+        "cells": [
+          "has a crack",
+          "yesterday",
+          "yes",
+          "exchange"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What's wrong with the sweater?",
+      "When did she buy the headphones?",
+      "Does he have the receipt for the shoes?",
+      "What's the solution for the lamp?"
+    ],
+    "answers": [
+      "It's too small.",
+      "On Monday.",
+      "No, he doesn't.",
+      "An exchange."
+    ],
+    "finish": "Finished? Compare your tables. Then decide: which customer is going to be the happiest and why?",
+    "teacher_pt": "Discuta com a turma por que os sapatos receberam só crédito na loja (sem recibo). Aproveita o vocabulário das regras.",
+    "colWidths": [
+      20,
+      22,
+      21,
+      15,
+      22
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: at the returns desk",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The headphones",
+        "cards": [
+          {
+            "role": "Customer",
+            "points": [
+              "You bought headphones on Monday for $40.",
+              "The left side doesn't work.",
+              "You have the receipt. You want a new pair."
+            ],
+            "say": "Hi, I bought these headphones on Monday, but they don't work."
+          },
+          {
+            "role": "Salesperson",
+            "points": [
+              "Ask for the receipt.",
+              "You have new pairs in black only.",
+              "The new pair is the same price: $40.",
+              "The customer can also get a refund."
+            ],
+            "say": "Do you have the receipt? We have new ones in black."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — The gift",
+        "cards": [
+          {
+            "role": "Customer",
+            "points": [
+              "You got shoes as a gift. They are the wrong color.",
+              "You don't have the receipt.",
+              "Ask about your options."
+            ],
+            "say": "These shoes were a gift. Can I exchange them?"
+          },
+          {
+            "role": "Salesperson",
+            "points": [
+              "Without a receipt, there's no refund.",
+              "The customer can get store credit for $60.",
+              "Offer to show other colors."
+            ],
+            "say": "Without the receipt, we can give you store credit."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o cliente. Cena 2: troquem. O vendedor sempre explica a regra com \"can\" ou \"can't\".",
+    "flow": [
+      "Say hello and the problem",
+      "Show the receipt or explain",
+      "Listen to the options",
+      "Choose and say thank you"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Stores should accept returns without a receipt.",
+      "Online shopping is better because returns are easy.",
+      "Store credit is as good as a refund.",
+      "Gifts with the receipt are a good idea."
+    ],
+    "story": "Tell your partner about a time you returned something or wanted to. Use: I bought… but… so I…",
+    "followups": [
+      "What was the problem?",
+      "What did the store say?",
+      "Were you happy?",
+      "Would you go back to that store?"
+    ],
+    "teacher_pt": "Em A2, celebre o uso de \"but\" e \"so\" para ligar ideias. Escreva no quadro as melhores frases dos alunos."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Write your store's return rules with your partner: how many days, receipt or not, refund or store credit. Then visit another pair's store and try to return something.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Write three rules for your store.",
+      "Visit another pair's store.",
+      "Try to return something and tell the class what happened."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I want to change this.",
+        "right": "I'd like to exchange this.",
+        "why_pt": "Trocar uma compra é \"exchange\"."
+      },
+      {
+        "wrong": "It's very small for me.",
+        "right": "It's too small for me.",
+        "why_pt": "Excesso que impede: \"too\"."
+      },
+      {
+        "wrong": "I want my money back now!",
+        "right": "Can I get a refund, please?",
+        "why_pt": "Forma educada e natural de pedir reembolso."
+      },
+      {
+        "wrong": "I bought it there is a week.",
+        "right": "I bought it a week ago.",
+        "why_pt": "Tempo passado: \"… ago\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno grava um áudio de 40 segundos explicando uma devolução (real ou inventada): o que comprou, o problema e a solução.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}
