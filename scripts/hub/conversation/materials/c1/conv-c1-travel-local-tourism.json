@@ -1,0 +1,357 @@
+{
+  "id": "conv-c1-travel-local-tourism",
+  "imagesDir": "conv-c1-travel-local-tourism",
+  "level": "C1",
+  "niche": {
+    "en": "Travel",
+    "pt": "Viagem"
+  },
+  "title": "Visitors Welcome?",
+  "subtitle": "Mediating a conflict about local tourism",
+  "situation_pt": "Mediar um conflito sobre turismo local",
+  "duration": 60,
+  "cando": [
+    "I can present a position on a local issue with evidence.",
+    "I can acknowledge opposing interests and find trade-offs.",
+    "I can propose and defend a balanced solution."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Have you ever visited a place that felt overcrowded with tourists?",
+      "Does tourism do more good or harm to small towns?",
+      "Would you like your neighborhood to become a tourist spot?",
+      "Who benefits most from tourism, and who pays the price?",
+      "Should tourists pay a special tax?"
+    ],
+    "followups": [
+      "What was it like?",
+      "Who would disagree with you?",
+      "Is there a middle ground?",
+      "What would change your mind?"
+    ],
+    "teacher_pt": "Faça uma escala no quadro, de \"Tourism is great\" a \"Tourism is a problem\", e peça que cada aluno se posicione."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Presenting a position",
+        "items": [
+          "From where I stand, …",
+          "The figures speak for themselves: …",
+          "What residents are really worried about is…",
+          "We can't ignore the fact that…"
+        ]
+      },
+      {
+        "title": "Acknowledging the other side",
+        "items": [
+          "I appreciate that tourism brings jobs.",
+          "That's a valid concern, and…",
+          "No one is denying that…",
+          "I can see why you'd feel that way."
+        ]
+      },
+      {
+        "title": "Proposing trade-offs",
+        "items": [
+          "What if we capped the number of visitors?",
+          "A small tourist tax could fund…",
+          "We could limit large groups to certain hours.",
+          "Could we pilot this for one season?"
+        ]
+      },
+      {
+        "title": "Pushing back",
+        "items": [
+          "With respect, that doesn't solve…",
+          "That might work in theory, but…",
+          "I'm not sure the numbers back that up.",
+          "Who would actually enforce that?"
+        ]
+      },
+      {
+        "title": "Keeping it civil",
+        "items": [
+          "Let's try to find some middle ground.",
+          "Can we agree on the facts first?",
+          "Let me finish my point, please.",
+          "I think we want the same thing."
+        ]
+      }
+    ],
+    "teacher_pt": "Mostre como \"I appreciate that…, but…\" reconhece o outro lado antes de discordar. Peça que reescrevam frases agressivas nesse formato.",
+    "dialogue": [
+      [
+        "A",
+        "Visitors have tripled in five years, and rents keep going up."
+      ],
+      [
+        "B",
+        "I appreciate that, but tourism brings jobs to the town."
+      ],
+      [
+        "A",
+        "No one is denying that. But who can afford to live here now?"
+      ],
+      [
+        "B",
+        "What if a small tourist tax went to housing?"
+      ],
+      [
+        "A",
+        "That might work, as long as residents decide how it's spent."
+      ],
+      [
+        "B",
+        "Fair enough. Could we pilot it for one season?"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: figures, groups, proposals."
+  },
+  "infogap": {
+    "title": "Information gap: Harbor Town in numbers",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Topic",
+      "Before",
+      "Now",
+      "Upset",
+      "Proposal"
+    ],
+    "rows": [
+      {
+        "dest": "Visitors",
+        "cells": [
+          "100,000",
+          "300,000",
+          "residents",
+          "a daily cap"
+        ]
+      },
+      {
+        "dest": "Rent",
+        "cells": [
+          "$900",
+          "$1,500",
+          "families",
+          "a tourist tax"
+        ]
+      },
+      {
+        "dest": "Local jobs",
+        "cells": [
+          "2,000",
+          "3,500",
+          "nobody",
+          "training"
+        ]
+      },
+      {
+        "dest": "Cruise ships",
+        "cells": [
+          "1 a week",
+          "5 a week",
+          "fishers",
+          "set days"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How many visitors were there before?",
+      "How much is the rent now?",
+      "Who's upset about the cruise ships?",
+      "What's the proposal for local jobs?"
+    ],
+    "answers": [
+      "About 100,000 a year.",
+      "$1,500 a month.",
+      "Fishers.",
+      "Training."
+    ],
+    "finish": "Finished? Compare your tables. Then choose the two proposals you would vote for and say why.",
+    "teacher_pt": "Ao conferir, peça frases com números: \"Visitors have tripled\", \"Rent has gone up by two thirds\". Não há proposta certa.",
+    "colWidths": [
+      20,
+      16,
+      16,
+      20,
+      28
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: town hall meeting",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — A cap on visitors",
+        "cards": [
+          {
+            "role": "Resident",
+            "points": [
+              "Rent on your street went from $900 to $1,500.",
+              "Crowds block your street every weekend.",
+              "Ask for a daily cap on visitors."
+            ],
+            "say": "What residents are really worried about is…"
+          },
+          {
+            "role": "Hotel owner",
+            "points": [
+              "You employ 25 local people.",
+              "A cap could cut your bookings by a third.",
+              "Acknowledge the problem and offer a trade-off."
+            ],
+            "say": "I appreciate that, but…"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — The cruise ships",
+        "cards": [
+          {
+            "role": "Tourism officer",
+            "points": [
+              "Cruise ships bring 5,000 visitors on busy days.",
+              "The town earns well from port fees.",
+              "Propose set days for the ships."
+            ],
+            "say": "What if ships only came on set days?"
+          },
+          {
+            "role": "Fisher",
+            "points": [
+              "Ships block the harbor and scare away fish.",
+              "Your family has fished here for generations.",
+              "Push back until your needs are protected."
+            ],
+            "say": "With respect, that doesn't solve…"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o morador. Cena 2: troquem. Em trios, o terceiro aluno modera como prefeito e fecha a cena com uma decisão.",
+    "flow": [
+      "Present your position with a fact",
+      "Acknowledge the other side",
+      "Propose a trade-off",
+      "Agree on a pilot and how to measure it"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Tourists should pay more than locals for museums and parks.",
+      "Cities have the right to limit the number of visitors.",
+      "Short-term rentals should be banned in historic centers.",
+      "Tourism is the best way for small towns to survive."
+    ],
+    "story": "Talk about a place you know that changed because of tourism. Was the change positive, negative, or both?",
+    "followups": [
+      "Who gained and who lost?",
+      "Would a cap work there?",
+      "What would locals say?",
+      "What would you change first?"
+    ],
+    "teacher_pt": "Peça que cada aluno use um número ou dado (mesmo estimado) para sustentar a opinião."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups, write a three-point tourism plan for Harbor Town using the figures on page 4. Present it as the town council and answer two questions from the \"residents\" (the class).",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Write a three-point plan using the figures.",
+      "Present it as the town council.",
+      "Answer two questions from the class."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "The tourism increased a lot.",
+        "right": "Tourism has increased a lot.",
+        "why_pt": "Substantivo em sentido geral, sem \"the\"; mudança até hoje pede present perfect."
+      },
+      {
+        "wrong": "The rents are very expensive.",
+        "right": "Rents are very high.",
+        "why_pt": "Aluguel e preço são \"high\"; \"expensive\" é para a coisa comprada."
+      },
+      {
+        "wrong": "We need to do a balance.",
+        "right": "We need to strike a balance.",
+        "why_pt": "Encontrar um equilíbrio: \"strike a balance\"."
+      },
+      {
+        "wrong": "They live of tourism.",
+        "right": "They live off tourism.",
+        "why_pt": "Viver de algo: \"live off\" ou \"make a living from\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve uma carta de 150 palavras ao jornal da cidade defendendo uma proposta da página 4, com dois números.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

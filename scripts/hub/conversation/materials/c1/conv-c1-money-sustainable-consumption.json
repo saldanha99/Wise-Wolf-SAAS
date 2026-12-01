@@ -1,0 +1,357 @@
+{
+  "id": "conv-c1-money-sustainable-consumption",
+  "imagesDir": "conv-c1-money-sustainable-consumption",
+  "level": "C1",
+  "niche": {
+    "en": "Money & Shopping",
+    "pt": "Dinheiro e consumo"
+  },
+  "title": "Buy Less, Buy Better?",
+  "subtitle": "Debating consumption and sustainability",
+  "situation_pt": "Debater consumo e sustentabilidade",
+  "duration": 60,
+  "cando": [
+    "I can argue a nuanced position on consumption and the environment.",
+    "I can question claims and ask for evidence.",
+    "I can acknowledge trade-offs between cost and impact."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "What's the last thing you bought that you didn't really need?",
+      "Do you pay attention to where products come from?",
+      "Is buying second-hand becoming more normal where you live?",
+      "Should sustainable products be more expensive?",
+      "Who has more power to change things: consumers or companies?"
+    ],
+    "followups": [
+      "What made you buy it?",
+      "Is that true for everyone?",
+      "What's stopping you?",
+      "Who should pay for it?"
+    ],
+    "teacher_pt": "Peça que cada aluno conte, sem julgamento, uma compra por impulso recente e o que sentiu depois."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Making a claim",
+        "items": [
+          "There's a strong case for…",
+          "The real problem isn't…, it's…",
+          "In the long run, it pays off to…",
+          "It's hardly surprising that…"
+        ]
+      },
+      {
+        "title": "Questioning claims",
+        "items": [
+          "Is there any evidence for that?",
+          "That label doesn't necessarily mean much.",
+          "Who actually benefits from that?",
+          "Isn't that just marketing?"
+        ]
+      },
+      {
+        "title": "Acknowledging trade-offs",
+        "items": [
+          "It's better for the planet, but harder on the wallet.",
+          "Not everyone can afford to…",
+          "On balance, I'd still…",
+          "It's a question of priorities."
+        ]
+      },
+      {
+        "title": "Hedging",
+        "items": [
+          "To some extent, …",
+          "It's not quite that simple.",
+          "Arguably, …",
+          "I'd go as far as to say…"
+        ]
+      },
+      {
+        "title": "Keeping the debate open",
+        "items": [
+          "That's a fair challenge.",
+          "I hadn't looked at it that way.",
+          "Where do you stand on…?",
+          "Let's look at it from the store's side."
+        ]
+      }
+    ],
+    "teacher_pt": "Trabalhe o \"hedging\" (\"to some extent\", \"arguably\"): no C1, opinar com nuance convence mais do que afirmar tudo.",
+    "dialogue": [
+      [
+        "A",
+        "There's a strong case for buying fewer, better clothes."
+      ],
+      [
+        "B",
+        "To some extent. But not everyone can afford a $90 jacket."
+      ],
+      [
+        "A",
+        "In the long run, it pays off: it lasts five times longer."
+      ],
+      [
+        "B",
+        "Is there any evidence for that, or is it just marketing?"
+      ],
+      [
+        "A",
+        "Fair challenge. The repair shop says so, but they'd benefit."
+      ],
+      [
+        "B",
+        "So, on balance, second-hand might be the smarter option."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: products, prices, claims."
+  },
+  "infogap": {
+    "title": "Information gap: four jackets",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Option",
+      "Price",
+      "Lasts",
+      "Footprint",
+      "Catch"
+    ],
+    "rows": [
+      {
+        "dest": "Fast fashion",
+        "cells": [
+          "$25",
+          "1 year",
+          "high",
+          "poor quality"
+        ]
+      },
+      {
+        "dest": "Quality brand",
+        "cells": [
+          "$90",
+          "5 years",
+          "medium",
+          "expensive"
+        ]
+      },
+      {
+        "dest": "Second-hand",
+        "cells": [
+          "$30",
+          "3 years",
+          "low",
+          "limited sizes"
+        ]
+      },
+      {
+        "dest": "Rental",
+        "cells": [
+          "$10 a month",
+          "as needed",
+          "low",
+          "adds up"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How long does second-hand last?",
+      "What's fast fashion's footprint?",
+      "How much is the rental?",
+      "Why not buy the quality brand?"
+    ],
+    "answers": [
+      "About three years.",
+      "High.",
+      "$10 a month.",
+      "It's expensive."
+    ],
+    "finish": "Finished? Compare your tables. Then calculate the cost per year of each option and choose one.",
+    "teacher_pt": "Custo por ano: fast fashion $25, marca $18, segunda mão $10, aluguel $120. Não há resposta certa: preço, impacto e qualidade puxam para lados diferentes.",
+    "colWidths": [
+      22,
+      21,
+      17,
+      16,
+      24
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: buy less, buy better",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The repair shop",
+        "cards": [
+          {
+            "role": "Repair shop owner",
+            "points": [
+              "You fix clothes and shoes; repairs cost $10–$20.",
+              "You believe repairing beats buying new.",
+              "Convince the customer, with numbers."
+            ],
+            "say": "In the long run, it pays off."
+          },
+          {
+            "role": "Customer",
+            "points": [
+              "Your $25 jacket is torn; a repair costs $15.",
+              "A new one costs only $25.",
+              "Question the claims and decide."
+            ],
+            "say": "Isn't that just marketing?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Office supplies",
+        "cards": [
+          {
+            "role": "Eco officer",
+            "points": [
+              "You want recycled paper and refillable pens.",
+              "They cost 20% more than the usual ones.",
+              "Make the case with long-term benefits."
+            ],
+            "say": "There's a strong case for switching."
+          },
+          {
+            "role": "Office manager",
+            "points": [
+              "Your budget was cut by 10% this year.",
+              "Staff complain recycled paper jams the printer.",
+              "Push back and find a trade-off."
+            ],
+            "say": "It's not quite that simple."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o dono da oficina. Cena 2: troquem. Peça que cada aluno use pelo menos uma expressão de \"hedging\".",
+    "flow": [
+      "Make your claim",
+      "Support it with a figure",
+      "Question the other side's evidence",
+      "Agree on a trade-off"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Individual choices make little difference; companies must change.",
+      "Fast fashion should be taxed.",
+      "Second-hand should be the first option, not the last.",
+      "\"Green\" labels are mostly marketing."
+    ],
+    "story": "Describe a purchase you made for ethical or environmental reasons. Was it worth it?",
+    "followups": [
+      "Is there evidence for that?",
+      "Who pays the real cost?",
+      "Would you do it again?",
+      "What would change your mind?"
+    ],
+    "teacher_pt": "Peça que o ouvinte questione pelo menos uma afirmação pedindo evidência (\"Is there any evidence for that?\")."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups, design a one-month \"buy better\" challenge for your class: three rules, one way to measure the impact and one exception. Present it and respond to one objection.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Write three rules and one exception.",
+      "Decide how to measure the impact.",
+      "Present it and respond to one objection."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "It's more sustainable, but is more expensive.",
+        "right": "It's more sustainable, but it's more expensive.",
+        "why_pt": "Sujeito obrigatório também na segunda oração: \"it's\"."
+      },
+      {
+        "wrong": "People consume too much clothes.",
+        "right": "People buy too many clothes.",
+        "why_pt": "\"Clothes\" é plural (\"many\"); \"buy\" é mais natural."
+      },
+      {
+        "wrong": "The quality is very superior.",
+        "right": "The quality is much better.",
+        "why_pt": "\"Superior\" não leva \"very\"; use \"much better\"."
+      },
+      {
+        "wrong": "We need to economize money.",
+        "right": "We need to save money.",
+        "why_pt": "Economizar dinheiro: \"save\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno calcula o \"custo por uso\" de algo que comprou (roupa, eletrônico) e apresenta em 1 minuto se valeu a pena.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

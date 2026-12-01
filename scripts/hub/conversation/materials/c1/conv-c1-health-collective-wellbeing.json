@@ -1,0 +1,357 @@
+{
+  "id": "conv-c1-health-collective-wellbeing",
+  "imagesDir": "conv-c1-health-collective-wellbeing",
+  "level": "C1",
+  "niche": {
+    "en": "Health & Wellbeing",
+    "pt": "Saúde e bem-estar"
+  },
+  "title": "Wellbeing for All",
+  "subtitle": "Moderating a debate on workplace wellbeing",
+  "situation_pt": "Moderar um debate sobre bem-estar coletivo",
+  "duration": 60,
+  "cando": [
+    "I can moderate a discussion and keep it balanced.",
+    "I can present and challenge proposals with evidence.",
+    "I can bring a group to a clear recommendation."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Whose job is it to look after employees' wellbeing?",
+      "What's one thing a workplace or school could do to make people healthier?",
+      "Are wellbeing programs genuinely useful or just good PR?",
+      "Should companies know about employees' health habits?",
+      "What matters more for wellbeing: money, time or relationships?"
+    ],
+    "followups": [
+      "What's that based on?",
+      "Who would disagree?",
+      "Is that realistic for a small company?",
+      "What would it cost?"
+    ],
+    "teacher_pt": "Peça que cada aluno dê uma nota de 1 a 5 para \"Wellbeing programs actually work\" e guarde a nota para o fim da aula."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Moderating",
+        "items": [
+          "Let's hear from someone who hasn't spoken yet.",
+          "We've got five minutes left on this point.",
+          "Could you keep it brief, please?",
+          "Let's bring it back to the main question."
+        ]
+      },
+      {
+        "title": "Presenting a proposal",
+        "items": [
+          "What I'm proposing is…",
+          "The evidence suggests that…",
+          "In practical terms, this would mean…",
+          "It wouldn't cost much to try."
+        ]
+      },
+      {
+        "title": "Challenging",
+        "items": [
+          "How would we measure that?",
+          "Isn't that just a quick fix?",
+          "That assumes everyone has the same needs.",
+          "What about people who work remotely?"
+        ]
+      },
+      {
+        "title": "Building consensus",
+        "items": [
+          "It seems most of us agree that…",
+          "Can we combine these two ideas?",
+          "Is anyone strongly against this?",
+          "So our recommendation is…"
+        ]
+      },
+      {
+        "title": "Keeping it respectful",
+        "items": [
+          "Let's not interrupt, please.",
+          "That's a really good point.",
+          "I'd like to build on what Ana said.",
+          "We can disagree without getting personal."
+        ]
+      }
+    ],
+    "teacher_pt": "Dê atenção às frases do moderador: peça que um aluno modere a conversa do par usando pelo menos três delas.",
+    "dialogue": [
+      [
+        "A",
+        "What I'm proposing is a quiet afternoon every Wednesday: no meetings."
+      ],
+      [
+        "B",
+        "How would we measure whether it works?"
+      ],
+      [
+        "A",
+        "We could compare the stress survey results after three months."
+      ],
+      [
+        "B",
+        "That assumes everyone has the same needs. What about remote staff?"
+      ],
+      [
+        "A",
+        "Fair point. It would apply to everyone, wherever they work."
+      ],
+      [
+        "B",
+        "It seems most of us could agree on a pilot, then."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: proposals, measures, concerns."
+  },
+  "infogap": {
+    "title": "Information gap: the survey",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Proposal",
+      "Support",
+      "Cost",
+      "Concern",
+      "Measure"
+    ],
+    "rows": [
+      {
+        "dest": "Quiet afternoons",
+        "cells": [
+          "68%",
+          "none",
+          "client calls",
+          "stress survey"
+        ]
+      },
+      {
+        "dest": "Gym discount",
+        "cells": [
+          "41%",
+          "$12,000",
+          "not for all",
+          "usage rate"
+        ]
+      },
+      {
+        "dest": "Flexible hours",
+        "cells": [
+          "82%",
+          "none",
+          "coverage",
+          "sick days"
+        ]
+      },
+      {
+        "dest": "Mental health days",
+        "cells": [
+          "55%",
+          "$8,000",
+          "misuse",
+          "staff turnover"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How popular are flexible hours?",
+      "What does the gym discount cost?",
+      "What's the risk of quiet afternoons?",
+      "How do we measure mental health days?"
+    ],
+    "answers": [
+      "82% support them.",
+      "$12,000 a year.",
+      "Client calls.",
+      "By staff turnover."
+    ],
+    "finish": "Finished? Compare your tables. Then choose two proposals to recommend to management.",
+    "teacher_pt": "Não há resposta única. Peça que usem o apoio (%) e o custo para justificar a recomendação.",
+    "colWidths": [
+      25,
+      13,
+      14,
+      22,
+      26
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: the wellbeing panel",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — Flexible hours",
+        "cards": [
+          {
+            "role": "Moderator",
+            "points": [
+              "You run a 5-minute debate on flexible hours.",
+              "Give both sides equal time and keep it on topic.",
+              "End with a clear recommendation."
+            ],
+            "say": "Let's bring it back to the main question."
+          },
+          {
+            "role": "Operations manager",
+            "points": [
+              "You worry flexible hours leave the office empty.",
+              "Customers call from 8 a.m. to 6 p.m.",
+              "Challenge the idea, but accept a fair plan."
+            ],
+            "say": "What about coverage for client calls?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — The budget",
+        "cards": [
+          {
+            "role": "HR lead",
+            "points": [
+              "You have $10,000 for wellbeing next year.",
+              "You favor mental health days ($8,000).",
+              "Defend your choice with evidence."
+            ],
+            "say": "The evidence suggests that…"
+          },
+          {
+            "role": "Finance director",
+            "points": [
+              "You think the gym discount is fairer: anyone can use it.",
+              "It costs $12,000; you'd cut it to $8,000.",
+              "Push back and look for a combination."
+            ],
+            "say": "Isn't that just a quick fix?"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A modera. Cena 2: troquem. Em grupos de 4, dois alunos defendem posições, um modera e o quarto anota as frases usadas.",
+    "flow": [
+      "Open and set the question",
+      "Hear each proposal and its evidence",
+      "Challenge and compare",
+      "Close with a recommendation"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Wellbeing is a personal responsibility, not the employer's.",
+      "Flexible hours benefit everyone equally.",
+      "Companies should not track employees' health data.",
+      "A four-day week is the best wellbeing policy."
+    ],
+    "story": "Describe a workplace, school or team where people felt genuinely well. What made the difference?",
+    "followups": [
+      "How was that measured?",
+      "Would it work elsewhere?",
+      "What did it cost?",
+      "Who was left out?"
+    ],
+    "teacher_pt": "Peça que o aluno que moderar a discussão garanta que todos falem pelo menos uma vez."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups of four, hold a 6-minute panel on one proposal from page 4: two speakers, one moderator, one note-taker. End with a one-sentence written recommendation.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Assign roles: two speakers, moderator, note-taker.",
+      "Hold a 6-minute panel on one proposal.",
+      "Write and read your one-sentence recommendation."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "We need to make a research about stress.",
+        "right": "We need to do some research on stress.",
+        "why_pt": "\"Research\" é incontável e usa \"do\"."
+      },
+      {
+        "wrong": "The majority of the people agrees.",
+        "right": "Most people agree.",
+        "why_pt": "\"Most people\" é natural e pede verbo no plural."
+      },
+      {
+        "wrong": "This policy will benefit to everyone.",
+        "right": "This policy will benefit everyone.",
+        "why_pt": "\"Benefit\" (verbo) não leva \"to\"."
+      },
+      {
+        "wrong": "Let's give the word to Ana.",
+        "right": "Over to you, Ana.",
+        "why_pt": "Passar a palavra: \"Over to you\" ou \"hand over to\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve uma recomendação de 120 palavras para a diretoria sobre uma proposta da página 4, com um dado e um risco.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

@@ -1,0 +1,357 @@
+{
+  "id": "conv-c1-daily-setting-boundaries",
+  "imagesDir": "conv-c1-daily-setting-boundaries",
+  "level": "C1",
+  "niche": {
+    "en": "Daily Life",
+    "pt": "Dia a dia"
+  },
+  "title": "Saying No, Nicely",
+  "subtitle": "Holding a boundary without starting a fight",
+  "situation_pt": "Defender um limite sem criar confronto",
+  "duration": 60,
+  "cando": [
+    "I can state a boundary clearly and calmly.",
+    "I can respond to pressure without becoming defensive.",
+    "I can offer alternatives that protect the relationship."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Is it hard for you to say no to friends or family?",
+      "What's a request people often make that you'd like to refuse?",
+      "Is it rude to say no without giving a reason?",
+      "How do you react when someone keeps insisting?",
+      "Where do you draw the line between helping and being taken advantage of?"
+    ],
+    "followups": [
+      "Why do you think that is?",
+      "What happened next?",
+      "How did they take it?",
+      "Would you do the same today?"
+    ],
+    "teacher_pt": "Peça que cada aluno diga uma coisa que tem dificuldade de recusar (pode ser inventada). Ninguém precisa explicar o porquê."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Stating a boundary",
+        "items": [
+          "I'm not comfortable with that.",
+          "That doesn't work for me, I'm afraid.",
+          "I've decided not to… anymore.",
+          "I need to keep my weekends free."
+        ]
+      },
+      {
+        "title": "Softening without backing down",
+        "items": [
+          "I really value our friendship, and…",
+          "It's not personal; it's a rule I have.",
+          "I understand why you're asking, but…",
+          "I wish I could, but I can't this time."
+        ]
+      },
+      {
+        "title": "Handling pressure",
+        "items": [
+          "I hear you, and my answer is still no.",
+          "I'd rather not go into the details.",
+          "I've thought about it, and I'm sure.",
+          "Let's not make this bigger than it is."
+        ]
+      },
+      {
+        "title": "Offering alternatives",
+        "items": [
+          "What I can do is…",
+          "Would it help if I… instead?",
+          "I can't lend money, but I can help you plan.",
+          "How about we find another way?"
+        ]
+      },
+      {
+        "title": "Keeping the relationship",
+        "items": [
+          "Thanks for understanding.",
+          "I'm glad we talked about it.",
+          "No hard feelings, I hope.",
+          "Let's catch up soon."
+        ]
+      }
+    ],
+    "teacher_pt": "Mostre o padrão \"I hear you, and my answer is still no\": usar \"and\" em vez de \"but\" mantém o limite sem soar agressivo.",
+    "dialogue": [
+      [
+        "A",
+        "Could you lend me $500 again? Just until next month."
+      ],
+      [
+        "B",
+        "You know I care about you, and I've decided not to lend money anymore."
+      ],
+      [
+        "A",
+        "Come on, it's only until next month."
+      ],
+      [
+        "B",
+        "I hear you, and my answer is still no. It's not personal."
+      ],
+      [
+        "A",
+        "OK… I didn't expect that."
+      ],
+      [
+        "B",
+        "What I can do is help you plan a budget this weekend."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: requests, boundaries, alternatives."
+  },
+  "infogap": {
+    "title": "Information gap: four requests",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Request",
+      "From",
+      "Boundary",
+      "Alternative",
+      "Reaction"
+    ],
+    "rows": [
+      {
+        "dest": "Lend $500",
+        "cells": [
+          "a cousin",
+          "no loans",
+          "budget help",
+          "hurt"
+        ]
+      },
+      {
+        "dest": "Sundays",
+        "cells": [
+          "a manager",
+          "no Sundays",
+          "a late Friday",
+          "agreed"
+        ]
+      },
+      {
+        "dest": "Childcare",
+        "cells": [
+          "a sister",
+          "monthly",
+          "a sitter list",
+          "let down"
+        ]
+      },
+      {
+        "dest": "Passwords",
+        "cells": [
+          "a partner",
+          "private",
+          "family calendar",
+          "understood"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "Who asked to borrow $500?",
+      "What's the boundary about work?",
+      "What did the sister get instead?",
+      "How did the partner react?"
+    ],
+    "answers": [
+      "A cousin.",
+      "No Sundays.",
+      "A list of sitters.",
+      "They understood."
+    ],
+    "finish": "Finished? Compare your tables. Then say which request was the hardest to refuse and why.",
+    "teacher_pt": "Ao conferir, pergunte qual alternativa protegeu melhor a relação. Revise \"boundary\" e \"alternative\".",
+    "colWidths": [
+      18,
+      17,
+      19,
+      27,
+      19
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: saying no, nicely",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The Sunday shift",
+        "cards": [
+          {
+            "role": "Manager",
+            "points": [
+              "A colleague is sick and you need cover on Sunday.",
+              "It's the third Sunday this month you've asked.",
+              "Push politely; you're under pressure too."
+            ],
+            "say": "I know it's a lot to ask, but…"
+          },
+          {
+            "role": "Employee",
+            "points": [
+              "You've decided: no more Sunday work.",
+              "You don't want to damage the relationship.",
+              "Hold the boundary and offer an alternative."
+            ],
+            "say": "That doesn't work for me, I'm afraid."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — The babysitting",
+        "cards": [
+          {
+            "role": "Older sister",
+            "points": [
+              "You need a babysitter every Thursday evening.",
+              "Your sibling helped last month; you assumed it was weekly.",
+              "Explain why you need it and insist a little."
+            ],
+            "say": "It's only one evening a week!"
+          },
+          {
+            "role": "Younger sibling",
+            "points": [
+              "You can help once a month, not every week.",
+              "You love your nephew, but you need your evenings.",
+              "Stay calm and suggest other options."
+            ],
+            "say": "What I can do is once a month."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o gerente. Cena 2: troquem. Quem pede insiste pelo menos duas vezes; quem recusa não pode ceder nem ficar agressivo.",
+    "flow": [
+      "Listen to the request",
+      "State your boundary clearly",
+      "Handle the pressure calmly",
+      "Offer an alternative and end warmly"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "You never owe anyone an explanation for saying no.",
+      "Lending money to family is always a mistake.",
+      "Setting boundaries at work can hurt your career.",
+      "People who can't say no end up resenting others."
+    ],
+    "story": "Describe a time you said no to something and were glad you did, or said yes and regretted it.",
+    "followups": [
+      "How did the other person react?",
+      "What made it hard?",
+      "Would you say it differently now?",
+      "Did it change the relationship?"
+    ],
+    "teacher_pt": "Lembre que ninguém precisa contar casos pessoais: pode falar de alguém conhecido ou de forma geral."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Write three short \"boundary scripts\" for situations at work, in the family or with friends: the request, your boundary and an alternative. Role-play one with a partner, who must insist twice.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Write three short boundary scripts.",
+      "Role-play one; your partner insists twice.",
+      "Swap and give each other one piece of feedback."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "Sorry, I can't this time, I have a compromise.",
+        "right": "Sorry, I can't this time. I have other plans.",
+        "why_pt": "\"Compromisso\" é \"plans\" ou \"commitment\"; \"compromise\" é um acordo com concessões."
+      },
+      {
+        "wrong": "I prefer not to enter in details.",
+        "right": "I'd rather not go into details.",
+        "why_pt": "\"Entrar em detalhes\" é \"go into details\"."
+      },
+      {
+        "wrong": "She insisted me to go.",
+        "right": "She kept insisting that I go.",
+        "why_pt": "\"Insist\" não segue o padrão \"someone to\"."
+      },
+      {
+        "wrong": "I don't want to seem rude with her.",
+        "right": "I don't want to seem rude to her.",
+        "why_pt": "Grosseiro com alguém: \"rude to\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno grava um áudio de 1 minuto recusando um pedido inventado, de forma calma e firme, com uma alternativa.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

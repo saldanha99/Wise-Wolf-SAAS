@@ -1,0 +1,357 @@
+{
+  "id": "conv-c1-tech-ai-rules",
+  "imagesDir": "conv-c1-tech-ai-rules",
+  "level": "C1",
+  "niche": {
+    "en": "Technology",
+    "pt": "Tecnologia"
+  },
+  "title": "Rules for the Machine",
+  "subtitle": "Negotiating how a team uses AI",
+  "situation_pt": "Negociar regras para o uso de IA",
+  "duration": 60,
+  "cando": [
+    "I can argue for or against a policy with clear reasoning.",
+    "I can raise risks and propose safeguards.",
+    "I can draft a compromise policy with a team."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "How do you use AI tools in your work or studies, if at all?",
+      "Where does AI help most, and where does it go too far?",
+      "Should people say when a text was written with AI?",
+      "Who is responsible when an AI tool makes a mistake?",
+      "Will AI make some jobs disappear in your field?"
+    ],
+    "followups": [
+      "What makes you say that?",
+      "Can you think of a counterexample?",
+      "Has that happened to you?",
+      "Where would you draw the line?"
+    ],
+    "teacher_pt": "Faça uma enquete rápida: \"Ban, limit or allow?\" para o uso de IA no trabalho. Anote o placar para comparar no fim."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Arguing for",
+        "items": [
+          "It would free up time for higher-value work.",
+          "If we ban it, people will use it anyway.",
+          "The productivity gains are hard to ignore.",
+          "Used responsibly, it's a powerful tool."
+        ]
+      },
+      {
+        "title": "Raising risks",
+        "items": [
+          "My main concern is confidentiality.",
+          "Who checks the output before it goes out?",
+          "We could end up relying on it too much.",
+          "Errors could easily go unnoticed."
+        ]
+      },
+      {
+        "title": "Proposing safeguards",
+        "items": [
+          "Anything for clients needs a human review.",
+          "No confidential data should go into it.",
+          "Let's label anything produced with AI.",
+          "How about training before access?"
+        ]
+      },
+      {
+        "title": "Negotiating the policy",
+        "items": [
+          "I could accept that, provided that…",
+          "Where do we draw the line exactly?",
+          "Let's start strict and relax it later.",
+          "Can we review it in three months?"
+        ]
+      },
+      {
+        "title": "Keeping it focused",
+        "items": [
+          "Let's stick to the facts.",
+          "That's a separate issue.",
+          "Can you give a concrete example?",
+          "So what would you put in writing?"
+        ]
+      }
+    ],
+    "teacher_pt": "Mostre \"provided that\" e \"as long as\" como condições de um acordo. Peça que transformem cada risco num \"provided that…\".",
+    "dialogue": [
+      [
+        "A",
+        "If we ban AI tools, people will use them anyway."
+      ],
+      [
+        "B",
+        "Maybe. My main concern is confidentiality."
+      ],
+      [
+        "A",
+        "Then no client data should go into them unless it's anonymized."
+      ],
+      [
+        "B",
+        "And who checks the output before it goes out?"
+      ],
+      [
+        "A",
+        "Anything for clients needs a human review."
+      ],
+      [
+        "B",
+        "I could accept that, provided that we review it in three months."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: tasks, risks, safeguards."
+  },
+  "infogap": {
+    "title": "Information gap: the AI policy",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Task",
+      "Allowed",
+      "Condition",
+      "Risk",
+      "Owner"
+    ],
+    "rows": [
+      {
+        "dest": "Emails",
+        "cells": [
+          "yes",
+          "human review",
+          "wrong tone",
+          "each employee"
+        ]
+      },
+      {
+        "dest": "Client data",
+        "cells": [
+          "limited",
+          "anonymized",
+          "data leak",
+          "IT team"
+        ]
+      },
+      {
+        "dest": "Code",
+        "cells": [
+          "yes",
+          "tests first",
+          "hidden bugs",
+          "tech lead"
+        ]
+      },
+      {
+        "dest": "Job ads",
+        "cells": [
+          "yes",
+          "HR approval",
+          "bias",
+          "HR manager"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "Can we use AI to draft emails?",
+      "When can we use client data?",
+      "What's the risk with code?",
+      "Who's responsible for job ads?"
+    ],
+    "answers": [
+      "Yes, with a human review.",
+      "Only if it's anonymized.",
+      "Hidden bugs.",
+      "The HR manager."
+    ],
+    "finish": "Finished? Compare your tables. Then decide which rule you would change and why.",
+    "teacher_pt": "Não há resposta única: peça que defendam a mudança com um risco e uma salvaguarda.",
+    "colWidths": [
+      20,
+      13,
+      22,
+      20,
+      25
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: rules for the machine",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — Allow or ban?",
+        "cards": [
+          {
+            "role": "Team leader",
+            "points": [
+              "Your team writes reports for clients.",
+              "AI could save each person five hours a week.",
+              "Argue for allowing it, with conditions."
+            ],
+            "say": "The productivity gains are hard to ignore."
+          },
+          {
+            "role": "Legal adviser",
+            "points": [
+              "Client contracts forbid sharing their data.",
+              "One leak could cost the company a major client.",
+              "Push for strict safeguards."
+            ],
+            "say": "My main concern is confidentiality."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — The first mistake",
+        "cards": [
+          {
+            "role": "Employee",
+            "points": [
+              "You used AI for a client email; it had a wrong figure.",
+              "The client noticed and complained.",
+              "Explain what happened and suggest a fix."
+            ],
+            "say": "I should have checked the output."
+          },
+          {
+            "role": "Manager",
+            "points": [
+              "You don't want to ban AI after one mistake.",
+              "You do need a clear rule now.",
+              "Agree on a new safeguard together."
+            ],
+            "say": "Let's put a review step in writing."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A defende o uso. Cena 2: troquem. No fim de cada cena, o par escreve a regra combinada em uma frase.",
+    "flow": [
+      "State your position",
+      "Name the main risk",
+      "Propose a safeguard",
+      "Agree on a rule and a review date"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Students should be allowed to use AI for homework.",
+      "Anything written with AI should be labeled.",
+      "Companies, not employees, are responsible for AI mistakes.",
+      "AI will create more jobs than it destroys."
+    ],
+    "story": "Describe a time when technology saved you a lot of time, or caused a problem you didn't see coming.",
+    "followups": [
+      "What safeguard would have helped?",
+      "Who should have noticed?",
+      "Would you trust it again?",
+      "Where do you draw the line now?"
+    ],
+    "teacher_pt": "Peça que todos usem pelo menos uma condição (\"provided that…\", \"as long as…\") ao opinar."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups, write a five-rule AI policy for your class or workplace: what's allowed, what's not, and one safeguard for each risk. Present it and defend one rule the class challenges.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Write five rules: allowed, not allowed, safeguards.",
+      "Present your policy to the class.",
+      "Defend one rule the class challenges."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "Nobody perceived the mistake.",
+        "right": "Nobody noticed the mistake.",
+        "why_pt": "\"Perceber\" (notar) é \"notice\"; \"perceive\" é mais formal."
+      },
+      {
+        "wrong": "We need to protect the confidential informations.",
+        "right": "We need to protect confidential information.",
+        "why_pt": "\"Information\" não tem plural."
+      },
+      {
+        "wrong": "It's important to revise the text before sending.",
+        "right": "It's important to check the text before sending it.",
+        "why_pt": "\"Revisar\" é \"check\" ou \"review\"; \"revise\" é reescrever."
+      },
+      {
+        "wrong": "This tool can substitute a junior employee.",
+        "right": "This tool can replace a junior employee.",
+        "why_pt": "Substituir alguém: \"replace\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve uma política de uso de IA de 120 palavras para a própria área e lê em voz alta.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

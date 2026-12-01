@@ -1,0 +1,357 @@
+{
+  "id": "conv-c1-culture-representation",
+  "imagesDir": "conv-c1-culture-representation",
+  "level": "C1",
+  "niche": {
+    "en": "Culture & Entertainment",
+    "pt": "Cultura e entretenimento"
+  },
+  "title": "Whose Story Is It?",
+  "subtitle": "Debating representation and interpretation",
+  "situation_pt": "Debater representação e interpretação",
+  "duration": 60,
+  "cando": [
+    "I can interpret a work and support my reading with details.",
+    "I can discuss representation sensitively and precisely.",
+    "I can disagree about meaning while respecting other views."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Can you think of a movie or series that changed how you see a group of people?",
+      "Does an artist need personal experience to tell a story well?",
+      "Is a work's meaning what the artist intended or what the audience sees?",
+      "Should old works be changed to fit today's values?",
+      "When did a story make you feel represented, or left out?"
+    ],
+    "followups": [
+      "What makes you say that?",
+      "Can you describe a specific scene?",
+      "Did others see it the same way?",
+      "Has your view changed over time?"
+    ],
+    "teacher_pt": "Tema sensível: combine com a turma que se discutem obras e ideias, nunca pessoas da sala."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Interpreting",
+        "items": [
+          "The way I read it, …",
+          "It could be seen as a comment on…",
+          "What strikes me is…",
+          "In a sense, …"
+        ]
+      },
+      {
+        "title": "Supporting with detail",
+        "items": [
+          "Take the final scene, for example.",
+          "The choice of music suggests…",
+          "It's telling that the main character never…",
+          "If you look closely at…"
+        ]
+      },
+      {
+        "title": "Discussing representation",
+        "items": [
+          "It reinforces a stereotype about…",
+          "It gives a voice to people who are rarely heard.",
+          "It feels a bit one-dimensional.",
+          "The portrayal is more nuanced than it seems."
+        ]
+      },
+      {
+        "title": "Disagreeing about meaning",
+        "items": [
+          "I see it quite differently.",
+          "That's one reading, but…",
+          "I'm not sure the director intended that.",
+          "Couldn't it also mean…?"
+        ]
+      },
+      {
+        "title": "Keeping it respectful",
+        "items": [
+          "That's an interesting angle.",
+          "I can see where you're coming from.",
+          "Let's focus on the work itself.",
+          "We may just read it differently."
+        ]
+      }
+    ],
+    "teacher_pt": "Mostre como sustentar uma leitura com um detalhe concreto (\"Take the final scene…\"). Opinião sem exemplo é o erro mais comum no C1.",
+    "dialogue": [
+      [
+        "A",
+        "What strikes me is that the grandmother never speaks in the first half."
+      ],
+      [
+        "B",
+        "I read that as a stereotype: the silent old woman."
+      ],
+      [
+        "A",
+        "I see it quite differently. Take the final scene: she has the last word."
+      ],
+      [
+        "B",
+        "That's one reading, but most of the film ignores her."
+      ],
+      [
+        "A",
+        "Couldn't it also be a comment on how families overlook older people?"
+      ],
+      [
+        "B",
+        "That's an interesting angle. I hadn't thought of it that way."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: works, scenes, readings."
+  },
+  "infogap": {
+    "title": "Information gap: the festival shortlist",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Film",
+      "Theme",
+      "Praise",
+      "Criticism",
+      "Rating"
+    ],
+    "rows": [
+      {
+        "dest": "The Long Table",
+        "cells": [
+          "family",
+          "the ending",
+          "slow start",
+          "4/5"
+        ]
+      },
+      {
+        "dest": "North Line",
+        "cells": [
+          "migration",
+          "real voices",
+          "loose plot",
+          "3/5"
+        ]
+      },
+      {
+        "dest": "Paper Crowns",
+        "cells": [
+          "social class",
+          "great acting",
+          "stereotypes",
+          "3/5"
+        ]
+      },
+      {
+        "dest": "Open Water",
+        "cells": [
+          "climate",
+          "the visuals",
+          "preachy tone",
+          "4/5"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What is North Line about?",
+      "What was Paper Crowns praised for?",
+      "What's the criticism of Open Water?",
+      "What rating did The Long Table get?"
+    ],
+    "answers": [
+      "Migration.",
+      "Great acting.",
+      "A preachy tone.",
+      "Four out of five."
+    ],
+    "finish": "Finished? Compare your tables. Then choose the film that should win and defend your choice.",
+    "teacher_pt": "Não há resposta certa: peça que usem \"praised for\" e \"criticized for\" e defendam a escolha com um detalhe.",
+    "colWidths": [
+      22,
+      21,
+      22,
+      23,
+      12
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: whose story is it?",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The festival jury",
+        "cards": [
+          {
+            "role": "Juror 1",
+            "points": [
+              "You want Paper Crowns to win: the acting is superb.",
+              "You think the stereotype criticism is unfair.",
+              "Interpret two scenes to defend it."
+            ],
+            "say": "The portrayal is more nuanced than it seems."
+          },
+          {
+            "role": "Juror 2",
+            "points": [
+              "You think Paper Crowns stereotypes poor families.",
+              "You prefer North Line: it uses real voices.",
+              "Disagree respectfully and give details."
+            ],
+            "say": "I see it quite differently."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Updating a classic",
+        "cards": [
+          {
+            "role": "Theater director",
+            "points": [
+              "You're staging a 100-year-old play.",
+              "You want to change two outdated characters.",
+              "Explain why the change respects the work."
+            ],
+            "say": "It could be seen as a fresh reading."
+          },
+          {
+            "role": "Critic",
+            "points": [
+              "You think classics should be performed as written.",
+              "Audiences can judge the past for themselves.",
+              "Challenge the director's changes."
+            ],
+            "say": "I'm not sure the author intended that."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A defende Paper Crowns. Cena 2: troquem. Exija pelo menos um detalhe concreto (cena, fala, imagem) em cada argumento.",
+    "flow": [
+      "Give your reading",
+      "Support it with a detail",
+      "Discuss how people are represented",
+      "Respect the disagreement and sum up"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Only people from a community should tell that community's stories.",
+      "Classic works should be performed exactly as written.",
+      "Representation in movies has improved a lot in the last ten years.",
+      "The audience's interpretation matters more than the artist's intention."
+    ],
+    "story": "Talk about a book, film or song that you understood differently from others. What was your reading, and what did they see?",
+    "followups": [
+      "What detail supports that?",
+      "How did others react?",
+      "Did you change your mind?",
+      "Would the artist agree?"
+    ],
+    "teacher_pt": "Regra da conversa: falar da obra, não de quem pensa diferente. Peça um detalhe concreto para cada opinião."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups, choose a well-known story and propose a new version for today: what you'd keep, what you'd change and why. Present it and answer one challenge about representation.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose a story and decide what to keep and change.",
+      "Prepare a reason for each change.",
+      "Present it and answer one challenge."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "The film passes a message about family.",
+        "right": "The film conveys a message about family.",
+        "why_pt": "Transmitir uma mensagem: \"convey\" ou \"get across\"."
+      },
+      {
+        "wrong": "In my point of view, …",
+        "right": "From my point of view, …",
+        "why_pt": "\"Do meu ponto de vista\": \"from my point of view\"."
+      },
+      {
+        "wrong": "The director wanted to criticize the society.",
+        "right": "The director wanted to criticize society.",
+        "why_pt": "\"Society\" em sentido geral não leva \"the\"."
+      },
+      {
+        "wrong": "This scene called my attention.",
+        "right": "This scene caught my attention.",
+        "why_pt": "Chamar a atenção: \"catch someone's attention\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve uma crítica de 150 palavras de uma obra, com uma interpretação e um detalhe que a sustente.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

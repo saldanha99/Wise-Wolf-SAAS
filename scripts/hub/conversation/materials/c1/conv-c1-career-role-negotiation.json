@@ -1,0 +1,357 @@
+{
+  "id": "conv-c1-career-role-negotiation",
+  "imagesDir": "conv-c1-career-role-negotiation",
+  "level": "C1",
+  "niche": {
+    "en": "Career",
+    "pt": "Entrevista e carreira"
+  },
+  "title": "The Next Step",
+  "subtitle": "Negotiating your role and career path",
+  "situation_pt": "Negociar papel e trajetória profissional",
+  "duration": 60,
+  "cando": [
+    "I can make a case for a new role based on my contributions.",
+    "I can negotiate terms and respond to objections.",
+    "I can agree on a development plan with clear milestones."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Where would you like to be professionally in five years?",
+      "Is it better to grow in one company or change jobs to move up?",
+      "Have you ever asked for a promotion or a raise? How did it go?",
+      "What matters more to you: title, salary or learning?",
+      "What makes a manager good at developing people?"
+    ],
+    "followups": [
+      "What's holding you back?",
+      "How would you get there?",
+      "Who could help?",
+      "Is that typical in your field?"
+    ],
+    "teacher_pt": "Peça que cada aluno complete \"In five years, I'd like to…\" e compartilhe com o par."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Making your case",
+        "items": [
+          "Over the past year, I've taken on…",
+          "I've consistently delivered…",
+          "I'd like to discuss my next step here.",
+          "I'm ready for more responsibility."
+        ]
+      },
+      {
+        "title": "Being specific",
+        "items": [
+          "Specifically, I led…",
+          "That saved us ten hours a week.",
+          "The numbers show that…",
+          "Here's what I'd bring to the role."
+        ]
+      },
+      {
+        "title": "Responding to objections",
+        "items": [
+          "I understand the budget is tight.",
+          "How could I close that gap?",
+          "What would you need to see from me?",
+          "If not now, what would the timeline be?"
+        ]
+      },
+      {
+        "title": "Negotiating terms",
+        "items": [
+          "Would you consider a trial period?",
+          "Could we revisit pay in six months?",
+          "I'd be open to…, if…",
+          "What flexibility is there on…?"
+        ]
+      },
+      {
+        "title": "Closing",
+        "items": [
+          "So, to recap, we've agreed on…",
+          "Could we put that in writing?",
+          "When should we meet again to review?",
+          "I really appreciate your support."
+        ]
+      }
+    ],
+    "teacher_pt": "Mostre a diferença entre pedir (\"I want a promotion\") e argumentar (\"Over the past year, I've taken on…\"). Peça que reescrevam pedidos como argumentos com dados.",
+    "dialogue": [
+      [
+        "A",
+        "I'd like to discuss my next step here."
+      ],
+      [
+        "B",
+        "Of course. What do you have in mind?"
+      ],
+      [
+        "A",
+        "This year, I've led onboarding and trained six hires."
+      ],
+      [
+        "B",
+        "True, but the role needs budget experience."
+      ],
+      [
+        "A",
+        "That's a fair point. How could I close that gap?"
+      ],
+      [
+        "B",
+        "Manage the training budget first; then we'll review."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: roles, results, terms."
+  },
+  "infogap": {
+    "title": "Information gap: four career talks",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Name",
+      "Wants",
+      "Strength",
+      "Gap",
+      "Agreement"
+    ],
+    "rows": [
+      {
+        "dest": "Priya",
+        "cells": [
+          "team lead",
+          "onboarding",
+          "budgets",
+          "6-month trial"
+        ]
+      },
+      {
+        "dest": "Tom",
+        "cells": [
+          "remote work",
+          "top sales",
+          "visibility",
+          "2 days remote"
+        ]
+      },
+      {
+        "dest": "Lucia",
+        "cells": [
+          "a raise",
+          "new clients",
+          "late reports",
+          "10% raise"
+        ]
+      },
+      {
+        "dest": "Sam",
+        "cells": [
+          "a new role",
+          "data skills",
+          "client work",
+          "a mentor"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What does Priya want?",
+      "What's Tom's strength?",
+      "What's Lucia's gap?",
+      "What did Sam and the manager agree on?"
+    ],
+    "answers": [
+      "To be team lead.",
+      "Top sales.",
+      "Late reports.",
+      "A mentor."
+    ],
+    "finish": "Finished? Compare your tables. Then decide which agreement was the best deal for the employee.",
+    "teacher_pt": "Ao conferir, pergunte quem negociou melhor e por quê. Revise \"strength\", \"gap\" e \"agreement\".",
+    "colWidths": [
+      12,
+      20,
+      22,
+      22,
+      24
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: the next step",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — Asking for the role",
+        "cards": [
+          {
+            "role": "Employee",
+            "points": [
+              "You want the team lead role that opens next month.",
+              "You led onboarding and trained six new hires.",
+              "Make your case and negotiate a path."
+            ],
+            "say": "I'd like to discuss my next step here."
+          },
+          {
+            "role": "Manager",
+            "points": [
+              "You like the employee, but they've never managed a budget.",
+              "Two other people want the role.",
+              "Raise your concern; offer a development plan."
+            ],
+            "say": "What would you bring to the role?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — The salary review",
+        "cards": [
+          {
+            "role": "Manager",
+            "points": [
+              "The company froze raises this year.",
+              "You can offer training, a new title or extra days off.",
+              "Keep a good employee without a raise."
+            ],
+            "say": "I understand, but the budget is tight."
+          },
+          {
+            "role": "Employee",
+            "points": [
+              "You took on a colleague's clients last year.",
+              "Another company has made you an offer.",
+              "Negotiate a fair package."
+            ],
+            "say": "Could we revisit the salary in six months?"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o funcionário. Cena 2: troquem. O objetivo é sair com um acordo e uma data de revisão, não só com um sim ou um não.",
+    "flow": [
+      "Ask for the conversation",
+      "Make your case with evidence",
+      "Respond to objections",
+      "Agree on terms and a review date"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Loyalty to one company is no longer rewarded.",
+      "You should never mention another job offer when negotiating.",
+      "Titles matter less than what you actually do.",
+      "Everyone should ask for a raise at least once a year."
+    ],
+    "story": "Describe a time you asked for something at work or school (a role, a project, flexibility). How did you prepare, and what happened?",
+    "followups": [
+      "How did you prepare?",
+      "What objection did you face?",
+      "Would you do it differently?",
+      "What did you learn?"
+    ],
+    "teacher_pt": "Peça que cada opinião venha com um exemplo concreto, real ou hipotético."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Prepare a 2-minute case for your own next step (a role, a project, a skill to learn). Present it to a partner, who plays your manager and raises two objections.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Prepare a 2-minute case with two facts.",
+      "Present it; your partner raises two objections.",
+      "Agree on one concrete next step and a date."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I have more responsibilities now, so I deserve.",
+        "right": "I've taken on more responsibility, so I think I deserve it.",
+        "why_pt": "\"Deserve\" precisa de objeto (\"it\"); assumir responsabilidade é \"take on\"."
+      },
+      {
+        "wrong": "I want to grow up in the company.",
+        "right": "I want to grow within the company.",
+        "why_pt": "\"Grow up\" é crescer como pessoa; na carreira, \"grow\" ou \"move up\"."
+      },
+      {
+        "wrong": "I received a proposal from another company.",
+        "right": "I received an offer from another company.",
+        "why_pt": "Proposta de emprego: \"job offer\"."
+      },
+      {
+        "wrong": "I'm searching a new challenge.",
+        "right": "I'm looking for a new challenge.",
+        "why_pt": "\"Search\" pede \"for\"; \"look for\" é mais natural."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve um e-mail de 120 palavras pedindo uma conversa de carreira ao gestor, com dois resultados concretos.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

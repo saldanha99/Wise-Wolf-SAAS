@@ -1,0 +1,357 @@
+{
+  "id": "conv-c1-work-mediating-teams",
+  "imagesDir": "conv-c1-work-mediating-teams",
+  "level": "C1",
+  "niche": {
+    "en": "Work",
+    "pt": "Trabalho e reuniões"
+  },
+  "title": "Common Ground",
+  "subtitle": "Mediating a disagreement between two teams",
+  "situation_pt": "Mediar um desacordo entre equipes",
+  "duration": 60,
+  "cando": [
+    "I can summarize both sides of a conflict fairly.",
+    "I can reframe complaints as shared problems.",
+    "I can steer two parties toward a workable agreement."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "What usually causes friction between teams in a company or school?",
+      "Have you ever had to act as a go-between? How did it feel?",
+      "Is it better to address conflict head-on or let it cool down first?",
+      "What makes someone a good mediator?",
+      "When teams blame each other, who should step in?"
+    ],
+    "followups": [
+      "What makes you say that?",
+      "How did it play out?",
+      "Would you handle it differently now?",
+      "Is that always the case?"
+    ],
+    "teacher_pt": "Peça que cada par conte um conflito entre grupos (real ou inventado) em 30 segundos, sem citar nomes."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Opening neutrally",
+        "items": [
+          "I'm not here to take sides.",
+          "Let's hear both perspectives first.",
+          "Could each of you outline the issue as you see it?",
+          "Let's keep this about the work, not the people."
+        ]
+      },
+      {
+        "title": "Summarizing and reframing",
+        "items": [
+          "So, if I've understood correctly, …",
+          "It sounds like the real issue is…",
+          "What I'm hearing is that both teams want…",
+          "Let's put it another way: …"
+        ]
+      },
+      {
+        "title": "Probing",
+        "items": [
+          "What would need to happen for you to agree?",
+          "Where exactly does the process break down?",
+          "Is that a deal-breaker, or is there some flexibility?",
+          "What's driving that concern?"
+        ]
+      },
+      {
+        "title": "Moving toward agreement",
+        "items": [
+          "Is there any common ground here?",
+          "Could we agree on a trial period?",
+          "What if each team gave a little?",
+          "Let's pin down who does what by when."
+        ]
+      },
+      {
+        "title": "Keeping it constructive",
+        "items": [
+          "Let's not go down that road.",
+          "I appreciate you being candid.",
+          "That's a fair concern.",
+          "Let's park that for now."
+        ]
+      }
+    ],
+    "teacher_pt": "Destaque o resumo neutro (\"So, if I've understood correctly…\"): é a principal ferramenta do mediador. Peça que resumam a fala do colega sem julgar.",
+    "dialogue": [
+      [
+        "A",
+        "I'm not here to take sides. Could you each outline the issue?"
+      ],
+      [
+        "B",
+        "Sales keeps promising deadlines we can't meet."
+      ],
+      [
+        "A",
+        "So the real issue is when promises are made?"
+      ],
+      [
+        "B",
+        "Exactly. We find out after the client signs."
+      ],
+      [
+        "A",
+        "What would need to happen for you to agree?"
+      ],
+      [
+        "B",
+        "A quick check with us before any deadline is promised."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: teams, issues, proposals."
+  },
+  "infogap": {
+    "title": "Information gap: the issues",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Issue",
+      "Sales",
+      "Product",
+      "Impact",
+      "Proposal"
+    ],
+    "rows": [
+      {
+        "dest": "Deadlines",
+        "cells": [
+          "too slow",
+          "too rushed",
+          "lost clients",
+          "48-hour check"
+        ]
+      },
+      {
+        "dest": "Pricing",
+        "cells": [
+          "too high",
+          "fair price",
+          "fewer deals",
+          "small discount"
+        ]
+      },
+      {
+        "dest": "Meetings",
+        "cells": [
+          "too many",
+          "not enough",
+          "wasted hours",
+          "a weekly call"
+        ]
+      },
+      {
+        "dest": "Feedback",
+        "cells": [
+          "ignored",
+          "too vague",
+          "repeat bugs",
+          "a shared form"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How does Sales see deadlines?",
+      "What's the impact of pricing?",
+      "How does Product see meetings?",
+      "What's the feedback proposal?"
+    ],
+    "answers": [
+      "Too slow.",
+      "Fewer deals.",
+      "Not enough.",
+      "A shared form."
+    ],
+    "finish": "Finished? Compare your tables. Then rank the four issues from most to least urgent.",
+    "teacher_pt": "Não há resposta única: peça que justifiquem o ranking com o impacto de cada problema.",
+    "colWidths": [
+      15,
+      16,
+      19,
+      21,
+      29
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: finding common ground",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The deadline dispute",
+        "cards": [
+          {
+            "role": "Sales lead",
+            "points": [
+              "Two clients left because delivery was too slow.",
+              "You think Product is not flexible enough.",
+              "Defend your team, but stay open."
+            ],
+            "say": "We're losing clients over this."
+          },
+          {
+            "role": "Product lead",
+            "points": [
+              "Sales promised dates without asking you.",
+              "Your team worked weekends and still missed them.",
+              "Ask for a check before any promise."
+            ],
+            "say": "We can't build what we haven't planned."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — The mediation",
+        "cards": [
+          {
+            "role": "Mediator",
+            "points": [
+              "Listen to both sides and summarize each view.",
+              "Reframe the issue as a shared problem.",
+              "Get a concrete agreement and a trial period."
+            ],
+            "say": "I'm not here to take sides."
+          },
+          {
+            "role": "Team lead",
+            "points": [
+              "Choose Sales or Product and keep your position.",
+              "Accept a compromise only if it protects your team.",
+              "Ask for a review date before you agree."
+            ],
+            "say": "That's a deal-breaker for us, unless…"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A e B defendem suas equipes. Cena 2: troquem, e um dos dois vira mediador. Em trios, o terceiro aluno é o mediador nas duas cenas.",
+    "flow": [
+      "Open neutrally",
+      "Let each side explain",
+      "Summarize and reframe",
+      "Agree on a trial and a review date"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Most conflicts between teams are really about resources.",
+      "A mediator should always come from outside the company.",
+      "Some conflict is healthy for a team.",
+      "Managers should decide, not mediate."
+    ],
+    "story": "Describe a disagreement you helped resolve, or wish you had. What did each side want, and what finally worked?",
+    "followups": [
+      "What was really driving it?",
+      "Who had to give in?",
+      "Would that work in a bigger organization?",
+      "What would you do differently?"
+    ],
+    "teacher_pt": "Peça que, antes de discordar, o aluno resuma em uma frase o que o colega disse."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups of three, choose one issue from page 4. Two people defend their teams; the third mediates for four minutes. End with one agreement, one owner and one review date.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose one issue and assign the roles.",
+      "Mediate for four minutes.",
+      "Report the agreement, the owner and the review date."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I want to make a meeting to solve this.",
+        "right": "I'd like to hold a meeting to sort this out.",
+        "why_pt": "Reunião: \"hold\" ou \"have\"; \"sort out\" soa mais natural."
+      },
+      {
+        "wrong": "Both teams have reason.",
+        "right": "Both teams have a point.",
+        "why_pt": "\"Ter razão\" é \"have a point\" ou \"be right\"."
+      },
+      {
+        "wrong": "I'll pass the information to the other team.",
+        "right": "I'll pass the information on to the other team.",
+        "why_pt": "Repassar: \"pass on\"."
+      },
+      {
+        "wrong": "I don't agree in this point.",
+        "right": "I don't agree on this point.",
+        "why_pt": "Concordar ou discordar sobre um ponto: \"on\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve um e-mail de 120 palavras para as duas equipes resumindo o acordo de forma neutra, sem culpar ninguém.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}
