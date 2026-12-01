@@ -1,3 +1,11 @@
+### 01/12/2026 — Hub: filtro Tema "Conversação" traz o nicho Conversation (NO AR ~03:41 UTC, e1cb42e)
+
+- `components/hub/HubLibraryFilters.tsx`: Tema = "Conversação" inclui as aulas com `niche = CONVERSATION`; cada aula mantém o
+  tema do assunto (Trabalho continua trazendo as 8 de conversação de trabalho). Só front (Dev Wise Wolf Hub, Revisor Ok).
+- Conferido logado (demo, 390 px): Conversação = 36 de 102 (32 Conversation + 4 Speak Now); Trabalho = 16 de 102.
+  Print `/data/OpenBot/Shared/wisewolf/conteudo/conversacao/capas-no-ar/04-filtro-conversacao-390.png`. Front `index-1BlfWoVd.js`.
+- **Rollback:** `/opt/wisewolf/backup-hub-filtro-conversacao-20261201T034041Z/rollback.sh` (rsync de `dist.prev-filtro-conversacao-20261201T034041Z`).
+
 ### 01/12/2026 — Hub: capas da coleção Conversation na estante (NO AR ~03:20 UTC, merge 9a8d484)
 
 - **O quê (Dev Wise Wolf Hub, Revisor Ok, OK do Vinícius via Chefe):** os 32 materiais de conversação A1–B2 do catálogo saem
