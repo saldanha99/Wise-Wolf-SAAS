@@ -270,7 +270,8 @@ async function serveCover(id: string, res: ServerResponse) {
   const file = join(DATA, 'covers', `${id}.webp`);
   let out = await readFile(file).catch(() => null);
   if (!out) {
-    const src = await readFile(join(DATA, 'pages', 'PREVIEW', id, '1.webp')).catch(() => readFile(join(DATA, 'pages', 'FULL', id, '1.webp'))).catch(() => null);
+    // Do livro completo: a prévia leva a marca "AMOSTRA" na diagonal.
+    const src = await readFile(join(DATA, 'pages', 'FULL', id, '1.webp')).catch(() => readFile(join(DATA, 'pages', 'PREVIEW', id, '1.webp'))).catch(() => null);
     if (!src) return json(res, 404, { code: 'COVER_NOT_READY' });
     out = await sharp(src).resize({ width: 720, withoutEnlargement: true }).webp({ quality: 80, effort: 4 }).toBuffer();
     await mkdir(join(DATA, 'covers'), { recursive: true });
