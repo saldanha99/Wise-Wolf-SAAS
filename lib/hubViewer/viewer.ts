@@ -77,7 +77,8 @@ const escXml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<':
 /** Texto do carimbo: nome · e-mail · data (dd/mm/aaaa, São Paulo). Sem nome, só o e-mail. */
 export function watermarkText(name: string | null | undefined, email: string | null | undefined, when = new Date()): string {
   const date = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' }).format(when);
-  const parts = [name?.trim(), email?.trim()].filter((p): p is string => !!p).map((p) => p.replace(/\s+/g, ' ').slice(0, 80));
+  const parts = [name?.trim(), email?.trim()].filter((p): p is string => !!p).map((p) => p.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80))
+    .filter((p) => !!p);
   return [...parts, date].join(' · ');
 }
 

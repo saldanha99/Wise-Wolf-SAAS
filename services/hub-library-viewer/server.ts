@@ -31,6 +31,8 @@ const PAGES_PER_MINUTE = Number(process.env.PAGES_PER_MINUTE ?? 60);
 const RENDER_DPI = Number(process.env.RENDER_DPI ?? 110);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const limiter = new PageRateLimiter(PAGES_PER_MINUTE, 60_000);
+// Abrir sessão chama o Auth e o PostgREST: 20 por minuto por professor basta para folhear e protege de enxurrada.
+const sessionLimiter = new PageRateLimiter(20, 60_000);
 
 // Caches em memória (10 min): carimbo desenhado por professor+tamanho e página pronta por professor+material+página.
 const CACHE_MS = 10 * 60_000;
@@ -149,6 +151,7 @@ async function createSession(req: IncomingMessage, res: ServerResponse) {
   if (!userR || !userR.ok) return json(res, 401, { code: 'AUTH_REQUIRED' });
   const user = await userR.json() as { id?: string; email?: string };
   if (!user.id || !UUID.test(user.id)) return json(res, 401, { code: 'AUTH_REQUIRED' });
+  if (!sessionLimiter.allow(user.id)) return json(res, 429, { code: 'VIEWER_RATE_LIMITED' });
   // Mesma regra da request-auth: perfil precisa existir e estar ativo.
   const prof = await rest<Array<{ full_name: string | null; lifecycle_status: string | null }>>(`/rest/v1/profiles?select=full_name,lifecycle_status&id=eq.${user.id}`);
   if (!prof.ok) return json(res, 503, { code: 'HUB_ACCESS_UNAVAILABLE' });
@@ -182,32 +185,43 @@ async function createSession(req: IncomingMessage, res: ServerResponse) {
   const { reservationId, leaseToken } = reserve.data;
   const release = (reason: string) => rpc('hub_release_feature', { p_user_id: user.id, p_reservation_id: reservationId, p_lease_token: leaseToken, p_request_key: requestKey, p_reason: reason });
 
+  // A reserva só fica gasta quando o commit confirma; qualquer outro caminho (erro, exceção) a libera.
+  let committed = false;
+  let failReason = 'DELIVERY_FAILED';
   let pages: number;
+  let resolvedAccount: string | null;
+  let remaining: number | null;
   try {
-    pages = await ensureRendered(contentId, asset, a.object_path);
-  } catch (e) {
-    console.error('[viewer] render', contentId, e instanceof Error ? e.message : 'erro');
-    await release('DELIVERY_FAILED');
-    return json(res, 503, { code: 'CONTENT_DELIVERY_UNAVAILABLE' });
-  }
-  const resolvedAccount = reserve.data.accountId ?? accountId;
-  if (resolvedAccount) {
-    const audit = await rest('/rest/v1/hub_content_access_events', {
-      method: 'POST', headers: { Prefer: 'return=minimal' },
-      body: JSON.stringify({ account_id: resolvedAccount, user_id: user.id, content_id: contentId, access_kind: asset === 'PREVIEW' ? 'PREVIEW' : 'OPEN' }),
+    try {
+      pages = await ensureRendered(contentId, asset, a.object_path);
+    } catch (e) {
+      console.error('[viewer] render', contentId, e instanceof Error ? e.message : 'erro');
+      return json(res, 503, { code: 'CONTENT_DELIVERY_UNAVAILABLE' });
+    }
+    resolvedAccount = reserve.data.accountId ?? accountId;
+    if (resolvedAccount) {
+      const audit = await rest('/rest/v1/hub_content_access_events', {
+        method: 'POST', headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ account_id: resolvedAccount, user_id: user.id, content_id: contentId, access_kind: asset === 'PREVIEW' ? 'PREVIEW' : 'OPEN' }),
+      });
+      if (!audit.ok) { failReason = 'PERSISTENCE_FAILED'; return json(res, 503, { code: 'CONTENT_AUDIT_UNAVAILABLE' }); }
+    }
+    failReason = 'COMMIT_FAILED';
+    const commit = await rpc<{ allowed?: boolean; code?: string; remaining?: number | null }>('hub_commit_feature', {
+      p_user_id: user.id, p_reservation_id: reservationId, p_lease_token: leaseToken, p_request_key: requestKey,
     });
-    if (!audit.ok) { await release('PERSISTENCE_FAILED'); return json(res, 503, { code: 'CONTENT_AUDIT_UNAVAILABLE' }); }
+    if (!commit.ok || !commit.data) return json(res, 503, { code: 'HUB_ACCESS_UNAVAILABLE' });
+    if (!commit.data.allowed) { const code = commit.data.code ?? 'HUB_ACCESS_UNAVAILABLE'; return json(res, accessStatus(code), { code }); }
+    committed = true;
+    remaining = commit.data.remaining ?? null;
+  } finally {
+    if (!committed) await release(failReason).catch(() => undefined);
   }
-  const commit = await rpc<{ allowed?: boolean; code?: string; remaining?: number | null }>('hub_commit_feature', {
-    p_user_id: user.id, p_reservation_id: reservationId, p_lease_token: leaseToken, p_request_key: requestKey,
-  });
-  if (!commit.ok || !commit.data) return json(res, 503, { code: 'HUB_ACCESS_UNAVAILABLE' });
-  if (!commit.data.allowed) { const code = commit.data.code ?? 'HUB_ACCESS_UNAVAILABLE'; return json(res, accessStatus(code), { code }); }
 
   const name = profile.full_name ?? null;
   const exp = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
   const session = signSession({ u: user.id, a: resolvedAccount, c: contentId, k: asset, n: pages, w: watermarkText(name, user.email), exp }, SECRET);
-  return json(res, 200, { session, pages, expiresIn: SESSION_TTL_SECONDS, remaining: commit.data.remaining ?? null });
+  return json(res, 200, { session, pages, expiresIn: SESSION_TTL_SECONDS, remaining });
 }
 
 async function servePage(url: URL, req: IncomingMessage, res: ServerResponse) {
@@ -241,7 +255,7 @@ async function servePage(url: URL, req: IncomingMessage, res: ServerResponse) {
   await log({ ev: 'page', u: s.u, a: s.a, c: s.c, k: s.k, p: page, ip: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() ?? null });
   res.writeHead(200, {
     'Content-Type': 'image/webp', 'Content-Length': out.length, 'Cache-Control': 'private, no-store, max-age=0',
-    'Content-Disposition': 'inline', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Cross-Origin-Resource-Policy': 'same-origin',
+    'Content-Disposition': 'inline', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex', 'Cross-Origin-Resource-Policy': 'same-origin',
   });
   res.end(out);
 }

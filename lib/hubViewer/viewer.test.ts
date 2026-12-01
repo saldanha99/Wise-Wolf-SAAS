@@ -45,6 +45,9 @@ describe('carimbo', () => {
   it('nome, e-mail e data de São Paulo', () => {
     expect(watermarkText(' Ana  Souza ', 'ana@x.com', new Date('2026-12-01T02:00:00Z'))).toBe('Ana Souza · ana@x.com · 30/11/2026');
     expect(watermarkText(null, 'ana@x.com', new Date('2026-12-01T12:00:00Z'))).toBe('ana@x.com · 01/12/2026');
+    // Caractere de controle no nome viraria XML inválido no carimbo.
+    expect(watermarkText('Ana\u0000\u0007 Souza\u001b', 'ana@x.com', new Date('2026-12-01T12:00:00Z'))).toBe('Ana Souza · ana@x.com · 01/12/2026');
+    expect(watermarkText('\u0001\u0002', 'ana@x.com', new Date('2026-12-01T12:00:00Z'))).toBe('ana@x.com · 01/12/2026');
   });
   it('rodapé cabe na largura mesmo com nome e e-mail longos', () => {
     const text = 'Maria Aparecida dos Santos Oliveira · maria.aparecida.santos.oliveira@escola-exemplo.com.br · 01/12/2026';
