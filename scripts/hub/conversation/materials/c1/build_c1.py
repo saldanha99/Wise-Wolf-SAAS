@@ -237,7 +237,7 @@ material(
     rp_title="Role-play: rules for the machine",
     scenes=[("Scene 1 — Allow or ban?", [
                 ("Team leader", ["Your team writes reports for clients.", "AI could save each person five hours a week.", "Argue for allowing it, with conditions."], "The productivity gains are hard to ignore."),
-                ("Legal adviser", ["Client contracts forbid sharing their data.", "One leak could cost the company a major client.", "Push for strict safeguards."], "My main concern is confidentiality.")]),
+                ("Legal advisor", ["Client contracts forbid sharing their data.", "One leak could cost the company a major client.", "Push for strict safeguards."], "My main concern is confidentiality.")]),
             ("Scene 2 — The first mistake", [
                 ("Employee", ["You used AI for a client email; it had a wrong figure.", "The client noticed and complained.", "Explain what happened and suggest a fix."], "I should have checked the output."),
                 ("Manager", ["You don't want to ban AI after one mistake.", "You do need a clear rule now.", "Agree on a new safeguard together."], "Let's put a review step in writing.")])],
