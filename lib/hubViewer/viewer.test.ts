@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { PageRateLimiter, itemOpenable, parsePage, signSession, verifySession, watermarkSvg, watermarkText, type ViewerSession } from './viewer';
+import { PageRateLimiter, footerBand, itemOpenable, parsePage, signSession, verifySession, watermarkSvg, watermarkText, type ViewerSession } from './viewer';
 
 const SECRET = 'x'.repeat(40);
 const base: ViewerSession = { u: 'user-1', a: 'acct-1', c: 'content-1', k: 'FULL', n: 46, w: 'Ana · ana@x.com · 01/12/2026', exp: 2_000_000_000 };
@@ -46,11 +46,17 @@ describe('carimbo', () => {
     expect(watermarkText(' Ana  Souza ', 'ana@x.com', new Date('2026-12-01T02:00:00Z'))).toBe('Ana Souza · ana@x.com · 30/11/2026');
     expect(watermarkText(null, 'ana@x.com', new Date('2026-12-01T12:00:00Z'))).toBe('ana@x.com · 01/12/2026');
   });
+  it('rodapé cabe na largura mesmo com nome e e-mail longos', () => {
+    const text = 'Maria Aparecida dos Santos Oliveira · maria.aparecida.santos.oliveira@escola-exemplo.com.br · 01/12/2026';
+    const f = footerBand(1287, text);
+    expect(f.label.length * 0.56 * f.font).toBeLessThanOrEqual(1287 * 0.94);
+    expect(f.band).toBeGreaterThan(f.font);
+  });
   it('SVG escapa o texto e cobre a página', () => {
     const svg = watermarkSvg(1200, 850, 'A <b> & "c"');
     expect(svg).toContain('A &lt;b&gt; &amp; &quot;c&quot;');
     expect(svg).not.toContain('<b>');
-    expect(svg).toContain('width="1200" height="850"');
+    expect(svg).toContain(`width="1200" height="${850 + footerBand(1200, 'A <b> & "c"').band}"`);
     expect((svg.match(/<text /g) ?? []).length).toBeGreaterThan(10);
   });
 });

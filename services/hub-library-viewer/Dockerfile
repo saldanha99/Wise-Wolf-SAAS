@@ -5,7 +5,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 RUN npm init -y >/dev/null && npm install --omit=dev sharp@0.34.4 && npm cache clean --force
-COPY dist/server.mjs ./server.mjs
+COPY --chmod=644 dist/server.mjs ./server.mjs
 RUN mkdir -p /data && chown node:node /data
 USER node
 ENV NODE_ENV=production PORT=8790 DATA_DIR=/data

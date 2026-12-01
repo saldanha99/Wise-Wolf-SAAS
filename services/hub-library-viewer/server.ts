@@ -18,7 +18,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import sharp from 'sharp';
 import {
   PageRateLimiter, SESSION_TTL_SECONDS, itemOpenable, parsePage, signSession, verifySession,
-  watermarkSvg, watermarkText, type ItemRow, type ViewerAsset,
+  footerBand, watermarkSvg, watermarkText, type ItemRow, type ViewerAsset,
 } from '../../lib/hubViewer/viewer';
 
 const run = promisify(execFile);
@@ -32,12 +32,34 @@ const RENDER_DPI = Number(process.env.RENDER_DPI ?? 110);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const limiter = new PageRateLimiter(PAGES_PER_MINUTE, 60_000);
 
+// Caches em memória (10 min): carimbo desenhado por professor+tamanho e página pronta por professor+material+página.
+const CACHE_MS = 10 * 60_000;
+const overlayCache = new Map<string, { at: number; buf: Buffer }>();
+const pageCache = new Map<string, { at: number; buf: Buffer }>();
+function cacheGet(m: Map<string, { at: number; buf: Buffer }>, k: string): Buffer | null {
+  const e = m.get(k);
+  if (!e) return null;
+  if (Date.now() - e.at > CACHE_MS) { m.delete(k); return null; }
+  m.delete(k); m.set(k, e); // mais recente no fim
+  return e.buf;
+}
+function cacheSet(m: Map<string, { at: number; buf: Buffer }>, k: string, buf: Buffer, max: number) {
+  m.set(k, { at: Date.now(), buf });
+  while (m.size > max) m.delete(m.keys().next().value as string);
+}
+
 const svc = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
 
 async function rest<T>(path: string, init: RequestInit = {}): Promise<{ ok: boolean; status: number; data: T | null }> {
   try {
     const r = await fetch(`${SUPABASE_URL}${path}`, { ...init, headers: { ...svc, 'Content-Type': 'application/json', ...(init.headers ?? {}) } });
     const text = await r.text();
+    if (!r.ok) {
+      // Só o código do erro do PostgREST, nunca o corpo inteiro (pode ter dado de usuário).
+      let code = '';
+      try { code = String((JSON.parse(text) as { code?: string }).code ?? ''); } catch { /* corpo não é JSON */ }
+      console.error('[viewer] rest', path.split('?')[0], r.status, code);
+    }
     return { ok: r.ok, status: r.status, data: text ? JSON.parse(text) as T : null };
   } catch (e) {
     console.error('[viewer] rest', path.split('?')[0], e instanceof Error ? e.name : 'erro');
@@ -152,7 +174,8 @@ async function createSession(req: IncomingMessage, res: ServerResponse) {
   const fingerprint = createHash('sha256').update(JSON.stringify({ feature: featureKey, accountId, contentId, assetKind: asset })).digest('hex');
   const reserve = await rpc<{ allowed?: boolean; code?: string; reservationId?: string; leaseToken?: string; accountId?: string }>('hub_reserve_feature', {
     p_user_id: user.id, p_feature_key: featureKey, p_units: 1, p_request_key: requestKey, p_request_fingerprint: fingerprint,
-    p_account_id: accountId, p_metadata: { source: 'hub-library-viewer', contentId, assetKind: asset },
+    // A reserva (private.hub_reserve_feature_internal) só aceita a origem 'hub-library-access': é o mesmo portão.
+    p_account_id: accountId, p_metadata: { source: 'hub-library-access', contentId, assetKind: asset },
   });
   if (!reserve.ok || !reserve.data) return json(res, 503, { code: 'HUB_ACCESS_UNAVAILABLE' });
   if (!reserve.data.allowed) { const code = reserve.data.code ?? 'CONTENT_ACCESS_DENIED'; return json(res, accessStatus(code), { code }); }
@@ -198,9 +221,23 @@ async function servePage(url: URL, req: IncomingMessage, res: ServerResponse) {
   }
   let base: Buffer;
   try { base = await readFile(join(DATA, 'pages', s.k, s.c, `${page}.webp`)); } catch { return json(res, 404, { code: 'PAGE_NOT_READY' }); }
-  const img = sharp(base);
-  const { width = 1600, height = 1130 } = await img.metadata();
-  const out = await img.composite([{ input: Buffer.from(watermarkSvg(width, height, s.w)), top: 0, left: 0 }]).webp({ quality: 78 }).toBuffer();
+  const pageKey = `${s.u}|${s.k}|${s.c}|${page}|${s.w}`;
+  let out = cacheGet(pageCache, pageKey);
+  if (!out) {
+    const { width = 1600, height = 1130 } = await sharp(base).metadata();
+    const { band } = footerBand(width, s.w);
+    // O carimbo (SVG → PNG) é o passo caro: desenhado uma vez por professor e tamanho de página.
+    const overlayKey = `${width}x${height}|${s.w}`;
+    let overlay = cacheGet(overlayCache, overlayKey);
+    if (!overlay) {
+      overlay = await sharp(Buffer.from(watermarkSvg(width, height, s.w))).png().toBuffer();
+      cacheSet(overlayCache, overlayKey, overlay, 64);
+    }
+    // A faixa "Uso exclusivo de …" vai ABAIXO da página (extend), sem cobrir conteúdo.
+    const extended = await sharp(base).extend({ bottom: band, background: '#ffffff' }).toBuffer();
+    out = await sharp(extended).composite([{ input: overlay, top: 0, left: 0 }]).webp({ quality: 78 }).toBuffer();
+    cacheSet(pageCache, pageKey, out, 300);
+  }
   await log({ ev: 'page', u: s.u, a: s.a, c: s.c, k: s.k, p: page, ip: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() ?? null });
   res.writeHead(200, {
     'Content-Type': 'image/webp', 'Content-Length': out.length, 'Cache-Control': 'private, no-store, max-age=0',

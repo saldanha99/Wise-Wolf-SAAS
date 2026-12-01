@@ -81,27 +81,36 @@ export function watermarkText(name: string | null | undefined, email: string | n
   return [...parts, date].join(' · ');
 }
 
+/** Faixa do rodapé: fonte que cabe na largura (texto inteiro, sem corte) e altura da faixa. */
+export function footerBand(width: number, text: string): { font: number; band: number; label: string } {
+  const label = `Uso exclusivo de ${text} · Wise Wolf Hub`;
+  const font = Math.max(10, Math.min(Math.round(width / 52), Math.floor((width * 0.94) / (label.length * 0.56))));
+  return { font, band: Math.round(font * 2.2), label };
+}
+
 /**
- * SVG do carimbo, do tamanho da página: o texto repetido na diagonal (−30°) por toda a página, discreto,
- * e uma faixa no rodapé com o mesmo texto. Sai como imagem por cima da página (não é texto selecionável).
+ * SVG do carimbo para a página já estendida com a faixa: o texto repetido na diagonal (−30°) sobre a página, discreto,
+ * e a faixa branca ABAIXO da página (não cobre conteúdo) com "Uso exclusivo de …". Sai como imagem, não como texto.
  */
-export function watermarkSvg(width: number, height: number, text: string): string {
+export function watermarkSvg(width: number, pageHeight: number, text: string): string {
   const t = escXml(text);
   const font = Math.max(14, Math.round(width / 46));
   const stepX = Math.round(font * (text.length * 0.62 + 6));
   const stepY = Math.round(font * 7);
   const rows: string[] = [];
-  const span = Math.ceil(Math.hypot(width, height));
+  const span = Math.ceil(Math.hypot(width, pageHeight));
   for (let y = -span; y < span; y += stepY) {
     for (let x = -span + ((y / stepY) % 2 === 0 ? 0 : Math.round(stepX / 2)); x < span; x += stepX) {
       rows.push(`<text x="${x}" y="${y}">${t}</text>`);
     }
   }
-  const band = Math.round(font * 1.9);
+  const foot = footerBand(width, text);
+  const height = pageHeight + foot.band;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`
-    + `<g transform="translate(${width / 2} ${height / 2}) rotate(-30)" font-family="DejaVu Sans, sans-serif" font-size="${font}" font-weight="700" fill="#1b1f3b" fill-opacity="0.11">${rows.join('')}</g>`
-    + `<rect x="0" y="${height - band}" width="${width}" height="${band}" fill="#ffffff" fill-opacity="0.82"/>`
-    + `<text x="${width / 2}" y="${height - Math.round(band * 0.33)}" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="${Math.round(font * 0.8)}" fill="#1b1f3b" fill-opacity="0.85">Uso exclusivo de ${t} · Wise Wolf Hub</text>`
+    + `<clipPath id="pg"><rect x="0" y="0" width="${width}" height="${pageHeight}"/></clipPath>`
+    + `<g clip-path="url(#pg)"><g transform="translate(${width / 2} ${pageHeight / 2}) rotate(-30)" font-family="DejaVu Sans, sans-serif" font-size="${font}" font-weight="700" fill="#1b1f3b" fill-opacity="0.11">${rows.join('')}</g></g>`
+    + `<rect x="0" y="${pageHeight}" width="${width}" height="${foot.band}" fill="#ffffff"/>`
+    + `<text x="${width / 2}" y="${pageHeight + Math.round(foot.band * 0.64)}" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="${foot.font}" fill="#1b1f3b">${escXml(foot.label)}</text>`
     + '</svg>';
 }
 
