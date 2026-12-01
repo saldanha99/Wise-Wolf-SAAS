@@ -1,3 +1,31 @@
+### 01/12/2026 — Turbo visível ao próprio professor (branch fix/turbo-card-professor-ve-o-proprio, NÃO publicada)
+
+- **Caso Mateus (01/12):** "o contador de dias sem falta tá em 0". Desde `20260826100000`,
+  `teacher_turbo_status` só respondia a SCHOOL_ADMIN/COORDINATOR/SUPER_ADMIN; o card
+  (`TeacherTurboCard`, via `teacher_pay_projection.turbo`) recebia `UNKNOWN`/`sem_permissao` e mostrava
+  "Turbo bloqueado" e "0 dias sem falta" para TODOS os professores, inclusive quem estava com o Turbo
+  ligado. O cálculo estava certo (Mateus: 19 dias limpos desde 12/11, religa em 12/12).
+- **Regra viva do Turbo (lida das funções em produção, 01/12/2026):** liga quando, ao mesmo tempo,
+  (a) carteira ≥ 7 alunos ativos e pagantes com aula agendada (10 antes de 09/09/2026 ou fora da
+  Wise Wolf; `teacher_turbo_student_count`), (b) 30 dias corridos desde a última falta DO PROFESSOR
+  (`ABSENCE_RECORDED`/`ABSENCE_CONFIRMED`; falta do aluno não conta) e (c) nenhuma contestação OPEN.
+  Paga por aluno e por data (`teacher_student_rate`): rank em `teacher_carteira` (data de início do
+  aluno) 1–6 = R$ 8,00, 7+ = R$ 10,50, só nos dias com o Turbo ligado; extra = tarifa − base
+  (`private.turbo_lessons`).
+- **Migration `20261201200000`:** professor lê o PRÓPRIO status (`auth.uid() = p_teacher`, mesmo tenant);
+  não lê o de outro. `teacher_turbo_status_at` deixou de ter EXECUTE para `authenticated` (era SECDEF
+  sem checagem: qualquer logado lia o status de qualquer professor; só funções SECDEF a usam). Potencial
+  do mês em `teacher_pay_projection_unchecked` usa a mesma carteira mínima (7) em vez de 10.
+- **Front:** `lib/turboStatus.ts` (`isTurboStatusUnknown`): status não calculado vira aviso neutro no card
+  e não gera nudge de "faltam 30 dias" (`TeacherNudges`).
+- **Testes:** `supabase/tests/turbo_visivel_ao_proprio_professor.sql` (falha sem a migration, passa com
+  ela; rodado em produção com ROLLBACK); `teacher_turbo_streak.sql` agora chama `status_at` como dono;
+  `lib/turboStatus.test.ts`, `components/TeacherTurboCard.test.tsx`.
+- **Rollback:** `deploy/vps/one-shots/20261201-turbo-visivel-ao-professor-rollback.sql` (definições exatas
+  de produção antes da mudança + grant antigo). Front: dist anterior.
+- **Fora (decisão de regra do Vinícius):** falta avisada/reposta não zerar, prazo da contestação, Turbo por
+  antiguidade.
+
 ### 01/12/2026 — Hub: selo do nível legível nas capas escuras (NO AR ~04:42 UTC, 1d7f9f0)
 
 - `studio.css`: `.hs-cover--ink-light .hs-cover__level` com fundo `oklch(0.18 0.03 265 / .82)` (C1/C2 da coleção Conversation).
@@ -4536,10 +4564,10 @@ fora de `Segunda/Terça/Quarta/Quinta/Sexta/Sábado/Domingo` é agenda invisíve
   de existir quando a apuração virou mensal, então a tela mostrava **undefined**.
   Pior — como `days_to_activate` também sumiu, o professor **bloqueado por falta**
   lia "Requisitos completos". Hoje o motivo vem de `blocked_by`.
-- ⚠️ **A régua continua sendo MÊS FECHADO** (confirmado pela direção em
-  13/08/2026), não "30 dias corridos": zero falta do professor no mês e no
-  anterior, e o turbo vale para o mês inteiro ou para nenhuma aula dele. Falta do
-  ALUNO não trava; conflito de lançamento trava.
+- ~~A régua continua sendo MÊS FECHADO (13/08/2026)~~ **VENCIDO.** Desde 20/08/2026
+  vale `rolling_30_days` (`teacher_turbo_on` → `teacher_turbo_status_at`; o "mês fechado"
+  só vale para aula antes de 20/08, em `teacher_turbo_on_legacy_monthly`). Regra viva:
+  ver a entrada de 01/12/2026 "Turbo visível ao próprio professor".
 
 ---
 
