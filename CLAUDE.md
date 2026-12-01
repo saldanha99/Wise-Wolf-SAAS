@@ -1,3 +1,35 @@
+### 01/12/2026 — Hub: Biblioteca SÓ LEITURA no ar (19:56 UTC, feat/hub-biblioteca-view-only 8ba5df5)
+
+- **Decisão do Vinícius (via Chefe):** nenhuma conta (paga ou cortesia) baixa o PDF da Biblioteca; tudo abre no
+  visualizador do Hub, página a página, com nome + e-mail + data do professor carimbados (diagonal + faixa "Uso exclusivo
+  de … · Wise Wolf Hub" abaixo da página). Materiais do próprio professor (Educador IA) seguem com PDF/Word. Termos do Hub
+  conferidos antes: nenhuma promessa de download. Revisor Ok (ae72c4a e 8ba5df5).
+- **Serviço:** `services/hub-library-viewer` → container `hub-library-viewer` em `/opt/wisewolf/hub-library-viewer`
+  (384 MB / 0,5 CPU, rede `wisewolf`, `.env` 600 com `SUPABASE_URL`, `SERVICE_ROLE_KEY`, `VIEWER_SECRET` próprio,
+  `VIEWER_CONTAINER`). `POST /hub-viewer/session` (mesmas checagens e cota da `hub-library-access`, 20/min por professor,
+  reserva liberada em qualquer falha) e `GET /hub-viewer/page` (WebP carimbado, `no-store`, 60 páginas/min, log
+  `data/logs/views-*.jsonl`). Caddy: `handle /hub-viewer/*` nos blocos `hub.` e `system.` (o Caddy da Wise Wolf não grava
+  access log: o `?s=` não fica em log). Publicar o serviço: `bash services/hub-library-viewer/build.sh` + scp de
+  `dist/server.mjs` para `/opt/wisewolf/hub-library-viewer/dist/` + `docker compose -p hub-library-viewer up -d --build`.
+- **Páginas:** 118 materiais, 236 versões (FULL + PREVIEW), 3.310 páginas, 215 MB em `data/pages/`, 0 falhas (~1 s/página).
+  ⚠️ **Material novo:** `docker exec hub-library-viewer node server.mjs --prerender <contentId>` depois de publicar (sem
+  isso, converte na 1ª abertura, ~1 s por página). Lote: `--prerender all` (pula o que já existe).
+- **Servidor:** `HUB_LIBRARY_VIEW_ONLY=true` no `.env.functions` → `hub-library-access` devolve 410 `CONTENT_VIEW_ONLY`
+  (linha `04111dfc…` no `.published-functions.md5`). Front `index-DgS13Jzx.js`, build com `VITE_HUB_STUDIO`,
+  `VITE_HUB_PUBLIC_VIDEOS`, `VITE_HUB_TEACHER_OPS` e **`VITE_HUB_VIEW_ONLY`** = true (quem publicar front depois mantém
+  as 4 e faz merge desta branch). 57 arquivos fora de `assets/` iguais.
+- **Conferido logado (demo, 390 px):** 0 respostas PDF, `hub-library-access` = 410, páginas `image/webp` `no-store`,
+  visualizador sem link e sem "baixar/PDF", Ctrl+P bloqueado, sem rolagem lateral, carimbo legível. Prints e relatório:
+  `/data/OpenBot/Shared/wisewolf/hub/view-only-producao/`. Garante: o PDF não chega a nenhum navegador. Só dissuade:
+  carimbo e bloqueios de clique/print. Não impede: captura de tela.
+- **Rollback:** `bash /opt/wisewolf/backup-hub-view-only-20261201T190249Z/rollback.sh` (tudo) ou `… rollback.sh funcoes`
+  (só religa o link do PDF). Tira só a variável e só a linha da `hub-library-access` (não desfaz funções publicadas
+  depois, ex.: `register-teacher` 4abecc3); o front volta para `dist.prev-view-only-20261201T190249Z` — ⚠️ se outro front
+  subir depois, o rollback do front desfaz esse também. Staging removido (backup do Caddy
+  `/opt/wisewolf/backups/caddy-remove-staging-hub-viewonly-20261201T195925Z/`).
+- **Convite do Alexandre (parceiro, Master cortesia até 2099, afiliado 30%):** gerado 19:58 UTC, vale até 08/12 19:58
+  UTC; link entregue ao Chefe (o envio é do Vinícius). O banco guarda só o hash.
+
 ### 01/12/2026 — Hub: selo do nível legível nas capas escuras (NO AR ~04:42 UTC, 1d7f9f0)
 
 - `studio.css`: `.hs-cover--ink-light .hs-cover__level` com fundo `oklch(0.18 0.03 265 / .82)` (C1/C2 da coleção Conversation).
