@@ -31,6 +31,8 @@ describe('capas da estante', () => {
     expect(covers.map((c) => c.ink)).toEqual(['dark', 'dark', 'dark', 'light']);
     expect(hubCoverTitle('Conversation B1: A Small Mix-Up')).toBe('A Small Mix-Up');
     expect(hubCollectionOf('Speak Now B1: Conversation Lab', 'CONVERSATION')).toBe('speak');
+    expect(hubCollectionOf('Mastery C2: Debate', 'CONVERSATION')).toBe('mastery');
+    expect(hubShelfCovers([{ id: 'x', title: 'Conversation B1: Topic', level_tag: ' b1 ' }])[0].cover.file).toBe('capa-conversation-b1.webp');
   });
 
   it('as artes por nível existem em public/', () => {

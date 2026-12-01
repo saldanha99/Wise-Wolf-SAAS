@@ -18,13 +18,14 @@ export function hubCollectionOf(title: string, niche?: string | null): HubCollec
   if (/^English from Zero/i.test(t)) return 'zero';
   if (/^Little Explorers/i.test(t) || /aula experimental kids/i.test(t)) return 'explorers';
   if (/^Speak Now/i.test(t)) return 'speak';
-  if (/^Conversation [A-C][12]\b/i.test(t) || niche === 'CONVERSATION') return 'conversation';
+  if (/^Conversation [A-C][12]\b/i.test(t)) return 'conversation';
   if (/^Word Power/i.test(t)) return 'word';
   if (niche === 'TRAVEL') return 'travel';
   if (niche === 'TECH') return 'tech';
   if (niche === 'BUSINESS') return 'business';
   if (niche === 'TOEFL_IELTS') return 'exam';
   if (/^(Advanced Communication|Mastery)/i.test(t)) return 'mastery';
+  if (niche === 'CONVERSATION') return 'conversation';
   if (niche === 'KIDS') return 'explorers';
   return 'life';
 }
@@ -70,7 +71,7 @@ export interface HubCover {
 
 export function hubCoverFor(item: { id: string; title: string; niche?: string | null; level_tag?: string | null }, repeatIndex = 0): HubCover {
   const collection = hubCollectionOf(item.title, item.niche);
-  const file = HUB_COVER_FILES[item.id] ?? HUB_COLLECTION_LEVEL_FILES[collection]?.[item.level_tag ?? ''] ?? null;
+  const file = HUB_COVER_FILES[item.id] ?? HUB_COLLECTION_LEVEL_FILES[collection]?.[(item.level_tag ?? '').trim().toUpperCase()] ?? null;
   return {
     file,
     url: file ? `/assets/hub/capas/${file}` : null,
