@@ -1,0 +1,357 @@
+{
+  "id": "conv-b2-travel-cancellation-options",
+  "imagesDir": "conv-b2-travel-cancellation-options",
+  "level": "B2",
+  "niche": {
+    "en": "Travel",
+    "pt": "Viagem"
+  },
+  "title": "Plan B",
+  "subtitle": "Coordinating alternatives after a cancellation",
+  "situation_pt": "Coordenar alternativas depois de um cancelamento",
+  "duration": 60,
+  "cando": [
+    "I can explain what went wrong and what I need.",
+    "I can compare alternatives and weigh pros and cons.",
+    "I can reach a group decision and confirm the next steps."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "What's the most stressful travel problem you've ever had?",
+      "When plans fall apart, do you stay calm or get frustrated?",
+      "Would you rather pay more to arrive sooner or save money and wait?",
+      "How much do you trust airlines to solve problems for you?",
+      "When you travel with others, who usually makes the decisions?"
+    ],
+    "followups": [
+      "How did you handle it?",
+      "Looking back, what would you change?",
+      "Who helped you?",
+      "Did it work out in the end?"
+    ],
+    "teacher_pt": "Peça que os pares escolham a pergunta em que mais discordaram e resumam para a turma em uma frase: \"We disagreed about… because…\"."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Explaining the situation",
+        "items": [
+          "Our flight has just been canceled.",
+          "We need to be in Chicago by 9 a.m. tomorrow.",
+          "We're a group of four, traveling together.",
+          "The next available flight is fully booked."
+        ]
+      },
+      {
+        "title": "Weighing options",
+        "items": [
+          "The train is cheaper, but it takes much longer.",
+          "On the plus side, …; on the other hand, …",
+          "The main drawback is…",
+          "It's not ideal, but it would work."
+        ]
+      },
+      {
+        "title": "Making a case",
+        "items": [
+          "I'd rather pay a bit more and get there on time.",
+          "If we take the bus, we'll miss the opening session.",
+          "The way I see it, …",
+          "It makes more sense to…"
+        ]
+      },
+      {
+        "title": "Reaching a decision",
+        "items": [
+          "Can we agree on…?",
+          "I could live with that.",
+          "Let's go with the train, then.",
+          "So who's going to book what?"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Fair point.",
+          "What's your take on this?",
+          "Have we thought about…?",
+          "Let's not rush this."
+        ]
+      }
+    ],
+    "teacher_pt": "Mostre a estrutura \"On the plus side… on the other hand…\" e peça que cada par compare duas opções da tabela com ela.",
+    "dialogue": [
+      [
+        "A",
+        "Our flight has just been canceled. We need to be in Chicago by 9 a.m."
+      ],
+      [
+        "B",
+        "The airline can put us on the 7 a.m. flight tomorrow."
+      ],
+      [
+        "A",
+        "That lands at 8:40. It's too tight."
+      ],
+      [
+        "B",
+        "The overnight train arrives at 6:30, but it costs $140."
+      ],
+      [
+        "A",
+        "I'd rather pay a bit more and get there on time."
+      ],
+      [
+        "B",
+        "Fair point. Let's go with the train, then."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: options, times, costs."
+  },
+  "infogap": {
+    "title": "Information gap: four ways to Chicago",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Option",
+      "Leaves",
+      "Arrives",
+      "Cost",
+      "Drawback"
+    ],
+    "rows": [
+      {
+        "dest": "Morning flight",
+        "cells": [
+          "7:00 a.m.",
+          "8:40 a.m.",
+          "free",
+          "very tight"
+        ]
+      },
+      {
+        "dest": "Overnight train",
+        "cells": [
+          "10:30 p.m.",
+          "6:30 a.m.",
+          "$140",
+          "little sleep"
+        ]
+      },
+      {
+        "dest": "Rental car",
+        "cells": [
+          "now",
+          "3:00 a.m.",
+          "$90",
+          "long drive"
+        ]
+      },
+      {
+        "dest": "Night bus",
+        "cells": [
+          "11:00 p.m.",
+          "7:15 a.m.",
+          "$45",
+          "uncomfortable"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "When does the morning flight arrive?",
+      "How much is the overnight train?",
+      "What's the drawback of the rental car?",
+      "When does the night bus leave?"
+    ],
+    "answers": [
+      "At 8:40 a.m.",
+      "$140 per person.",
+      "It's a long drive.",
+      "At 11 p.m."
+    ],
+    "finish": "Finished? Compare your tables. Then decide which option your group takes and why.",
+    "teacher_pt": "Não há uma resposta certa: vale a justificativa (custo × chegar a tempo × descanso). Gabarito da tabela na página do professor.",
+    "colWidths": [
+      26,
+      18,
+      18,
+      11,
+      27
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: we need a plan B",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — At the airline desk",
+        "cards": [
+          {
+            "role": "Traveler",
+            "points": [
+              "Your 6 p.m. flight is canceled; you must arrive by 9 a.m.",
+              "You want a hotel voucher or a refund for the train.",
+              "Stay polite but firm."
+            ],
+            "say": "I'm afraid that doesn't work for us."
+          },
+          {
+            "role": "Airline agent",
+            "points": [
+              "You can offer a seat on the 7 a.m. flight tomorrow.",
+              "Hotel vouchers are only for flights after 10 a.m.",
+              "You can refund the ticket if they choose another option."
+            ],
+            "say": "I can offer you the 7 a.m. flight."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Deciding as a team",
+        "cards": [
+          {
+            "role": "Budget manager",
+            "points": [
+              "You manage the travel budget: $200 per person, maximum.",
+              "You think the night bus is good enough.",
+              "Agree only if the plan stays within budget."
+            ],
+            "say": "The bus isn't ideal, but it would work."
+          },
+          {
+            "role": "Presenter",
+            "points": [
+              "You present at 9:30 a.m. and need to sleep.",
+              "You prefer the overnight train or the rental car.",
+              "Make a case and find a compromise."
+            ],
+            "say": "I'd rather pay a bit more and sleep."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o viajante. Cena 2: troquem. Na cena 2, o par precisa terminar com uma decisão e quem reserva o quê.",
+    "flow": [
+      "Explain the problem and the deadline",
+      "Compare at least two options",
+      "Make your case with reasons",
+      "Agree on a plan and who books what"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Airlines should always pay for a hotel when they cancel a flight.",
+      "It's better to travel the day before an important event.",
+      "In a group, the person who pays should decide.",
+      "Travel insurance is a waste of money."
+    ],
+    "story": "Describe a time when a plan fell apart and you had to improvise. What options did you have, and why did you choose the one you did?",
+    "followups": [
+      "What made you choose that?",
+      "What would you do differently?",
+      "Who disagreed with you?",
+      "Was it worth the cost?"
+    ],
+    "teacher_pt": "Peça que o ouvinte resuma a opinião do colega antes de responder: \"So, what you're saying is…\"."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups of three, your flight is canceled and your event starts tomorrow at 10 a.m. Choose one option from page 4, defend it in one minute, and vote as a class.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose one option from page 4 as a group.",
+      "Prepare three reasons and one drawback you accept.",
+      "Defend it in one minute; the class votes."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "We lost the connection.",
+        "right": "We missed the connection.",
+        "why_pt": "Perder um voo ou uma conexão é \"miss\"."
+      },
+      {
+        "wrong": "I prefer to pay more than arrive late.",
+        "right": "I'd rather pay more than arrive late.",
+        "why_pt": "\"I'd rather… than…\" é a forma natural de comparar escolhas."
+      },
+      {
+        "wrong": "We need to arrive in the hotel before midnight.",
+        "right": "We need to get to the hotel before midnight.",
+        "why_pt": "\"Arrive in\" é para cidade ou país; para um lugar específico, \"arrive at\" ou \"get to\"."
+      },
+      {
+        "wrong": "They gave us a voucher of $50.",
+        "right": "They gave us a $50 voucher.",
+        "why_pt": "O valor vem antes do substantivo, como adjetivo."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno grava 1 minuto como se deixasse um recado para a equipe explicando o cancelamento, a opção escolhida e o porquê.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

@@ -1,0 +1,357 @@
+{
+  "id": "conv-b2-daily-house-rules",
+  "imagesDir": "conv-b2-daily-house-rules",
+  "level": "B2",
+  "niche": {
+    "en": "Daily Life",
+    "pt": "Dia a dia"
+  },
+  "title": "House Rules",
+  "subtitle": "Negotiating how to live together",
+  "situation_pt": "Negociar regras de convivência",
+  "duration": 60,
+  "cando": [
+    "I can raise a sensitive issue diplomatically.",
+    "I can propose rules and justify them.",
+    "I can negotiate a compromise everyone accepts."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Have you ever shared a home with friends, roommates or family? How did it go?",
+      "What's the most common source of conflict in a shared home?",
+      "Should guests be allowed to stay over without asking?",
+      "Are written house rules a good idea or too formal?",
+      "How do you usually bring up something that bothers you?"
+    ],
+    "followups": [
+      "Why do you think that is?",
+      "Can you give an example?",
+      "How did you solve it?",
+      "Would that work for everyone?"
+    ],
+    "teacher_pt": "Peça que cada aluno escreva num papel a regra de casa que considera mais importante; use as respostas no wrap-up."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Raising an issue",
+        "items": [
+          "There's something I'd like to talk about.",
+          "I don't want to make a big deal of it, but…",
+          "It's been bothering me for a while.",
+          "Can we find a system that works for everyone?"
+        ]
+      },
+      {
+        "title": "Proposing rules",
+        "items": [
+          "How about we take turns with the cleaning?",
+          "I'd suggest quiet hours after 11 p.m.",
+          "Maybe we could split the bills by usage.",
+          "What if guests can stay up to two nights?"
+        ]
+      },
+      {
+        "title": "Pushing back",
+        "items": [
+          "I get where you're coming from, but…",
+          "That seems a bit strict to me.",
+          "I'm not sure that's fair to everyone.",
+          "That might work, as long as…"
+        ]
+      },
+      {
+        "title": "Compromising",
+        "items": [
+          "Could we meet halfway?",
+          "I'm willing to…, if you…",
+          "Let's try it for a month and see.",
+          "That sounds like a fair deal."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "How does that sound?",
+          "What would work for you?",
+          "I see your point.",
+          "Let's put it in writing."
+        ]
+      }
+    ],
+    "teacher_pt": "Mostre como \"I don't want to make a big deal of it, but…\" e \"I get where you're coming from\" baixam a tensão. Peça que repitam com entonação calma.",
+    "dialogue": [
+      [
+        "A",
+        "There's something I'd like to talk about. It's the dishes."
+      ],
+      [
+        "B",
+        "Oh? I thought we were doing OK."
+      ],
+      [
+        "A",
+        "Not really. They stay in the sink for days."
+      ],
+      [
+        "B",
+        "I get where you're coming from, but I work late shifts."
+      ],
+      [
+        "A",
+        "How about a weekly schedule? You could take the weekends."
+      ],
+      [
+        "B",
+        "That sounds like a fair deal. Let's try it for a month."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: issues, proposals, deals."
+  },
+  "infogap": {
+    "title": "Information gap: the house meeting",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Issue",
+      "Who",
+      "Proposal",
+      "Objection",
+      "Deal"
+    ],
+    "rows": [
+      {
+        "dest": "Dishes",
+        "cells": [
+          "Maya",
+          "take turns",
+          "late shifts",
+          "weekly schedule"
+        ]
+      },
+      {
+        "dest": "Noise",
+        "cells": [
+          "Leo",
+          "quiet after 10",
+          "too early",
+          "quiet after 11"
+        ]
+      },
+      {
+        "dest": "Guests",
+        "cells": [
+          "Sara",
+          "two nights max",
+          "too strict",
+          "three nights max"
+        ]
+      },
+      {
+        "dest": "Bills",
+        "cells": [
+          "Tom",
+          "split by usage",
+          "too complex",
+          "split equally"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "Who raised the dishes issue?",
+      "What did Leo propose?",
+      "What was the objection to the guest rule?",
+      "What did they agree on the bills?"
+    ],
+    "answers": [
+      "Maya did.",
+      "Quiet after 10.",
+      "It's too strict.",
+      "To split them equally."
+    ],
+    "finish": "Finished? Compare your tables. Then say which deal is the fairest and why.",
+    "teacher_pt": "Ao conferir, pergunte: \"Which deal is the fairest?\" Revise \"raise an issue\", \"objection\" e \"deal\".",
+    "colWidths": [
+      14,
+      11,
+      25,
+      20,
+      30
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: can we talk?",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The noise",
+        "cards": [
+          {
+            "role": "Early riser",
+            "points": [
+              "You start work at 7 a.m. and need quiet after 10 p.m.",
+              "Music and calls at night wake you up.",
+              "Raise the issue without blaming anyone."
+            ],
+            "say": "There's something I'd like to talk about."
+          },
+          {
+            "role": "Night owl",
+            "points": [
+              "You work from home in the evening and have calls.",
+              "10 p.m. seems too early to you.",
+              "Push back and offer something in return."
+            ],
+            "say": "I get where you're coming from, but…"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — The bills",
+        "cards": [
+          {
+            "role": "Light user",
+            "points": [
+              "You're away three days a week and use little electricity.",
+              "Splitting the bills equally feels unfair to you.",
+              "Propose splitting by usage."
+            ],
+            "say": "Maybe we could split the bills by usage."
+          },
+          {
+            "role": "Home worker",
+            "points": [
+              "You're home all day, but you also buy shared items.",
+              "Splitting by usage sounds complicated.",
+              "Negotiate a deal that feels fair to both."
+            ],
+            "say": "That might work, as long as…"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A levanta o problema. Cena 2: troquem. Cada par termina com um acordo e um prazo de teste (\"Let's try it for a month\").",
+    "flow": [
+      "Raise the issue calmly",
+      "Propose a rule and explain why",
+      "Listen and push back politely",
+      "Agree on a deal and a trial period"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Written house rules make living together easier.",
+      "Whoever earns more should pay more of the bills.",
+      "Friends shouldn't live together.",
+      "Having guests over is a right, not a favor."
+    ],
+    "story": "Tell your partner about a time you had to negotiate something at home (with family, a roommate or a partner). What was the issue, and how did you settle it?",
+    "followups": [
+      "How did the other person react?",
+      "Did the deal last?",
+      "What would you do differently?",
+      "Who gave in more?"
+    ],
+    "teacher_pt": "Incentive frases de concessão antes de discordar: \"That's true, but…\", \"I'll give you that\"."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups, write a five-rule house agreement for a shared apartment. Each rule needs a reason. Then present it, and the class can challenge one rule.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Write five house rules, each with a reason.",
+      "Present your agreement to the class.",
+      "Defend or change one rule the class challenges."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I want to discuss about the noise.",
+        "right": "I want to discuss the noise.",
+        "why_pt": "\"Discuss\" não leva \"about\"."
+      },
+      {
+        "wrong": "We need to put rules.",
+        "right": "We need to set some rules.",
+        "why_pt": "Criar regras: \"set\" ou \"make\" rules."
+      },
+      {
+        "wrong": "It's not fair with me.",
+        "right": "It's not fair to me.",
+        "why_pt": "Justo com alguém: \"fair to\"."
+      },
+      {
+        "wrong": "Let's divide the bills for usage.",
+        "right": "Let's split the bills by usage.",
+        "why_pt": "\"Split by\" indica o critério da divisão."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve uma mensagem de 5 frases para um grupo de colegas de casa propondo uma regra nova, com justificativa e um período de teste.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

@@ -1,0 +1,357 @@
+{
+  "id": "conv-b2-culture-event-planning",
+  "imagesDir": "conv-b2-culture-event-planning",
+  "level": "B2",
+  "niche": {
+    "en": "Culture & Entertainment",
+    "pt": "Cultura e entretenimento"
+  },
+  "title": "Something for Everyone",
+  "subtitle": "Planning an event for different audiences",
+  "situation_pt": "Planejar um evento para públicos diferentes",
+  "duration": 60,
+  "cando": [
+    "I can propose ideas and adapt them to different audiences.",
+    "I can raise concerns and suggest alternatives.",
+    "I can agree on a plan with priorities and a budget."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "What's the best event you've ever been to? What made it work?",
+      "Why do some events attract people of all ages and others don't?",
+      "Would you rather plan an event or just attend one?",
+      "What usually goes wrong at big events?",
+      "Should cultural events be free?"
+    ],
+    "followups": [
+      "What made it special?",
+      "Who was it for?",
+      "Would it work in your city?",
+      "What would you change?"
+    ],
+    "teacher_pt": "Peça que cada par descreva o evento ideal em três palavras; anote no quadro para usar no wrap-up."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Proposing ideas",
+        "items": [
+          "We could put on an outdoor concert.",
+          "How about a food market with local dishes?",
+          "It might be worth adding a quiet area.",
+          "One option would be…"
+        ]
+      },
+      {
+        "title": "Thinking about audiences",
+        "items": [
+          "That would appeal to younger people.",
+          "Older visitors might find it too loud.",
+          "We need something for families too.",
+          "It has to be accessible to everyone."
+        ]
+      },
+      {
+        "title": "Raising concerns",
+        "items": [
+          "My worry is that…",
+          "Have we thought about…?",
+          "That could get very expensive.",
+          "What happens if it rains?"
+        ]
+      },
+      {
+        "title": "Prioritizing",
+        "items": [
+          "Our top priority should be…",
+          "If we have to cut something, …",
+          "Let's focus on what matters most.",
+          "That's nice to have, but not essential."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Good thinking.",
+          "Can you expand on that?",
+          "Where would that fit in the budget?",
+          "Let's put that on the list."
+        ]
+      }
+    ],
+    "teacher_pt": "Mostre \"appeal to\" e \"nice to have, but not essential\": são as frases-chave para planejar para públicos diferentes.",
+    "dialogue": [
+      [
+        "A",
+        "We could put on an outdoor concert in the main square."
+      ],
+      [
+        "B",
+        "That would appeal to younger people. But what about older visitors?"
+      ],
+      [
+        "A",
+        "Good point. How about a quiet area with seats and shade?"
+      ],
+      [
+        "B",
+        "Nice idea. My worry is the budget: the concert costs $6,000."
+      ],
+      [
+        "A",
+        "Then let's focus on what matters most and cut the fireworks."
+      ],
+      [
+        "B",
+        "Agreed. Let's put the quiet area on the list."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: activities, audiences, costs."
+  },
+  "infogap": {
+    "title": "Information gap: the festival plan",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Activity",
+      "Audience",
+      "Cost",
+      "Place",
+      "Concern"
+    ],
+    "rows": [
+      {
+        "dest": "Outdoor concert",
+        "cells": [
+          "young adults",
+          "$6,000",
+          "main square",
+          "noise"
+        ]
+      },
+      {
+        "dest": "Food market",
+        "cells": [
+          "everyone",
+          "$2,500",
+          "old market",
+          "long lines"
+        ]
+      },
+      {
+        "dest": "Art workshop",
+        "cells": [
+          "families",
+          "$1,200",
+          "the library",
+          "few seats"
+        ]
+      },
+      {
+        "dest": "Fireworks",
+        "cells": [
+          "everyone",
+          "$4,000",
+          "riverside",
+          "safety"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "Who is the outdoor concert for?",
+      "How much does the food market cost?",
+      "Where is the art workshop?",
+      "What's the concern about the fireworks?"
+    ],
+    "answers": [
+      "Young adults.",
+      "$2,500.",
+      "In the library.",
+      "Safety."
+    ],
+    "finish": "Finished? Compare your tables. Your budget is $10,000: decide what stays and what goes.",
+    "teacher_pt": "O total é $13.700: com $10.000, algo sai. Não há resposta certa; vale a justificativa pensando nos públicos.",
+    "colWidths": [
+      24,
+      23,
+      12,
+      21,
+      20
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: something for everyone",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The planning meeting",
+        "cards": [
+          {
+            "role": "Event organizer",
+            "points": [
+              "You have $10,000 and want to attract young adults.",
+              "You love the outdoor concert idea.",
+              "Defend it, but listen to concerns."
+            ],
+            "say": "We could put on an outdoor concert."
+          },
+          {
+            "role": "Local resident",
+            "points": [
+              "Many residents are older or have small children.",
+              "You worry about noise and safety.",
+              "Suggest changes so everyone is included."
+            ],
+            "say": "My worry is that it's too loud."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — The rain plan",
+        "cards": [
+          {
+            "role": "Local resident",
+            "points": [
+              "The forecast says it might rain.",
+              "You want an indoor plan for the art workshop.",
+              "Raise the concern and propose a solution."
+            ],
+            "say": "What happens if it rains?"
+          },
+          {
+            "role": "Event organizer",
+            "points": [
+              "Indoor spaces cost $800 extra.",
+              "You'd rather cut the fireworks than lose the concert.",
+              "Agree on a rain plan within budget."
+            ],
+            "say": "If we have to cut something, …"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o organizador. Cena 2: troquem. Cada par termina com uma lista do que fica e do que sai do orçamento.",
+    "flow": [
+      "Propose an idea",
+      "Think about each audience",
+      "Raise concerns and alternatives",
+      "Prioritize and agree on a plan"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Public events should be planned for young people first.",
+      "Fireworks are a waste of public money.",
+      "Every big event should have a quiet area.",
+      "Local artists should always come before famous names."
+    ],
+    "story": "Describe an event that worked well for very different people, or one that didn't. What made the difference?",
+    "followups": [
+      "Who was left out?",
+      "What would you add?",
+      "How would you pay for it?",
+      "Would you go again?"
+    ],
+    "teacher_pt": "Peça que, para cada opinião, o aluno diga qual público ganha e qual perde."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups, plan a one-day festival for your city with $10,000 and three different audiences. Present your plan in two minutes: what, for whom, where and how much.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose three audiences and one activity for each.",
+      "Fit everything into $10,000.",
+      "Present: what, for whom, where and how much."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "The event was very attractive for young people.",
+        "right": "The event really appealed to young people.",
+        "why_pt": "\"Appeal to\" é a forma natural."
+      },
+      {
+        "wrong": "We need to cut costs in the fireworks.",
+        "right": "We need to cut costs on the fireworks.",
+        "why_pt": "Cortar gastos com algo: \"cut costs on\"."
+      },
+      {
+        "wrong": "Is accessible for everyone.",
+        "right": "It's accessible to everyone.",
+        "why_pt": "O sujeito \"It\" é obrigatório, e o certo é \"accessible to\"."
+      },
+      {
+        "wrong": "Let's make an event in the square.",
+        "right": "Let's hold an event in the square.",
+        "why_pt": "Realizar um evento: \"hold\", \"put on\" ou \"organize\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno traz a ideia de um evento cultural para a própria cidade e apresenta em 1 minuto: para quem é, onde e quanto custa.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

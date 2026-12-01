@@ -1,0 +1,357 @@
+{
+  "id": "conv-b2-health-work-rest-limits",
+  "imagesDir": "conv-b2-health-work-rest-limits",
+  "level": "B2",
+  "niche": {
+    "en": "Health & Wellbeing",
+    "pt": "Saúde e bem-estar"
+  },
+  "title": "Switching Off",
+  "subtitle": "Negotiating limits between work and rest",
+  "situation_pt": "Negociar limites entre trabalho e descanso",
+  "duration": 60,
+  "cando": [
+    "I can describe the effects of overwork.",
+    "I can set a boundary politely and firmly.",
+    "I can negotiate a realistic arrangement."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Do you answer work messages after hours?",
+      "What helps you switch off at the end of the day?",
+      "Have you ever felt burned out? What were the signs?",
+      "Is it possible to be successful without working long hours?",
+      "Who sets the pace in your workplace or school?"
+    ],
+    "followups": [
+      "How did you deal with it?",
+      "What would you change?",
+      "Is that common where you work?",
+      "How did others react?"
+    ],
+    "teacher_pt": "Peça que cada aluno diga, de 1 a 10, o quanto consegue \"desligar\" do trabalho ou dos estudos, e por quê. Ninguém precisa expor a própria saúde."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Describing the problem",
+        "items": [
+          "I've been working late almost every night.",
+          "I'm finding it hard to switch off.",
+          "It's starting to affect my sleep.",
+          "I'm running on empty."
+        ]
+      },
+      {
+        "title": "Setting a boundary",
+        "items": [
+          "I'm not able to answer messages after 7 p.m.",
+          "I need to protect my weekends.",
+          "I'd prefer to keep Fridays meeting-free.",
+          "That's not something I can commit to."
+        ]
+      },
+      {
+        "title": "Explaining the impact",
+        "items": [
+          "If this continues, the quality of my work will drop.",
+          "I'd be more productive if…",
+          "Taking breaks actually helps me focus.",
+          "It's not sustainable in the long run."
+        ]
+      },
+      {
+        "title": "Negotiating",
+        "items": [
+          "Would it work if I…?",
+          "What if we agreed on…?",
+          "I'm happy to…, as long as…",
+          "Could we review this in a month?"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "I appreciate you listening.",
+          "How does that sound to you?",
+          "Is that realistic for the team?",
+          "Let's find a middle ground."
+        ]
+      }
+    ],
+    "teacher_pt": "Destaque a diferença entre recusar (\"I can't\") e estabelecer um limite (\"I'm not able to… but I can…\"): o segundo oferece uma alternativa.",
+    "dialogue": [
+      [
+        "A",
+        "Do you have a minute? I'm finding it hard to switch off."
+      ],
+      [
+        "B",
+        "Of course. What's going on?"
+      ],
+      [
+        "A",
+        "I've been answering messages until 11 p.m. every night."
+      ],
+      [
+        "B",
+        "That's not sustainable. What would help?"
+      ],
+      [
+        "A",
+        "I'm not able to answer after 7 p.m., but I can start earlier."
+      ],
+      [
+        "B",
+        "That sounds fair. Let's review it in a month."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: problems, limits, deals."
+  },
+  "infogap": {
+    "title": "Information gap: four employees",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Name",
+      "Hours",
+      "Problem",
+      "Request",
+      "Answer"
+    ],
+    "rows": [
+      {
+        "dest": "Nadia",
+        "cells": [
+          "55",
+          "late messages",
+          "offline after 7",
+          "yes, for a month"
+        ]
+      },
+      {
+        "dest": "Carlos",
+        "cells": [
+          "50",
+          "weekend work",
+          "free weekends",
+          "two a month"
+        ]
+      },
+      {
+        "dest": "Mei",
+        "cells": [
+          "48",
+          "no breaks",
+          "a lunch break",
+          "yes"
+        ]
+      },
+      {
+        "dest": "Owen",
+        "cells": [
+          "60",
+          "long meetings",
+          "free Fridays",
+          "Friday mornings"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How many hours does Nadia work?",
+      "What's Carlos's problem?",
+      "What did Mei ask for?",
+      "What did Owen's manager agree to?"
+    ],
+    "answers": [
+      "Fifty-five a week.",
+      "Weekend work.",
+      "A lunch break.",
+      "Friday mornings."
+    ],
+    "finish": "Finished? Compare your tables. Then say who got the best deal and why.",
+    "teacher_pt": "Ao conferir, pergunte: \"Who works the most? Who got the best deal?\" Revisa números e \"agree to\".",
+    "colWidths": [
+      13,
+      10,
+      23,
+      25,
+      29
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: setting limits",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — Late messages",
+        "cards": [
+          {
+            "role": "Employee",
+            "points": [
+              "You get messages from your manager until 11 p.m.",
+              "You're tired and starting to make mistakes.",
+              "Set a boundary and offer an alternative."
+            ],
+            "say": "I'm not able to answer after 7 p.m."
+          },
+          {
+            "role": "Manager",
+            "points": [
+              "Clients in another time zone write late.",
+              "You need someone to reply to urgent issues.",
+              "Negotiate a solution that works for both."
+            ],
+            "say": "What if we agreed on urgent calls only?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Weekend work",
+        "cards": [
+          {
+            "role": "Manager",
+            "points": [
+              "A big project needs extra hours for six weeks.",
+              "You want the team to work two Saturdays a month.",
+              "Explain why and listen to concerns."
+            ],
+            "say": "I need your help for the next six weeks."
+          },
+          {
+            "role": "Employee",
+            "points": [
+              "You already work 50 hours a week.",
+              "Weekends are your only time with family.",
+              "Negotiate: time off later, or fewer Saturdays."
+            ],
+            "say": "I'm happy to help, as long as…"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o funcionário. Cena 2: troquem. Lembre: firme, mas sempre oferecendo uma alternativa.",
+    "flow": [
+      "Describe the problem",
+      "Set a clear boundary",
+      "Explain the impact",
+      "Agree on a trial and a review date"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Answering work messages at night should be optional by law.",
+      "A four-day week would make people more productive.",
+      "Avoiding burnout is the company's job, not the employee's.",
+      "Working from home makes it harder to switch off."
+    ],
+    "story": "Talk about a busy period in your life (at work, at school or at home). What were the signs, and what helped you get your balance back?",
+    "followups": [
+      "What were the warning signs?",
+      "Who noticed first?",
+      "What would you tell your younger self?",
+      "Would that work in every job?"
+    ],
+    "teacher_pt": "Lembre que ninguém precisa expor a própria saúde: pode falar de alguém que conhece ou de forma geral."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups, write a short \"right to switch off\" policy for a small company: hours, exceptions and how to review it. Then present it in two minutes.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Agree on hours and exceptions.",
+      "Decide how and when to review the policy.",
+      "Present your policy in two minutes."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I work since 8 a.m.",
+        "right": "I've been working since 8 a.m.",
+        "why_pt": "Ação que começou e continua: present perfect continuous."
+      },
+      {
+        "wrong": "I can't to work on weekends.",
+        "right": "I can't work on weekends.",
+        "why_pt": "Depois de \"can't\", o verbo vem sem \"to\"."
+      },
+      {
+        "wrong": "My boss demands me to answer at night.",
+        "right": "My boss expects me to answer at night.",
+        "why_pt": "\"Demand\" não segue esse padrão; use \"expect someone to\"."
+      },
+      {
+        "wrong": "Let's make a pause.",
+        "right": "Let's take a break.",
+        "why_pt": "Fazer uma pausa é \"take a break\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve uma mensagem educada (4–5 frases) para um gestor ou professor propondo um limite e uma alternativa.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

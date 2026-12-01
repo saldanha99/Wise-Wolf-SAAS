@@ -1,0 +1,357 @@
+{
+  "id": "conv-b2-career-compare-experiences",
+  "imagesDir": "conv-b2-career-compare-experiences",
+  "level": "B2",
+  "niche": {
+    "en": "Career",
+    "pt": "Entrevista e carreira"
+  },
+  "title": "The Shortlist",
+  "subtitle": "Interviewing candidates and comparing experience",
+  "situation_pt": "Entrevistar e comparar experiências",
+  "duration": 60,
+  "cando": [
+    "I can ask probing interview questions.",
+    "I can describe my experience with concrete results.",
+    "I can compare candidates and justify a choice."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "What's the best question you've ever been asked in an interview?",
+      "Is experience more important than potential?",
+      "How can you tell if someone will be a good colleague?",
+      "Have you ever been on the other side of an interview?",
+      "What's one thing candidates often get wrong?"
+    ],
+    "followups": [
+      "Why do you think so?",
+      "Can you give a concrete example?",
+      "Has that ever backfired?",
+      "Would that work in every field?"
+    ],
+    "teacher_pt": "Peça que cada par invente a pior pergunta de entrevista possível; comente com a turma por que ela é ruim."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Probing questions",
+        "items": [
+          "Could you walk me through…?",
+          "What exactly was your role in that?",
+          "How did you measure the result?",
+          "What would you do differently now?"
+        ]
+      },
+      {
+        "title": "Describing experience",
+        "items": [
+          "I was responsible for…",
+          "I led a team of five.",
+          "As a result, sales went up by 30%.",
+          "The biggest lesson was…"
+        ]
+      },
+      {
+        "title": "Comparing candidates",
+        "items": [
+          "She has more hands-on experience.",
+          "He seems stronger on the technical side.",
+          "On paper, they're very similar.",
+          "What sets her apart is…"
+        ]
+      },
+      {
+        "title": "Justifying a choice",
+        "items": [
+          "All things considered, I'd go with…",
+          "My main concern about him is…",
+          "She's the safer choice, but…",
+          "It comes down to…"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Interesting. Tell me more.",
+          "How did the team react?",
+          "What was the hardest part?",
+          "Would you say that's typical?"
+        ]
+      }
+    ],
+    "teacher_pt": "Mostre como \"Could you walk me through…?\" e \"How did you measure…?\" pedem fatos, não opiniões. Peça que transformem perguntas fechadas em abertas.",
+    "dialogue": [
+      [
+        "A",
+        "Could you walk me through your last project?"
+      ],
+      [
+        "B",
+        "Sure. I was responsible for launching an online store."
+      ],
+      [
+        "A",
+        "What exactly was your role in that?"
+      ],
+      [
+        "B",
+        "I led a team of five and managed the budget."
+      ],
+      [
+        "A",
+        "How did you measure the result?"
+      ],
+      [
+        "B",
+        "Online sales went up by 30% in six months."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: projects, roles, results."
+  },
+  "infogap": {
+    "title": "Information gap: the shortlist",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Name",
+      "Experience",
+      "Strength",
+      "Result",
+      "Concern"
+    ],
+    "rows": [
+      {
+        "dest": "Rosa",
+        "cells": [
+          "8 years",
+          "leadership",
+          "sales up 30%",
+          "few tech skills"
+        ]
+      },
+      {
+        "dest": "Kenji",
+        "cells": [
+          "3 years",
+          "data skills",
+          "10% savings",
+          "no leadership"
+        ]
+      },
+      {
+        "dest": "Amara",
+        "cells": [
+          "5 years",
+          "client care",
+          "top ratings",
+          "short contracts"
+        ]
+      },
+      {
+        "dest": "Luis",
+        "cells": [
+          "12 years",
+          "negotiation",
+          "3 big clients",
+          "salary too high"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How much experience does Luis have?",
+      "What's Kenji's main strength?",
+      "What result did Amara get?",
+      "What's the concern about Rosa?"
+    ],
+    "answers": [
+      "Twelve years.",
+      "Data skills.",
+      "Top ratings.",
+      "Few tech skills."
+    ],
+    "finish": "Finished? Compare your tables. Then choose one candidate for a team leader job and justify it.",
+    "teacher_pt": "Não há resposta certa: peça que usem \"All things considered…\" e citem um ponto fraco que aceitam.",
+    "colWidths": [
+      12,
+      17,
+      21,
+      22,
+      28
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: the shortlist",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The interview",
+        "cards": [
+          {
+            "role": "Interviewer",
+            "points": [
+              "You're hiring a team leader for a busy office.",
+              "Ask about experience, results and one failure.",
+              "Ask at least three probing follow-ups."
+            ],
+            "say": "Could you walk me through…?"
+          },
+          {
+            "role": "Candidate",
+            "points": [
+              "Choose a candidate from page 4 and play them.",
+              "Give concrete results with numbers.",
+              "Turn your weakness into a lesson learned."
+            ],
+            "say": "I was responsible for…"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — After the interviews",
+        "cards": [
+          {
+            "role": "Recruiter 1",
+            "points": [
+              "You prefer Rosa: experience and leadership.",
+              "You think tech skills can be learned.",
+              "Convince your colleague."
+            ],
+            "say": "All things considered, I'd go with Rosa."
+          },
+          {
+            "role": "Recruiter 2",
+            "points": [
+              "You prefer Kenji because of his strong data skills.",
+              "The team needs to start using new software next month.",
+              "Challenge your colleague and find a fair decision."
+            ],
+            "say": "My main concern about Rosa is…"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A entrevista. Cena 2: troquem. Na cena 2, o par termina com uma escolha e um ponto fraco que aceita.",
+    "flow": [
+      "Ask open, probing questions",
+      "Answer with concrete results",
+      "Compare strengths and concerns",
+      "Agree on a choice and the reason"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Experience matters more than personality.",
+      "Interviews are a bad way to choose people.",
+      "Candidates should be able to ask about salary first.",
+      "Changing jobs often shows ambition, not instability."
+    ],
+    "story": "Describe an interview (as a candidate or an interviewer) that surprised you. What was asked, and what did you learn?",
+    "followups": [
+      "What would you ask instead?",
+      "How did you prepare?",
+      "What surprised you most?",
+      "Would you hire yourself?"
+    ],
+    "teacher_pt": "Incentive respostas com números e exemplos concretos, como num processo seletivo."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Prepare a two-minute answer to \"Tell me about your biggest achievement.\" Include your role, the action and a number. Then interview a partner and give one piece of feedback.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Prepare a two-minute answer with a number.",
+      "Interview your partner, then swap.",
+      "Give one specific piece of feedback."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I worked there during five years.",
+        "right": "I worked there for five years.",
+        "why_pt": "Duração: \"for\"."
+      },
+      {
+        "wrong": "I was responsible of the budget.",
+        "right": "I was responsible for the budget.",
+        "why_pt": "\"Responsible for\"."
+      },
+      {
+        "wrong": "My salary pretension is…",
+        "right": "My salary expectation is…",
+        "why_pt": "\"Pretensão salarial\" é \"salary expectation\"."
+      },
+      {
+        "wrong": "I'm graduated in economics.",
+        "right": "I have a degree in economics.",
+        "why_pt": "Ser formado em algo: \"have a degree in\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve três perguntas de entrevista abertas para a própria área e testa com um colega.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

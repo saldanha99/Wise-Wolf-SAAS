@@ -1,0 +1,357 @@
+{
+  "id": "conv-b2-tech-privacy-convenience",
+  "imagesDir": "conv-b2-tech-privacy-convenience",
+  "level": "B2",
+  "niche": {
+    "en": "Technology",
+    "pt": "Tecnologia"
+  },
+  "title": "Worth the Trade?",
+  "subtitle": "Debating privacy and convenience",
+  "situation_pt": "Debater privacidade e conveniência",
+  "duration": 60,
+  "cando": [
+    "I can express a nuanced opinion about technology and privacy.",
+    "I can weigh benefits against risks.",
+    "I can challenge an argument and concede a point."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Which apps know the most about you?",
+      "Do you read terms and conditions before you accept them?",
+      "Would you trade some privacy for a discount?",
+      "Have you ever been surprised by how much an app knew about you?",
+      "Is free technology really free?"
+    ],
+    "followups": [
+      "What makes you say that?",
+      "Has that ever backfired?",
+      "Would you change your mind for more money?",
+      "How do you protect your data?"
+    ],
+    "teacher_pt": "Faça uma votação rápida: \"Privacy or convenience?\" Anote o placar e repita no fim da aula."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Stating a position",
+        "items": [
+          "As far as I'm concerned, …",
+          "I'm all for it, as long as…",
+          "I have mixed feelings about…",
+          "It's a price I'm willing to pay."
+        ]
+      },
+      {
+        "title": "Weighing benefits and risks",
+        "items": [
+          "The upside is that…",
+          "The downside is that…",
+          "It's convenient, but at what cost?",
+          "The risk outweighs the benefit."
+        ]
+      },
+      {
+        "title": "Challenging an argument",
+        "items": [
+          "That's a fair point, but have you considered…?",
+          "I'm not convinced that…",
+          "Where's the evidence for that?",
+          "That argument doesn't hold up."
+        ]
+      },
+      {
+        "title": "Conceding a point",
+        "items": [
+          "I'll give you that.",
+          "You've got a point there.",
+          "Fair enough, but…",
+          "I hadn't thought of it that way."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "What's your take on…?",
+          "Could you give an example?",
+          "So where do you draw the line?",
+          "Let's agree to disagree."
+        ]
+      }
+    ],
+    "teacher_pt": "Contraste o registro: \"I'm not convinced that…\" (firme e educado) × \"That's wrong\" (direto demais). Peça que reformulem frases diretas.",
+    "dialogue": [
+      [
+        "A",
+        "I love my new smart doorbell. I can see who's there from my phone."
+      ],
+      [
+        "B",
+        "The upside is clear. But who stores the videos?"
+      ],
+      [
+        "A",
+        "The company does, for 30 days."
+      ],
+      [
+        "B",
+        "I'm not convinced that's safe. Who can watch them?"
+      ],
+      [
+        "A",
+        "I'll give you that. I never checked the settings."
+      ],
+      [
+        "B",
+        "So where do you draw the line?"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: devices, data, risks."
+  },
+  "infogap": {
+    "title": "Information gap: four smart services",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Service",
+      "Data",
+      "Benefit",
+      "Kept for",
+      "Opt-out"
+    ],
+    "rows": [
+      {
+        "dest": "Smart doorbell",
+        "cells": [
+          "video",
+          "home security",
+          "30 days",
+          "yes"
+        ]
+      },
+      {
+        "dest": "Fitness watch",
+        "cells": [
+          "heart rate",
+          "health tips",
+          "2 years",
+          "no"
+        ]
+      },
+      {
+        "dest": "Map app",
+        "cells": [
+          "location",
+          "faster routes",
+          "1 year",
+          "yes"
+        ]
+      },
+      {
+        "dest": "Store card",
+        "cells": [
+          "purchases",
+          "10% discount",
+          "5 years",
+          "no"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What data does the fitness watch share?",
+      "What's the benefit of the store card?",
+      "How long does the map app keep the data?",
+      "Can you opt out of the doorbell?"
+    ],
+    "answers": [
+      "Your heart rate.",
+      "A 10% discount.",
+      "For a year.",
+      "Yes, you can."
+    ],
+    "finish": "Finished? Compare your tables. Then rank the four services from \"worth it\" to \"not worth it\".",
+    "teacher_pt": "Não há resposta certa: peça que justifiquem o ranking com \"The upside is…\" e \"The downside is…\".",
+    "colWidths": [
+      26,
+      18,
+      24,
+      18,
+      14
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: where do we draw the line?",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The store card",
+        "cards": [
+          {
+            "role": "Store manager",
+            "points": [
+              "Your new card gives 10% off every purchase.",
+              "In return, the store keeps purchase data for 5 years.",
+              "Convince the customer to sign up."
+            ],
+            "say": "It's a great deal: 10% off everything."
+          },
+          {
+            "role": "Customer",
+            "points": [
+              "You like discounts, but you don't trust data deals.",
+              "You want to know who sees your data.",
+              "Ask tough questions and decide."
+            ],
+            "say": "I'm not convinced. Who sees my data?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — A tracking app at work",
+        "cards": [
+          {
+            "role": "Team leader",
+            "points": [
+              "The company wants a work app that tracks location.",
+              "It helps plan visits to clients faster.",
+              "Defend the idea, but listen to concerns."
+            ],
+            "say": "The upside is that we save hours."
+          },
+          {
+            "role": "Field employee",
+            "points": [
+              "You visit clients all day and use your own phone.",
+              "You don't want to be tracked after work.",
+              "Push back and propose a compromise."
+            ],
+            "say": "So where do we draw the line?"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o gerente. Cena 2: troquem. Na cena 2, peça um acordo concreto (por exemplo, rastrear só no horário de trabalho).",
+    "flow": [
+      "State your position",
+      "Give one benefit and one risk",
+      "Challenge or concede a point",
+      "Agree on a limit or agree to disagree"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Free apps should be illegal if they sell our data.",
+      "Children shouldn't have smartphones before 14.",
+      "Most people care more about convenience than privacy.",
+      "Companies should delete our data after one year."
+    ],
+    "story": "Describe a time when you shared personal data and later regretted it, or were glad you did. What happened?",
+    "followups": [
+      "Where do you draw the line?",
+      "What would change your mind?",
+      "Is that realistic?",
+      "Who should be responsible?"
+    ],
+    "teacher_pt": "Peça que cada aluno conceda pelo menos um ponto ao colega (\"I'll give you that…\") antes de discordar."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In pairs, write three privacy rules for a new app your class is creating. Then present them and defend each rule against one challenge from the class.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Write three privacy rules for a class app.",
+      "Present them to the class.",
+      "Defend each rule against one challenge."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I'm worried with my privacy.",
+        "right": "I'm worried about my privacy.",
+        "why_pt": "Preocupado com algo: \"worried about\"."
+      },
+      {
+        "wrong": "The app has access at my location.",
+        "right": "The app has access to my location.",
+        "why_pt": "\"Access to\"."
+      },
+      {
+        "wrong": "It depends of the company.",
+        "right": "It depends on the company.",
+        "why_pt": "\"Depend on\"."
+      },
+      {
+        "wrong": "They can use my datas.",
+        "right": "They can use my data.",
+        "why_pt": "\"Data\" não leva \"s\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno confere as permissões de um aplicativo do próprio celular e conta em 1 minuto o que descobriu e o que decidiu mudar (sem citar a marca).",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

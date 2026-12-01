@@ -1,0 +1,357 @@
+{
+  "id": "conv-b2-money-conflicting-criteria",
+  "imagesDir": "conv-b2-money-conflicting-criteria",
+  "level": "B2",
+  "niche": {
+    "en": "Money & Shopping",
+    "pt": "Dinheiro e consumo"
+  },
+  "title": "The Right Choice",
+  "subtitle": "Negotiating a purchase when priorities clash",
+  "situation_pt": "Negociar uma compra com critérios conflitantes",
+  "duration": 60,
+  "cando": [
+    "I can explain my priorities and criteria.",
+    "I can compare options using facts and figures.",
+    "I can negotiate a decision when priorities clash."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "What was the last big purchase you made? How did you decide?",
+      "Do you usually buy the cheapest option or the best quality?",
+      "How much do online reviews influence you?",
+      "Have you ever regretted a big purchase?",
+      "When you buy something with someone else, who usually wins?"
+    ],
+    "followups": [
+      "What made you choose it?",
+      "Would you buy it again?",
+      "Who did you ask for advice?",
+      "Was it worth the money?"
+    ],
+    "teacher_pt": "Escreva no quadro: price, quality, size, running costs, looks. Cada aluno ordena de 1 a 5 e compara com o colega."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Stating priorities",
+        "items": [
+          "For me, the deciding factor is…",
+          "What matters most to me is…",
+          "I'm willing to compromise on…, but not on…",
+          "…is a deal-breaker for me."
+        ]
+      },
+      {
+        "title": "Comparing with figures",
+        "items": [
+          "It costs $8,000 more, but it saves…",
+          "In the long run, it's actually cheaper.",
+          "It uses a third of the fuel.",
+          "That's twice the price of…"
+        ]
+      },
+      {
+        "title": "Challenging",
+        "items": [
+          "Is it really worth the extra money?",
+          "Do we actually need that much space?",
+          "That's true, but you're forgetting…",
+          "I'm not sure the numbers add up."
+        ]
+      },
+      {
+        "title": "Reaching a compromise",
+        "items": [
+          "What if we go for…?",
+          "I could live with that, provided that…",
+          "Let's narrow it down to two.",
+          "Shall we sleep on it?"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "What's your top priority?",
+          "Fair enough.",
+          "Let's look at the numbers.",
+          "Where do you stand on…?"
+        ]
+      }
+    ],
+    "teacher_pt": "Mostre os comparativos com números: \"twice the price\", \"a third of the fuel\", \"$8,000 more\". Peça que comparem dois carros da tabela.",
+    "dialogue": [
+      [
+        "A",
+        "For me, the deciding factor is the price. The compact is $18,000."
+      ],
+      [
+        "B",
+        "But the hybrid saves us about $1,200 a year on fuel."
+      ],
+      [
+        "A",
+        "It costs $8,000 more, though. Is it really worth it?"
+      ],
+      [
+        "B",
+        "In the long run, it's actually cheaper."
+      ],
+      [
+        "A",
+        "I could live with that, provided that we keep it for ten years."
+      ],
+      [
+        "B",
+        "Deal. Let's narrow it down to two and test-drive them."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: products, prices, priorities."
+  },
+  "infogap": {
+    "title": "Information gap: four cars",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Car",
+      "Price",
+      "Fuel a year",
+      "Seats",
+      "Downside"
+    ],
+    "rows": [
+      {
+        "dest": "Compact",
+        "cells": [
+          "$18,000",
+          "$1,800",
+          "5",
+          "small trunk"
+        ]
+      },
+      {
+        "dest": "Hybrid",
+        "cells": [
+          "$26,000",
+          "$600",
+          "5",
+          "expensive"
+        ]
+      },
+      {
+        "dest": "SUV",
+        "cells": [
+          "$34,000",
+          "$2,600",
+          "7",
+          "hard to park"
+        ]
+      },
+      {
+        "dest": "Used minivan",
+        "cells": [
+          "$15,000",
+          "$2,200",
+          "8",
+          "high mileage"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How much is the hybrid?",
+      "How much does the SUV spend on fuel?",
+      "How many seats does the minivan have?",
+      "What's the downside of the compact?"
+    ],
+    "answers": [
+      "$26,000.",
+      "About $2,600 a year.",
+      "Eight.",
+      "A small trunk."
+    ],
+    "finish": "Finished? Compare your tables. Then choose a car for a family of five with $25,000.",
+    "teacher_pt": "Não há uma resposta certa: com $25.000, o híbrido não cabe. Vale a negociação e a justificativa.",
+    "colWidths": [
+      24,
+      17,
+      20,
+      11,
+      28
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: the right choice",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The family car",
+        "cards": [
+          {
+            "role": "Driver",
+            "points": [
+              "You drive 60 miles a day, to work and back.",
+              "You want the hybrid because fuel prices keep rising.",
+              "Show that it's cheaper in the long run."
+            ],
+            "say": "In the long run, it's actually cheaper."
+          },
+          {
+            "role": "Budget keeper",
+            "points": [
+              "Your budget is $22,000, maximum.",
+              "You think the compact is enough.",
+              "Challenge the numbers, then compromise."
+            ],
+            "say": "Is it really worth the extra money?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — New laptops for the office",
+        "cards": [
+          {
+            "role": "IT manager",
+            "points": [
+              "You want fast laptops at $1,500 each.",
+              "Cheap laptops break and waste staff time.",
+              "Defend quality with examples."
+            ],
+            "say": "Cheap laptops cost more in the end."
+          },
+          {
+            "role": "Finance manager",
+            "points": [
+              "You can spend $12,000, maximum, on ten laptops.",
+              "You prefer the $1,000 model for everyone.",
+              "Find a deal: maybe two types of laptop?"
+            ],
+            "say": "What if we buy two different models?"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o motorista. Cena 2: troquem. Na cena 2 existe uma combinação que fecha em $12.000 (4 rápidos + 6 simples): deixe os alunos descobrirem.",
+    "flow": [
+      "State your top priority",
+      "Compare options with figures",
+      "Challenge the other side",
+      "Narrow it down and decide"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "It's always better to pay more for quality.",
+      "Buying second-hand is the smartest way to shop.",
+      "Online reviews can't be trusted.",
+      "Couples should have an equal say in big purchases, whoever pays."
+    ],
+    "story": "Describe a big money decision you made with someone else. What were the different priorities, and how did you settle it?",
+    "followups": [
+      "What was the deal-breaker?",
+      "Who compromised more?",
+      "Would you decide the same way today?",
+      "What did you learn?"
+    ],
+    "teacher_pt": "Peça que o ouvinte desafie uma afirmação com dados (\"Is it really…?\") antes de concordar."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups of three, you have $25,000 for a car. Each person picks a different top priority (price, space, fuel). Negotiate one choice and present it with two figures.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Each person picks a different priority.",
+      "Negotiate one car within the $25,000 budget.",
+      "Present your choice with two figures."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "It's more cheap in the long run.",
+        "right": "It's cheaper in the long run.",
+        "why_pt": "Adjetivo curto: \"-er\" em vez de \"more\"."
+      },
+      {
+        "wrong": "This car is two times more expensive.",
+        "right": "This car is twice as expensive.",
+        "why_pt": "\"Twice as… (as)\" é a forma natural."
+      },
+      {
+        "wrong": "I'm willing to compromise in the color.",
+        "right": "I'm willing to compromise on the color.",
+        "why_pt": "Ceder em algo: \"compromise on\"."
+      },
+      {
+        "wrong": "Let's sleep about it.",
+        "right": "Let's sleep on it.",
+        "why_pt": "\"Sleep on it\" = pensar até amanhã antes de decidir."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno pesquisa dois produtos que gostaria de comprar (sem citar marcas) e apresenta em 1 minuto qual escolheria, com dois números.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}
