@@ -75,7 +75,7 @@
       {
         "title": "Committing to safeguards",
         "items": [
-          "Any appeal goes to a person, full stop.",
+          "Any appeal goes to a person, period.",
           "We'll audit it every quarter.",
           "If error rates rise, we switch it off.",
           "Let's put that in writing."
@@ -106,7 +106,7 @@
       ],
       [
         "B",
-        "Agreed. Then any appeal goes to a person, full stop."
+        "Agreed. Then any appeal goes to a person, period."
       ]
     ],
     "dialogue_hint": "Read it in pairs. Then swap roles and change the details: system, numbers, who signed off."
@@ -132,7 +132,7 @@
         ]
       },
       {
-        "dest": "CV screening",
+        "dest": "Résumé screening",
         "cells": [
           "80%",
           "9%",
@@ -195,7 +195,7 @@
     ],
     "model": [
       "What does claims check save?",
-      "What's the CV error rate?",
+      "What's the résumé error rate?",
       "Who does shift planning affect?",
       "Who owns chat support?"
     ],
@@ -220,12 +220,12 @@
     "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
     "scenes": [
       {
-        "title": "Scene 1 — The CV filter",
+        "title": "Scene 1 — The résumé filter",
         "cards": [
           {
             "role": "Operations director",
             "points": [
-              "The CV filter saves HR 80% of screening time.",
+              "The résumé filter saves HR 80% of screening time.",
               "You think a 9% error rate is acceptable.",
               "Defend it, but use figures, not slogans."
             ],
@@ -261,7 +261,7 @@
               "You think the other department should own it.",
               "Accept ownership only with budget or support."
             ],
-            "say": "With respect, that's not our remit."
+            "say": "With respect, that's not our job."
           }
         ]
       }

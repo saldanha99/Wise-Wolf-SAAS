@@ -331,9 +331,9 @@
     ],
     "errors": [
       {
-        "wrong": "The data suggests that we are wrong.",
-        "right": "The data suggest we're wrong.",
-        "why_pt": "Em texto formal, \"data\" muitas vezes é plural; as duas formas existem, mas a plural soa mais acadêmica."
+        "wrong": "We need to discuss about the budget.",
+        "right": "We need to discuss the budget.",
+        "why_pt": "\"Discuss\" não leva \"about\": discutir algo = \"discuss something\"."
       },
       {
         "wrong": "We must prioritize the prevention.",
