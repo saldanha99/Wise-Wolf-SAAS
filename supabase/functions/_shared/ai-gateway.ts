@@ -16,6 +16,14 @@
  *     (text-embedding-3-small), com a OPENAI_API_KEY que o realtime já usa;
  *   * qualquer outro endereço do openrouter.ai → bloqueado (410), sem rede.
  * O resto (Evolution, Asaas, Google…) passa direto para o fetch global.
+ *
+ * 01/12/2026 (Vinícius: "use OpenRouter até a API da Anthropic voltar"): a
+ * Anthropic continua PRIMÁRIA. Se ela falhar por falta de crédito, chave,
+ * limite (429) ou indisponibilidade (5xx/rede), o MESMO pedido vai ao
+ * OpenRouter com o modelo equivalente (anthropic/claude-haiku-5.5 ou o Sonnet
+ * que a função usa) e a rota fica no OpenRouter por 10 min; depois tenta a
+ * Anthropic de novo (mesmo padrão do robô da Everglades). Erro de pedido (400
+ * comum) não troca de provedor. Desligar a reserva: AI_OPENROUTER_FALLBACK=off.
  */
 
 const OPENROUTER_CHAT = "https://openrouter.ai/api/v1/chat/completions";
@@ -241,7 +249,6 @@ function isStreamBody(body: unknown): boolean {
   }
 }
 
-
 async function spendRpc(
   fn: string,
   args: Record<string, unknown>,
@@ -309,6 +316,61 @@ async function recordAnthropicSpend(
   } catch {
     // Medição nunca derruba a resposta.
   }
+}
+
+// ── Reserva automática no OpenRouter (01/12/2026) ──────────────────────────
+const FALLBACK_COOLDOWN_MS = 10 * 60 * 1000;
+let anthropicDownUntil = 0;
+
+export function openRouterFallbackEnabled(): boolean {
+  return (Deno.env.get("AI_OPENROUTER_FALLBACK") ?? "").trim().toLowerCase() !==
+      "off" && Boolean((Deno.env.get("OPENROUTER_API_KEY") ?? "").trim());
+}
+
+/** Falha do PROVEDOR (não do pedido): crédito, chave, limite, fora do ar. */
+export function anthropicProviderFailure(
+  status: number,
+  detail: string,
+): boolean {
+  if (status === 401 || status === 402 || status === 403) return true;
+  if (status === 408 || status === 409 || status === 429 || status >= 500) {
+    return true;
+  }
+  return status === 400 && /credit balance|billing|quota|insufficient/i.test(
+    detail,
+  );
+}
+
+/** Modelo do OpenRouter equivalente ao que a Anthropic usaria. */
+export function openRouterEquivalentModel(anthropicModel: string): string {
+  const match = /^claude-(haiku|sonnet|opus)-(\d+)-(\d+)$/.exec(anthropicModel);
+  return match
+    ? `anthropic/claude-${match[1]}-${match[2]}.${match[3]}`
+    : "anthropic/claude-haiku-5.5";
+}
+
+export function anthropicCoolingDown(now = Date.now()): boolean {
+  return now < anthropicDownUntil;
+}
+
+export function markAnthropicDown(now = Date.now()): void {
+  anthropicDownUntil = now + FALLBACK_COOLDOWN_MS;
+}
+
+/** Só para teste: limpa a janela de 10 min. */
+export function resetAnthropicFallbackState(): void {
+  anthropicDownUntil = 0;
+}
+
+/** Corpo da função com o modelo equivalente, sem mexer no resto. */
+function bodyForOpenRouter(
+  parsed: Record<string, unknown>,
+  anthropicModel: string,
+): string {
+  return JSON.stringify({
+    ...parsed,
+    model: openRouterEquivalentModel(anthropicModel),
+  });
 }
 
 /** Chat pelo OpenRouter (provedor de antes), com o corpo original da função. */
@@ -388,6 +450,14 @@ export async function aiFetch(
 
   const model = pickModel(parsed.model);
   const started = Date.now();
+  if (openRouterFallbackEnabled() && anthropicCoolingDown(started)) {
+    const paused = await chatViaOpenRouter(
+      { ...init, body: bodyForOpenRouter(parsed, model) },
+      "anthropic_em_pausa_10min",
+    ).catch(() => null);
+    if (paused?.ok) return paused;
+    // Reserva também falhou: tenta a Anthropic mesmo dentro da pausa.
+  }
   try {
     const body = toAnthropicBody(parsed, model);
     if (parsed.stream === true) body.stream = true;
@@ -412,6 +482,23 @@ export async function aiFetch(
       return resp;
     }
     const detail = (await resp.text().catch(() => "")).slice(0, 200);
+    if (
+      openRouterFallbackEnabled() &&
+      anthropicProviderFailure(resp.status, detail)
+    ) {
+      markAnthropicDown();
+      console.warn(
+        `[ai-gateway] anthropic HTTP ${resp.status} asked=${parsed.model}; reserva no OpenRouter por 10 min. ${detail}`,
+      );
+      const fallback = await chatViaOpenRouter(
+        { ...init, body: bodyForOpenRouter(parsed, model) },
+        `anthropic_http_${resp.status}`,
+      );
+      if (fallback.ok) return fallback;
+      console.warn(
+        `[ai-gateway] reserva do OpenRouter também falhou (HTTP ${fallback.status})`,
+      );
+    }
     console.warn(
       `[ai-gateway] anthropic HTTP ${resp.status} asked=${parsed.model}; sem reserva. ${detail}`,
     );
@@ -423,6 +510,14 @@ export async function aiFetch(
     );
   } catch (error) {
     if (init.signal?.aborted) throw error;
+    if (openRouterFallbackEnabled()) {
+      markAnthropicDown();
+      const fallback = await chatViaOpenRouter(
+        { ...init, body: bodyForOpenRouter(parsed, model) },
+        `anthropic_${(error as Error)?.name ?? "erro"}`,
+      ).catch(() => null);
+      if (fallback?.ok) return fallback;
+    }
     console.warn(
       `[ai-gateway] anthropic falhou (${(error as Error)?.name}); sem reserva.`,
     );
