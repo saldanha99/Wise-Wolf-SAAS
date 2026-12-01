@@ -18,6 +18,13 @@ import {
   requestedTeacherContractTermsVersion,
 } from "./contract-terms.ts";
 import { parseTeacherProviderIdentity } from "./provider-identity.ts";
+import { registrationInputMessage } from "./input-errors.ts";
+import {
+  collapseSpaces,
+  cpfDigits,
+  isoBirthDate,
+  normalizeMeetingLink,
+} from "./normalize.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,7 +33,9 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const JSON_HEADERS = { ...corsHeaders, "Content-Type": "application/json" };
-const MAX_BODY_BYTES = 8_500_000;
+// PDF do contrato até 15 MB (base64 ~20 MB). Em tela pequena o contrato v3 fica
+// longo e o PDF passava de 6 MB: recusa sem o professor ter o que corrigir.
+const MAX_BODY_BYTES = 21_500_000;
 
 class InputError extends Error {}
 class GoogleIdentityRequiredError extends Error {}
@@ -105,22 +114,8 @@ function normalizedPhone(value: unknown): string {
   return phone;
 }
 
-function normalizedHttpsUrl(value: unknown, field: string): string | null {
-  const raw = optionalString(value, field, 2048);
-  if (!raw) return null;
-  try {
-    const url = new URL(raw);
-    if (url.protocol !== "https:" || url.username || url.password) {
-      throw new Error();
-    }
-    return url.toString();
-  } catch {
-    throw new InputError(field);
-  }
-}
-
 function decodeContractPdf(value: unknown): Uint8Array {
-  const encoded = requiredString(value, "contractPdfBase64", 100, 8_000_000);
+  const encoded = requiredString(value, "contractPdfBase64", 100, 20_500_000);
   let bytes: Uint8Array;
   try {
     bytes = Uint8Array.from(
@@ -131,7 +126,7 @@ function decodeContractPdf(value: unknown): Uint8Array {
     throw new InputError("contractPdfBase64");
   }
   if (
-    bytes.byteLength < 100 || bytes.byteLength > 6_000_000 ||
+    bytes.byteLength < 100 || bytes.byteLength > 15_000_000 ||
     new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-"
   ) {
     throw new InputError("contractPdfBase64");
@@ -183,26 +178,21 @@ async function handleRequest(req: Request): Promise<Response> {
     }
     const email = normalizedEmail(body.email);
     const password = requiredString(body.password, "password", 8, 128);
-    const name = requiredString(body.name, "name", 2, 120);
+    const name = collapseSpaces(requiredString(body.name, "name", 2, 120));
     const phone = normalizedPhone(body.phone);
     const pixKey = optionalString(body.pixKey, "pixKey", 160);
-    const meetingLink = normalizedHttpsUrl(body.meetLink, "meetLink");
+    const normalizedMeetingLink = normalizeMeetingLink(body.meetLink);
+    if (normalizedMeetingLink === "invalid") throw new InputError("meetLink");
+    const meetingLink = normalizedMeetingLink;
     const rg = requiredString(body.rg, "rg", 3, 30);
-    const cpf = requiredString(body.cpf, "cpf", 11, 14).replace(/\D/g, "");
-    const address = requiredString(body.address, "address", 5, 300);
-    const birthDate = requiredString(body.birthDate, "birthDate", 10, 10);
+    const cpf = cpfDigits(body.cpf);
+    if (!cpf) throw new InputError("cpf");
+    const address = collapseSpaces(
+      requiredString(body.address, "address", 5, 300),
+    );
+    const birthDate = isoBirthDate(body.birthDate);
+    if (!birthDate) throw new InputError("birthDate");
     if (!isValidCpf(cpf)) throw new InputError("cpf");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
-      throw new InputError("birthDate");
-    }
-    const parsedBirthDate = new Date(`${birthDate}T00:00:00.000Z`);
-    if (
-      Number.isNaN(parsedBirthDate.getTime()) ||
-      parsedBirthDate.toISOString().slice(0, 10) !== birthDate ||
-      parsedBirthDate >= new Date()
-    ) {
-      throw new InputError("birthDate");
-    }
     if (body.contractAccepted !== true) {
       throw new InputError("contractAccepted");
     }
@@ -426,7 +416,11 @@ async function handleRequest(req: Request): Promise<Response> {
       await releaseInviteClaim(admin, invite);
     }
     if (error instanceof InputError) {
-      return json({ error: "Revise os dados obrigatorios do cadastro." }, 400);
+      // Só o nome do campo (não é dado pessoal): a tela mostra o que corrigir
+      // e o log diz qual validação recusou.
+      const field = error.message || "payload";
+      console.warn("Teacher registration input rejected", { field });
+      return json({ error: registrationInputMessage(field), field }, 400);
     }
     if (error instanceof GoogleIdentityRequiredError) {
       return json({
