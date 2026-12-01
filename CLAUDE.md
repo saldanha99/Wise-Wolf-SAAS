@@ -18,6 +18,20 @@
   `dist.prev-cadastro-20261201T200402Z`). O front no ar (`index-CUId_B_M.js`) = main `1086749` (Biblioteca só leitura do Hub + cadastro + card do Turbo),
   build com `VITE_HUB_STUDIO`, `VITE_HUB_PUBLIC_VIDEOS`, `VITE_HUB_TEACHER_OPS` e `VITE_HUB_VIEW_ONLY` = true e Node 24.
 
+### 01/12/2026 — Hub: capas com a 1ª página do material e visualizador mais rápido (NO AR 20:31 UTC, c5166f4)
+
+- **Pedido do Vinícius:** "material rápido para abrir" e "capas muito feias" (escolheu a 1ª página do próprio material).
+- **Velocidade:** o carimbo é feito em uma etapa (`extend` + `composite`) com webp `effort: 1` (1.145 → 279 ms por página
+  com 0,5 CPU); o visualizador baixa a página por `fetch` (blob na memória) e adianta p+1, p+2 e p−1 (`pageRef`/`mountedRef`
+  contra corrida e vazamento). Medido logado em 4G simulado: abrir 0,76–0,96 s (sessão ~0,32 s), virar 0,07–0,26 s.
+- **Capas:** `GET /hub-viewer/cover/<uuid>.webp` (sem login; SÓ a página 1 do FULL — a prévia tem "AMOSTRA" —, 720 px,
+  sem carimbo, cache em `data/covers/`, `public, max-age=86400`; reconverter o material apaga a capa). Estante e painel com
+  livro deitado (`hs-book--photo`, 1,414:1); sem a página convertida, a arte antiga. 118/118 capas conferidas em 390 px.
+  Prints: `/data/OpenBot/Shared/wisewolf/hub/capas-primeira-pagina/`.
+- **No ar:** front `index-R-77GstK.js` (inclui a main 5b713ea: cadastro + Turbo do Plataforma), mesmas 4 flags. Revisor Ok.
+- **Rollback:** `/opt/wisewolf/backup-hub-capas-velocidade-20261201T203115Z/rollback.sh` (front + serviço; a Biblioteca
+  continua só leitura). ⚠️ Desfaz também qualquer front publicado depois.
+
 ### 01/12/2026 — Hub: Biblioteca SÓ LEITURA no ar (19:56 UTC, feat/hub-biblioteca-view-only 8ba5df5)
 
 - **Decisão do Vinícius (via Chefe):** nenhuma conta (paga ou cortesia) baixa o PDF da Biblioteca; tudo abre no
