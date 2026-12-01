@@ -262,6 +262,28 @@ async function servePage(url: URL, req: IncomingMessage, res: ServerResponse) {
   res.end(out);
 }
 
+// Capa da estante (decisão do Vinícius, 01/12/2026): a 1ª página do material (a capa dele), reduzida a 720 px e sem
+// carimbo. Só a página 1, que é a vitrine do material; o conteúdo segue só pelo visualizador carimbado.
+const COVER_RE = /^\/cover\/([0-9a-f-]{36})\.webp$/i;
+async function serveCover(id: string, res: ServerResponse) {
+  if (!UUID.test(id)) return json(res, 404, { code: 'NOT_FOUND' });
+  const file = join(DATA, 'covers', `${id}.webp`);
+  let out = await readFile(file).catch(() => null);
+  if (!out) {
+    const src = await readFile(join(DATA, 'pages', 'PREVIEW', id, '1.webp')).catch(() => readFile(join(DATA, 'pages', 'FULL', id, '1.webp'))).catch(() => null);
+    if (!src) return json(res, 404, { code: 'COVER_NOT_READY' });
+    out = await sharp(src).resize({ width: 720, withoutEnlargement: true }).webp({ quality: 80, effort: 4 }).toBuffer();
+    await mkdir(join(DATA, 'covers'), { recursive: true });
+    const tmp = `${file}.${randomUUID().slice(0, 8)}`;
+    await writeFile(tmp, out).then(() => rename(tmp, file)).catch(() => rm(tmp, { force: true }));
+  }
+  res.writeHead(200, {
+    'Content-Type': 'image/webp', 'Content-Length': out.length, 'Cache-Control': 'public, max-age=86400',
+    'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Cross-Origin-Resource-Policy': 'same-origin',
+  });
+  res.end(out);
+}
+
 async function log(entry: Record<string, unknown>) {
   const day = new Date().toISOString().slice(0, 10);
   try {
@@ -304,6 +326,8 @@ if (pre !== -1) {
     if (req.method === 'GET' && path === '/health') return json(res, 200, { ok: true });
     if (req.method === 'POST' && path === '/session') return void createSession(req, res).catch(() => json(res, 500, { code: 'HUB_VIEWER_FAILED' }));
     if (req.method === 'GET' && path === '/page') return void servePage(url, req, res).catch(() => json(res, 500, { code: 'HUB_VIEWER_FAILED' }));
+    const cover = req.method === 'GET' ? COVER_RE.exec(path) : null;
+    if (cover) return void serveCover(cover[1], res).catch(() => json(res, 500, { code: 'HUB_VIEWER_FAILED' }));
     return json(res, 404, { code: 'NOT_FOUND' });
   }).listen(PORT, () => console.log(`[viewer] ouvindo em ${PORT}`));
 }

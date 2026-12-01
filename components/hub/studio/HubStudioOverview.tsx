@@ -101,7 +101,7 @@ const HubStudioOverview: React.FC<{
         <section className="hs-card hs-dash__recent" aria-labelledby="hs-recent">
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}><h2 id="hs-recent" style={{ fontSize: 19, fontWeight: 700 }}>Últimas aulas</h2><button type="button" className="hs-btn hs-btn--sm" onClick={() => onGo('materials')}>Minhas aulas</button></div>
           {recent.length ? <div style={{ display: 'flex', gap: 14, overflow: 'hidden', padding: '14px 4px 6px', ['--hs-book-w' as string]: '84px', perspective: 1200 } as React.CSSProperties}>
-            {hubShelfCovers(recent.slice(0, 3)).map(({ item, cover }) => <HubBook key={item.id} item={item} cover={cover} onOpen={() => onGo('materials')} />)}
+            {hubShelfCovers(recent.slice(0, 3)).map(({ item, cover }) => <HubBook key={item.id} item={item} cover={cover} usePhoto onOpen={() => onGo('materials')} />)}
           </div> : <p style={{ color: 'var(--hs-muted)', fontSize: 14, marginTop: 10 }}>Sua primeira aula aparece aqui.</p>}
         </section>
         <section className="hs-card" aria-labelledby="hs-next">

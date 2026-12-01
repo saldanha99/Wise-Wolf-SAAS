@@ -13,8 +13,22 @@ export interface HubShelfItem {
 const LEVEL_LABEL: Record<string, string> = { A1: 'Iniciante', A2: 'Básico', B1: 'Intermediário', B2: 'Intermediário superior', C1: 'Avançado', C2: 'Proficiente' };
 export const SKILL_LABEL: Record<string, string> = { reading: 'Leitura', vocabulary: 'Vocabulário', speaking: 'Fala', writing: 'Escrita', grammar: 'Gramática', listening: 'Compreensão oral' };
 
-export const HubCoverArt: React.FC<{ item: HubShelfItem; cover: HubCover }> = ({ item, cover }) => {
+// Capa com a 1ª página do próprio material (servida pelo visualizador só leitura). Sem a página convertida, a arte antiga.
+const HUB_PHOTO_COVERS = import.meta.env.VITE_HUB_VIEW_ONLY === 'true';
+const VIEWER_BASE = (import.meta.env.VITE_HUB_VIEWER_URL as string | undefined)?.replace(/\/+$/, '') || '/hub-viewer';
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const failedPhotos = new Set<string>();
+export const hubPhotoCoverUrl = (id: string): string | null => (HUB_PHOTO_COVERS && UUID_RE.test(id) && !failedPhotos.has(id) ? `${VIEWER_BASE}/cover/${id}.webp` : null);
+
+export const HubCoverArt: React.FC<{ item: HubShelfItem; cover: HubCover; photo?: string | null; onPhotoError?: () => void }> = ({ item, cover, photo, onPhotoError }) => {
   const v = cover.variant;
+  if (photo) {
+    return (
+      <div className="hs-cover hs-cover--photo">
+        <img src={photo} alt="" loading="lazy" decoding="async" draggable={false} onError={() => { failedPhotos.add(item.id); onPhotoError?.(); }} />
+      </div>
+    );
+  }
   return (
     <div className={`hs-cover hs-cover--ink-${cover.ink}`} style={{ ['--hue' as string]: HUB_COLLECTION_HUE[cover.collection] }}>
       {cover.url && <div className="hs-cover__art" style={{ backgroundImage: `url('${cover.url}')`, backgroundSize: `${v.zoom}% auto`, backgroundPosition: `${v.x}% ${v.y}%`, filter: v.hue ? `hue-rotate(${v.hue}deg)` : undefined }} />}
@@ -29,14 +43,16 @@ export const HubCoverArt: React.FC<{ item: HubShelfItem; cover: HubCover }> = ({
   );
 };
 
-export const HubBook: React.FC<{ item: HubShelfItem; cover: HubCover; onOpen?: () => void; tabIndex?: number }> = ({ item, cover, onOpen, tabIndex }) => {
+export const HubBook: React.FC<{ item: HubShelfItem; cover: HubCover; onOpen?: () => void; tabIndex?: number; usePhoto?: boolean }> = ({ item, cover, onOpen, tabIndex, usePhoto }) => {
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const photo = usePhoto && !photoFailed ? hubPhotoCoverUrl(item.id) : null;
   const spineStyle = { background: `linear-gradient(180deg, oklch(0.5 0.15 ${HUB_COLLECTION_HUE[cover.collection]}), oklch(0.3 0.1 ${HUB_COLLECTION_HUE[cover.collection]}))`, color: 'oklch(0.97 0.01 85)' };
   return (
-    <button type="button" className="hs-book" onClick={onOpen} tabIndex={tabIndex} aria-label={`${item.title}${item.level_tag ? `, nível ${item.level_tag}` : ''}`} data-cover={`${cover.file ?? cover.collection}:${cover.variant.zoom}:${cover.variant.x}`}>
+    <button type="button" className={`hs-book${photo ? ' hs-book--photo' : ''}`} onClick={onOpen} tabIndex={tabIndex} aria-label={`${item.title}${item.level_tag ? `, nível ${item.level_tag}` : ''}`} data-cover={`${cover.file ?? cover.collection}:${cover.variant.zoom}:${cover.variant.x}`}>
       <div className="hs-book__back" style={spineStyle} />
       <div className={`hs-book__spine hs-spine--${cover.variant.spine}`} style={spineStyle}><span>{hubCoverTitle(item.title)}</span></div>
       <div className="hs-book__pages" />
-      <div className="hs-book__front"><HubCoverArt item={item} cover={cover} /></div>
+      <div className="hs-book__front"><HubCoverArt item={item} cover={cover} photo={photo} onPhotoError={() => setPhotoFailed(true)} /></div>
     </button>
   );
 };
@@ -70,7 +86,7 @@ export const HubBookReader: React.FC<{
           {children}
         </div>
         <div className="hs-reader__cover" aria-hidden="true">
-          <div style={{ ['--w' as string]: 'min(300px, 38vw)' } as React.CSSProperties} className="hs-reader__coverbox"><HubCoverArt item={item} cover={cover} /></div>
+          <div style={{ ['--w' as string]: 'min(300px, 38vw)' } as React.CSSProperties} className="hs-reader__coverbox"><HubCoverArt item={item} cover={cover} photo={hubPhotoCoverUrl(item.id)} /></div>
           <div className="hs-reader__endpaper">{HUB_COLLECTION_LABEL[cover.collection]}</div>
         </div>
       </div>
@@ -102,7 +118,7 @@ export const HubShelves: React.FC<{
             <span style={{ color: 'var(--hs-muted)', fontSize: 13 }}>{row.items.length} {row.items.length === 1 ? 'aula' : 'aulas'}</span>
           </div>
           <div className="hs-shelf__track">
-            {hubShelfCovers(row.items).map(({ item, cover }) => <HubBook key={item.id} item={item} cover={cover} onOpen={() => onOpen(item, cover)} />)}
+            {hubShelfCovers(row.items).map(({ item, cover }) => <HubBook key={item.id} item={item} cover={cover} usePhoto onOpen={() => onOpen(item, cover)} />)}
           </div>
           <div className="hs-shelf__plank" aria-hidden="true" />
         </section>
