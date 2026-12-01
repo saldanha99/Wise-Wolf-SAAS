@@ -223,7 +223,7 @@
         "title": "Scene 1 — Too much on food",
         "cards": [
           {
-            "role": "Roommate A",
+            "role": "Saver",
             "points": [
               "You spend $400 a month on groceries and $200 on takeout.",
               "You want to save $150 a month.",
@@ -232,7 +232,7 @@
             "say": "We could cut back on takeout. What do you think?"
           },
           {
-            "role": "Roommate B",
+            "role": "Busy roommate",
             "points": [
               "You work late and you don't like cooking.",
               "You agree to save, but not only on food.",
@@ -246,7 +246,7 @@
         "title": "Scene 2 — A new TV",
         "cards": [
           {
-            "role": "Roommate B",
+            "role": "TV fan",
             "points": [
               "You want to buy a new TV for the living room: $600.",
               "You want to split it half and half.",
@@ -255,7 +255,7 @@
             "say": "Let's split it half and half."
           },
           {
-            "role": "Roommate A",
+            "role": "Trip saver",
             "points": [
               "You don't watch TV much.",
               "You want to save for a trip in July.",

@@ -289,11 +289,11 @@ material(
     gap_w=[11, 24, 20, 15, 30],
     rp_title="Role-play: what gets in the way?",
     scenes=[("Scene 1 — Too tired to exercise", [
-                ("Friend A", ["You want to exercise three times a week.", "You get home at 8:00 p.m. and you're always tired.", "Explain your problem and ask for ideas."], "It's hard for me to exercise. I'm always tired."),
-                ("Friend B", ["You exercise in the morning before work.", "You also used to be tired at night.", "Ask questions and give two pieces of advice."], "Have you tried exercising in the morning?")]),
+                ("Tired friend", ["You want to exercise three times a week.", "You get home at 8:00 p.m. and you're always tired.", "Explain your problem and ask for ideas."], "It's hard for me to exercise. I'm always tired."),
+                ("Active friend", ["You exercise in the morning before work.", "You also used to be tired at night.", "Ask questions and give two pieces of advice."], "Have you tried exercising in the morning?")]),
             ("Scene 2 — Too much coffee", [
-                ("Friend B", ["You drink five cups of coffee a day.", "You sleep badly, but coffee helps you at work.", "Ask your friend how they stopped drinking so much coffee."], "How did you stop drinking so much coffee?"),
-                ("Friend A", ["You used to drink four cups a day. Now you drink one.", "You changed slowly: one cup less every week.", "Tell your story and give one idea."], "I used to drink four cups a day. What helped me was…")])],
+                ("Coffee lover", ["You drink five cups of coffee a day.", "You sleep badly, but coffee helps you at work.", "Ask your friend how they stopped drinking so much coffee."], "How did you stop drinking so much coffee?"),
+                ("Friend who cut back", ["You used to drink four cups a day. Now you drink one.", "You changed slowly: one cup less every week.", "Tell your story and give one idea."], "I used to drink four cups a day. What helped me was…")])],
     rp_t="Cena 1: A explica o problema. Cena 2: troquem. Lembre que ninguém precisa falar da própria saúde: pode inventar.",
     flow=["Talk about your habit", "Explain the obstacle", "Listen and ask follow-up questions", "Agree on one small next step"],
     statements=["It takes 30 days to change a habit.", "It's easier to change habits with a friend.", "Phones are the biggest obstacle to good sleep.", "Small changes are better than big ones."],
@@ -340,11 +340,11 @@ material(
     gap_w=[20, 12, 19, 19, 30],
     rp_title="Role-play: let's talk about money",
     scenes=[("Scene 1 — Too much on food", [
-                ("Roommate A", ["You spend $400 a month on groceries and $200 on takeout.", "You want to save $150 a month.", "Suggest cooking at home and a shopping list."], "We could cut back on takeout. What do you think?"),
-                ("Roommate B", ["You work late and you don't like cooking.", "You agree to save, but not only on food.", "Suggest cooking together on weekends."], "I see your point, but I work late.")]),
+                ("Saver", ["You spend $400 a month on groceries and $200 on takeout.", "You want to save $150 a month.", "Suggest cooking at home and a shopping list."], "We could cut back on takeout. What do you think?"),
+                ("Busy roommate", ["You work late and you don't like cooking.", "You agree to save, but not only on food.", "Suggest cooking together on weekends."], "I see your point, but I work late.")]),
             ("Scene 2 — A new TV", [
-                ("Roommate B", ["You want to buy a new TV for the living room: $600.", "You want to split it half and half.", "Suggest paying a little every month."], "Let's split it half and half."),
-                ("Roommate A", ["You don't watch TV much.", "You want to save for a trip in July.", "Say no politely or suggest a different deal."], "I'm not sure that's a good idea. I'm saving for a trip.")])],
+                ("TV fan", ["You want to buy a new TV for the living room: $600.", "You want to split it half and half.", "Suggest paying a little every month."], "Let's split it half and half."),
+                ("Trip saver", ["You don't watch TV much.", "You want to save for a trip in July.", "Say no politely or suggest a different deal."], "I'm not sure that's a good idea. I'm saving for a trip.")])],
     rp_t="Cena 1: A propõe economizar. Cena 2: troquem. Cada par termina com um número: quanto vão economizar ou quanto cada um paga.",
     flow=["Look at the numbers", "Suggest a way to save", "Agree or disagree politely", "Decide who pays what"],
     statements=["Roommates should split everything half and half.", "It's better to pay cash than to use a card.", "Saving money is more important than having fun.", "Everyone should have an emergency fund."],
@@ -444,11 +444,11 @@ material(
     gap_w=[26, 14, 21, 28, 11],
     rp_title="Role-play: I see it differently",
     scenes=[("Scene 1 — After the movie", [
-                ("Friend A", ["You just watched Red Planet at the movies with a friend.", "You loved it: the robot was funny and the ending was perfect.", "Give your opinion and ask what your friend thought."], "I really enjoyed it! What did you think?"),
-                ("Friend B", ["You thought the movie was too long: almost three hours.", "You liked the robot, but not the pilot.", "Disagree politely and give your reasons."], "I see what you mean, but it was too long for me.")]),
+                ("Movie fan", ["You just watched Red Planet at the movies with a friend.", "You loved it: the robot was funny and the ending was perfect.", "Give your opinion and ask what your friend thought."], "I really enjoyed it! What did you think?"),
+                ("Tough critic", ["You thought the movie was too long: almost three hours.", "You liked the robot, but not the pilot.", "Disagree politely and give your reasons."], "I see what you mean, but it was too long for me.")]),
             ("Scene 2 — Book club", [
-                ("Friend B", ["You chose The Quiet House for the book club.", "You think the grandmother is the best character.", "Defend the book: the group gave it only 2/5."], "I see it a bit differently. The grandmother was amazing."),
-                ("Friend A", ["You found The Quiet House slow and sad.", "You prefer mysteries like The Last Train.", "Give your opinion and suggest the next book."], "To be honest, I found it a bit slow.")])],
+                ("Book club host", ["You chose The Quiet House for the book club.", "You think the grandmother is the best character.", "Defend the book: the group gave it only 2/5."], "I see it a bit differently. The grandmother was amazing."),
+                ("Mystery fan", ["You found The Quiet House slow and sad.", "You prefer mysteries like The Last Train.", "Give your opinion and suggest the next book."], "To be honest, I found it a bit slow.")])],
     rp_t="Cena 1: A adorou o filme. Cena 2: troquem. No fim, cada par diz uma coisa em que concordou.",
     flow=["Ask for an opinion", "Give your opinion with a reason", "Agree or disagree politely", "Find one thing you both liked"],
     statements=["The book is always better than the movie.", "A good story needs a happy ending.", "It's OK to stop reading a book you don't like.", "Spoilers ruin a story."],

@@ -223,7 +223,7 @@
         "title": "Scene 1 — After the movie",
         "cards": [
           {
-            "role": "Friend A",
+            "role": "Movie fan",
             "points": [
               "You just watched Red Planet at the movies with a friend.",
               "You loved it: the robot was funny and the ending was perfect.",
@@ -232,7 +232,7 @@
             "say": "I really enjoyed it! What did you think?"
           },
           {
-            "role": "Friend B",
+            "role": "Tough critic",
             "points": [
               "You thought the movie was too long: almost three hours.",
               "You liked the robot, but not the pilot.",
@@ -246,7 +246,7 @@
         "title": "Scene 2 — Book club",
         "cards": [
           {
-            "role": "Friend B",
+            "role": "Book club host",
             "points": [
               "You chose The Quiet House for the book club.",
               "You think the grandmother is the best character.",
@@ -255,7 +255,7 @@
             "say": "I see it a bit differently. The grandmother was amazing."
           },
           {
-            "role": "Friend A",
+            "role": "Mystery fan",
             "points": [
               "You found The Quiet House slow and sad.",
               "You prefer mysteries like The Last Train.",

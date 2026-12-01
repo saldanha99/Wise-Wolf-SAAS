@@ -223,7 +223,7 @@
         "title": "Scene 1 — Too tired to exercise",
         "cards": [
           {
-            "role": "Friend A",
+            "role": "Tired friend",
             "points": [
               "You want to exercise three times a week.",
               "You get home at 8:00 p.m. and you're always tired.",
@@ -232,7 +232,7 @@
             "say": "It's hard for me to exercise. I'm always tired."
           },
           {
-            "role": "Friend B",
+            "role": "Active friend",
             "points": [
               "You exercise in the morning before work.",
               "You also used to be tired at night.",
@@ -246,7 +246,7 @@
         "title": "Scene 2 — Too much coffee",
         "cards": [
           {
-            "role": "Friend B",
+            "role": "Coffee lover",
             "points": [
               "You drink five cups of coffee a day.",
               "You sleep badly, but coffee helps you at work.",
@@ -255,7 +255,7 @@
             "say": "How did you stop drinking so much coffee?"
           },
           {
-            "role": "Friend A",
+            "role": "Friend who cut back",
             "points": [
               "You used to drink four cups a day. Now you drink one.",
               "You changed slowly: one cup less every week.",
