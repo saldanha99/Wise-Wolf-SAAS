@@ -1,3 +1,25 @@
+### 01/12/2026 — Presença do professor no relatório do Meet com e-mail mascarado (NO AR 21:25 UTC, dd791c2 + a99b9c2)
+
+- **Causa (caso Daniel, 01/12):** o relatório de presença do Google chega em português com a coluna "Enviar e-mail" (o
+  leitor não conhecia) e com o e-mail de quem é de fora do Workspace MASCARADO (`dani*********@***.com`). Nenhum dos 388
+  relatórios desde 28/09 reconheceu o professor: ele virava "aluno", e a Central de Qualidade abriu 272 "professor 0 min
+  na sala" e 7 "falta do aluno com aluno na sala" falsos; o extrato de pontualidade marcava 0 min em toda aula.
+- **Regra:** `maskedEmail` casa com a conta confirmada do professor (mesmo começo visível, mesmo tamanho do nome, mesmo
+  fim de domínio) SÓ quando uma única linha da planilha casa; e-mail completo continua com prioridade. TS em
+  `google-meet/attendance.ts` (`maskedEmailMatches`); banco em `private.meet_masked_email_matches` /
+  `meet_masked_teacher_row` (dono postgres, sem grant), usados por `teacher_lesson_presence_record` e
+  `meet_attendance_numbers`. Risco aceito (Revisor Ok): professor ausente + aluno com mesmo começo/tamanho/domínio = falso
+  "professor presente" (só alerta de qualidade; nada de pagamento, falta ou Turbo). Medido: 388/388 sem ambiguidade.
+- **Releitura (OK do Vinícius):** 388 relatórios relidos com o leitor novo (`scripts/ops/meet-attendance-reparse.ts`, dry run
+  local), 269 casos `MEET_ATTENDANCE` fechados como "falso: leitura do relatório" (evento `SYSTEM_SIGNAL`, reason
+  `false_report_reading`), 13 continuam abertos (válidos), pontualidade refeita por sessão (desde 24/11: 59 → 1 aula com 0 min).
+  O SQL da releitura tem nomes de alunos: só no backup, fora do git.
+- **No ar:** migration `20261201210000` numa transação + marcador; `google-meet/attendance.ts` (+ teste) e linha do
+  `.published-functions.md5`; `functions` recriado (HUB_LIBRARY_VIEW_ONLY mantido). Teste `presenca_professor_email_mascarado.sql`
+  passou depois; google-meet 123/123.
+- **Rollback:** `/opt/wisewolf/backup-presenca-mascarada-20261201T212523Z/rollback.sh` (funções de antes, apaga as 2 novas,
+  devolve relatórios, casos e pontualidade dos `.tsv`, função `google-meet`, manifest e marcador).
+
 ### 01/12/2026 — Cadastro do professor pelo convite: conserta formatação, mensagem do campo em PT e rascunho no navegador (NO AR)
 
 - **Caso Márcia (convite `e4542353`):** às 18:53 UTC o `register-teacher` respondeu 400 duas vezes (InputError, antes de
