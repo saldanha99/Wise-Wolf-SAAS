@@ -8,6 +8,7 @@ import { contractIncludesLessonRecording } from '../lib/contractTerms';
 import { offeredContractTermsVersion } from '../services/contractTermsService';
 import { openGoogleAuthorization } from '../lib/googleAuthorizationWindow';
 import { parseTeacherProviderIdentity } from '../lib/teacherProviderIdentity';
+import { normalizeMeetLink } from '../lib/meetLink';
 
 const TeacherOnboarding: React.FC = () => {
     const [loading, setLoading] = useState(false);
@@ -238,7 +239,7 @@ const TeacherOnboarding: React.FC = () => {
                     name,
                     phone: phone.replace(/\D/g, ''), // Send clean phone
                     pixKey,
-                    meetLink,
+                    meetLink: normalizeMeetLink(meetLink),
                     googleIdentityProof: googleProof,
                     avatar: avatarUrl,
                     offerPayload: new URLSearchParams(window.location.search).get('offer'),
@@ -260,12 +261,18 @@ const TeacherOnboarding: React.FC = () => {
             });
 
             if (fnError) {
-                if (fnError.context instanceof Response && fnError.context.status === 409) {
+                // A função explica o que recusou (400 diz o campo; 409, o que mudou).
+                // Antes só o 409 era lido e o 400 virava "Edge Function returned a
+                // non-2xx status code" (caso Márcia, 01/12/2026).
+                if (fnError.context instanceof Response) {
                     let serverMessage = '';
                     try { serverMessage = String((await fnError.context.json())?.error || ''); } catch { /* resposta sem JSON */ }
-                    throw new Error(serverMessage || 'O contrato, o convite ou a confirmação Google mudou. Recarregue a página e tente novamente.');
+                    if (serverMessage) throw new Error(serverMessage);
+                    if (fnError.context.status === 409) {
+                        throw new Error('O contrato, o convite ou a confirmação Google mudou. Recarregue a página e tente novamente.');
+                    }
                 }
-                throw new Error(fnError.message || "Erro ao conectar com o servidor.");
+                throw new Error('Não foi possível concluir o cadastro agora. Confira a internet e tente novamente; se continuar, avise a escola.');
             }
             if (data?.error) throw new Error(data.error);
 

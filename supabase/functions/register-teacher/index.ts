@@ -18,6 +18,7 @@ import {
   requestedTeacherContractTermsVersion,
 } from "./contract-terms.ts";
 import { parseTeacherProviderIdentity } from "./provider-identity.ts";
+import { registrationInputMessage } from "./input-errors.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -426,7 +427,11 @@ async function handleRequest(req: Request): Promise<Response> {
       await releaseInviteClaim(admin, invite);
     }
     if (error instanceof InputError) {
-      return json({ error: "Revise os dados obrigatorios do cadastro." }, 400);
+      // Só o nome do campo (não é dado pessoal): a tela mostra o que corrigir
+      // e o log diz qual validação recusou.
+      const field = error.message || "payload";
+      console.warn("Teacher registration input rejected", { field });
+      return json({ error: registrationInputMessage(field), field }, 400);
     }
     if (error instanceof GoogleIdentityRequiredError) {
       return json({
