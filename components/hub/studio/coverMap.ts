@@ -80,4 +80,6 @@ export const HUB_COLLECTION_LEVEL_FILES: Partial<Record<string, Record<string, s
     B2: 'capa-conversation-b2.webp', C1: 'capa-conversation-c1.webp', C2: 'capa-conversation-c2.webp',
   },
 };
+// Artes escuras numa coleção de título escuro: título claro (contraste ≥ 4.5:1).
+export const HUB_COVER_LIGHT_INK_FILES = new Set(['capa-conversation-c1.webp', 'capa-conversation-c2.webp']);
 export const HUB_COVER_DARK_INK = new Set(['conversation', 'explorers', 'life', 'speak', 'travel', 'word', 'zero']);

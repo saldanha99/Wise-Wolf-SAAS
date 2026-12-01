@@ -28,6 +28,7 @@ describe('capas da estante', () => {
     expect(covers.map((c) => c.collection)).toEqual(['conversation', 'conversation', 'conversation', 'conversation']);
     expect(covers.map((c) => c.file)).toEqual(['capa-conversation-a1.webp', 'capa-conversation-a1.webp', 'capa-conversation-b2.webp', 'capa-conversation-c1.webp']);
     expect(hubCoverSignature(covers[0])).not.toBe(hubCoverSignature(covers[1]));
+    expect(covers.map((c) => c.ink)).toEqual(['dark', 'dark', 'dark', 'light']);
     expect(hubCoverTitle('Conversation B1: A Small Mix-Up')).toBe('A Small Mix-Up');
     expect(hubCollectionOf('Speak Now B1: Conversation Lab', 'CONVERSATION')).toBe('speak');
   });

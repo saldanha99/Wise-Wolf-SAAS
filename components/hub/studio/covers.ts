@@ -1,6 +1,6 @@
 // Capa de cada aula na estante: arte do Codex (por coleção × nível) + variação por código,
 // para duas aulas da mesma arte nunca ficarem idênticas lado a lado.
-import { HUB_COLLECTION_LEVEL_FILES, HUB_COVER_DARK_INK, HUB_COVER_FILES } from './coverMap';
+import { HUB_COLLECTION_LEVEL_FILES, HUB_COVER_DARK_INK, HUB_COVER_FILES, HUB_COVER_LIGHT_INK_FILES } from './coverMap';
 
 export type HubCollectionKey = 'zero' | 'explorers' | 'speak' | 'conversation' | 'word' | 'travel' | 'tech' | 'business' | 'exam' | 'life' | 'mastery';
 
@@ -75,7 +75,7 @@ export function hubCoverFor(item: { id: string; title: string; niche?: string | 
     file,
     url: file ? `/assets/hub/capas/${file}` : null,
     collection,
-    ink: file ? (HUB_COVER_DARK_INK.has(collection) ? 'dark' : 'light') : 'light',
+    ink: file ? (HUB_COVER_DARK_INK.has(collection) && !HUB_COVER_LIGHT_INK_FILES.has(file) ? 'dark' : 'light') : 'light',
     variant: VARIANTS[((repeatIndex % VARIANTS.length) + VARIANTS.length) % VARIANTS.length],
   };
 }
