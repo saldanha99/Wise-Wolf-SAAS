@@ -16,6 +16,15 @@ CASES = [
     ("morning", "ˈmɔːnɪŋ", "ˈmɔːrnɪŋ"), ("doctor", "ˈdɒktə", "ˈdɑːktɚ"), ("music", "ˈmjuːzɪk", "ˈmjuːzɪk"),
     ("Tuesday", "ˈtjuːzdeɪ", "ˈtuːzdeɪ"), ("ask", "ɑːsk", "æsk"), ("water", "ˈwɔː.tə", "ˈwɑː.t̬ɚ"), ("computer", "kəmˈpjuː.tə", "kəmˈpjuː.t̬ɚ"),
     ("hotel", "həʊˈtel", "hoʊˈtel"), ("photo", "ˈfəʊtəʊ", "ˈfoʊt̬oʊ"),
+    # Revisão de 01/12/2026: r só onde há r escrito, na sílaba certa; sem flap antes de "ən".
+    ("idea", "aɪˈdɪə", "aɪˈdiːə"), ("really", "ˈrɪəli", "ˈriːəli"), ("theater", "ˈθɪətə", "ˈθiːət̬ɚ"),
+    ("real", "rɪəl", "riːl"), ("usually", "ˈjuːʒʊəli", "ˈjuːʒuəli"), ("dollar", "ˈdɒlə", "ˈdɑːlɚ"),
+    ("popular", "ˈpɒpjʊlə", "ˈpɑːpjʊlɚ"), ("author", "ˈɔːθə", "ˈɑːθɚ"), ("warm", "wɔːm", "wɔːrm"),
+    ("quarter", "ˈkwɔːtə", "ˈkwɔːr.t̬ɚ"), ("restaurant", "ˈrestərɒnt", "ˈrestərɑːnt"),
+    ("important", "ɪmˈpɔːtənt", "ɪmˈpɔːrtənt"), ("button", "ˈbʌtən", "ˈbʌtən"), ("hearing", "ˈhɪə.rɪŋ", "ˈhɪr.ɪŋ"),
+    ("parent", "ˈpeə.rənt", "ˈper.ənt"), ("Saturday", "ˈsætədeɪ", "ˈsæt̬ɚdeɪ"), ("forget", "fəˈɡet", "fɚˈɡet"),
+    ("fire", "ˈfaɪə", "ˈfaɪɚ"), ("airport", "ˈeəpɔːt", "ˈerpɔːrt"), ("north", "nɔːθ", "nɔːrθ"),
+    ("afternoon", "ˌɑːftəˈnuːn", "ˌæf.tɚˈnuːn"), ("arrive", "əˈraɪv", "əˈraɪv"),
 ]
 
 

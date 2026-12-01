@@ -26,19 +26,111 @@ LEXICON = {
     "neither": "ˈniː.ðɚ", "herb": "ɝːb", "vase": "veɪs", "privacy": "ˈpraɪ.və.si", "vitamin": "ˈvaɪ.t̬ə.mɪn",
     "mobile": "ˈmoʊ.bəl", "leisure": "ˈliː.ʒɚ", "zebra": "ˈziː.brə", "advertisement": "ˌæd.vɚˈtaɪz.mənt",
     "fragile": "ˈfrædʒ.əl", "yogurt": "ˈjoʊ.ɡɚt", "lieutenant": "luːˈten.ənt", "pajamas": "pəˈdʒæm.əz",
+    # Grupo BATH e w + ar (revisão de 01/12/2026).
+    "afternoon": "ˌæf.tɚˈnuːn", "bathroom": "ˈbæθ.ruːm", "basketball": "ˈbæs.kət.bɑːl", "staff": "stæf",
+    "task": "tæsk", "pass": "pæs", "photograph": "ˈfoʊ.t̬ə.ɡræf", "warm": "wɔːrm", "quarter": "ˈkwɔːr.t̬ɚ",
+    "war": "wɔːr", "toward": "tɔːrd", "award": "əˈwɔːrd", "real": "riːl", "yeah": "jeə",
 }
 
 VOWELS = "iɪeɛæaɑɒɔoʊuʌəɚɝ"
 STRESS = "ˈˌ"
+
+# Vogais do britânico que podem ganhar "r" no americano, com a forma COM e SEM r escrito.
+# A ordem importa: as mais longas primeiro.
+_RHOTIC = [
+    ("aɪə", "aɪɚ", "aɪə"), ("aʊə", "aʊɚ", "aʊə"), ("ɪə", "ɪr", "iːə"), ("eə", "er", "eə"), ("ʊə", "ʊr", "uə"),
+    ("ɑːr", "ɑːr", "ɑːr"), ("ɔːr", "ɔːr", "ɔːr"), ("ɑː", "ɑːr", "ɑː"), ("ɔː", "ɔːr", "ɑː"),
+    ("ɜːr", "ɝː", "ɝː"), ("ɝːr", "ɝː", "ɝː"), ("ɜː", "ɝː", "ɝː"), ("ɝː", "ɝː", "ɝː"), ("ɚ", "ɚ", "ɚ"),
+    ("ɪr", "ɪr", "ɪr"), ("ʊr", "ʊr", "ʊr"), ("ə", "ɚ", "ə"),
+]
+# Já têm r no som (consomem um "r" escrito, mas não mudam).
+_FIXED = {"ɑːr", "ɔːr", "ɜːr", "ɝːr", "ɜː", "ɝː", "ɚ", "ɪr", "ʊr"}
+_MARKS = set(STRESS + ".")
 
 
 def _norm(s):
     return unicodedata.normalize("NFC", s)
 
 
-def _r_after_vowel(word):
-    """A palavra escrita tem vogal + r (car, more, here, where, tour, teacher)?"""
-    return bool(word) and re.search(r"[aeiouy]r", word.lower()) is not None
+def _tokens(s):
+    out, i = [], 0
+    while i < len(s):
+        for src, _, _ in _RHOTIC:
+            if s.startswith(src, i):
+                # "er" do americano (where) já é rótico; "eə" do britânico não.
+                out.append(src)
+                i += len(src)
+                break
+        else:
+            if s.startswith("er", i) and (i + 2 == len(s) or s[i + 2] not in VOWELS + "ː"):
+                out.append("er")
+                i += 2
+            else:
+                out.append(s[i])
+                i += 1
+    return out
+
+
+def _spelled_r_slots(word):
+    """Posição relativa (0–1) de cada vogal + r escrito que não vem antes de vogal (car, more, teacher)."""
+    w = word.lower()
+    slots = []
+    for m in re.finditer(r"[aeiouy]+r(?=$|[^aeiouyr]|e$|es$|ed$)", w):
+        slots.append(m.start() / max(len(w), 1))
+    return slots
+
+
+def _rhoticize(s, word):
+    toks = _tokens(s)
+    seg = [k for k, t in enumerate(toks) if t not in _MARKS]
+    pos = {k: n / max(len(seg), 1) for n, k in enumerate(seg)}
+    rhotic_src = {src for src, _, _ in _RHOTIC} | {"er"}
+
+    def nxt(k):
+        j = k + 1
+        while j < len(toks) and toks[j] == ".":
+            j += 1
+        return toks[j] if j < len(toks) else ""
+
+    cands = []
+    for k, t in enumerate(toks):
+        if t not in rhotic_src:
+            continue
+        # schwa + r antes de vogal (restaurant /ˈres.tə.rɑːnt/): r já escrito no som, fica.
+        if t == "ə" and nxt(k) == "r":
+            continue
+        cands.append(k)
+    # Cada r escrito escolhe a vogal candidata mais próxima, em ordem (sem cruzar).
+    chosen, last = set(), -1
+    for sp in _spelled_r_slots(word):
+        pool = [k for k in cands if k > last]
+        if not pool:
+            break
+        k = min(pool, key=lambda c: abs(pos[c] - sp))
+        chosen.add(k)
+        last = k
+    out = []
+    for k, t in enumerate(toks):
+        if t not in rhotic_src or k not in cands:
+            out.append(t)
+            continue
+        if t == "er" or t in _FIXED:
+            out.append(dict((a, b) for a, b, _ in _RHOTIC).get(t, t))
+            continue
+        follows_r = nxt(k) == "r"
+        if follows_r and t in ("ɪə", "eə", "ʊə", "ɑː", "ɔː"):
+            # hearing /ˈhɪə.rɪŋ/ → /ˈhɪr.ɪŋ/: o r passa para a vogal.
+            base = {"ɪə": "ɪ", "eə": "e", "ʊə": "ʊ", "ɑː": "ɑː", "ɔː": "ɔː"}[t]
+            j = k + 1
+            dot = j < len(toks) and toks[j] == "."
+            out.append(base + "r" + ("." if dot else ""))
+            toks[k + 1 + (1 if dot else 0)] = ""
+            if dot:
+                toks[k + 1] = ""
+            continue
+        rh, plain = next((b, c) for a, b, c in _RHOTIC if a == t)
+        out.append(rh if k in chosen else plain)
+    return "".join(out)
 
 
 def to_american(ipa, headword=None):
@@ -47,33 +139,16 @@ def to_american(ipa, headword=None):
     if key in LEXICON or hw in LEXICON:
         return LEXICON.get(hw, LEXICON.get(key))
     s = _norm(ipa)
-    rhotic = _r_after_vowel(hw)
-    ends_r = bool(re.search(r"(r|re)$", key))
-
-    # Ditongos e vogais centralizadas do britânico.
     s = s.replace("əʊ", "oʊ")
-    s = re.sub(r"eər?", "er", s)
-    s = re.sub(r"ɪər?", "ɪr", s)
-    s = re.sub(r"ʊər?", "ʊr", s)
-    s = re.sub(r"aɪər?", "aɪɚ", s) if "aɪɚ" not in s else s
-    s = re.sub(r"ɜːr?|ɝːr?|ɝr?", "ɝː", s)
-    # ɒ (LOT) → ɑː ; ɔː (THOUGHT, sem r escrito) → ɑː ; com r escrito, ɔːr.
+    # ər antes de consoante ou no fim → ɚ; antes de vogal fica (restaurant /ˈres.tə.rɑːnt/).
+    s = re.sub(rf"ər(?!\.?[{VOWELS}])", "ɚ", s)
+    s = _rhoticize(s, hw)
+    # ɒ (LOT) → ɑː.
     s = s.replace("ɒ", "ɑː").replace("ɑːː", "ɑː")
-    if rhotic and re.search(r"o(?:o|u|a)?r", key):
-        s = re.sub(r"ɔː(?!r)", "ɔːr", s, count=1)
-    else:
-        s = s.replace("ɔː", "ɑː")
-    # ɑː de START (car, park): ganha r quando a palavra escrita tem "ar".
-    if rhotic and "ar" in key and "ɑːr" not in s:
-        s = re.sub(r"ɑː(?!r)", "ɑːr", s, count=1)
-    # Schwa + r → ɚ ; schwa final em palavra escrita com r/re no fim (teacher, doctor) → ɚ.
-    s = s.replace("ər", "ɚ")
-    if ends_r and s.endswith("ə"):
-        s = s[:-1] + "ɚ"
     # Yod depois de t, d, n, θ, s, l antes de uː (student, new, Tuesday).
     s = re.sub(r"([tdnθsl])juː", r"\1uː", s)
-    # Flap: t entre vogal (ou r/ɚ/ɝː) e vogal átona.
-    s = re.sub(rf"([{VOWELS}ːr]\.?)t(?![̬ʃ])(?=\.?[{VOWELS}])", r"\1t̬", s)
+    # Flap: t entre vogal (ou r) e vogal átona; nunca antes de "ən" (button, important).
+    s = re.sub(rf"([{VOWELS}ːr]\.?)t(?![̬ʃ])(?=\.?[{VOWELS}])(?!\.?ən)", r"\1t̬", s)
     return _norm(s)
 
 
