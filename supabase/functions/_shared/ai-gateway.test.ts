@@ -215,3 +215,235 @@ Deno.test("com ANTHROPIC_ROUTING=off e sem chave da Anthropic, as funções aind
     }
   }
 });
+
+// ── Reserva automática no OpenRouter (01/12/2026) ──────────────────────────
+type Call = { url: string; body: Record<string, unknown> };
+
+async function withGateway(
+  responder: (url: string) => Response,
+  run: (mod: typeof import("./ai-gateway.ts"), calls: Call[]) => Promise<void>,
+) {
+  const saved = [
+    "ANTHROPIC_API_KEY",
+    "OPENROUTER_API_KEY",
+    "AI_OPENROUTER_FALLBACK",
+    "ANTHROPIC_ROUTING",
+    "SUPABASE_URL",
+  ]
+    .map((k) => [k, Deno.env.get(k)] as const);
+  Deno.env.set("ANTHROPIC_API_KEY", "anthropic-test");
+  Deno.env.set("OPENROUTER_API_KEY", "openrouter-test");
+  Deno.env.delete("AI_OPENROUTER_FALLBACK");
+  Deno.env.delete("ANTHROPIC_ROUTING");
+  Deno.env.delete("SUPABASE_URL");
+  const realFetch = globalThis.fetch;
+  const calls: Call[] = [];
+  globalThis.fetch = ((input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input);
+    calls.push({ url, body: JSON.parse(String(init?.body ?? "{}")) });
+    return Promise.resolve(responder(url));
+  }) as typeof fetch;
+  try {
+    const mod = await import(`./ai-gateway.ts?fallback=${crypto.randomUUID()}`);
+    mod.resetAnthropicFallbackState();
+    await run(mod, calls);
+  } finally {
+    globalThis.fetch = realFetch;
+    for (const [k, v] of saved) {
+      v === undefined ? Deno.env.delete(k) : Deno.env.set(k, v);
+    }
+  }
+}
+
+const ok = (who: string) =>
+  new Response(JSON.stringify({ choices: [{ message: { content: who } }] }), {
+    status: 200,
+  });
+const creditError = () =>
+  new Response(
+    JSON.stringify({
+      error: {
+        message: "Your credit balance is too low to access the Anthropic API.",
+      },
+    }),
+    {
+      status: 400,
+    },
+  );
+const chat = (model: string) => ({
+  method: "POST",
+  body: JSON.stringify({
+    model,
+    messages: [{ role: "user", content: "oi" }],
+    max_tokens: 50,
+    response_format: { type: "json_object" },
+  }),
+});
+
+Deno.test("Anthropic sem crédito: mesmo pedido vai ao OpenRouter com o modelo equivalente", async () => {
+  await withGateway(
+    (url) => url.includes("anthropic.com") ? creditError() : ok("openrouter"),
+    async (mod, calls) => {
+      const resp = await mod.aiFetch(
+        "https://openrouter.ai/api/v1/chat/completions",
+        chat("anthropic/claude-haiku-5.5"),
+      );
+      assertEquals(resp.status, 200);
+      assertEquals(calls.length, 2);
+      assertEquals(
+        calls[1].url,
+        "https://openrouter.ai/api/v1/chat/completions",
+      );
+      assertEquals(calls[1].body.model, "anthropic/claude-haiku-5.5");
+      assertEquals(
+        JSON.stringify(calls[1].body.messages),
+        JSON.stringify([{ role: "user", content: "oi" }]),
+      );
+      assertEquals(
+        (calls[1].body.response_format as { type: string }).type,
+        "json_object",
+      );
+    },
+  );
+});
+
+Deno.test("Sonnet cai no Sonnet do OpenRouter; pedido Gemini usa o Haiku que a Anthropic usaria", async () => {
+  await withGateway(
+    (url) =>
+      url.includes("anthropic.com")
+        ? new Response("down", { status: 529 })
+        : ok("or"),
+    async (mod, calls) => {
+      await mod.aiFetch(
+        "https://openrouter.ai/api/v1/chat/completions",
+        chat("anthropic/claude-sonnet-4"),
+      );
+      assertEquals(calls[1].body.model, "anthropic/claude-sonnet-5.5");
+      mod.resetAnthropicFallbackState();
+      calls.length = 0;
+      await mod.aiFetch(
+        "https://openrouter.ai/api/v1/chat/completions",
+        chat("google/gemini-3.8-flash"),
+      );
+      assertEquals(calls[1].body.model, "anthropic/claude-haiku-5.5");
+    },
+  );
+});
+
+Deno.test("depois da falha fica 10 min no OpenRouter e volta sozinho à Anthropic", async () => {
+  let anthropicUp = false;
+  await withGateway(
+    (url) =>
+      url.includes("anthropic.com")
+        ? (anthropicUp ? ok("anthropic") : creditError())
+        : ok("or"),
+    async (mod, calls) => {
+      await mod.aiFetch(
+        "https://openrouter.ai/api/v1/chat/completions",
+        chat("anthropic/claude-haiku-5.5"),
+      );
+      calls.length = 0;
+      await mod.aiFetch(
+        "https://openrouter.ai/api/v1/chat/completions",
+        chat("anthropic/claude-haiku-5.5"),
+      );
+      assertEquals(calls.length, 1);
+      assertEquals(calls[0].url.includes("openrouter.ai"), true);
+      // passaram os 10 min: a Anthropic voltou e é a primeira tentada
+      mod.resetAnthropicFallbackState();
+      anthropicUp = true;
+      calls.length = 0;
+      const resp = await mod.aiFetch(
+        "https://openrouter.ai/api/v1/chat/completions",
+        chat("anthropic/claude-haiku-5.5"),
+      );
+      assertEquals(resp.status, 200);
+      assertEquals(calls.length, 1);
+      assertEquals(calls[0].url.includes("anthropic.com"), true);
+    },
+  );
+});
+
+Deno.test("erro de pedido (400 comum) não troca de provedor", async () => {
+  await withGateway(
+    (url) =>
+      url.includes("anthropic.com")
+        ? new Response(
+          JSON.stringify({ error: { message: "messages: invalid" } }),
+          { status: 400 },
+        )
+        : ok("or"),
+    async (mod, calls) => {
+      const resp = await mod.aiFetch(
+        "https://openrouter.ai/api/v1/chat/completions",
+        chat("anthropic/claude-haiku-5.5"),
+      );
+      assertEquals(resp.status, 400);
+      assertEquals(calls.length, 1);
+    },
+  );
+});
+
+Deno.test("AI_OPENROUTER_FALLBACK=off ou sem chave do OpenRouter: comportamento antigo", async () => {
+  await withGateway(
+    (url) => url.includes("anthropic.com") ? creditError() : ok("or"),
+    async (mod, calls) => {
+      Deno.env.set("AI_OPENROUTER_FALLBACK", "off");
+      const resp = await mod.aiFetch(
+        "https://openrouter.ai/api/v1/chat/completions",
+        chat("anthropic/claude-haiku-5.5"),
+      );
+      assertEquals(resp.status, 400);
+      assertEquals(calls.length, 1);
+    },
+  );
+});
+
+Deno.test("reserva também sem crédito: devolve o erro da Anthropic, como antes", async () => {
+  await withGateway(
+    (url) =>
+      url.includes("anthropic.com")
+        ? creditError()
+        : new Response("{}", { status: 402 }),
+    async (mod, calls) => {
+      const resp = await mod.aiFetch(
+        "https://openrouter.ai/api/v1/chat/completions",
+        chat("anthropic/claude-haiku-5.5"),
+      );
+      assertEquals(resp.status, 400);
+      assertEquals(calls.length, 2);
+    },
+  );
+});
+
+Deno.test("erro de rede no OpenRouter não chama a reserva duas vezes", async () => {
+  let openrouterCalls = 0;
+  await withGateway((url) => {
+    if (url.includes("anthropic.com")) return creditError();
+    openrouterCalls++;
+    throw new TypeError("network");
+  }, async (mod) => {
+    const resp = await mod.aiFetch(
+      "https://openrouter.ai/api/v1/chat/completions",
+      chat("anthropic/claude-haiku-5.5"),
+    );
+    assertEquals(resp.status, 400);
+    assertEquals(openrouterCalls, 1);
+  });
+});
+
+Deno.test("Anthropic respondendo de novo encerra a pausa", async () => {
+  await withGateway(
+    (url) => url.includes("anthropic.com") ? ok("anthropic") : ok("or"),
+    async (mod) => {
+      mod.markAnthropicDown();
+      assertEquals(mod.anthropicCoolingDown(), true);
+      mod.resetAnthropicFallbackState();
+      await mod.aiFetch(
+        "https://openrouter.ai/api/v1/chat/completions",
+        chat("anthropic/claude-haiku-5.5"),
+      );
+      assertEquals(mod.anthropicCoolingDown(), false);
+    },
+  );
+});

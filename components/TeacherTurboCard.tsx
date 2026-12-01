@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Flame, TrendingUp, Lock, Users, Sparkles, ShieldAlert } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { describePayTiers, brl } from '../lib/payTiers';
+import { isTurboStatusUnknown, TURBO_UNKNOWN_TEXT } from '../lib/turboStatus';
 
 // Card do professor: a fonte autoritativa é teacher_pay_projection. A regra do
 // Turbo é uma ofensiva contínua de 30 dias e exige carteira mínima definida pela escola.
@@ -40,8 +41,10 @@ const TeacherTurboCard: React.FC<Props> = ({ teacherId }) => {
   if (loading || !p) return null;
 
   const turbo = p.turbo || {};
-  const active = turbo.active === true;
-  const suspended = turbo.turbo_status === 'SUSPENDED' || turbo.status === 'SUSPENDED';
+  // Servidor não calculou (ex.: sem permissão): mensagem neutra, nunca "bloqueado, 0 dias".
+  const unknown = isTurboStatusUnknown(p.turbo);
+  const active = !unknown && turbo.active === true;
+  const suspended = !unknown && (turbo.turbo_status === 'SUSPENDED' || turbo.status === 'SUSPENDED');
   const logged = Number(p.amount_logged || 0);
   const potential = Number(p.amount_potential_turbo || 0);
   const leftOnTable = Math.max(0, potential - logged);
@@ -80,6 +83,11 @@ const TeacherTurboCard: React.FC<Props> = ({ teacherId }) => {
               <Flame size={22} className="text-yellow-200 animate-pulse" />
               <span className="font-black uppercase tracking-widest text-sm">Turbo Ativo</span>
               <span className="ml-auto text-[10px] font-black uppercase bg-white/20 px-3 py-1 rounded-full">🔥 não pode faltar!</span>
+            </>
+          ) : unknown ? (
+            <>
+              <Flame size={18} className="text-brand-muted" />
+              <span className="font-black uppercase tracking-widest text-xs text-brand-muted">Turbo</span>
             </>
           ) : suspended ? (
             <>
@@ -139,7 +147,9 @@ const TeacherTurboCard: React.FC<Props> = ({ teacherId }) => {
         )}
 
         {/* Estado do turbo */}
-        {active ? (
+        {unknown ? (
+          <p className="text-xs font-bold text-brand-muted">{TURBO_UNKNOWN_TEXT}</p>
+        ) : active ? (
           <p className="text-xs font-bold text-white/90">
             Turbo ativo há <b>{activeDays} dia{activeDays === 1 ? '' : 's'}</b>, com uma ofensiva de <b>{streakDays} dias sem falta</b> e <b>{studentsActive} aluno{studentsActive === 1 ? '' : 's'} na carteira</b>.
             {faixas ? <> Na sua carteira, <b>{faixas}</b>.</> : null} Uma falta sua reinicia a ofensiva em zero; falta do aluno não interfere.

@@ -350,6 +350,8 @@ select pg_temp.assert_true(
   'relatos TEACHER_NO_SHOW ainda pendentes penalizaram o Turbo'
 );
 
+-- status_at é só do servidor desde 20261201200000: a checagem por data roda como dono.
+set local role postgres;
 select pg_temp.assert_true(
   public.teacher_turbo_status_at(
     '00000000-0000-4000-8000-000000000973',
@@ -361,6 +363,7 @@ select pg_temp.assert_true(
   )->>'active')::boolean,
   'relato pendente alterou retroativamente o Turbo na data em que foi feito'
 );
+set local role authenticated;
 
 select pg_temp.assert_true(
   not exists (
@@ -457,6 +460,8 @@ select pg_temp.assert_true(
   'inocentacao nao devolveu exatamente o ciclo anterior'
 );
 
+-- status_at é só do servidor desde 20261201200000: a checagem por data roda como dono.
+set local role postgres;
 select pg_temp.assert_true(
   public.teacher_turbo_status_at(
     '00000000-0000-4000-8000-000000000973',
@@ -468,6 +473,7 @@ select pg_temp.assert_true(
   )->>'active')::boolean,
   'inocentacao nao devolveu retroativamente o Turbo na data do relato'
 );
+set local role authenticated;
 
 select pg_temp.assert_true(
   (select count(*) = 2
