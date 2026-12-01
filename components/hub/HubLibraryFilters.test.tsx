@@ -15,6 +15,11 @@ const items = [
   item('trial', { skills: ['speaking'], theme: 'dia_a_dia', age_group: 'all', duration_minutes: 45 }),
   item('untagged', {}),
 ];
+const conversation = [
+  ...items,
+  item('speak', { skills: ['speaking'], theme: 'conversacao', niche: 'GENERAL', age_group: 'all', duration_minutes: 60 }),
+  item('conv', { skills: ['speaking'], theme: 'trabalho', niche: 'CONVERSATION', age_group: 'adults', duration_minutes: 60 }),
+];
 
 describe('filtros da biblioteca', () => {
   it('sem filtro mostra tudo, inclusive item sem tag', () => {
@@ -26,6 +31,10 @@ describe('filtros da biblioteca', () => {
     expect(filterHubCatalog(items, { ...EMPTY_HUB_CATALOG_FILTERS, duration: '45' }).map((i) => i.id)).toEqual(['trial']);
     expect(filterHubCatalog(items, { ...EMPTY_HUB_CATALOG_FILTERS, duration: '60' }).map((i) => i.id)).toEqual(['kids', 'office', 'trial']);
     expect(filterHubCatalog(items, { ...EMPTY_HUB_CATALOG_FILTERS, duration: '90' }).map((i) => i.id)).toEqual(['book']);
+  });
+  it('tema "Conversação" traz também as aulas do nicho Conversation, que seguem no tema do assunto', () => {
+    expect(filterHubCatalog(conversation, { ...EMPTY_HUB_CATALOG_FILTERS, theme: 'conversacao' }).map((i) => i.id)).toEqual(['speak', 'conv']);
+    expect(filterHubCatalog(conversation, { ...EMPTY_HUB_CATALOG_FILTERS, theme: 'trabalho' }).map((i) => i.id)).toEqual(['office', 'conv']);
   });
   it('idade: "todas" serve para adolescente e adulto, não para criança', () => {
     expect(filterHubCatalog(items, { ...EMPTY_HUB_CATALOG_FILTERS, age: 'teens' }).map((i) => i.id)).toEqual(['book', 'trial']);

@@ -48,10 +48,16 @@ export const DURATION_OPTIONS = [
   ['90', '1 h 30 ou mais'],
 ] as const;
 
+/** Tema da aula; "Conversação" também traz as aulas do nicho Conversation, cujo tema é o assunto (trabalho, viagem…). */
+export function hubItemMatchesTheme(item: HubContentItem, theme: string): boolean {
+  if (item.theme === theme) return true;
+  return theme === 'conversacao' && item.niche === 'CONVERSATION';
+}
+
 export function filterHubCatalog(items: HubContentItem[], filters: HubCatalogFilters): HubContentItem[] {
   return items.filter((item) => {
     if (filters.skill && !(item.skills ?? []).includes(filters.skill)) return false;
-    if (filters.theme && item.theme !== filters.theme) return false;
+    if (filters.theme && !hubItemMatchesTheme(item, filters.theme)) return false;
     // "Todas as idades" serve para adolescente e adulto; criança só o infantil.
     if (filters.age && item.age_group !== filters.age && !(item.age_group === 'all' && filters.age !== 'kids')) return false;
     if (filters.duration) {
