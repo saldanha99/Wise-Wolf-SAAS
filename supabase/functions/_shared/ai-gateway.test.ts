@@ -415,3 +415,35 @@ Deno.test("reserva também sem crédito: devolve o erro da Anthropic, como antes
     },
   );
 });
+
+Deno.test("erro de rede no OpenRouter não chama a reserva duas vezes", async () => {
+  let openrouterCalls = 0;
+  await withGateway((url) => {
+    if (url.includes("anthropic.com")) return creditError();
+    openrouterCalls++;
+    throw new TypeError("network");
+  }, async (mod) => {
+    const resp = await mod.aiFetch(
+      "https://openrouter.ai/api/v1/chat/completions",
+      chat("anthropic/claude-haiku-5.5"),
+    );
+    assertEquals(resp.status, 400);
+    assertEquals(openrouterCalls, 1);
+  });
+});
+
+Deno.test("Anthropic respondendo de novo encerra a pausa", async () => {
+  await withGateway(
+    (url) => url.includes("anthropic.com") ? ok("anthropic") : ok("or"),
+    async (mod) => {
+      mod.markAnthropicDown();
+      assertEquals(mod.anthropicCoolingDown(), true);
+      mod.resetAnthropicFallbackState();
+      await mod.aiFetch(
+        "https://openrouter.ai/api/v1/chat/completions",
+        chat("anthropic/claude-haiku-5.5"),
+      );
+      assertEquals(mod.anthropicCoolingDown(), false);
+    },
+  );
+});

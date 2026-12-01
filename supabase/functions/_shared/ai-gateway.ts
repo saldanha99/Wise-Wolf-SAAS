@@ -471,6 +471,8 @@ export async function aiFetch(
       signal: init.signal,
     });
     if (resp.ok) {
+      // A Anthropic respondeu: a pausa de 10 min acaba aqui.
+      anthropicDownUntil = 0;
       if (body.stream !== true) {
         runInBackground(recordAnthropicSpend(resp, model));
       }
@@ -493,10 +495,12 @@ export async function aiFetch(
       const fallback = await chatViaOpenRouter(
         { ...init, body: bodyForOpenRouter(parsed, model) },
         `anthropic_http_${resp.status}`,
-      );
-      if (fallback.ok) return fallback;
+      ).catch(() => null);
+      if (fallback?.ok) return fallback;
       console.warn(
-        `[ai-gateway] reserva do OpenRouter também falhou (HTTP ${fallback.status})`,
+        `[ai-gateway] reserva do OpenRouter também falhou (${
+          fallback ? `HTTP ${fallback.status}` : "rede"
+        })`,
       );
     }
     console.warn(
