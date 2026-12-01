@@ -60,6 +60,7 @@ import type {
 } from './types';
 import HubCheckoutDialog from './HubCheckoutDialog';
 import HubLibraryFilters, { EMPTY_HUB_CATALOG_FILTERS, filterHubCatalog, type HubCatalogFilters } from './HubLibraryFilters';
+import HubLibraryViewer, { HUB_VIEW_ONLY, openViewerSession, type ViewerSessionInfo } from './HubLibraryViewer';
 import GuidedTour from '../tour/GuidedTour';
 import { HUB_FASE2_TOUR_ID, HUB_FASE2_TOUR_STEPS, useHubFeatureTour } from './hubFeatureTour';
 import HubPersonalization from './HubPersonalization';
@@ -320,6 +321,7 @@ const HubLibrary: React.FC<{
   const [shelfGroup, setShelfGroup] = useState<'level' | 'skill'>('level');
   const [reading, setReading] = useState<{ item: HubShelfItem; cover: HubCover } | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
+  const [viewer, setViewer] = useState<{ contentId: string; title: string; asset: 'FULL' | 'PREVIEW'; info: ViewerSessionInfo } | null>(null);
   const [error, setError] = useState('');
   const openRequestEpochRef = useRef(0);
   const hasFullAccess = entitlementRemaining(bootstrap, 'library.full_access') === null;
@@ -370,6 +372,23 @@ const HubLibrary: React.FC<{
       return;
     }
     const requestEpoch = ++openRequestEpochRef.current;
+    if (HUB_VIEW_ONLY) {
+      // Só leitura: nenhuma aba nova nem link para o arquivo; as páginas abrem no visualizador do Hub.
+      setOpeningId(item.id);
+      setError('');
+      try {
+        const info = await openViewerSession(bootstrap.account.id, item.id, asset);
+        if (requestEpoch !== openRequestEpochRef.current) return;
+        setViewer({ contentId: item.id, title: hubDisplayTitle(item.title), asset, info });
+        await onRefresh();
+      } catch (caught) {
+        if (requestEpoch !== openRequestEpochRef.current) return;
+        setError(friendlyAccessError(caught));
+      } finally {
+        if (requestEpoch === openRequestEpochRef.current) setOpeningId(null);
+      }
+      return;
+    }
     // A aba abre AQUI, ainda dentro do toque: o Safari do iPhone bloqueia
     // window.open feito depois de um await. Ela recebe o endereço quando a
     // URL assinada chega, ou é fechada se o pedido falhar ou ficar velho.
@@ -432,9 +451,10 @@ const HubLibrary: React.FC<{
         {content.some((item) => Array.isArray(item.skills)) && <div style={{ marginTop: 18 }}><HubLibraryFilters value={filters} onChange={setFilters} total={content.length} shown={filtered.length} /></div>}
         {shelfItems.length ? <HubShelves items={shelfItems} group={shelfGroup} onOpen={(item, cover) => setReading({ item, cover })} />
           : <p className="hs-card" style={{ marginTop: 20 }}>{content.length ? 'Nenhuma aula com esses filtros. Limpe um filtro ou crie uma aula no Educador IA.' : 'As aulas aparecem aqui depois da validação de autoria e licença.'}</p>}
+        {viewer && <HubLibraryViewer title={viewer.title} accountId={bootstrap.account.id} contentId={viewer.contentId} asset={viewer.asset} initial={viewer.info} onClose={() => setViewer(null)} />}
         {reading && (
           <HubBookReader item={reading.item} cover={reading.cover} onClose={() => setReading(null)}>
-            <p style={{ fontSize: 14, opacity: .85 }}>Aula pronta com leitura, prática e gabarito. Abra o PDF para usar em aula ou imprimir.</p>
+            <p style={{ fontSize: 14, opacity: .85 }}>{HUB_VIEW_ONLY ? 'Aula pronta com leitura, prática e gabarito. Abra para usar dentro do Hub, página por página.' : 'Aula pronta com leitura, prática e gabarito. Abra o PDF para usar em aula ou imprimir.'}</p>
             <div style={{ marginTop: 'auto', display: 'grid', gap: 8 }}>
               <button type="button" className="hs-btn hs-btn--primary" disabled={!readingMaterial || openingId === reading.item.id} onClick={() => { if (readingMaterial) void openMaterial(readingMaterial); }}>{openingId === reading.item.id ? 'Abrindo…' : hasFullAccess ? 'Abrir aula' : 'Ver prévia'}</button>
             </div>
@@ -461,6 +481,7 @@ const HubLibrary: React.FC<{
           <HubLibraryFilters value={filters} onChange={setFilters} total={content.length} shown={filtered.length} />
         </div>
       )}
+      {viewer && <HubLibraryViewer title={viewer.title} accountId={bootstrap.account.id} contentId={viewer.contentId} asset={viewer.asset} initial={viewer.info} onClose={() => setViewer(null)} />}
       <div className="mt-7">
         <MaterialsLibrary
           materials={materials}

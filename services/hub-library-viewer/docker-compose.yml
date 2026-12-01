@@ -1,0 +1,26 @@
+# Visualizador da Biblioteca do Hub (decisão do Vinícius, 01/12/2026): nenhuma conta recebe o PDF.
+# O Caddy encaminha /hub-viewer/* do host do Hub para cá.
+# .env (600): SUPABASE_URL=http://supabase-kong:8000, SERVICE_ROLE_KEY, VIEWER_SECRET (≥ 32, aleatório).
+# Páginas convertidas e logs ficam no volume ./data (pages/<FULL|PREVIEW>/<contentId>/<n>.webp, logs/views-*.jsonl).
+services:
+  hub-library-viewer:
+    build: .
+    container_name: ${VIEWER_CONTAINER:-hub-library-viewer}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "8790"
+      PAGES_PER_MINUTE: ${PAGES_PER_MINUTE:-60}
+    volumes:
+      - ./data:/data
+    networks: [wisewolf]
+    mem_limit: 384m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8790/hub-viewer/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+networks:
+  wisewolf:
+    external: true
