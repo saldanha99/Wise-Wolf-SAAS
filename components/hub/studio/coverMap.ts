@@ -72,4 +72,14 @@ export const HUB_COVER_FILES: Record<string, string> = {
   'f8afb193-fbdf-4a14-9a56-43bdc2ffc4e9': 'capa-speak-b1.webp',
   'f8db35b9-4973-457b-b3eb-c8c923e3c103': 'capa-exam-b1.webp',
 };
-export const HUB_COVER_DARK_INK = new Set(['explorers', 'life', 'speak', 'travel', 'word', 'zero']);
+// Arte por coleção × nível (Codex, 01/12/2026): vale para todo material da coleção sem arte própria acima,
+// inclusive os que entrarem depois (ex.: Conversation C1/C2).
+export const HUB_COLLECTION_LEVEL_FILES: Partial<Record<string, Record<string, string>>> = {
+  conversation: {
+    A1: 'capa-conversation-a1.webp', A2: 'capa-conversation-a2.webp', B1: 'capa-conversation-b1.webp',
+    B2: 'capa-conversation-b2.webp', C1: 'capa-conversation-c1.webp', C2: 'capa-conversation-c2.webp',
+  },
+};
+// Artes escuras numa coleção de título escuro: título claro (contraste ≥ 4.5:1).
+export const HUB_COVER_LIGHT_INK_FILES = new Set(['capa-conversation-c1.webp', 'capa-conversation-c2.webp']);
+export const HUB_COVER_DARK_INK = new Set(['conversation', 'explorers', 'life', 'speak', 'travel', 'word', 'zero']);
