@@ -1,3 +1,12 @@
+### 01/12/2026 — Hub: selo do nível legível nas capas escuras (NO AR ~04:42 UTC, 1d7f9f0)
+
+- `studio.css`: `.hs-cover--ink-light .hs-cover__level` com fundo `oklch(0.18 0.03 265 / .82)` (C1/C2 da coleção Conversation).
+  Capas `ink-dark` (A1–B2) sem mudança. Só front (Dev Wise Wolf Hub, Revisor Ok). Front `index-DI2Zy7r_.js`.
+- Conferido logado (demo, 390 px): 16 selos C1/C2 com fundo rgba(11,17,31,.82) e texto rgb(248,248,248), sem nada por cima.
+  ⚠️ No navegador do OpenBot os dígitos saem claros/espaçados (fonte do servidor; ver "1 5 aulas"): o print mostra "C" nítido
+  e o número mais fraco. Prints `capas-no-ar/07-selo-nivel-390.png` e `07b-…-ampliado-so-no-navegador-de-teste.png`.
+- **Rollback:** `/opt/wisewolf/backup-hub-selo-nivel-20261201T044156Z/rollback.sh` (rsync de `dist.prev-selo-nivel-20261201T044156Z`).
+
 ### 01/12/2026 — Hub: filtro Tema "Conversação" traz o nicho Conversation (NO AR ~03:41 UTC, e1cb42e)
 
 - `components/hub/HubLibraryFilters.tsx`: Tema = "Conversação" inclui as aulas com `niche = CONVERSATION`; cada aula mantém o
