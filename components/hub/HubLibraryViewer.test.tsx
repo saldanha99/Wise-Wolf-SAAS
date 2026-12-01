@@ -9,7 +9,8 @@ const info = { session: 'abc.def', pages: 3, expiresIn: 900 };
 const fetchMock = vi.fn(async (url: string) => new Response(new Blob([`img:${url}`], { type: 'image/webp' }), { status: 200 }));
 
 beforeEach(() => {
-  fetchMock.mockClear();
+  fetchMock.mockReset();
+  fetchMock.mockImplementation(async (url: string) => new Response(new Blob([`img:${url}`], { type: 'image/webp' }), { status: 200 }));
   vi.stubGlobal('fetch', fetchMock);
   URL.createObjectURL = vi.fn((b: Blob) => `blob:${(b as Blob).size}-${Math.random()}`);
   URL.revokeObjectURL = vi.fn();
@@ -42,6 +43,18 @@ describe('visualizador só leitura da Biblioteca', () => {
     expect((screen.getByLabelText('Próxima página') as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByLabelText('Fechar'));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('página adiantada que falha mostra o erro quando vira a página atual', async () => {
+    let fail2: (r: Response) => void = () => {};
+    fetchMock.mockImplementation(async (url: string) => (url.endsWith('p=2')
+      ? new Promise<Response>((res) => { fail2 = res; })
+      : new Response(new Blob(['x'], { type: 'image/webp' }), { status: 200 })));
+    render(<HubLibraryViewer title="Aula" accountId="a" contentId="c" asset="FULL" initial={info} onClose={() => {}} />);
+    await screen.findByAltText('Página 1 de 3');
+    fireEvent.click(screen.getByLabelText('Próxima página'));
+    fail2(new Response('', { status: 429 }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
   });
 
   it('bloqueia Ctrl+P / Ctrl+S e o clique direito', () => {

@@ -45,11 +45,15 @@ export default function HubLibraryViewer({ title, accountId, contentId, asset, i
   const pagesRef = useRef(new Map<number, string>());
   const inflight = useRef(new Set<number>());
   const [, setTick] = useState(0);
+  const pageRef = useRef(1);
+  const mountedRef = useRef(true);
+  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
 
   const go = useCallback((delta: number) => {
     setPage((p) => Math.min(info.pages, Math.max(1, p + delta)));
   }, [info.pages]);
 
+  pageRef.current = page;
   useEffect(() => { setError(''); }, [page, info.session]);
 
   // Sessão nova (renovada): descarta o que era da anterior.
@@ -59,22 +63,23 @@ export default function HubLibraryViewer({ title, accountId, contentId, asset, i
     return () => { for (const u of map.values()) URL.revokeObjectURL(u); map.clear(); flight.clear(); };
   }, [info.session]);
 
-  const fetchPage = useCallback(async (n: number, session: string, current: boolean) => {
+  // Erro só aparece se a página falhada é a que está na tela agora (pode ter começado como adiantada).
+  const fetchPage = useCallback(async (n: number, session: string) => {
     if (pagesRef.current.has(n) || inflight.current.has(n)) return;
     inflight.current.add(n);
     try {
       const r = await fetch(viewerPageUrl(session, n), { cache: 'no-store' });
       if (!r.ok) {
-        if (current) await onPageError(r.status);
+        if (mountedRef.current && n === pageRef.current) await onPageError(r.status);
         return;
       }
       const url = URL.createObjectURL(await r.blob());
-      if (session !== infoRef.current.session) { URL.revokeObjectURL(url); return; }
+      if (!mountedRef.current || session !== infoRef.current.session) { URL.revokeObjectURL(url); return; }
       pagesRef.current.set(n, url);
       renewing.current = false;
       setTick((t) => t + 1);
     } catch {
-      if (current) setError('Sem conexão. Confira a internet e tente de novo.');
+      if (mountedRef.current && n === pageRef.current) setError('Sem conexão. Confira a internet e tente de novo.');
     } finally {
       inflight.current.delete(n);
     }
@@ -84,8 +89,8 @@ export default function HubLibraryViewer({ title, accountId, contentId, asset, i
   useEffect(() => {
     const session = info.session;
     void (async () => {
-      await fetchPage(page, session, true);
-      for (const n of [page + 1, page + 2, page - 1]) if (n >= 1 && n <= info.pages) void fetchPage(n, session, false);
+      await fetchPage(page, session);
+      for (const n of [page + 1, page + 2, page - 1]) if (n >= 1 && n <= info.pages) void fetchPage(n, session);
     })();
     // Guarda só uma janela pequena em volta da página atual.
     for (const [n, u] of pagesRef.current) if (n < page - 3 || n > page + 3) { URL.revokeObjectURL(u); pagesRef.current.delete(n); }
