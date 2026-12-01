@@ -25,6 +25,7 @@ CASES = [
     ("parent", "ˈpeə.rənt", "ˈper.ənt"), ("Saturday", "ˈsætədeɪ", "ˈsæt̬ɚdeɪ"), ("forget", "fəˈɡet", "fɚˈɡet"),
     ("fire", "ˈfaɪə", "ˈfaɪɚ"), ("airport", "ˈeəpɔːt", "ˈerpɔːrt"), ("north", "nɔːθ", "nɔːrθ"),
     ("afternoon", "ˌɑːftəˈnuːn", "ˌæf.tɚˈnuːn"), ("arrive", "əˈraɪv", "əˈraɪv"),
+    ("career", "kəˈrɪə", "kəˈrɪr"), ("careful", "ˈkeəfəl", "ˈkerfəl"), ("barely", "ˈbeəli", "ˈberli"),
 ]
 
 

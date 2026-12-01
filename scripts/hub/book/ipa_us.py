@@ -75,7 +75,7 @@ def _spelled_r_slots(word):
     """Posição relativa (0–1) de cada vogal + r escrito que não vem antes de vogal (car, more, teacher)."""
     w = word.lower()
     slots = []
-    for m in re.finditer(r"[aeiouy]+r(?=$|[^aeiouyr]|e$|es$|ed$)", w):
+    for m in re.finditer(r"[aeiouy]+r(?=$|[^aeiouyr]|e$|es$|ed$|e(?:ful|less|ly|ment|ness))", w):
         slots.append(m.start() / max(len(w), 1))
     return slots
 
@@ -88,7 +88,7 @@ def _rhoticize(s, word):
 
     def nxt(k):
         j = k + 1
-        while j < len(toks) and toks[j] == ".":
+        while j < len(toks) and toks[j] in _MARKS:
             j += 1
         return toks[j] if j < len(toks) else ""
 
