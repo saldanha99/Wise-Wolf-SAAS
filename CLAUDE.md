@@ -1,3 +1,12 @@
+### 01/12/2026 — Hub: capas da coleção Conversation na estante (NO AR ~03:20 UTC, merge 9a8d484)
+
+- **O quê (Dev Wise Wolf Hub, Revisor Ok, OK do Vinícius via Chefe):** os 32 materiais de conversação A1–B2 do catálogo saem
+  de "Grammar for Life" com capa por código e vão para a coleção "Conversation" com arte Codex por nível
+  (`public/assets/hub/capas/capa-conversation-{a1..c2}.webp`; `coverMap.ts`, `covers.ts`). Só front.
+- **No ar:** build com `VITE_HUB_STUDIO`, `VITE_HUB_PUBLIC_VIDEOS` e `VITE_HUB_TEACHER_OPS` = true; front `index-sd7Cvs03.js`
+  (57 arquivos fora de `assets/` iguais). Inclui o protocolo do contrato e o aviso do recuperar senha (01/12).
+- **Rollback:** `/opt/wisewolf/backup-hub-capas-conversation-20261201T031920Z/rollback.sh` (rsync de `dist.prev-capas-conversation-20261201T031920Z`).
+
 ### 01/12/2026 — Protocolo do contrato no PDF e aviso do "Recuperar senha" (NO AR 03:04 UTC, fix/protocolo-contrato-e-recuperar-senha)
 
 - **Caso Gabriel (aluno bb4fbe97, OK do Vinícius via Chefe):** o selo do PDF mostrava "Protocolo: PENDING". Não era falta de
