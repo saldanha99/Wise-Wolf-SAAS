@@ -1,0 +1,357 @@
+{
+  "id": "conv-b1-career-work-challenge",
+  "imagesDir": "conv-b1-career-work-challenge",
+  "level": "B1",
+  "niche": {
+    "en": "Career",
+    "pt": "Entrevista e carreira"
+  },
+  "title": "A Tough Week",
+  "subtitle": "Telling the story of a challenge at work",
+  "situation_pt": "Relatar um desafio profissional",
+  "duration": 60,
+  "cando": [
+    "I can tell a story about a challenge in order.",
+    "I can explain what I did and the result.",
+    "I can react and ask follow-up questions as a listener."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "What's the hardest job you have ever had?",
+      "Do you work better under pressure or with lots of time?",
+      "Who do you ask for help when you have a problem at work or school?",
+      "What's a skill you learned from a difficult situation?",
+      "Do you like telling stories about your work? Why?"
+    ],
+    "followups": [
+      "What happened?",
+      "How did you feel?",
+      "What did you do?",
+      "What did you learn?"
+    ],
+    "teacher_pt": "Modele contando um desafio seu em 30 segundos, usando \"So I…\" e \"In the end…\"."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Setting the scene",
+        "items": [
+          "It happened when I was working as…",
+          "A few years ago, I…",
+          "It was a really busy week.",
+          "At the time, I was in charge of…"
+        ]
+      },
+      {
+        "title": "Describing the problem",
+        "items": [
+          "Suddenly, …",
+          "The problem was that…",
+          "We had only two days to…",
+          "To make things worse, …"
+        ]
+      },
+      {
+        "title": "Explaining what you did",
+        "items": [
+          "So I decided to…",
+          "First I…, and then I…",
+          "I asked my manager for…",
+          "We managed to…"
+        ]
+      },
+      {
+        "title": "Talking about the result",
+        "items": [
+          "In the end, …",
+          "It worked out well.",
+          "Looking back, I learned that…",
+          "Next time, I would…"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Wow, what did you do?",
+          "That sounds stressful.",
+          "How did your boss react?",
+          "What did you learn from it?"
+        ]
+      }
+    ],
+    "teacher_pt": "Escreva no quadro: situation → problem → action → result. Peça que encaixem cada grupo de frases numa etapa.",
+    "dialogue": [
+      [
+        "A",
+        "So, tell me about a challenge you had at work."
+      ],
+      [
+        "B",
+        "OK. I'm a chef. One Friday, our oven suddenly broke."
+      ],
+      [
+        "A",
+        "Oh no! What did you do?"
+      ],
+      [
+        "B",
+        "So I decided to make a cold menu: salads, sandwiches and desserts."
+      ],
+      [
+        "A",
+        "That sounds stressful. How did the customers react?"
+      ],
+      [
+        "B",
+        "In the end, they loved it. Looking back, I learned to stay calm."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: jobs, problems, results."
+  },
+  "infogap": {
+    "title": "Information gap: four challenges",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Person",
+      "Job",
+      "Challenge",
+      "Action",
+      "Result"
+    ],
+    "rows": [
+      {
+        "dest": "Lina",
+        "cells": [
+          "nurse",
+          "2 sick colleagues",
+          "new shifts",
+          "shifts covered"
+        ]
+      },
+      {
+        "dest": "Marco",
+        "cells": [
+          "chef",
+          "oven broke",
+          "cold menu",
+          "happy customers"
+        ]
+      },
+      {
+        "dest": "Aisha",
+        "cells": [
+          "teacher",
+          "40 students",
+          "group work",
+          "better grades"
+        ]
+      },
+      {
+        "dest": "Ben",
+        "cells": [
+          "sales",
+          "lost a client",
+          "weekly calls",
+          "won it back"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What does Lina do?",
+      "What was Marco's challenge?",
+      "What did Aisha do?",
+      "How did it end for Ben?"
+    ],
+    "answers": [
+      "She's a nurse.",
+      "The oven broke.",
+      "She used group work.",
+      "He won the client back."
+    ],
+    "finish": "Finished? Compare your tables. Then choose the most creative solution and say why.",
+    "teacher_pt": "Ao conferir, pergunte: \"Whose solution was the most creative?\" Vale a justificativa.",
+    "colWidths": [
+      13,
+      13,
+      28,
+      20,
+      26
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: tell me about it",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — A job interview question",
+        "cards": [
+          {
+            "role": "Interviewer",
+            "points": [
+              "You are interviewing a candidate for a team leader job.",
+              "Ask about a challenge the candidate had at work.",
+              "Ask at least three follow-up questions: what, how, result."
+            ],
+            "say": "Tell me about a challenge you had at work."
+          },
+          {
+            "role": "Candidate",
+            "points": [
+              "Choose a challenge from the table or a real one.",
+              "Tell it in order: situation, problem, action, result.",
+              "End with what you learned."
+            ],
+            "say": "It happened when I was working as…"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Coffee with a colleague",
+        "cards": [
+          {
+            "role": "New colleague",
+            "points": [
+              "You started a new job last week. It's very busy.",
+              "Ask your colleague about the hardest week they had here.",
+              "React and ask for one piece of advice."
+            ],
+            "say": "What was the hardest week you've had here?"
+          },
+          {
+            "role": "Experienced colleague",
+            "points": [
+              "Last year, two people left and you did their work for a month.",
+              "You asked the manager for help and changed some deadlines.",
+              "Tell the story and give one piece of advice."
+            ],
+            "say": "Last year, two people left at the same time…"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o entrevistador. Cena 2: troquem. Na cena 1, deixe no quadro a estrutura situação → problema → ação → resultado.",
+    "flow": [
+      "Set the scene: when and where",
+      "Describe the problem",
+      "Explain what you did",
+      "Say the result and what you learned"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "You learn more from problems than from success.",
+      "It's OK to tell your boss you can't do something.",
+      "A good team is more important than a good salary.",
+      "Stressful jobs are not worth it."
+    ],
+    "story": "Tell your partner about a time when something went wrong at work, at school or at home, and how you fixed it. Use: It happened when… So I… In the end…",
+    "followups": [
+      "What would you do differently?",
+      "Who helped you?",
+      "How did you feel?",
+      "What did you learn?"
+    ],
+    "teacher_pt": "Peça que o ouvinte reaja antes de opinar (\"That sounds stressful.\") e só depois concorde ou discorde."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Prepare a 1-minute story about a real challenge for a job interview: situation, problem, action, result. Tell it to two classmates. They ask one follow-up question each.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Prepare a 1-minute story: situation, problem, action, result.",
+      "Tell it to two classmates.",
+      "Answer their follow-up questions."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "When I was working like a nurse…",
+        "right": "When I was working as a nurse…",
+        "why_pt": "Função ou profissão: \"as\"; \"like\" é \"parecido com\"."
+      },
+      {
+        "wrong": "I passed a difficult situation.",
+        "right": "I went through a difficult situation.",
+        "why_pt": "\"Passar por\" é \"go through\"; \"pass\" é passar numa prova ou por um lugar."
+      },
+      {
+        "wrong": "We could finish on time.",
+        "right": "We managed to finish on time.",
+        "why_pt": "Conseguir algo difícil numa ocasião: \"managed to\"."
+      },
+      {
+        "wrong": "I learned with my mistakes.",
+        "right": "I learned from my mistakes.",
+        "why_pt": "Aprender com algo: \"learn from\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno grava a história de 1 minuto (situação, problema, ação, resultado), escuta a gravação e anota uma coisa para melhorar.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

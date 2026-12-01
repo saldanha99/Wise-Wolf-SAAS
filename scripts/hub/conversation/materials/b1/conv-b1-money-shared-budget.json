@@ -1,0 +1,357 @@
+{
+  "id": "conv-b1-money-shared-budget",
+  "imagesDir": "conv-b1-money-shared-budget",
+  "level": "B1",
+  "niche": {
+    "en": "Money & Shopping",
+    "pt": "Dinheiro e consumo"
+  },
+  "title": "Our Monthly Budget",
+  "subtitle": "Planning a budget with a roommate",
+  "situation_pt": "Planejar um orçamento em dupla",
+  "duration": 60,
+  "cando": [
+    "I can talk about costs and bills.",
+    "I can suggest ways to save and react to ideas.",
+    "I can agree on how to split costs."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Do you plan your money every month or not?",
+      "What do you spend the most money on?",
+      "Have you ever shared an apartment or bills with someone?",
+      "What's easy for you to save on? What's hard?",
+      "Is it rude to talk about money with friends?"
+    ],
+    "followups": [
+      "Why?",
+      "How do you do that?",
+      "Was it easy?",
+      "What would you change?"
+    ],
+    "teacher_pt": "Diga à turma que ninguém precisa falar valores reais: pode inventar os números."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Talking about costs",
+        "items": [
+          "How much do we spend on…?",
+          "The rent is due on the 1st.",
+          "That's more than I expected.",
+          "It adds up quickly."
+        ]
+      },
+      {
+        "title": "Suggesting ways to save",
+        "items": [
+          "We could cut back on…",
+          "What if we cook at home more?",
+          "Why don't we switch to a cheaper plan?",
+          "Let's set a limit for…"
+        ]
+      },
+      {
+        "title": "Agreeing and disagreeing",
+        "items": [
+          "That sounds fair.",
+          "I see your point, but…",
+          "I'm not sure that's a good idea.",
+          "OK, let's try it for a month."
+        ]
+      },
+      {
+        "title": "Splitting costs",
+        "items": [
+          "Let's split it half and half.",
+          "Can you cover the internet this month?",
+          "I'll pay you back on Friday.",
+          "Who's going to pay for…?"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "What do you think?",
+          "Fair enough.",
+          "Good idea.",
+          "Anything else?"
+        ]
+      }
+    ],
+    "teacher_pt": "Ensine \"cut back on\" (gastar menos com) e \"split\" (dividir uma conta). Peça que cada um diga uma coisa em que poderia \"cut back on\".",
+    "dialogue": [
+      [
+        "A",
+        "OK, let's look at our budget. How much do we spend on electricity?"
+      ],
+      [
+        "B",
+        "About ninety dollars a month. That's more than I expected."
+      ],
+      [
+        "A",
+        "We could turn off the AC when we go out."
+      ],
+      [
+        "B",
+        "Good idea. And the internet? It's sixty dollars."
+      ],
+      [
+        "A",
+        "Why don't we switch to a cheaper plan?"
+      ],
+      [
+        "B",
+        "That sounds fair. Let's try it for a month."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: bills, prices, ideas."
+  },
+  "infogap": {
+    "title": "Information gap: the apartment budget",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Expense",
+      "Cost",
+      "When",
+      "Who pays",
+      "Idea to save"
+    ],
+    "rows": [
+      {
+        "dest": "Rent",
+        "cells": [
+          "$1,200",
+          "the 1st",
+          "half each",
+          "no change"
+        ]
+      },
+      {
+        "dest": "Electricity",
+        "cells": [
+          "$90",
+          "the 15th",
+          "Alex",
+          "turn off the AC"
+        ]
+      },
+      {
+        "dest": "Internet",
+        "cells": [
+          "$60",
+          "the 20th",
+          "Jordan",
+          "a cheaper plan"
+        ]
+      },
+      {
+        "dest": "Groceries",
+        "cells": [
+          "$400",
+          "Saturdays",
+          "half each",
+          "make a list"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How much is the electricity?",
+      "When do they pay for the internet?",
+      "Who pays for the groceries?",
+      "How can they save on electricity?"
+    ],
+    "answers": [
+      "Ninety dollars a month.",
+      "On the 20th.",
+      "Half each.",
+      "Turn off the AC."
+    ],
+    "finish": "Finished? Compare your tables. Then find one more way to save $50 a month.",
+    "teacher_pt": "Ao conferir, some com a turma o total do mês ($1.750) e pergunte onde dá para economizar mais.",
+    "colWidths": [
+      20,
+      12,
+      19,
+      19,
+      30
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: let's talk about money",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — Too much on food",
+        "cards": [
+          {
+            "role": "Roommate A",
+            "points": [
+              "You spend $400 a month on groceries and $200 on takeout.",
+              "You want to save $150 a month.",
+              "Suggest cooking at home and a shopping list."
+            ],
+            "say": "We could cut back on takeout. What do you think?"
+          },
+          {
+            "role": "Roommate B",
+            "points": [
+              "You work late and you don't like cooking.",
+              "You agree to save, but not only on food.",
+              "Suggest cooking together on weekends."
+            ],
+            "say": "I see your point, but I work late."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — A new TV",
+        "cards": [
+          {
+            "role": "Roommate B",
+            "points": [
+              "You want to buy a new TV for the living room: $600.",
+              "You want to split it half and half.",
+              "Suggest paying a little every month."
+            ],
+            "say": "Let's split it half and half."
+          },
+          {
+            "role": "Roommate A",
+            "points": [
+              "You don't watch TV much.",
+              "You want to save for a trip in July.",
+              "Say no politely or suggest a different deal."
+            ],
+            "say": "I'm not sure that's a good idea. I'm saving for a trip."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A propõe economizar. Cena 2: troquem. Cada par termina com um número: quanto vão economizar ou quanto cada um paga.",
+    "flow": [
+      "Look at the numbers",
+      "Suggest a way to save",
+      "Agree or disagree politely",
+      "Decide who pays what"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Roommates should split everything half and half.",
+      "It's better to pay cash than to use a card.",
+      "Saving money is more important than having fun.",
+      "Everyone should have an emergency fund."
+    ],
+    "story": "Tell your partner about something you saved money for. Use: I wanted to… so I… In the end…",
+    "followups": [
+      "How long did it take?",
+      "Was it worth it?",
+      "What did you stop buying?",
+      "Would you do it again?"
+    ],
+    "teacher_pt": "Peça que cada aluno dê uma opinião e depois mude de lado uma vez: \"But on the other hand…\"."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In pairs, plan a weekend trip for two with $300. Decide how much for travel, food, a place to stay and fun. Present your budget to another pair: can they find a way to save?",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Plan a weekend trip for two with $300.",
+      "Split the money: travel, food, place to stay, fun.",
+      "Present it; the other pair finds one way to save."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "We spend too much money with food.",
+        "right": "We spend too much money on food.",
+        "why_pt": "Gastar com algo: \"spend on\"."
+      },
+      {
+        "wrong": "Let's divide the bill.",
+        "right": "Let's split the bill.",
+        "why_pt": "Dividir uma conta é \"split\"."
+      },
+      {
+        "wrong": "I'll pay you back in Friday.",
+        "right": "I'll pay you back on Friday.",
+        "why_pt": "Dia da semana usa \"on\"."
+      },
+      {
+        "wrong": "The rent costs 1,200 dollars for month.",
+        "right": "The rent is $1,200 a month.",
+        "why_pt": "Por mês: \"a month\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno traz uma dica de economia testada na semana e explica em 40 segundos quanto economizou (pode ser um valor inventado).",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

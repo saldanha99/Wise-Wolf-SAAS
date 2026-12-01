@@ -1,0 +1,357 @@
+{
+  "id": "conv-b1-culture-story-opinions",
+  "imagesDir": "conv-b1-culture-story-opinions",
+  "level": "B1",
+  "niche": {
+    "en": "Culture & Entertainment",
+    "pt": "Cultura e entretenimento"
+  },
+  "title": "What Did You Think?",
+  "subtitle": "Comparing opinions about a story",
+  "situation_pt": "Comparar opiniões sobre uma história",
+  "duration": 60,
+  "cando": [
+    "I can describe a story and give my opinion.",
+    "I can agree and disagree politely.",
+    "I can explain my rating with reasons."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "What's the last book, movie or series you really liked?",
+      "Do you prefer stories that end happily or stories that surprise you?",
+      "Do you read reviews before you watch a movie?",
+      "Do you usually agree with your friends about movies?",
+      "Which is better: the book or the movie? Why?"
+    ],
+    "followups": [
+      "What's it about?",
+      "Why did you like it?",
+      "Who would you recommend it to?",
+      "How did it end?"
+    ],
+    "teacher_pt": "Peça a cada aluno o título de um filme ou livro que ele acha superestimado (\"overrated\") e use no fim da aula."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Giving your opinion",
+        "items": [
+          "I really enjoyed it because…",
+          "To be honest, I found it a bit slow.",
+          "The best part was…",
+          "I didn't like the ending."
+        ]
+      },
+      {
+        "title": "Agreeing",
+        "items": [
+          "I totally agree.",
+          "Me too. I thought…",
+          "Exactly! That's what I think.",
+          "You're right about…"
+        ]
+      },
+      {
+        "title": "Disagreeing politely",
+        "items": [
+          "I see what you mean, but…",
+          "I'm not so sure about that.",
+          "Really? I thought it was…",
+          "I see it a bit differently."
+        ]
+      },
+      {
+        "title": "Describing a story",
+        "items": [
+          "It's about a…",
+          "It takes place in…",
+          "The main character is…",
+          "At the end, …"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "What did you think of…?",
+          "Why do you say that?",
+          "Would you recommend it?",
+          "Have you seen the movie version?"
+        ]
+      }
+    ],
+    "teacher_pt": "Pratique a entonação de \"I see what you mean, but…\": discordar com educação começa reconhecendo a ideia do outro.",
+    "dialogue": [
+      [
+        "A",
+        "Did you finish The Last Train? What did you think?"
+      ],
+      [
+        "B",
+        "I really enjoyed it. The best part was the ending."
+      ],
+      [
+        "A",
+        "Really? I thought the ending was a bit strange."
+      ],
+      [
+        "B",
+        "I see what you mean, but it was a surprise. What about the detective?"
+      ],
+      [
+        "A",
+        "I liked her a lot. I'd give it three out of five."
+      ],
+      [
+        "B",
+        "I'd give it four. I'd recommend it."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: stories, characters, ratings."
+  },
+  "infogap": {
+    "title": "Information gap: the book club list",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Story",
+      "Type",
+      "Character",
+      "Best part",
+      "Rating"
+    ],
+    "rows": [
+      {
+        "dest": "The Last Train",
+        "cells": [
+          "mystery",
+          "a detective",
+          "the ending",
+          "4/5"
+        ]
+      },
+      {
+        "dest": "Summer Lake",
+        "cells": [
+          "romance",
+          "two friends",
+          "the letters",
+          "3/5"
+        ]
+      },
+      {
+        "dest": "Red Planet",
+        "cells": [
+          "sci-fi",
+          "a pilot",
+          "the robot",
+          "5/5"
+        ]
+      },
+      {
+        "dest": "The Quiet House",
+        "cells": [
+          "drama",
+          "a family",
+          "the grandmother",
+          "2/5"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What kind of story is The Last Train?",
+      "Who's the main character in Summer Lake?",
+      "What's the best part of Red Planet?",
+      "What rating did The Quiet House get?"
+    ],
+    "answers": [
+      "It's a mystery.",
+      "Two friends.",
+      "The robot.",
+      "Two out of five."
+    ],
+    "finish": "Finished? Compare your tables. Then choose the story you'd like to read and say why.",
+    "teacher_pt": "Ao conferir, pergunte: \"Which story would you read first? Why?\" Revisa o vocabulário de gêneros.",
+    "colWidths": [
+      26,
+      14,
+      21,
+      28,
+      11
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: I see it differently",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — After the movie",
+        "cards": [
+          {
+            "role": "Friend A",
+            "points": [
+              "You just watched Red Planet at the movies with a friend.",
+              "You loved it: the robot was funny and the ending was perfect.",
+              "Give your opinion and ask what your friend thought."
+            ],
+            "say": "I really enjoyed it! What did you think?"
+          },
+          {
+            "role": "Friend B",
+            "points": [
+              "You thought the movie was too long: almost three hours.",
+              "You liked the robot, but not the pilot.",
+              "Disagree politely and give your reasons."
+            ],
+            "say": "I see what you mean, but it was too long for me."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Book club",
+        "cards": [
+          {
+            "role": "Friend B",
+            "points": [
+              "You chose The Quiet House for the book club.",
+              "You think the grandmother is the best character.",
+              "Defend the book: the group gave it only 2/5."
+            ],
+            "say": "I see it a bit differently. The grandmother was amazing."
+          },
+          {
+            "role": "Friend A",
+            "points": [
+              "You found The Quiet House slow and sad.",
+              "You prefer mysteries like The Last Train.",
+              "Give your opinion and suggest the next book."
+            ],
+            "say": "To be honest, I found it a bit slow."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A adorou o filme. Cena 2: troquem. No fim, cada par diz uma coisa em que concordou.",
+    "flow": [
+      "Ask for an opinion",
+      "Give your opinion with a reason",
+      "Agree or disagree politely",
+      "Find one thing you both liked"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "The book is always better than the movie.",
+      "A good story needs a happy ending.",
+      "It's OK to stop reading a book you don't like.",
+      "Spoilers ruin a story."
+    ],
+    "story": "Tell your partner about a story (book, movie or series) that people loved but you didn't, or the opposite. Use: Everyone said… but I thought… because…",
+    "followups": [
+      "Why do you think people liked it?",
+      "What would you change?",
+      "Who did you watch it with?",
+      "Would you watch it again?"
+    ],
+    "teacher_pt": "Peça que todos usem pelo menos uma vez \"I see it a bit differently\" e uma vez \"Exactly!\"."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups, choose a story everyone knows. Each person gives it a rating from 1 to 5 and one reason. Then agree on one group rating and tell the class.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose a story everyone in the group knows.",
+      "Each person gives a rating and one reason.",
+      "Agree on one group rating and tell the class."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I found it a bit bored.",
+        "right": "I found it a bit boring.",
+        "why_pt": "\"Boring\" descreve a coisa; \"bored\" é como a pessoa se sente."
+      },
+      {
+        "wrong": "The movie is about of a pilot.",
+        "right": "The movie is about a pilot.",
+        "why_pt": "\"About\" não leva \"of\"."
+      },
+      {
+        "wrong": "I'm agree with you.",
+        "right": "I agree with you.",
+        "why_pt": "\"Agree\" é verbo: sem \"am\"."
+      },
+      {
+        "wrong": "It passes in Paris.",
+        "right": "It takes place in Paris.",
+        "why_pt": "\"Se passa em\" é \"takes place in\" ou \"is set in\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve uma resenha de 5 frases de um filme ou livro (do que é, ponto forte, ponto fraco, nota e para quem recomenda) e lê para a turma.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

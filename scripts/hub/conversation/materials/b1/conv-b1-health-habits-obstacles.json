@@ -1,0 +1,357 @@
+{
+  "id": "conv-b1-health-habits-obstacles",
+  "imagesDir": "conv-b1-health-habits-obstacles",
+  "level": "B1",
+  "niche": {
+    "en": "Health & Wellbeing",
+    "pt": "Saúde e bem-estar"
+  },
+  "title": "Small Changes",
+  "subtitle": "Talking about habits and what gets in the way",
+  "situation_pt": "Conversar sobre hábitos e obstáculos",
+  "duration": 60,
+  "cando": [
+    "I can talk about my habits, past and present.",
+    "I can explain what gets in the way.",
+    "I can give and react to advice."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "What's one healthy habit you have?",
+      "What's one habit you want to change?",
+      "Do you sleep well? What helps you?",
+      "What's harder for you: eating well, exercising or sleeping enough?",
+      "Do you prefer to change habits alone or with a friend?"
+    ],
+    "followups": [
+      "Why?",
+      "How long have you done that?",
+      "What makes it hard?",
+      "What helps you?"
+    ],
+    "teacher_pt": "Lembre a turma que ninguém precisa contar nada pessoal: pode falar de alguém que conhece ou inventar."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Talking about habits",
+        "items": [
+          "I usually… but lately I've been…",
+          "I've been trying to…",
+          "I used to…, but now I…",
+          "Every morning I…"
+        ]
+      },
+      {
+        "title": "Talking about obstacles",
+        "items": [
+          "The problem is that…",
+          "It's hard for me to… because…",
+          "I never have time to…",
+          "I always end up…"
+        ]
+      },
+      {
+        "title": "Giving advice",
+        "items": [
+          "Have you tried…?",
+          "Maybe you could…",
+          "What helped me was…",
+          "Why don't you start with something small?"
+        ]
+      },
+      {
+        "title": "Reacting",
+        "items": [
+          "That makes sense.",
+          "I know what you mean.",
+          "That sounds really hard.",
+          "That's a great idea!"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "How long have you been doing that?",
+          "What happened next?",
+          "Did it work?",
+          "How do you feel about it now?"
+        ]
+      }
+    ],
+    "teacher_pt": "Contraste \"I used to…\" (antes, não mais) e \"I've been trying to…\" (de um tempo para cá). Peça um exemplo de cada.",
+    "dialogue": [
+      [
+        "A",
+        "I've been trying to sleep eight hours, but it's hard."
+      ],
+      [
+        "B",
+        "Why? What's the problem?"
+      ],
+      [
+        "A",
+        "I always end up on my phone in bed."
+      ],
+      [
+        "B",
+        "I know what you mean. Have you tried leaving your phone in the kitchen?"
+      ],
+      [
+        "A",
+        "Not yet. I tried reading, but I still check my phone."
+      ],
+      [
+        "B",
+        "Why don't you start with something small, like three nights a week?"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: habits, obstacles, advice."
+  },
+  "infogap": {
+    "title": "Information gap: four people, four goals",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Name",
+      "Goal",
+      "Obstacle",
+      "Tried",
+      "Next step"
+    ],
+    "rows": [
+      {
+        "dest": "Marta",
+        "cells": [
+          "sleep 8 hours",
+          "her phone",
+          "reading",
+          "phone in kitchen"
+        ]
+      },
+      {
+        "dest": "Daniel",
+        "cells": [
+          "less sugar",
+          "work stress",
+          "fruit",
+          "plan meals"
+        ]
+      },
+      {
+        "dest": "Yuki",
+        "cells": [
+          "run more",
+          "rainy days",
+          "the gym",
+          "home workouts"
+        ]
+      },
+      {
+        "dest": "Sam",
+        "cells": [
+          "more water",
+          "forgets",
+          "an alarm",
+          "a big bottle"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What's Marta's goal?",
+      "What gets in Daniel's way?",
+      "What has Yuki tried?",
+      "What's Sam's next step?"
+    ],
+    "answers": [
+      "To sleep eight hours.",
+      "Work stress.",
+      "The gym.",
+      "A big bottle."
+    ],
+    "finish": "Finished? Compare your tables. Then choose one person and give them one more piece of advice.",
+    "teacher_pt": "Ao conferir, pergunte: \"Whose next step is the easiest?\" Revisa \"whose\" e incentiva a justificativa.",
+    "colWidths": [
+      11,
+      24,
+      20,
+      15,
+      30
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: what gets in the way?",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — Too tired to exercise",
+        "cards": [
+          {
+            "role": "Friend A",
+            "points": [
+              "You want to exercise three times a week.",
+              "You get home at 8:00 p.m. and you're always tired.",
+              "Explain your problem and ask for ideas."
+            ],
+            "say": "It's hard for me to exercise. I'm always tired."
+          },
+          {
+            "role": "Friend B",
+            "points": [
+              "You exercise in the morning before work.",
+              "You also used to be tired at night.",
+              "Ask questions and give two pieces of advice."
+            ],
+            "say": "Have you tried exercising in the morning?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Too much coffee",
+        "cards": [
+          {
+            "role": "Friend B",
+            "points": [
+              "You drink five cups of coffee a day.",
+              "You sleep badly, but coffee helps you at work.",
+              "Ask your friend how they stopped drinking so much coffee."
+            ],
+            "say": "How did you stop drinking so much coffee?"
+          },
+          {
+            "role": "Friend A",
+            "points": [
+              "You used to drink four cups a day. Now you drink one.",
+              "You changed slowly: one cup less every week.",
+              "Tell your story and give one idea."
+            ],
+            "say": "I used to drink four cups a day. What helped me was…"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A explica o problema. Cena 2: troquem. Lembre que ninguém precisa falar da própria saúde: pode inventar.",
+    "flow": [
+      "Talk about your habit",
+      "Explain the obstacle",
+      "Listen and ask follow-up questions",
+      "Agree on one small next step"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "It takes 30 days to change a habit.",
+      "It's easier to change habits with a friend.",
+      "Phones are the biggest obstacle to good sleep.",
+      "Small changes are better than big ones."
+    ],
+    "story": "Tell your partner about a habit you started or stopped. Use: I used to… Then… Now I…",
+    "followups": [
+      "Why did you change?",
+      "Was it hard?",
+      "How long did it take?",
+      "Would you recommend it?"
+    ],
+    "teacher_pt": "Peça que o ouvinte sempre pergunte \"Did it work?\" ou \"How long did it take?\" antes de dar a própria opinião."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Choose one small habit to try for one week. Tell your partner: what, when, the possible obstacle and your plan. Next class, report back.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose one small habit for one week.",
+      "Tell your partner the obstacle and your plan.",
+      "Next class, report back: did it work?"
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I'm trying to sleep more since two weeks.",
+        "right": "I've been trying to sleep more for two weeks.",
+        "why_pt": "Ação que começou no passado e continua: present perfect continuous + \"for\"."
+      },
+      {
+        "wrong": "I'm used to run in the morning.",
+        "right": "I used to run in the morning.",
+        "why_pt": "\"I used to\" é hábito do passado; \"I'm used to\" é \"estou acostumado a\"."
+      },
+      {
+        "wrong": "It's difficult for me sleep early.",
+        "right": "It's difficult for me to sleep early.",
+        "why_pt": "Depois de \"for me\", use \"to\" + verbo."
+      },
+      {
+        "wrong": "You should to drink more water.",
+        "right": "You should drink more water.",
+        "why_pt": "Depois de \"should\", o verbo vem sem \"to\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno traz um relato de 40 segundos sobre o hábito que testou na semana: o que funcionou e o que não funcionou.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

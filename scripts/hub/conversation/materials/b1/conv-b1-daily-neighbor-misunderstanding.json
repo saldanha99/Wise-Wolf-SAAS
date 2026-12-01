@@ -1,0 +1,357 @@
+{
+  "id": "conv-b1-daily-neighbor-misunderstanding",
+  "imagesDir": "conv-b1-daily-neighbor-misunderstanding",
+  "level": "B1",
+  "niche": {
+    "en": "Daily Life",
+    "pt": "Dia a dia"
+  },
+  "title": "A Small Mix-Up",
+  "subtitle": "Clearing up a misunderstanding with a neighbor",
+  "situation_pt": "Resolver um mal-entendido entre vizinhos",
+  "duration": 60,
+  "cando": [
+    "I can start a difficult conversation politely.",
+    "I can explain a problem and listen to the other side.",
+    "I can apologize and agree on a solution."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Do you know your neighbors well?",
+      "What makes a good neighbor?",
+      "Have you ever had a problem with a neighbor? What happened?",
+      "Is it easier to talk face to face or to leave a note?",
+      "What noises bother you the most at home?"
+    ],
+    "followups": [
+      "Why?",
+      "What did you do?",
+      "How did it end?",
+      "Would you do the same again?"
+    ],
+    "teacher_pt": "Antes, pergunte à turma: \"Note or knock?\" e peça que levantem a mão. Use o resultado no fim da aula."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Starting politely",
+        "items": [
+          "Sorry to bother you, but can I ask you something?",
+          "Do you have a minute to talk?",
+          "I just wanted to check something with you.",
+          "I think there's been a mix-up with our packages."
+        ]
+      },
+      {
+        "title": "Explaining",
+        "items": [
+          "Your package came to my door by mistake.",
+          "The music was a bit loud on Friday night.",
+          "I think you parked in my spot.",
+          "There's some water coming from the ceiling."
+        ]
+      },
+      {
+        "title": "Reacting",
+        "items": [
+          "Oh, I'm so sorry. I didn't realize it was a problem.",
+          "Really? I had no idea. When did it happen?",
+          "That's not what I meant at all. Let me explain.",
+          "I see what happened now. It was my mistake."
+        ]
+      },
+      {
+        "title": "Finding a solution",
+        "items": [
+          "How about we…?",
+          "Would it help if I…?",
+          "Let's call the building manager.",
+          "I'll make sure it doesn't happen again."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "No worries.",
+          "Thanks for telling me.",
+          "Just let me know.",
+          "Have a good evening!"
+        ]
+      }
+    ],
+    "teacher_pt": "Mostre como \"Sorry to bother you, but…\" e \"I think there's been a mix-up\" suavizam a reclamação. Peça que repitam com entonação gentil.",
+    "dialogue": [
+      [
+        "A",
+        "Hi, sorry to bother you. Do you have a minute?"
+      ],
+      [
+        "B",
+        "Sure. Is everything OK?"
+      ],
+      [
+        "A",
+        "I think there's been a mix-up. This package has your name, but it came to my door."
+      ],
+      [
+        "B",
+        "Oh, really? And I think I have yours! It came on Monday."
+      ],
+      [
+        "A",
+        "Great, let's swap them."
+      ],
+      [
+        "B",
+        "Thanks for telling me. Have a good evening!"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: problems, days, solutions."
+  },
+  "infogap": {
+    "title": "Information gap: building problems",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Problem",
+      "Apt.",
+      "Day",
+      "Neighbor",
+      "Agreement"
+    ],
+    "rows": [
+      {
+        "dest": "Wrong package",
+        "cells": [
+          "4B",
+          "Monday",
+          "Ms. Ruiz",
+          "swap packages"
+        ]
+      },
+      {
+        "dest": "Loud music",
+        "cells": [
+          "5A",
+          "Friday",
+          "Mr. Chen",
+          "quiet after 10:00"
+        ]
+      },
+      {
+        "dest": "Parking spot",
+        "cells": [
+          "1C",
+          "Sunday",
+          "Mr. Diallo",
+          "use spot 12"
+        ]
+      },
+      {
+        "dest": "Water leak",
+        "cells": [
+          "3D",
+          "Tuesday",
+          "Mrs. Novak",
+          "call a plumber"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "Which apartment has the loud music?",
+      "When was the package problem?",
+      "Who had the parking problem?",
+      "What's the plan for the leak?"
+    ],
+    "answers": [
+      "5A.",
+      "On Monday.",
+      "Mr. Diallo.",
+      "Call a plumber."
+    ],
+    "finish": "Finished? Compare your tables. Then choose the hardest problem and suggest a better solution.",
+    "teacher_pt": "Ao conferir, pergunte: \"Which problem was the most serious?\" Aproveite para revisar \"complained about\".",
+    "colWidths": [
+      24,
+      10,
+      15,
+      20,
+      31
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: sorry to bother you",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The music",
+        "cards": [
+          {
+            "role": "Neighbor in 4A",
+            "points": [
+              "You live below 5A. Last Friday the music was loud until 1:00.",
+              "You start work at 7:00 and you were very tired.",
+              "Ask politely for quiet after 10:00 during the week."
+            ],
+            "say": "Sorry to bother you, but the music was a bit loud on Friday."
+          },
+          {
+            "role": "Neighbor in 5A",
+            "points": [
+              "You had a birthday party on Friday. It was a one-time thing.",
+              "You didn't know the walls were so thin.",
+              "Apologize and offer a solution."
+            ],
+            "say": "Oh, I'm so sorry. I didn't realize it was so loud."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — The parking spot",
+        "cards": [
+          {
+            "role": "Mr. Diallo",
+            "points": [
+              "Your parking spot is number 7. Today someone's car was in it.",
+              "You had to park on the street and you got a ticket.",
+              "Talk to your neighbor and find a solution."
+            ],
+            "say": "I think you parked in my spot today."
+          },
+          {
+            "role": "New neighbor",
+            "points": [
+              "You are new in the building. The manager told you to use spot 7.",
+              "You didn't know it was your neighbor's spot.",
+              "Suggest calling the manager; spot 12 is free."
+            ],
+            "say": "Really? I had no idea. The manager told me to use it."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A reclama. Cena 2: troquem. Lembre: o objetivo é resolver, não ganhar a discussão. Termine cada cena com o acordo dito em voz alta.",
+    "flow": [
+      "Start politely",
+      "Explain the problem",
+      "Listen to the other side",
+      "Agree on a solution"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "It's better to leave a note than to knock on the door.",
+      "Neighbors should be friends.",
+      "People should be quiet after 10:00, even on weekends.",
+      "The building manager should solve all problems between neighbors."
+    ],
+    "story": "Tell your partner about a misunderstanding you had (with a neighbor, a friend or a colleague). Use: At first I thought… but actually… In the end…",
+    "followups": [
+      "How did you feel?",
+      "Who apologized?",
+      "What did you learn?",
+      "Would you do it the same way?"
+    ],
+    "teacher_pt": "Peça que cada um dê um exemplo real ou inventado para defender a opinião."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups, write five \"good neighbor\" rules for your building or street. Then compare with another group and choose the three best rules.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Write five good neighbor rules in your group.",
+      "Compare them with another group.",
+      "Choose the three best rules together and explain why."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I didn't realize that it is so loud.",
+        "right": "I didn't realize it was so loud.",
+        "why_pt": "Depois de um verbo no passado, o outro verbo também vai para o passado."
+      },
+      {
+        "wrong": "You parked in my vacancy.",
+        "right": "You parked in my spot.",
+        "why_pt": "Vaga de garagem é \"spot\" ou \"space\"; \"vacancy\" é vaga de emprego ou de hotel."
+      },
+      {
+        "wrong": "I'm agree.",
+        "right": "I agree.",
+        "why_pt": "\"Agree\" é verbo: sem \"am\"."
+      },
+      {
+        "wrong": "Let's change the packages.",
+        "right": "Let's swap the packages.",
+        "why_pt": "Trocar uma coisa pela outra entre duas pessoas é \"swap\"; \"change\" é mudar."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve um bilhete educado (4–5 frases) para um vizinho sobre um problema e uma solução; a turma vota no mais simpático.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

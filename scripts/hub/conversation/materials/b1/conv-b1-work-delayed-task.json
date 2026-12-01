@@ -1,0 +1,357 @@
+{
+  "id": "conv-b1-work-delayed-task",
+  "imagesDir": "conv-b1-work-delayed-task",
+  "level": "B1",
+  "niche": {
+    "en": "Work",
+    "pt": "Trabalho e reuniões"
+  },
+  "title": "Getting It Done",
+  "subtitle": "Following up on a task that is running late",
+  "situation_pt": "Dar andamento a uma tarefa atrasada",
+  "duration": 60,
+  "cando": [
+    "I can ask about progress and explain why a task is late.",
+    "I can suggest a solution and a new deadline.",
+    "I can confirm who does what and by when."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Do you usually finish things early or at the last minute?",
+      "What do you do when a colleague is late with their part of the work?",
+      "Is it easy for you to say \"I need more time\"? Why?",
+      "What usually makes a task take longer than planned?",
+      "How do you keep track of your tasks: an app, a notebook or your memory?"
+    ],
+    "followups": [
+      "Can you give me an example?",
+      "What happened in the end?",
+      "How did you feel?",
+      "Would you do it differently now?"
+    ],
+    "teacher_pt": "Antes de começar, peça que cada aluno diga em uma frase se é do tipo \"early\" ou \"last minute\"."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Checking progress",
+        "items": [
+          "How's the report going?",
+          "Where are we with the website update?",
+          "Is everything on track for Friday?",
+          "What's the status of the slides?"
+        ]
+      },
+      {
+        "title": "Explaining a delay",
+        "items": [
+          "We're a bit behind because…",
+          "I'm still waiting for…",
+          "It took longer than we expected.",
+          "Something came up with the client."
+        ]
+      },
+      {
+        "title": "Offering solutions",
+        "items": [
+          "What if I ask Tom for help?",
+          "I could finish the first part by Wednesday.",
+          "Can we move the deadline to Monday?",
+          "Let's focus on the most important part first."
+        ]
+      },
+      {
+        "title": "Agreeing on next steps",
+        "items": [
+          "So, you'll send it by Thursday, right?",
+          "I'll let you know if anything changes.",
+          "Let's check again on Wednesday.",
+          "Does that sound OK?"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "I see. What's the main problem?",
+          "How can I help?",
+          "That makes sense.",
+          "Good point. And then?"
+        ]
+      }
+    ],
+    "teacher_pt": "Mostre a diferença entre \"by Friday\" (prazo: até sexta) e \"until Friday\" (algo que continua até sexta). É um erro muito comum.",
+    "dialogue": [
+      [
+        "A",
+        "Hi, Priya. Where are we with the client report? It was due last Friday."
+      ],
+      [
+        "B",
+        "Sorry, we're a bit behind. I'm still waiting for the sales numbers."
+      ],
+      [
+        "A",
+        "I see. When do you think you can get them?"
+      ],
+      [
+        "B",
+        "Probably tomorrow. Then I need two more days."
+      ],
+      [
+        "A",
+        "OK. So, you'll send it by Thursday, right?"
+      ],
+      [
+        "B",
+        "Yes. I'll let you know if anything changes."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: tasks, reasons, deadlines."
+  },
+  "infogap": {
+    "title": "Information gap: the project tasks",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Task",
+      "Owner",
+      "Due",
+      "Status",
+      "What's missing"
+    ],
+    "rows": [
+      {
+        "dest": "Report",
+        "cells": [
+          "Priya",
+          "last Friday",
+          "70% done",
+          "sales numbers"
+        ]
+      },
+      {
+        "dest": "Website",
+        "cells": [
+          "Tom",
+          "Wednesday",
+          "not started",
+          "product photos"
+        ]
+      },
+      {
+        "dest": "Slides",
+        "cells": [
+          "Ana",
+          "tomorrow",
+          "almost done",
+          "a final check"
+        ]
+      },
+      {
+        "dest": "Contract",
+        "cells": [
+          "Leo",
+          "next Monday",
+          "waiting",
+          "the manager's OK"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "Who is in charge of the report?",
+      "When is the website update due?",
+      "How far along are the slides?",
+      "What's missing for the contract?"
+    ],
+    "answers": [
+      "Priya is.",
+      "On Wednesday.",
+      "They're almost done.",
+      "The manager's OK."
+    ],
+    "finish": "Finished? Compare your tables. Then decide which task needs help first and why.",
+    "teacher_pt": "Ao conferir, pergunte: \"Which task is the most urgent? Why?\" Não há uma resposta só; vale a justificativa.",
+    "colWidths": [
+      17,
+      12,
+      20,
+      21,
+      30
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: where are we with it?",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The late website update",
+        "cards": [
+          {
+            "role": "Manager",
+            "points": [
+              "The website update was due on Wednesday. Today is Thursday.",
+              "The new products go online on Monday.",
+              "Find out what's missing and agree on a new date."
+            ],
+            "say": "Hi, Tom. How's the website update going?"
+          },
+          {
+            "role": "Team member",
+            "points": [
+              "You haven't started: you're still waiting for the product photos.",
+              "The photographer is sick this week.",
+              "Suggest using old photos for now, or ask for one more day."
+            ],
+            "say": "Sorry, I'm still waiting for the photos."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Asking for help",
+        "cards": [
+          {
+            "role": "Team member",
+            "points": [
+              "You're preparing the training slides for tomorrow.",
+              "They're almost done, but you have two other urgent tasks today.",
+              "Ask a colleague to do the final check."
+            ],
+            "say": "Could you help me with the final check?"
+          },
+          {
+            "role": "Colleague",
+            "points": [
+              "You're free after 3:00 today.",
+              "You can check the slides, but you need them by 2:30.",
+              "Agree on a time and ask what to check."
+            ],
+            "say": "Sure. Can you send them to me by 2:30?"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o gerente. Cena 2: troquem os papéis. Peça que terminem sempre com uma frase de confirmação (\"So, you'll… by…, right?\").",
+    "flow": [
+      "Ask how the task is going",
+      "Explain the delay and the reason",
+      "Suggest a solution",
+      "Agree on the next step and the date"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Deadlines are more important than quality.",
+      "It's better to say you're late early than to wait.",
+      "Managers should check on tasks every day.",
+      "Working from home makes people slower."
+    ],
+    "story": "Tell your partner about a time when something took much longer than you expected. Use: At first… Then… In the end…",
+    "followups": [
+      "Why do you think that happened?",
+      "What did you learn?",
+      "Who helped you?",
+      "What would you do differently?"
+    ],
+    "teacher_pt": "Peça que cada um use pelo menos uma vez \"It depends on…\" na discussão."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "Think of a real task that is late (at work, at school or at home). Explain it to your partner: what's missing, why, and a new plan. Your partner asks two follow-up questions.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose a real task that is late.",
+      "Explain the reason and suggest a new plan.",
+      "Agree on a new date with your partner."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I'm waiting the numbers.",
+        "right": "I'm waiting for the numbers.",
+        "why_pt": "\"Wait\" pede \"for\" antes do que se espera."
+      },
+      {
+        "wrong": "The deadline is in Thursday.",
+        "right": "The deadline is on Thursday.",
+        "why_pt": "Dias da semana usam \"on\"."
+      },
+      {
+        "wrong": "I'll send it until Friday.",
+        "right": "I'll send it by Friday.",
+        "why_pt": "Prazo final é \"by\"; \"until\" é algo que continua até aquele momento."
+      },
+      {
+        "wrong": "The report is late since Friday.",
+        "right": "The report has been late since Friday.",
+        "why_pt": "Com \"since\", use o present perfect."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno grava um áudio de 40 segundos para um colega explicando o andamento de uma tarefa (o que já fez, o que falta e o novo prazo).",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

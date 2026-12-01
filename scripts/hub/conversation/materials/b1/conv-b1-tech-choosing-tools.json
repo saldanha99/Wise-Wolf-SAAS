@@ -1,0 +1,357 @@
+{
+  "id": "conv-b1-tech-choosing-tools",
+  "imagesDir": "conv-b1-tech-choosing-tools",
+  "level": "B1",
+  "niche": {
+    "en": "Technology",
+    "pt": "Tecnologia"
+  },
+  "title": "Which One Should We Use?",
+  "subtitle": "Choosing tools for a project",
+  "situation_pt": "Escolher ferramentas para um projeto",
+  "duration": 60,
+  "cando": [
+    "I can compare two options and their advantages.",
+    "I can give my opinion with a reason.",
+    "I can agree on a decision with my team."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "What apps or tools do you use every day for work or study?",
+      "Do you prefer free tools or paid tools? Why?",
+      "What tool do you love? What tool do you hate?",
+      "Is it easy for you to learn a new app?",
+      "Do you work better with a paper list or a digital list?"
+    ],
+    "followups": [
+      "Why?",
+      "How long have you used it?",
+      "What's the best thing about it?",
+      "Would you recommend it?"
+    ],
+    "teacher_pt": "Peça que citem as ferramentas pelo tipo (\"a chat app\", \"a video call app\"), sem nomes de marca: é o vocabulário da aula."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Comparing",
+        "items": [
+          "This one is cheaper, but…",
+          "It's easier to use than the other one.",
+          "The main advantage is…",
+          "The problem with it is…"
+        ]
+      },
+      {
+        "title": "Asking about features",
+        "items": [
+          "Does it work offline?",
+          "How many people can use it?",
+          "Is there a free version?",
+          "Can we use it on our phones?"
+        ]
+      },
+      {
+        "title": "Giving opinions",
+        "items": [
+          "In my opinion, we should…",
+          "I'd go for the task board because…",
+          "I'm not sure it's worth it.",
+          "It depends on what we need."
+        ]
+      },
+      {
+        "title": "Deciding",
+        "items": [
+          "Let's try it for two weeks.",
+          "Can we agree on two tools?",
+          "So we're going with…",
+          "Who's going to set it up?"
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "Good point.",
+          "What do you mean exactly?",
+          "Have you used it before?",
+          "How about you?"
+        ]
+      }
+    ],
+    "teacher_pt": "Revise comparativos: \"cheaper\", \"easier to use\", \"more expensive\". Peça que comparem dois objetos da sala com essas frases.",
+    "dialogue": [
+      [
+        "A",
+        "We need a tool for the new project. What do you think about the task board?"
+      ],
+      [
+        "B",
+        "It's good for tracking tasks, but it's hard to learn."
+      ],
+      [
+        "A",
+        "True. How much is it?"
+      ],
+      [
+        "B",
+        "Five dollars a month. The chat app is free, but there are too many alerts."
+      ],
+      [
+        "A",
+        "I'd go for the task board. Let's try it for two weeks."
+      ],
+      [
+        "B",
+        "OK. So we're going with the task board. Who's going to set it up?"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: tools, prices, problems."
+  },
+  "infogap": {
+    "title": "Information gap: four tools",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Tool",
+      "Monthly",
+      "Best for",
+      "Offline",
+      "Problem"
+    ],
+    "rows": [
+      {
+        "dest": "Task board",
+        "cells": [
+          "$5",
+          "tasks",
+          "yes",
+          "hard to learn"
+        ]
+      },
+      {
+        "dest": "Video call app",
+        "cells": [
+          "free",
+          "meetings",
+          "no",
+          "40-minute limit"
+        ]
+      },
+      {
+        "dest": "Shared drive",
+        "cells": [
+          "$8",
+          "files",
+          "yes",
+          "little space"
+        ]
+      },
+      {
+        "dest": "Chat app",
+        "cells": [
+          "free",
+          "quick chats",
+          "no",
+          "too many alerts"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How much is the task board?",
+      "What's the video call app best for?",
+      "Does the shared drive work offline?",
+      "What's the problem with the chat app?"
+    ],
+    "answers": [
+      "Five dollars a month.",
+      "Meetings.",
+      "Yes, it does.",
+      "Too many alerts."
+    ],
+    "finish": "Finished? Compare your tables. Then choose the best two tools for a small team and say why.",
+    "teacher_pt": "Ao conferir, pergunte: \"Which two tools would you choose for a team of six?\" Não há uma resposta certa; vale a justificativa.",
+    "colWidths": [
+      24,
+      14,
+      19,
+      12,
+      31
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: choosing our tools",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — A small team",
+        "cards": [
+          {
+            "role": "Project leader",
+            "points": [
+              "Your team has 6 people and $10 a month.",
+              "You think the task board is the best option.",
+              "Convince your partner and choose one more tool."
+            ],
+            "say": "I'd go for the task board."
+          },
+          {
+            "role": "Team member",
+            "points": [
+              "You think the task board is hard to learn.",
+              "You prefer the free tools: chat and video calls.",
+              "Accept a two-week trial if it's fair."
+            ],
+            "say": "I'm not sure it's worth it."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Working from home",
+        "cards": [
+          {
+            "role": "Team member",
+            "points": [
+              "Half the team works from home; the internet is slow.",
+              "You share big files every day.",
+              "Suggest the shared drive and say why."
+            ],
+            "say": "We need a tool that works offline."
+          },
+          {
+            "role": "Manager",
+            "points": [
+              "The shared drive is $8 a month and has little space.",
+              "You want to save money this year.",
+              "Ask how much space you need and decide."
+            ],
+            "say": "How much space do we really need?"
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o líder. Cena 2: troquem. Peça que cada par termine com \"So we're going with… Who's going to…?\".",
+    "flow": [
+      "Say what the project needs",
+      "Compare two options",
+      "Give your opinion with a reason",
+      "Agree on a decision and a next step"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Free tools are always good enough.",
+      "Teams use too many apps.",
+      "It's better to meet by video than to send messages.",
+      "Everyone in a team should use the same tools."
+    ],
+    "story": "Tell your partner about a new app or tool that changed the way you work or study. Use: Before… Now… The best part is…",
+    "followups": [
+      "How did you find it?",
+      "Was it hard to learn?",
+      "What's the problem with it?",
+      "Would you pay for it?"
+    ],
+    "teacher_pt": "Incentive \"It depends on…\" e peça um exemplo concreto do trabalho ou dos estudos."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups, plan a small class project (for example, a class trip). Choose two tools, give one reason for each, and present your choice in one minute.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose a small class project.",
+      "Pick two tools and give a reason for each.",
+      "Present your choice in one minute and answer one question."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "This app is more easy.",
+        "right": "This app is easier.",
+        "why_pt": "Adjetivo curto: \"-er\" em vez de \"more\"."
+      },
+      {
+        "wrong": "It depends of the price.",
+        "right": "It depends on the price.",
+        "why_pt": "\"Depend\" usa \"on\"."
+      },
+      {
+        "wrong": "Let's try it during two weeks.",
+        "right": "Let's try it for two weeks.",
+        "why_pt": "Duração usa \"for\"; \"during\" vem antes de um evento (during the meeting)."
+      },
+      {
+        "wrong": "I use this app since two years.",
+        "right": "I've used this app for two years.",
+        "why_pt": "\"For\" + período, com o present perfect."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno apresenta em 1 minuto uma ferramenta que usa (sem citar a marca): para que serve, a vantagem e o problema.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

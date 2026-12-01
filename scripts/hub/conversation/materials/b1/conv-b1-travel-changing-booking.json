@@ -1,0 +1,357 @@
+{
+  "id": "conv-b1-travel-changing-booking",
+  "imagesDir": "conv-b1-travel-changing-booking",
+  "level": "B1",
+  "niche": {
+    "en": "Travel",
+    "pt": "Viagem"
+  },
+  "title": "Can We Change the Dates?",
+  "subtitle": "Changing a hotel reservation",
+  "situation_pt": "Negociar a mudança de uma reserva",
+  "duration": 60,
+  "cando": [
+    "I can explain a change to a reservation and the reason.",
+    "I can ask about fees, refunds and conditions.",
+    "I can negotiate politely and confirm the new details."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "How do you usually book hotels: online, by phone or through a travel agent?",
+      "Have you ever changed or canceled a trip? What happened?",
+      "What's more important for you in a hotel: price, location or comfort?",
+      "Do you read the cancellation policy before you book?",
+      "What's the worst hotel problem you have had?"
+    ],
+    "followups": [
+      "Why?",
+      "What did you do?",
+      "Did you get your money back?",
+      "Would you stay there again?"
+    ],
+    "teacher_pt": "Peça a dois alunos que contem rapidamente uma viagem em que algo mudou. Escreva no quadro \"change / cancel / refund\"."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Explaining the change",
+        "items": [
+          "I'd like to change my reservation.",
+          "Something came up and I need to arrive a day later.",
+          "Is it possible to stay one more night?",
+          "I have a booking under the name Costa."
+        ]
+      },
+      {
+        "title": "Asking about conditions",
+        "items": [
+          "Is there an extra charge for that?",
+          "What's the cancellation policy?",
+          "Is breakfast still included?",
+          "Can I get a refund for the first night?"
+        ]
+      },
+      {
+        "title": "Negotiating",
+        "items": [
+          "Is there anything you can do about the price?",
+          "Could you skip the fee this time?",
+          "What if I take a smaller room?",
+          "That's a bit more than I expected."
+        ]
+      },
+      {
+        "title": "Confirming",
+        "items": [
+          "So, the new dates are June 11 to 14, right?",
+          "Could you send me a confirmation by email?",
+          "Just to be sure, what's the total?",
+          "Thanks for your help."
+        ]
+      },
+      {
+        "title": "Keeping the conversation going",
+        "items": [
+          "I understand.",
+          "Sorry, could you repeat the price?",
+          "That would be great.",
+          "Let me think about it."
+        ]
+      }
+    ],
+    "teacher_pt": "Destaque o tom: \"I'd like…\", \"Is it possible…?\" e \"Could you…?\" deixam a negociação educada sem perder a firmeza.",
+    "dialogue": [
+      [
+        "A",
+        "Hi, I have a booking under Costa, June 10 to 12."
+      ],
+      [
+        "B",
+        "Yes, I see it. How can I help?"
+      ],
+      [
+        "A",
+        "Something came up. Can I arrive on the 11th and stay until the 14th?"
+      ],
+      [
+        "B",
+        "Yes, but the extra night is $80."
+      ],
+      [
+        "A",
+        "That's more than I expected. Is breakfast still included?"
+      ],
+      [
+        "B",
+        "Yes, it is. So, June 11 to 14, right?"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: names, dates, prices."
+  },
+  "infogap": {
+    "title": "Information gap: the booking changes",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Guest",
+      "Old dates",
+      "New dates",
+      "Room",
+      "Extra cost"
+    ],
+    "rows": [
+      {
+        "dest": "Mr. Lee",
+        "cells": [
+          "May 3–5",
+          "May 4–6",
+          "double",
+          "none"
+        ]
+      },
+      {
+        "dest": "Ms. Costa",
+        "cells": [
+          "June 10–12",
+          "June 11–14",
+          "single",
+          "$80"
+        ]
+      },
+      {
+        "dest": "Ms. Patel",
+        "cells": [
+          "July 1–7",
+          "July 2–7",
+          "family room",
+          "$60 refund"
+        ]
+      },
+      {
+        "dest": "Mr. Okafor",
+        "cells": [
+          "Aug. 20–22",
+          "Aug. 27–29",
+          "double",
+          "$40"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What were Mr. Lee's old dates?",
+      "What are Ms. Costa's new dates?",
+      "What kind of room does Ms. Patel have?",
+      "How much extra does Mr. Okafor pay?"
+    ],
+    "answers": [
+      "May 3 to 5.",
+      "June 11 to 14.",
+      "A family room.",
+      "Forty dollars."
+    ],
+    "finish": "Finished? Compare your tables. Then say which change was the easiest for the hotel and why.",
+    "teacher_pt": "Ao conferir, pergunte: \"Who pays the most? Who gets money back?\" (Ms. Costa; Ms. Patel).",
+    "colWidths": [
+      20,
+      20,
+      20,
+      18,
+      22
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: at the front desk",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — Arriving a day later",
+        "cards": [
+          {
+            "role": "Guest",
+            "points": [
+              "You have a double room for May 3–5.",
+              "Your flight changed: you can only arrive on May 4.",
+              "Ask to move the booking one day and not pay for May 3."
+            ],
+            "say": "I'd like to change my reservation, please."
+          },
+          {
+            "role": "Receptionist",
+            "points": [
+              "The hotel has a double room for May 4–6.",
+              "Normally, there's a $30 fee for changes.",
+              "You can skip the fee if the guest stays until May 6."
+            ],
+            "say": "Let me check. We have a room from May 4 to 6."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — A bigger room",
+        "cards": [
+          {
+            "role": "Guest",
+            "points": [
+              "You booked a single room for two nights next week.",
+              "Now a friend is coming with you.",
+              "Ask about a double room, the price and breakfast."
+            ],
+            "say": "Is it possible to change to a double room?"
+          },
+          {
+            "role": "Receptionist",
+            "points": [
+              "A double room costs $40 more per night.",
+              "Breakfast is included for one person; it's $12 for the second.",
+              "Offer free breakfast only if the guest books three nights."
+            ],
+            "say": "Yes, but it's $40 more per night."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o hóspede. Cena 2: troquem. Incentive o hóspede a negociar pelo menos uma vez com \"Is there anything you can do…?\".",
+    "flow": [
+      "Say who you are and what you booked",
+      "Explain the change and the reason",
+      "Ask about costs and negotiate",
+      "Confirm the new details"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Hotels should let guests change dates for free.",
+      "Booking online is always cheaper.",
+      "It's OK to complain if the room isn't like the photos.",
+      "Last-minute trips are more fun than planned ones."
+    ],
+    "story": "Tell your partner about a trip when you had to change your plans. Use: I had booked… but… so I…",
+    "followups": [
+      "What did the hotel say?",
+      "Did you pay extra?",
+      "How did you feel?",
+      "What would you do now?"
+    ],
+    "teacher_pt": "Peça que o ouvinte resuma a opinião do colega antes de dar a sua: \"So you think… I see, but…\"."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In pairs, write three short rules for a fair change policy for a small hotel (dates, fees, refunds). Then present them to another pair and ask: \"Would you stay here?\"",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Write three rules: dates, fees and refunds.",
+      "Present them to another pair.",
+      "Answer their questions and change one rule if they convince you."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "I want to change my reserve.",
+        "right": "I'd like to change my reservation.",
+        "why_pt": "\"Reserva\" é \"reservation\" ou \"booking\"; \"I'd like\" soa mais educado."
+      },
+      {
+        "wrong": "Is there an extra tax?",
+        "right": "Is there an extra charge?",
+        "why_pt": "Valor cobrado pelo hotel é \"charge\" ou \"fee\"; \"tax\" é imposto."
+      },
+      {
+        "wrong": "I'll arrive in May 4.",
+        "right": "I'll arrive on May 4.",
+        "why_pt": "Data com dia usa \"on\"."
+      },
+      {
+        "wrong": "Can you give me back the money?",
+        "right": "Can I get a refund?",
+        "why_pt": "Reembolso é \"refund\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve um e-mail curto (5 frases) pedindo para mudar uma reserva e lê para a turma.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}
