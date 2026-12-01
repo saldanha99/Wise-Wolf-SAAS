@@ -1,3 +1,23 @@
+### 01/12/2026 — Cadastro do professor pelo convite: conserta formatação, mensagem do campo em PT e rascunho no navegador (NO AR)
+
+- **Caso Márcia (convite `e4542353`):** às 18:53 UTC o `register-teacher` respondeu 400 duas vezes (InputError, antes de
+  reservar o convite) e a tela mostrou "Edge Function returned a non-2xx status code"; a função não logava o campo e a página
+  começava do zero ao reabrir. O campo exato não é recuperável.
+- **Servidor (`4abecc3`, no ar 19:42 UTC):** `register-teacher/normalize.ts` — link da sala sem esquema ganha https (texto sem
+  domínio vira vazio; mailto/javascript dão 400), CPF com `. - /` e espaço, data DD/MM/AAAA, espaços repetidos; PDF do contrato
+  até 15 MB (⚠️ o Kong corta o corpo em 10 MB). 400 devolve `{error: mensagem do campo em PT, field}` (`input-errors.ts`) e
+  loga só o nome do campo (`Teacher registration input rejected {field}`).
+- **Front (`1dccbf0`, no ar 20:04 UTC):** `lib/teacherOnboardingDraft.ts` — rascunho no `localStorage` DESTE navegador/aparelho
+  (`ww-teacher-onboarding-draft:v1:<offer>`), lista fechada de campos (nunca senha, aceite, assinatura, prova do Google, PDF),
+  7 dias ou a validade do convite; aviso "Recuperamos o que você já tinha preenchido", "Limpar e recomeçar", apagado no sucesso.
+  400 com `field` volta ao formulário com a mensagem e o foco no `[name=campo]`. A confirmação do Google não é guardada.
+- **E2E em produção (2 ofertas de teste, criadas pela `create_invite_offer` da direção):** conta + contrato v3 criados pela página
+  real; recarregar mantém os dados; `mailto:` mostra a mensagem em PT com foco; sucesso apaga o rascunho. Só o login do Google foi
+  simulado (prova marcada como verificada no banco). Contas, contratos, PDFs e ofertas de teste apagados (backup `e2e-test*-rows.jsonl`).
+- **Rollback:** `/opt/wisewolf/backup-cadastro-professor-20261201T194252Z/rollback.sh` (função) e `rollback-front.sh` (front, de
+  `dist.prev-cadastro-20261201T200402Z`). O front no ar (`index-CUId_B_M.js`) = main `1086749` (Biblioteca só leitura do Hub + cadastro + card do Turbo),
+  build com `VITE_HUB_STUDIO`, `VITE_HUB_PUBLIC_VIDEOS`, `VITE_HUB_TEACHER_OPS` e `VITE_HUB_VIEW_ONLY` = true e Node 24.
+
 ### 01/12/2026 — Hub: Biblioteca SÓ LEITURA no ar (19:56 UTC, feat/hub-biblioteca-view-only 8ba5df5)
 
 - **Decisão do Vinícius (via Chefe):** nenhuma conta (paga ou cortesia) baixa o PDF da Biblioteca; tudo abre no
@@ -29,7 +49,7 @@
   `/opt/wisewolf/backups/caddy-remove-staging-hub-viewonly-20261201T195925Z/`).
 - **Convite do Alexandre (parceiro, Master cortesia até 2099, afiliado 30%):** gerado 19:58 UTC, vale até 08/12 19:58
   UTC; link entregue ao Chefe (o envio é do Vinícius). O banco guarda só o hash.
-### 01/12/2026 — Turbo visível ao próprio professor (branch fix/turbo-card-professor-ve-o-proprio, NÃO publicada)
+### 01/12/2026 — Turbo visível ao próprio professor (NO AR 20:08 UTC; front 20:04 UTC, index-CUId_B_M.js)
 
 - **Caso Mateus (01/12):** "o contador de dias sem falta tá em 0". Desde `20260826100000`,
   `teacher_turbo_status` só respondia a SCHOOL_ADMIN/COORDINATOR/SUPER_ADMIN; o card
@@ -52,8 +72,11 @@
 - **Testes:** `supabase/tests/turbo_visivel_ao_proprio_professor.sql` (falha sem a migration, passa com
   ela; rodado em produção com ROLLBACK); `teacher_turbo_streak.sql` agora chama `status_at` como dono;
   `lib/turboStatus.test.ts`, `components/TeacherTurboCard.test.tsx`.
-- **Rollback:** `deploy/vps/one-shots/20261201-turbo-visivel-ao-professor-rollback.sql` (definições exatas
-  de produção antes da mudança + grant antigo). Front: dist anterior.
+- **Rollback:** `/opt/wisewolf/backup-turbo-visivel-20261201T200857Z/rollback.sh` (= `deploy/vps/one-shots/20261201-turbo-visivel-ao-professor-rollback.sql`,
+  definições exatas de antes + grant antigo, e apaga o marcador). Front: `rollback-front.sh` da entrada do cadastro abaixo.
+- **No ar:** migration numa transação (supabase_admin) + marcador `20261201200000-675f9e8b….sha256`; os 3 testes
+  (`turbo_visivel_ao_proprio_professor`, `teacher_turbo_streak`, `turbo_visivel_e_experimental_pelo_meet`) passaram depois.
+  Mateus pelo próprio login: BUILDING, 19 dias, faltam 11.
 - **Fora (decisão de regra do Vinícius):** falta avisada/reposta não zerar, prazo da contestação, Turbo por
   antiguidade.
 
