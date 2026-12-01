@@ -16,21 +16,23 @@ const FIELD_MESSAGES: Record<string, string> = {
   meetLink:
     "O link da sala (Meet/Zoom) é opcional. Deixe em branco ou cole o link completo, começando com https://.",
   rg: "Confira o RG.",
-  cpf: "Confira o CPF: ele não é válido.",
+  cpf: "Confira o CPF: os 11 números não formam um CPF válido.",
   address: "Confira o endereço completo.",
   birthDate: "Confira a data de nascimento.",
   contractAccepted: "Marque o aceite do contrato antes de finalizar.",
   contractPdfBase64:
     "Não foi possível anexar o PDF do contrato. Tente de novo em um computador, pelo Chrome.",
   providerIdentity:
-    "Confira os dados da empresa (MEI): razão social, CNPJ válido, endereço da empresa e o CPF do responsável igual ao seu CPF.",
+    "Confira os dados da empresa (MEI): razão social, CNPJ válido, endereço da empresa, o CPF do responsável igual ao seu CPF e a declaração de poderes de representação.",
 };
 
 export const GENERIC_INPUT_MESSAGE =
   "Revise os dados obrigatorios do cadastro.";
 
 export function registrationInputMessage(field: string): string {
-  return FIELD_MESSAGES[field] ?? GENERIC_INPUT_MESSAGE;
+  return isKnownRegistrationField(field)
+    ? FIELD_MESSAGES[field]
+    : GENERIC_INPUT_MESSAGE;
 }
 
 export function isKnownRegistrationField(field: string): boolean {

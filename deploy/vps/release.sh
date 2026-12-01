@@ -594,6 +594,8 @@ npx --yes deno@2.9.5 fmt --check \
   supabase/functions/register-teacher/provider-identity.test.ts \
   supabase/functions/register-teacher/input-errors.ts \
   supabase/functions/register-teacher/input-errors.test.ts \
+  supabase/functions/register-teacher/normalize.ts \
+  supabase/functions/register-teacher/normalize.test.ts \
   supabase/functions/student-context/index.ts \
   supabase/functions/student-context/core.ts \
   supabase/functions/student-context/core.test.ts \
@@ -977,6 +979,7 @@ npx --yes deno@2.9.5 test --allow-read --frozen \
   supabase/functions/school-ai-team/briefing-destination.test.ts \
   supabase/functions/register-teacher/provider-identity.test.ts \
   supabase/functions/register-teacher/input-errors.test.ts \
+  supabase/functions/register-teacher/normalize.test.ts \
   supabase/functions/_shared/wolfie-product-access.test.ts \
   supabase/functions/submit-quiz/safety.test.ts \
   supabase/functions/pedagogical-content/safety.test.ts \

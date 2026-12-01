@@ -56,11 +56,13 @@ export function parseTeacherProviderIdentity(
       typeof input[key] !== "string"
     )
   ) return null;
-  const companyName = (input.companyName as string).trim();
+  const companyName = (input.companyName as string).replace(/\s+/g, " ").trim();
   const cnpj = normalizeProviderCnpj(input.cnpj as string);
-  const companyAddress = (input.companyAddress as string).trim();
-  const representativeCpf = (input.representativeCpf as string).trim().replace(
-    /[.\-\s]/g,
+  const companyAddress = (input.companyAddress as string).replace(/\s+/g, " ")
+    .trim();
+  // Pontos, traço, barra e espaços não são erro de quem preenche.
+  const representativeCpf = (input.representativeCpf as string).replace(
+    /[.\-\/\s]/g,
     "",
   );
   if (

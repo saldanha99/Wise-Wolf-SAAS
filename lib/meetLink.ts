@@ -9,5 +9,8 @@ export function normalizeMeetLink(value: string): string {
   if (/^https:\/\//i.test(trimmed)) return trimmed;
   if (/^http:\/\//i.test(trimmed)) return `https://${trimmed.slice(7)}`;
   if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return trimmed;
-  return `https://${trimmed.replace(/^\/+/, '')}`;
+  const bare = trimmed.replace(/^\/+/, '');
+  // Texto sem domínio ("nenhum", "depois") não é link: o servidor ignora o campo.
+  if (/\s/.test(bare) || !/^[^/]+\.[^/]+/.test(bare)) return trimmed;
+  return `https://${bare}`;
 }

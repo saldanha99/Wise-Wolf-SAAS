@@ -13,6 +13,10 @@ describe('normalizeMeetLink', () => {
     expect(normalizeMeetLink('http://zoom.us/j/123')).toBe('https://zoom.us/j/123');
   });
 
+  it('não inventa link a partir de texto solto', () => {
+    expect(normalizeMeetLink('nenhum')).toBe('nenhum');
+  });
+
   it('não reescreve outro esquema (o servidor recusa e a tela explica)', () => {
     expect(normalizeMeetLink('mailto:x@y.com')).toBe('mailto:x@y.com');
   });
