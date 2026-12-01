@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { HUB_COVER_FILES } from './coverMap';
+import { existsSync } from 'node:fs';
+import { HUB_COLLECTION_LEVEL_FILES, HUB_COVER_FILES } from './coverMap';
 import { hubCollectionOf, hubCoverSignature, hubCoverTitle, hubShelfCovers } from './covers';
 
 describe('capas da estante', () => {
@@ -19,6 +20,22 @@ describe('capas da estante', () => {
     const [{ cover }] = hubShelfCovers([{ id: 'novo', title: 'My Daily Routine', niche: 'GENERAL' }]);
     expect(cover.url).toBeNull();
     expect(cover.collection).toBe('life');
+  });
+
+  it('aulas de conversação usam a arte da coleção pelo nível, com rótulo próprio', () => {
+    const items = ['A1', 'A1', 'B2', 'C1'].map((lvl, i) => ({ id: `conv-${i}`, title: `Conversation ${lvl}: Topic ${i}`, niche: 'CONVERSATION', level_tag: lvl }));
+    const covers = hubShelfCovers(items).map(({ cover }) => cover);
+    expect(covers.map((c) => c.collection)).toEqual(['conversation', 'conversation', 'conversation', 'conversation']);
+    expect(covers.map((c) => c.file)).toEqual(['capa-conversation-a1.webp', 'capa-conversation-a1.webp', 'capa-conversation-b2.webp', 'capa-conversation-c1.webp']);
+    expect(hubCoverSignature(covers[0])).not.toBe(hubCoverSignature(covers[1]));
+    expect(hubCoverTitle('Conversation B1: A Small Mix-Up')).toBe('A Small Mix-Up');
+    expect(hubCollectionOf('Speak Now B1: Conversation Lab', 'CONVERSATION')).toBe('speak');
+  });
+
+  it('as artes por nível existem em public/', () => {
+    for (const files of Object.values(HUB_COLLECTION_LEVEL_FILES)) {
+      for (const f of Object.values(files ?? {})) expect(existsSync(`public/assets/hub/capas/${f}`)).toBe(true);
+    }
   });
 
   it('coleção e título curto', () => {
