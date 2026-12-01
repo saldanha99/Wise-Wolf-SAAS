@@ -195,14 +195,14 @@
     ],
     "model": [
       "What's wrong with the sweater?",
-      "When did she buy the headphones?",
-      "Does he have the receipt for the shoes?",
+      "When did the customer buy the headphones?",
+      "Is there a receipt for the shoes?",
       "What's the solution for the lamp?"
     ],
     "answers": [
       "It's too small.",
       "On Monday.",
-      "No, he doesn't.",
+      "No, there isn't.",
       "An exchange."
     ],
     "finish": "Finished? Compare your tables. Then decide: which customer is going to be the happiest and why?",
