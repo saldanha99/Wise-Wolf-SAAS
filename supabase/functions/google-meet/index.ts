@@ -20,6 +20,8 @@ import {
   identityAuthorizationUrl,
   isRecord,
   JOB_DEADLINE_MS,
+  lessonRoomMode,
+  lessonRoomSpaceOptions,
   nativeNotesDraft,
   normalizeSummary,
   type OAuthFlow,
@@ -124,6 +126,8 @@ type SessionDetailData = {
     scheduled_start_at: string;
     scheduled_end_at: string;
     documentation_consent: boolean;
+    // Sem aceite, o banco diz se cabe a sala simples (sem registro).
+    plain_room?: boolean | null;
     status: string;
   };
   room: RoomRow | null;
@@ -1081,7 +1085,10 @@ async function createSessionRoom(
     actorId,
     sessionId,
   );
-  if (!detail.session.documentation_consent) {
+  // Sem aceite de registro, a sala simples (01/12/2026): só o link, sem
+  // transcrição, anotações nem presença. Sem aceite e sem sala simples, nada.
+  const roomMode = lessonRoomMode(detail.session);
+  if (!roomMode) {
     throw new Error("documentation_consent_required");
   }
   if (detail.session.status === "SUPERSEDED") {
@@ -1163,9 +1170,9 @@ async function createSessionRoom(
   if (step === "CREATE") {
     let space: { space_name: string; meeting_uri: string };
     try {
-      space = await provider.createSpace({
-        attendanceReport: cfg.attendanceEnabled,
-      });
+      space = await provider.createSpace(
+        lessonRoomSpaceOptions(roomMode, cfg.attendanceEnabled),
+      );
     } catch (creationError) {
       // Recusa do Google OU falha incerta: nos dois casos nenhum link foi
       // salvo, e só o link salvo chega ao aluno e ao professor. Um space que o

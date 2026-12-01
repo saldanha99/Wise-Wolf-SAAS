@@ -430,6 +430,33 @@ export function artifactToggleAction(input: {
  * - CONFIGURE_COHOST: sala criada, falta o coanfitrião (COHOST_PENDING);
  * - RECONCILE / RETRY_SCHEDULED / IN_PROGRESS: nada a fazer agora (erro próprio).
  */
+/**
+ * Sala da aula (01/12/2026, decisão do Vinícius): com o aceite de registro em
+ * vigor, a sala documentada de sempre; com recusa do professor ou do aluno ao
+ * registro, a "sala simples": só o link do Meet,
+ * SEM transcrição, anotações e relatório de presença. O banco diz se a sala
+ * simples cabe (`plain_room`: mesmo professor da agenda, sem troca pendente);
+ * sem isso, nenhuma sala.
+ */
+export type LessonRoomMode = "DOCUMENTED" | "PLAIN";
+
+export function lessonRoomMode(session: {
+  documentation_consent: boolean;
+  plain_room?: boolean | null;
+}): LessonRoomMode | null {
+  if (session.documentation_consent === true) return "DOCUMENTED";
+  return session.plain_room === true ? "PLAIN" : null;
+}
+
+export function lessonRoomSpaceOptions(
+  mode: LessonRoomMode,
+  attendanceEnabled: boolean,
+): { attendanceReport: boolean; artifacts?: boolean } {
+  return mode === "PLAIN"
+    ? { attendanceReport: false, artifacts: false }
+    : { attendanceReport: attendanceEnabled };
+}
+
 export function roomClaimNextStep(claim: {
   claimed: boolean;
   room: {

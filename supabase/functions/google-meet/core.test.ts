@@ -16,6 +16,8 @@ import {
   grantedRequiredScopes,
   hasDriveWriteScope,
   identityAuthorizationUrl,
+  lessonRoomMode,
+  lessonRoomSpaceOptions,
   nativeNextSteps,
   nativeNotesDraft,
   normalizeSummary,
@@ -1153,4 +1155,34 @@ Deno.test("resumo guarda onde a aula parou no material, sem passar de 300 letras
   );
   assert(summary.material_reference.length <= 300);
   assert(normalizeSummary({}, []).material_reference === "");
+});
+
+Deno.test("sala simples: sem aceite de registro, só o link (sem transcrição, anotações nem presença)", () => {
+  assert(lessonRoomMode({ documentation_consent: true }) === "DOCUMENTED");
+  assert(
+    lessonRoomMode({ documentation_consent: true, plain_room: false }) ===
+      "DOCUMENTED",
+  );
+  assert(
+    lessonRoomMode({ documentation_consent: false, plain_room: true }) ===
+      "PLAIN",
+  );
+  // Sem aceite e o banco não liberou a sala simples (outro professor, troca pendente): nada.
+  assert(
+    lessonRoomMode({ documentation_consent: false, plain_room: false }) ===
+      null,
+  );
+  assert(lessonRoomMode({ documentation_consent: false }) === null);
+  assert(
+    JSON.stringify(lessonRoomSpaceOptions("PLAIN", true)) ===
+      JSON.stringify({ attendanceReport: false, artifacts: false }),
+  );
+  assert(
+    JSON.stringify(lessonRoomSpaceOptions("DOCUMENTED", true)) ===
+      JSON.stringify({ attendanceReport: true }),
+  );
+  assert(
+    JSON.stringify(lessonRoomSpaceOptions("DOCUMENTED", false)) ===
+      JSON.stringify({ attendanceReport: false }),
+  );
 });
