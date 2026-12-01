@@ -133,6 +133,8 @@ async function ensureRendered(contentId: string, asset: ViewerAsset, objectPath:
       await rm(dir, { recursive: true, force: true });
       await mkdir(join(DATA, 'pages', asset), { recursive: true });
       await rename(out, dir);
+      // Material reconvertido: a capa guardada (da página 1) sai para ser refeita na próxima visita.
+      if (asset === 'FULL') await rm(join(DATA, 'covers', `${contentId}.webp`), { force: true });
       return pngs.length;
     } finally {
       await rm(work, { recursive: true, force: true });
