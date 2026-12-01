@@ -25,7 +25,9 @@
   com 0,5 CPU); o visualizador baixa a página por `fetch` (blob na memória) e adianta p+1, p+2 e p−1 (`pageRef`/`mountedRef`
   contra corrida e vazamento). Medido logado em 4G simulado: abrir 0,76–0,96 s (sessão ~0,32 s), virar 0,07–0,26 s.
 - **Capas:** `GET /hub-viewer/cover/<uuid>.webp` (sem login; SÓ a página 1 do FULL — a prévia tem "AMOSTRA" —, 720 px,
-  sem carimbo, cache em `data/covers/`, `public, max-age=86400`; reconverter o material apaga a capa). Estante e painel com
+  sem carimbo, cache em `data/covers/`, `public, max-age=86400`; reconverter o material apaga a capa). ⚠️ Material que SAI do
+  catálogo: apagar `data/covers/<id>.webp` e `data/pages/{FULL,PREVIEW}/<id>/` em `/opt/wisewolf/hub-library-viewer` (a capa
+  continuaria respondendo sem login). Estante e painel com
   livro deitado (`hs-book--photo`, 1,414:1); sem a página convertida, a arte antiga. 118/118 capas conferidas em 390 px.
   Prints: `/data/OpenBot/Shared/wisewolf/hub/capas-primeira-pagina/`.
 - **No ar:** front `index-R-77GstK.js` (inclui a main 5b713ea: cadastro + Turbo do Plataforma), mesmas 4 flags. Revisor Ok.
