@@ -1,0 +1,357 @@
+{
+  "id": "conv-c2-culture-curation-freedom",
+  "imagesDir": "conv-c2-culture-curation-freedom",
+  "level": "C2",
+  "niche": {
+    "en": "Culture & Entertainment",
+    "pt": "Cultura e entretenimento"
+  },
+  "title": "Hang It or Pull It?",
+  "subtitle": "Mediating a dispute over curation and artistic freedom",
+  "situation_pt": "Mediar uma disputa sobre curadoria e liberdade artística",
+  "duration": 60,
+  "cando": [
+    "I can defend a principle while respecting other views.",
+    "I can distinguish offense, harm and disagreement precisely.",
+    "I can broker a compromise that keeps the dialogue open."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Should museums ever remove a work because people complain?",
+      "Is there a difference between offending people and harming them?",
+      "Who should decide what's shown in a public gallery?",
+      "Have you ever seen art that made you uncomfortable? Was that bad?",
+      "Can context, like a label or a talk, change how a work is seen?"
+    ],
+    "followups": [
+      "Where's the line?",
+      "Who gets to draw it?",
+      "Would context help?",
+      "What if it were about you?"
+    ],
+    "teacher_pt": "Peça que os alunos coloquem três reações num espectro: \"I disagree with it\", \"It offends me\", \"It harms people\". A distinção é o alvo da aula."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Defending a principle",
+        "items": [
+          "Art is meant to unsettle us.",
+          "If we remove this, where do we stop?",
+          "The artist deserves a hearing.",
+          "Freedom of expression cuts both ways."
+        ]
+      },
+      {
+        "title": "Taking concerns seriously",
+        "items": [
+          "I don't doubt the hurt is real.",
+          "Offense isn't the same as harm, but…",
+          "Whose voices were missing here?",
+          "It's not censorship to ask questions."
+        ]
+      },
+      {
+        "title": "Drawing precise distinctions",
+        "items": [
+          "Is this about taste or harm?",
+          "Is it the work, or the framing?",
+          "Showing isn't endorsing.",
+          "Criticism isn't the same as a ban."
+        ]
+      },
+      {
+        "title": "Proposing middle ground",
+        "items": [
+          "Why not add context, not remove it?",
+          "Could we host a public debate?",
+          "Perhaps a separate room.",
+          "Let's invite the community to respond."
+        ]
+      },
+      {
+        "title": "Keeping the dialogue open",
+        "items": [
+          "We may not agree, and that's OK.",
+          "I'd rather keep talking than walk out.",
+          "Let's agree on a process, at least.",
+          "Thanks for keeping it civil."
+        ]
+      }
+    ],
+    "teacher_pt": "O ponto central é distinguir \"taste\", \"offense\" e \"harm\". Peça que classifiquem reclamações fictícias usando essas palavras e justifiquem.",
+    "dialogue": [
+      [
+        "A",
+        "Visitors have complained. We should pull the painting."
+      ],
+      [
+        "B",
+        "Are we talking about taste or about harm?"
+      ],
+      [
+        "A",
+        "Some people say it mocks their community."
+      ],
+      [
+        "B",
+        "The hurt is real. But is it the work or the framing?"
+      ],
+      [
+        "A",
+        "Perhaps the framing. There's no context at all."
+      ],
+      [
+        "B",
+        "Then why not add context instead of removing it?"
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: work, complaint, solution."
+  },
+  "infogap": {
+    "title": "Information gap: the complaints",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Work",
+      "Count",
+      "Issue",
+      "Artist",
+      "Option"
+    ],
+    "rows": [
+      {
+        "dest": "The Feast",
+        "cells": [
+          "240",
+          "mocks religion",
+          "it's satire",
+          "add context"
+        ]
+      },
+      {
+        "dest": "City of Glass",
+        "cells": [
+          "15",
+          "too political",
+          "it's a question",
+          "keep as is"
+        ]
+      },
+      {
+        "dest": "Old Masters",
+        "cells": [
+          "90",
+          "one view only",
+          "not alive",
+          "new voices"
+        ]
+      },
+      {
+        "dest": "Untitled 7",
+        "cells": [
+          "400",
+          "disturbing",
+          "that's the point",
+          "separate room"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How many complaints for The Feast?",
+      "What's wrong with City of Glass?",
+      "What does Untitled 7's artist say?",
+      "What's the Old Masters option?"
+    ],
+    "answers": [
+      "About 240.",
+      "It's too political.",
+      "That's the point.",
+      "Add new voices."
+    ],
+    "finish": "Finished? Keep, add context or move? Do complaints tell the whole story?",
+    "teacher_pt": "Ponto de discussão: o número de reclamações não mede dano. \"Untitled 7\" tem mais queixas, mas pode ser só desconforto; \"The Feast\" pode envolver uma comunidade específica.",
+    "colWidths": [
+      20,
+      13,
+      22,
+      23,
+      22
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: the curators' meeting",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The Feast",
+        "cards": [
+          {
+            "role": "Community representative",
+            "points": [
+              "240 people say The Feast mocks their faith.",
+              "You don't want censorship, but you feel targeted.",
+              "Ask for removal; accept less only if heard."
+            ],
+            "say": "Whose voices were missing when this was chosen?"
+          },
+          {
+            "role": "Curator",
+            "points": [
+              "You chose the work for its artistic value.",
+              "You fear removal sets a dangerous precedent.",
+              "Defend the work, but take the concern seriously."
+            ],
+            "say": "There's a difference between showing and endorsing."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Brokering a solution",
+        "cards": [
+          {
+            "role": "Museum director",
+            "points": [
+              "Sponsors are nervous and the press is calling.",
+              "You must decide today without humiliating anyone.",
+              "Broker a solution both sides can accept."
+            ],
+            "say": "Let's agree on a process, if not an outcome."
+          },
+          {
+            "role": "Curator or community rep",
+            "points": [
+              "Choose one side and keep your core principle.",
+              "Accept one change you dislike.",
+              "Say clearly what you can't accept."
+            ],
+            "say": "I'd rather keep talking than walk out."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A representa a comunidade. Cena 2: troquem; quem foi curador vira diretor. Exija as distinções da página 3 (taste, offense, harm) em cada argumento.",
+    "flow": [
+      "State your principle",
+      "Take the concern seriously",
+      "Draw a precise distinction",
+      "Agree on a process and a solution"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Public galleries should never remove a work because of complaints.",
+      "Artists should be responsible for how their work is received.",
+      "Adding a warning label is a form of censorship.",
+      "Museums should let communities co-curate exhibitions about them."
+    ],
+    "story": "Describe a book, film, show or artwork that caused controversy. What was the argument, and where do you stand?",
+    "followups": [
+      "Was it offense or harm?",
+      "Who decided in the end?",
+      "Would context have helped?",
+      "Has your view changed?"
+    ],
+    "teacher_pt": "Regra: discordar da ideia, nunca da pessoa. Peça que cada aluno resuma a posição oposta de forma que o outro concorde com o resumo."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups, write a three-step policy for handling complaints about art in a public gallery. Present it and test it against one work from page 4.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Write three steps for handling complaints.",
+      "Test the policy on one work from page 4.",
+      "Present the policy and the result."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "The museum censored the painting from the exhibition.",
+        "right": "The museum pulled the painting from the exhibition.",
+        "why_pt": "Retirar uma obra: \"pull\" ou \"remove\"; \"censor\" não leva \"from\"."
+      },
+      {
+        "wrong": "This work is very polemic.",
+        "right": "This work is very controversial.",
+        "why_pt": "\"Polêmico\" é \"controversial\"."
+      },
+      {
+        "wrong": "People felt offended with the image.",
+        "right": "People were offended by the image.",
+        "why_pt": "Ofendido com: \"offended by\"."
+      },
+      {
+        "wrong": "The artist defends that art must provoke.",
+        "right": "The artist argues that art must provoke.",
+        "why_pt": "Defender uma ideia: \"argue\" ou \"maintain\"; \"defend\" pede objeto direto."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve uma nota de curadoria de 120 palavras para uma obra polêmica, dando contexto sem dizer ao público o que pensar.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

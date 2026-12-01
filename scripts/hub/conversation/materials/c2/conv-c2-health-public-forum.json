@@ -1,0 +1,357 @@
+{
+  "id": "conv-c2-health-public-forum",
+  "imagesDir": "conv-c2-health-public-forum",
+  "level": "C2",
+  "niche": {
+    "en": "Health & Wellbeing",
+    "pt": "Saúde e bem-estar"
+  },
+  "title": "One Budget, Many Needs",
+  "subtitle": "Balancing priorities at a public health forum",
+  "situation_pt": "Conciliar prioridades num fórum de saúde pública",
+  "duration": 60,
+  "cando": [
+    "I can chair a public discussion and keep it on track.",
+    "I can weigh evidence and human stories side by side.",
+    "I can summarize competing priorities fairly before a vote."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "What should a city spend more on: prevention or treatment?",
+      "Do personal stories or statistics persuade you more?",
+      "Who gets heard at public meetings, and who doesn't?",
+      "Is it fair to prioritize the young over the old, or vice versa?",
+      "Should health budgets be decided by experts or by citizens?"
+    ],
+    "followups": [
+      "Why that order?",
+      "Whose voice is missing?",
+      "Is that fair to everyone?",
+      "What if it were your family?"
+    ],
+    "teacher_pt": "Dê um orçamento imaginário de 100 pontos e peça que cada par divida entre prevenção, tratamento e saúde mental. Compare as escolhas."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Chairing the forum",
+        "items": [
+          "Let's keep each point to two minutes.",
+          "I'll come to you next, I promise.",
+          "Can we hold that thought?",
+          "Let's bring it back to the budget."
+        ]
+      },
+      {
+        "title": "Weighing evidence",
+        "items": [
+          "The data suggest otherwise.",
+          "That's one case; what about the trend?",
+          "How robust is that figure?",
+          "Both the numbers and the story matter."
+        ]
+      },
+      {
+        "title": "Acknowledging stories",
+        "items": [
+          "Thank you for sharing that.",
+          "That puts a face on the numbers.",
+          "I can only imagine how hard that was.",
+          "That's exactly why we're here."
+        ]
+      },
+      {
+        "title": "Framing trade-offs",
+        "items": [
+          "Every dollar here is a dollar not spent there.",
+          "It's not either-or; it's how much of each.",
+          "The question is what we cut, not what we want.",
+          "Short-term relief or long-term savings?"
+        ]
+      },
+      {
+        "title": "Summing up fairly",
+        "items": [
+          "Let me try to capture where we are.",
+          "There's broad support for… but real concern about…",
+          "Have I missed anything?",
+          "Let's put it to a vote."
+        ]
+      }
+    ],
+    "teacher_pt": "Pratique a transição entre registro empático e analítico: o aluno agradece um relato pessoal e, na mesma fala, traz um dado (\"Thank you for sharing… The data suggest…\").",
+    "dialogue": [
+      [
+        "A",
+        "My mother waited eight months for a knee operation."
+      ],
+      [
+        "B",
+        "Thank you for sharing. That puts a face on the numbers."
+      ],
+      [
+        "A",
+        "So surely surgery should come first."
+      ],
+      [
+        "B",
+        "Strong case. But mental health waits are longer."
+      ],
+      [
+        "A",
+        "So we just accept the delays?"
+      ],
+      [
+        "B",
+        "No. The question is how much of each, not either-or."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: the story, the service, the figures."
+  },
+  "infogap": {
+    "title": "Information gap: the health budget",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Service",
+      "Wait now",
+      "Cost",
+      "Lives helped",
+      "Supporters"
+    ],
+    "rows": [
+      {
+        "dest": "Knee surgery",
+        "cells": [
+          "8 months",
+          "$4 million",
+          "1,200",
+          "older residents"
+        ]
+      },
+      {
+        "dest": "Mental health",
+        "cells": [
+          "11 months",
+          "$3 million",
+          "3,500",
+          "parents"
+        ]
+      },
+      {
+        "dest": "Prevention",
+        "cells": [
+          "none",
+          "$2 million",
+          "20,000",
+          "doctors"
+        ]
+      },
+      {
+        "dest": "Ambulances",
+        "cells": [
+          "35 minutes",
+          "$5 million",
+          "6,000",
+          "rural towns"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How long is the surgery wait?",
+      "What does mental health cost?",
+      "How many does prevention help?",
+      "Who supports ambulances?"
+    ],
+    "answers": [
+      "Eight months.",
+      "$3 million.",
+      "About 20,000.",
+      "Rural towns."
+    ],
+    "finish": "Finished? You have $8 million in total. What do you fund, and why?",
+    "teacher_pt": "O total pedido é $14 milhões e há $8 milhões: obrigue escolhas. Ex.: prevenção + saúde mental + parte da cirurgia. Não há resposta certa.",
+    "colWidths": [
+      19,
+      17,
+      18,
+      19,
+      27
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: the public health forum",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — Stories and statistics",
+        "cards": [
+          {
+            "role": "Patient advocate",
+            "points": [
+              "Your father waited 35 minutes for an ambulance.",
+              "You think numbers hide real suffering.",
+              "Make it personal, but stay respectful."
+            ],
+            "say": "Behind every figure is a family."
+          },
+          {
+            "role": "Health economist",
+            "points": [
+              "Prevention helps 20,000 people for $2 million.",
+              "You respect stories but want decisions based on data.",
+              "Acknowledge the story before you argue."
+            ],
+            "say": "That's one case; what about the trend?"
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Chairing the vote",
+        "cards": [
+          {
+            "role": "Forum chair",
+            "points": [
+              "Two speakers keep interrupting each other.",
+              "You must sum up fairly before the vote.",
+              "Give each side a fair hearing, then call the vote."
+            ],
+            "say": "Let me try to capture where we are."
+          },
+          {
+            "role": "Speaker",
+            "points": [
+              "Choose a service from page 4 and fight for it.",
+              "Interrupt once, then accept the chair's rules.",
+              "Say whether the summary is fair to you."
+            ],
+            "say": "With respect, that's not quite what I said."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o representante dos pacientes. Cena 2: troquem. O presidente do fórum deve resumir sem tomar partido; a turma avalia se o resumo foi justo.",
+    "flow": [
+      "Open and set the rules",
+      "Hear stories and evidence",
+      "Frame the trade-off",
+      "Sum up fairly and vote"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Prevention should always come before treatment.",
+      "Personal stories have no place in budget decisions.",
+      "Citizens, not experts, should set health priorities.",
+      "Long waiting lists are a sign of a fair system."
+    ],
+    "story": "Talk about a time you or someone you know had to wait for a health service. How did it affect you, and what would have helped?",
+    "followups": [
+      "What would you prioritize?",
+      "Was it handled well?",
+      "Who should decide?",
+      "What would you tell the council?"
+    ],
+    "teacher_pt": "Tema sensível: deixe claro que ninguém é obrigado a contar algo pessoal; vale uma história de terceiros ou inventada."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups of four, hold a three-minute forum on the $8 million budget from page 4: one chair, three speakers. The chair sums up fairly and the group votes on one plan.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Assign the chair and the speakers.",
+      "Hold a three-minute forum.",
+      "Sum up, vote and report your plan."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "The data suggests that we are wrong.",
+        "right": "The data suggest we're wrong.",
+        "why_pt": "Em texto formal, \"data\" muitas vezes é plural; as duas formas existem, mas a plural soa mais acadêmica."
+      },
+      {
+        "wrong": "We must prioritize the prevention.",
+        "right": "We must prioritize prevention.",
+        "why_pt": "Substantivo abstrato em sentido geral: sem \"the\"."
+      },
+      {
+        "wrong": "She is in the queue for an operation.",
+        "right": "She's on the waiting list for surgery.",
+        "why_pt": "Fila de cirurgia: \"waiting list\"; \"surgery\" é o termo usual nos EUA."
+      },
+      {
+        "wrong": "Let's make a votation.",
+        "right": "Let's take a vote.",
+        "why_pt": "Votação: \"take a vote\" ou \"put it to a vote\"."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve uma carta de 150 palavras ao conselho de saúde defendendo uma prioridade, com um dado e uma história.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

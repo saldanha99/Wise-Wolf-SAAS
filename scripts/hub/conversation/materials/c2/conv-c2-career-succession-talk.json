@@ -1,0 +1,357 @@
+{
+  "id": "conv-c2-career-succession-talk",
+  "imagesDir": "conv-c2-career-succession-talk",
+  "level": "C2",
+  "niche": {
+    "en": "Career",
+    "pt": "Entrevista e carreira"
+  },
+  "title": "Passing the Torch",
+  "subtitle": "Handling a sensitive conversation about succession",
+  "situation_pt": "Conduzir uma conversa delicada sobre sucessão",
+  "duration": 60,
+  "cando": [
+    "I can raise a sensitive topic with tact and respect.",
+    "I can respond to hurt or defensive reactions calmly.",
+    "I can agree on a dignified transition plan."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "When is the right time for a leader to step aside?",
+      "Is it harder to give or receive news about being replaced?",
+      "Should experience or energy count more in choosing a successor?",
+      "Have you seen a handover go well? Or badly?",
+      "What do people need to feel respected when they leave a role?"
+    ],
+    "followups": [
+      "What made it work?",
+      "Who was hurt?",
+      "Could it have been avoided?",
+      "What would you want?"
+    ],
+    "teacher_pt": "Peça que os alunos listem palavras que tornam uma conversa difícil mais gentil (\"I wanted to talk to you first\") e outras que pioram (\"It's time to go\")."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Raising it gently",
+        "items": [
+          "I wanted you to hear this from me first.",
+          "This isn't easy to say, so I'll be direct.",
+          "Can we talk about the next chapter?",
+          "Nothing's been decided without you."
+        ]
+      },
+      {
+        "title": "Recognizing contribution",
+        "items": [
+          "None of this would exist without you.",
+          "Your judgment has carried us for years.",
+          "People still come to you first.",
+          "That's a legacy, not a loss."
+        ]
+      },
+      {
+        "title": "Handling reactions",
+        "items": [
+          "I can see this comes as a shock.",
+          "Take all the time you need.",
+          "You have every right to be upset.",
+          "I'd rather hear it than have you hold it in."
+        ]
+      },
+      {
+        "title": "Exploring options",
+        "items": [
+          "What would a good transition look like to you?",
+          "Would you consider a mentoring role?",
+          "How about a gradual handover?",
+          "Is there something you'd still like to finish?"
+        ]
+      },
+      {
+        "title": "Agreeing on next steps",
+        "items": [
+          "Let's agree on how we tell the team.",
+          "You'll have a say in the timing.",
+          "Let's sleep on it and meet Thursday.",
+          "Whatever we decide, we decide together."
+        ]
+      }
+    ],
+    "teacher_pt": "Discuta a diferença entre ser direto e ser brusco: \"This isn't easy to say, so I'll be direct\" prepara o ouvinte. Peça que reescrevam frases bruscas com essa moldura.",
+    "dialogue": [
+      [
+        "A",
+        "I wanted you to hear this from me first. The board wants a succession plan."
+      ],
+      [
+        "B",
+        "A succession plan. So they want me out."
+      ],
+      [
+        "A",
+        "I can see this comes as a shock. Nothing's been decided without you."
+      ],
+      [
+        "B",
+        "Thirty years, and it comes down to a plan."
+      ],
+      [
+        "A",
+        "It's a legacy, not a loss. Would you consider a mentoring role?"
+      ],
+      [
+        "B",
+        "Perhaps. But I want a say in who takes over."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: the role, the years, the option."
+  },
+  "infogap": {
+    "title": "Information gap: the candidates",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Candidate",
+      "Years",
+      "Strength",
+      "Risk",
+      "Team view"
+    ],
+    "rows": [
+      {
+        "dest": "Marta",
+        "cells": [
+          "12",
+          "trusted by clients",
+          "avoids conflict",
+          "positive"
+        ]
+      },
+      {
+        "dest": "Leo",
+        "cells": [
+          "4",
+          "new ideas",
+          "little experience",
+          "mixed"
+        ]
+      },
+      {
+        "dest": "Grace",
+        "cells": [
+          "20",
+          "knows everyone",
+          "resists change",
+          "loyal"
+        ]
+      },
+      {
+        "dest": "Outside hire",
+        "cells": [
+          "0",
+          "fresh view",
+          "no history",
+          "worried"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How long has Marta been here?",
+      "What's Leo's main strength?",
+      "What's the risk with Grace?",
+      "How does the team view an outside hire?"
+    ],
+    "answers": [
+      "Twelve years.",
+      "New ideas.",
+      "She resists change.",
+      "They're worried."
+    ],
+    "finish": "Finished? Compare your tables. Then choose a successor and a role for the current leader during the handover.",
+    "teacher_pt": "Não há candidato certo. Peça que justifiquem a escolha e proponham um papel digno para o líder atual (mentor, consultor, transição gradual).",
+    "colWidths": [
+      17,
+      11,
+      27,
+      25,
+      20
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: the succession talk",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — Breaking the news",
+        "cards": [
+          {
+            "role": "Board chair",
+            "points": [
+              "The founder is 68 and the board wants a plan.",
+              "You respect the founder deeply.",
+              "Raise it gently and listen more than you talk."
+            ],
+            "say": "I wanted you to hear this from me first."
+          },
+          {
+            "role": "Founder",
+            "points": [
+              "You built the company over 30 years.",
+              "You feel pushed out, but you're also tired.",
+              "React with hurt first; open up only if respected."
+            ],
+            "say": "So they want me out."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Planning the handover",
+        "cards": [
+          {
+            "role": "Founder",
+            "points": [
+              "You've accepted a transition in principle.",
+              "You want Marta as successor, not an outsider.",
+              "Ask for a role and a say in the timing."
+            ],
+            "say": "I want a say in who takes over."
+          },
+          {
+            "role": "Board chair",
+            "points": [
+              "The board prefers an outside hire.",
+              "You can offer a mentoring role for one year.",
+              "Reach a plan you can both present to the team."
+            ],
+            "say": "Whatever we decide, we decide together."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o presidente do conselho. Cena 2: troquem. Na cena 1, B só deve se abrir se A reconhecer a trajetória dele; isso treina empatia na língua.",
+    "flow": [
+      "Raise the topic gently",
+      "Recognize the contribution",
+      "Handle the reaction",
+      "Agree on a dignified plan"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Leaders should set their own retirement date.",
+      "Successors should always come from inside the organization.",
+      "Founders make the worst mentors for their successors.",
+      "Being replaced is a natural part of a career, not a failure."
+    ],
+    "story": "Describe a time someone handed over a role to you, or you handed one over. What made it easy or hard?",
+    "followups": [
+      "What was said, and what wasn't?",
+      "How did people react?",
+      "Would you do it the same way?",
+      "What advice would you give?"
+    ],
+    "teacher_pt": "Assunto delicado: ofereça a opção de falar de um caso de terceiros. Destaque frases que reconhecem sentimentos antes de propor algo."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In pairs, write and perform the first 60 seconds of a succession conversation in two versions: one blunt, one tactful. The class says which phrases made the difference.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Write a blunt version and a tactful version.",
+      "Perform both for the class.",
+      "Discuss which phrases changed the tone."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "He will be substituted by a younger person.",
+        "right": "He'll be replaced by someone younger.",
+        "why_pt": "Ser substituído no cargo: \"be replaced\"; \"substitute\" é temporário."
+      },
+      {
+        "wrong": "She is a very experient leader.",
+        "right": "She's a very experienced leader.",
+        "why_pt": "Experiente: \"experienced\"; \"experient\" não existe."
+      },
+      {
+        "wrong": "We need to give him a feedback.",
+        "right": "We need to give him some feedback.",
+        "why_pt": "\"Feedback\" é incontável: sem \"a\"."
+      },
+      {
+        "wrong": "He has the company in his blood since young.",
+        "right": "He's lived and breathed the company since he was young.",
+        "why_pt": "Para tempo até hoje, use present perfect; a expressão idiomática soa natural."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve um e-mail de 150 palavras anunciando à equipe uma transição de liderança, com respeito ao líder que sai.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

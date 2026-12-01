@@ -1,0 +1,357 @@
+{
+  "id": "conv-c2-work-consensus-dissent",
+  "imagesDir": "conv-c2-work-consensus-dissent",
+  "level": "C2",
+  "niche": {
+    "en": "Work",
+    "pt": "Trabalho e reuniões"
+  },
+  "title": "Agree to Disagree?",
+  "subtitle": "Building consensus without silencing dissent",
+  "situation_pt": "Construir consenso sem apagar divergências",
+  "duration": 60,
+  "cando": [
+    "I can draw out quiet or dissenting views tactfully.",
+    "I can tell real agreement from polite silence.",
+    "I can record a decision that names its trade-offs."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Have you ever agreed in a meeting just to make it end?",
+      "Is unanimous agreement a good sign or a warning sign?",
+      "Who tends to stay quiet in meetings, and why?",
+      "How can a leader tell real buy-in from polite nodding?",
+      "Is it ever right to overrule the majority?"
+    ],
+    "followups": [
+      "What gave it away?",
+      "Was it worth it in the end?",
+      "Would it be different online?",
+      "Who paid the price?"
+    ],
+    "teacher_pt": "Peça exemplos de \"falso consenso\" (todos concordam na reunião e reclamam no corredor). Não cite nomes."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Drawing people out",
+        "items": [
+          "I'd like to hear from everyone.",
+          "You look less than convinced. Fair?",
+          "What would make this a hard no for you?",
+          "Play devil's advocate for a moment."
+        ]
+      },
+      {
+        "title": "Testing the agreement",
+        "items": [
+          "Can everyone live with this?",
+          "Is that a yes, or a 'fine, whatever'?",
+          "From one to five, how sure are we?",
+          "What might we be glossing over?"
+        ]
+      },
+      {
+        "title": "Naming the trade-offs",
+        "items": [
+          "We're trading speed for certainty here.",
+          "Let's be explicit about what we lose.",
+          "For the record, Ana has reservations.",
+          "This isn't perfect, but it's workable."
+        ]
+      },
+      {
+        "title": "Disagreeing gracefully",
+        "items": [
+          "I'll go along with it, with one caveat.",
+          "I disagree, but I won't block it.",
+          "I'd like my concern noted.",
+          "I'm not sold, but I'm open to a trial."
+        ]
+      },
+      {
+        "title": "Closing the loop",
+        "items": [
+          "Let's revisit this in a month.",
+          "Who owns the follow-up?",
+          "What would tell us we got it wrong?",
+          "Let's agree on how we'll disagree."
+        ]
+      }
+    ],
+    "teacher_pt": "No C2 o foco é o subentendido: compare \"Can everyone live with this?\" (pede consentimento) com \"Does everyone agree?\" (pressiona). Peça que identifiquem o tom de cada frase.",
+    "dialogue": [
+      [
+        "A",
+        "So, the new schedule. Can everyone live with this?"
+      ],
+      [
+        "B",
+        "I'll go along with it, with one caveat."
+      ],
+      [
+        "A",
+        "Go on. I'd rather hear it now than in the hallway."
+      ],
+      [
+        "B",
+        "Night staff weren't asked, and it affects them most."
+      ],
+      [
+        "A",
+        "Fair point. Let's note it and invite them."
+      ],
+      [
+        "B",
+        "OK. I'm not sold yet, but I'm open to a trial."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: decision, concern, people."
+  },
+  "infogap": {
+    "title": "Information gap: the vote",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Option",
+      "Votes",
+      "Concern",
+      "Raised by",
+      "Cost"
+    ],
+    "rows": [
+      {
+        "dest": "Four-day week",
+        "cells": [
+          "9 of 12",
+          "client calls",
+          "Sales",
+          "$0"
+        ]
+      },
+      {
+        "dest": "New software",
+        "cells": [
+          "7 of 12",
+          "training",
+          "Support",
+          "$18,000"
+        ]
+      },
+      {
+        "dest": "Open office",
+        "cells": [
+          "4 of 12",
+          "noise",
+          "Design",
+          "$40,000"
+        ]
+      },
+      {
+        "dest": "Remote Fridays",
+        "cells": [
+          "11 of 12",
+          "fairness",
+          "Night staff",
+          "$0"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How many votes did the four-day week get?",
+      "What's the concern about new software?",
+      "Who raised the noise issue?",
+      "How much would the open office cost?"
+    ],
+    "answers": [
+      "Nine out of twelve.",
+      "Training.",
+      "Design.",
+      "Forty thousand dollars."
+    ],
+    "finish": "Finished? Compare your tables. Then decide: does the most popular option have the least serious concern?",
+    "teacher_pt": "Ponto de discussão: \"11 of 12\" parece consenso, mas a única voz contra (night staff) é a mais afetada. Peça que percebam isso sem dar a resposta.",
+    "colWidths": [
+      22,
+      15,
+      20,
+      21,
+      22
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: the meeting after the meeting",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The quiet no",
+        "cards": [
+          {
+            "role": "Facilitator",
+            "points": [
+              "The team voted 11 to 1 for Remote Fridays.",
+              "You noticed one person said almost nothing.",
+              "Draw out their concern without putting them on the spot."
+            ],
+            "say": "You look less than convinced. Fair?"
+          },
+          {
+            "role": "Night shift lead",
+            "points": [
+              "Remote Fridays don't help night staff at all.",
+              "You didn't want to look negative in front of everyone.",
+              "Hint at it first; say it clearly only if asked well."
+            ],
+            "say": "It's fine, I suppose. For most people."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Recording the decision",
+        "cards": [
+          {
+            "role": "Team member",
+            "points": [
+              "You support the decision.",
+              "You worry that noting objections slows things down.",
+              "Push to close the topic today."
+            ],
+            "say": "Can we just call it and move on?"
+          },
+          {
+            "role": "Facilitator",
+            "points": [
+              "You want the concern on record.",
+              "Propose a review date and a fix for night staff.",
+              "Get both sides to accept the written summary."
+            ],
+            "say": "For the record, there are reservations."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o facilitador. Cena 2: troquem. Na cena 1, o aluno B só deve falar abertamente se A fizer boas perguntas; isso treina leitura de subtexto.",
+    "flow": [
+      "Notice the silence",
+      "Draw the concern out",
+      "Name the trade-off",
+      "Record it and set a review date"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "A decision nobody objects to is probably a bad decision.",
+      "Leaders should vote last, or not at all.",
+      "Dissent should always be recorded in the minutes.",
+      "Consensus is overrated; clear authority works better."
+    ],
+    "story": "Describe a time when a group agreed too quickly. What was left unsaid, and what happened later?",
+    "followups": [
+      "Who knew but didn't speak?",
+      "What would have changed?",
+      "Was anyone blamed?",
+      "How would you run it now?"
+    ],
+    "teacher_pt": "Incentive registro formal e informal na mesma conversa: peça que o aluno diga a mesma objeção \"na reunião\" e \"no café\"."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups of four, choose one option from page 4. Hold a five-minute meeting with a facilitator, a supporter, a quiet skeptic and a note-taker. End with a written decision that names one trade-off.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Assign the four roles.",
+      "Run a five-minute meeting.",
+      "Read out the decision and its trade-off."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "Let's make a consensus.",
+        "right": "Let's reach a consensus.",
+        "why_pt": "Chegar a um consenso: \"reach\" ou \"build\"."
+      },
+      {
+        "wrong": "I'm agree with the majority.",
+        "right": "I agree with the majority.",
+        "why_pt": "\"Agree\" é verbo; não leva \"am\"."
+      },
+      {
+        "wrong": "He has the last word in this.",
+        "right": "He has the final say on this.",
+        "why_pt": "Ter a palavra final numa decisão: \"have the final say\"."
+      },
+      {
+        "wrong": "Let's put it in the act.",
+        "right": "Let's put it in the minutes.",
+        "why_pt": "Ata de reunião: \"minutes\"; \"act\" é falso cognato."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve uma ata de 150 palavras de uma decisão real ou inventada, com a decisão, a ressalva e a data de revisão.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

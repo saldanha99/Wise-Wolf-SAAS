@@ -1,0 +1,357 @@
+{
+  "id": "conv-c2-daily-generations-dialogue",
+  "imagesDir": "conv-c2-daily-generations-dialogue",
+  "level": "C2",
+  "niche": {
+    "en": "Daily Life",
+    "pt": "Dia a dia"
+  },
+  "title": "Then and Now",
+  "subtitle": "Mediating a conversation between generations",
+  "situation_pt": "Mediar um diálogo entre gerações",
+  "duration": 60,
+  "cando": [
+    "I can translate one generation's view for another.",
+    "I can defuse loaded remarks with tact and humor.",
+    "I can find shared values behind different habits."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "What do older and younger people in your family argue about?",
+      "Is 'kids these days' a fair complaint or a cliché?",
+      "What did your parents get right that you didn't expect?",
+      "What could older generations learn from younger ones?",
+      "Is the generation gap wider now than before?"
+    ],
+    "followups": [
+      "Can you give an example?",
+      "Who usually wins?",
+      "Has your view changed?",
+      "Is that a stereotype?"
+    ],
+    "teacher_pt": "Faça duas colunas no quadro: \"In my day…\" e \"These days…\". Os alunos completam com frases curtas, com humor, sem ofender."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Translating between views",
+        "items": [
+          "What your grandfather means is…",
+          "I think she's really saying…",
+          "From where he's sitting, …",
+          "Let me put that in her terms."
+        ]
+      },
+      {
+        "title": "Defusing loaded remarks",
+        "items": [
+          "I'll take that as a compliment.",
+          "Fair enough, but hear me out.",
+          "Let's not turn this into 'us versus them'.",
+          "Ouch. But point taken."
+        ]
+      },
+      {
+        "title": "Finding shared values",
+        "items": [
+          "You both want the same thing, really.",
+          "Deep down, this is about respect.",
+          "You're saying the same thing in different ways.",
+          "Neither of you wants her to feel lonely."
+        ]
+      },
+      {
+        "title": "Softening and hedging",
+        "items": [
+          "I'm not saying you're wrong, but…",
+          "It might just be a matter of habit.",
+          "Correct me if I'm wrong, but…",
+          "With all due respect to your experience, …"
+        ]
+      },
+      {
+        "title": "Agreeing on a way forward",
+        "items": [
+          "How about we meet halfway?",
+          "Could we try it your way this time?",
+          "Let's give it a month and see.",
+          "How about we call a truce?"
+        ]
+      }
+    ],
+    "teacher_pt": "Trabalhe a ironia leve (\"I'll take that as a compliment\"): ela desarma a tensão sem ofender. Peça que digam a frase com entonação neutra e depois irônica e comparem o efeito.",
+    "dialogue": [
+      [
+        "A",
+        "Kids these days are glued to their phones. It's rude."
+      ],
+      [
+        "B",
+        "I'll take that as a compliment. I was texting you!"
+      ],
+      [
+        "A",
+        "You could just call. That's what phones are for."
+      ],
+      [
+        "B",
+        "To my friends, a surprise call feels intrusive."
+      ],
+      [
+        "A",
+        "Intrusive? We used to drop by without warning!"
+      ],
+      [
+        "B",
+        "Fair enough. We both just want to stay in touch."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the topic: money, work, manners, holidays."
+  },
+  "infogap": {
+    "title": "Information gap: the family survey",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Topic",
+      "Under 30",
+      "Over 60",
+      "Main worry",
+      "Shared value"
+    ],
+    "rows": [
+      {
+        "dest": "Phone calls",
+        "cells": [
+          "intrusive",
+          "polite",
+          "being ignored",
+          "a weekly call"
+        ]
+      },
+      {
+        "dest": "Work",
+        "cells": [
+          "flexible",
+          "loyal",
+          "security",
+          "doing it well"
+        ]
+      },
+      {
+        "dest": "Money",
+        "cells": [
+          "experiences",
+          "savings",
+          "the future",
+          "independence"
+        ]
+      },
+      {
+        "dest": "Holidays",
+        "cells": [
+          "traveling",
+          "family meals",
+          "loneliness",
+          "time together"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "How do under-30s see phone calls?",
+      "What do over-60s value at work?",
+      "What's the main worry about money?",
+      "What's the common ground on holidays?"
+    ],
+    "answers": [
+      "As intrusive.",
+      "Loyalty.",
+      "The future.",
+      "Time together."
+    ],
+    "finish": "Finished? Compare your tables. Which shared value is easiest to build on?",
+    "teacher_pt": "Não há resposta certa. Peça que usem a coluna \"Common ground\" para formular uma frase de mediação: \"You both want…\".",
+    "colWidths": [
+      17,
+      18,
+      20,
+      21,
+      24
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: the family dinner",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The phone at the table",
+        "cards": [
+          {
+            "role": "Grandparent",
+            "points": [
+              "Your grandchild checks their phone during dinner.",
+              "You feel it's disrespectful to the cook.",
+              "Make a pointed remark; soften only if they listen."
+            ],
+            "say": "In my day, we talked at the table."
+          },
+          {
+            "role": "Grandchild",
+            "points": [
+              "You were checking on a friend who's unwell.",
+              "You find the remark unfair and a bit loaded.",
+              "Respond with humor, then explain."
+            ],
+            "say": "Ouch. But hear me out."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — The mediator steps in",
+        "cards": [
+          {
+            "role": "Parent (mediator)",
+            "points": [
+              "You love both of them and hate the tension.",
+              "Translate each view for the other.",
+              "Find the shared value and propose a house rule."
+            ],
+            "say": "What your grandfather means is…"
+          },
+          {
+            "role": "Grandparent or grandchild",
+            "points": [
+              "Choose one side and keep your view at first.",
+              "Accept a compromise only if you feel heard.",
+              "End by saying what you'll do differently."
+            ],
+            "say": "Fine, let's give it a month and see."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o avô ou a avó. Cena 2: troquem; quem foi neto vira o mediador. O humor deve aliviar, nunca ridicularizar.",
+    "flow": [
+      "Hear the remark",
+      "Respond without escalating",
+      "Translate both views",
+      "Agree on a small house rule"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Each generation thinks the next one is worse.",
+      "Older people should adapt to new technology, not the other way around.",
+      "Young people today have it harder than their parents did.",
+      "Respect has to be earned, whatever your age."
+    ],
+    "story": "Tell a story about a misunderstanding between you and someone much older or younger. How was it resolved, if it was?",
+    "followups": [
+      "Who was right, in the end?",
+      "What did you learn?",
+      "Would it happen today?",
+      "What would you say now?"
+    ],
+    "teacher_pt": "Proíba generalizações sem exemplo: cada \"young people always…\" precisa de um caso concreto. Elogie quem usar humor sem ofender."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups of three, choose one topic from page 4. Two people play different generations; the third mediates for four minutes and ends with a house rule both can accept.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose a topic and assign the roles.",
+      "Mediate for four minutes.",
+      "Share your house rule with the class."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "My grandmother has 80 years.",
+        "right": "My grandmother is 80.",
+        "why_pt": "Idade: \"be + número\", nunca \"have\"."
+      },
+      {
+        "wrong": "In my time, we didn't have this.",
+        "right": "In my day, we didn't have this.",
+        "why_pt": "\"No meu tempo\" soa natural como \"in my day\"."
+      },
+      {
+        "wrong": "Young people don't give value to family.",
+        "right": "Young people don't value family.",
+        "why_pt": "Dar valor: verbo \"value\" ou \"appreciate\"."
+      },
+      {
+        "wrong": "He pretends to retire next year.",
+        "right": "He intends to retire next year.",
+        "why_pt": "\"Pretender\" é \"intend\" ou \"plan\"; \"pretend\" é fingir."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno entrevista alguém de outra geração (5 perguntas) e conta, em 1 minuto, um valor que os dois têm em comum.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

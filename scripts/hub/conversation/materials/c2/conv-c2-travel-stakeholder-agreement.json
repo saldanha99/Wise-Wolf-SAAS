@@ -1,0 +1,357 @@
+{
+  "id": "conv-c2-travel-stakeholder-agreement",
+  "imagesDir": "conv-c2-travel-stakeholder-agreement",
+  "level": "C2",
+  "niche": {
+    "en": "Travel",
+    "pt": "Viagem"
+  },
+  "title": "Whose Island Is It?",
+  "subtitle": "Drafting an agreement between visitors, locals and officials",
+  "situation_pt": "Formular um acordo entre viajantes, moradores e gestores",
+  "duration": 60,
+  "cando": [
+    "I can represent a group's interests in formal negotiation.",
+    "I can read between the lines of a diplomatic reply.",
+    "I can draft wording that all sides can sign."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Should popular places charge visitors to get in?",
+      "Who should have the final say on a town's future: locals or officials?",
+      "Have you ever felt unwelcome as a tourist?",
+      "Can tourism be 'too successful'?",
+      "What makes an agreement fair when the parties have unequal power?"
+    ],
+    "followups": [
+      "Says who?",
+      "Who would lose out?",
+      "Is that realistic?",
+      "What's the catch?"
+    ],
+    "teacher_pt": "Peça que cada aluno diga uma frase como turista, outra como morador e outra como gestor sobre o mesmo lugar, mudando o registro."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Stating your mandate",
+        "items": [
+          "I'm here on behalf of…",
+          "Our members are clear that…",
+          "We came in good faith.",
+          "We'll need to check with our members."
+        ]
+      },
+      {
+        "title": "Reading the subtext",
+        "items": [
+          "What do you mean by 'in principle'?",
+          "So that's a 'not yet', not a 'no'?",
+          "Is that firm, or an opening offer?",
+          "Am I reading too much into that?"
+        ]
+      },
+      {
+        "title": "Diplomatic pushback",
+        "items": [
+          "With the greatest respect, …",
+          "That won't fly with residents.",
+          "That's a non-starter for us.",
+          "We might live with a softer version."
+        ]
+      },
+      {
+        "title": "Drafting the wording",
+        "items": [
+          "Could we say 'aim to', not 'will'?",
+          "Let's spell out who's responsible.",
+          "I'd want a review clause in there.",
+          "Can we agree on the wording first?"
+        ]
+      },
+      {
+        "title": "Landing the deal",
+        "items": [
+          "I think we're close.",
+          "Anything stopping you from signing?",
+          "Good enough beats perfect here.",
+          "Can we shake on that?"
+        ]
+      }
+    ],
+    "teacher_pt": "Mostre como \"in principle\", \"we'd need to consult\" e \"interesting idea\" muitas vezes querem dizer \"não\". Peça que traduzam a intenção real de cada frase.",
+    "dialogue": [
+      [
+        "A",
+        "In principle, the council supports a visitor fee."
+      ],
+      [
+        "B",
+        "What do you mean by 'in principle'?"
+      ],
+      [
+        "A",
+        "We'd need to consult the tour operators first."
+      ],
+      [
+        "B",
+        "So I'm hearing a 'not yet' rather than a 'no'."
+      ],
+      [
+        "A",
+        "Fair reading. Could the draft say 'aim to'?"
+      ],
+      [
+        "B",
+        "Only with a date, or residents won't buy it."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: proposal, group, hedge."
+  },
+  "infogap": {
+    "title": "Information gap: the island in numbers",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "Issue",
+      "Visitors",
+      "Residents",
+      "Officials",
+      "Cost"
+    ],
+    "rows": [
+      {
+        "dest": "Entry fee",
+        "cells": [
+          "no fee",
+          "$20 fee",
+          "$10 fee",
+          "$0"
+        ]
+      },
+      {
+        "dest": "Ferry seats",
+        "cells": [
+          "more trips",
+          "50% locals",
+          "30% locals",
+          "$2 million"
+        ]
+      },
+      {
+        "dest": "Beach access",
+        "cells": [
+          "open all day",
+          "close 8 p.m.",
+          "close 10 p.m.",
+          "$150,000"
+        ]
+      },
+      {
+        "dest": "Rentals",
+        "cells": [
+          "more rentals",
+          "a ban",
+          "a 90-night cap",
+          "$300,000"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What do visitors want on ferries?",
+      "What do residents want on the fee?",
+      "What do officials say on beaches?",
+      "What would the rental rule cost?"
+    ],
+    "answers": [
+      "More trips.",
+      "A $20 fee.",
+      "Close at 10 p.m.",
+      "About $300,000."
+    ],
+    "finish": "Finished? Compare your tables. Where do officials lean toward one side?",
+    "teacher_pt": "A posição dos gestores quase sempre fica no meio; peça que percebam onde ela pende para um lado e discutam por quê.",
+    "colWidths": [
+      18,
+      20,
+      19,
+      24,
+      19
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: the island agreement",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The ferry seats",
+        "cards": [
+          {
+            "role": "Residents' rep",
+            "points": [
+              "Locals often can't get on the morning ferry.",
+              "Your members want 50% of seats reserved.",
+              "Test whether the official's offer is real."
+            ],
+            "say": "Is that a firm position or an opening offer?"
+          },
+          {
+            "role": "Island official",
+            "points": [
+              "You can offer 30% of seats for locals.",
+              "Tour operators threaten to leave if it's more.",
+              "Hedge diplomatically; don't say no outright."
+            ],
+            "say": "In principle, we'd be open to that."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — The wording",
+        "cards": [
+          {
+            "role": "Visitors' rep",
+            "points": [
+              "Travelers fear a fee will grow every year.",
+              "You'll accept a $10 fee with a cap in writing.",
+              "Fight over the exact words in the draft."
+            ],
+            "say": "Could we say 'will not exceed'?"
+          },
+          {
+            "role": "Residents' rep",
+            "points": [
+              "You wanted $20, but $10 is acceptable.",
+              "You insist the money goes to local housing.",
+              "Agree only if both points are in the text."
+            ],
+            "say": "Let's spell out where the money goes."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o representante dos moradores. Cena 2: troquem. Na cena 2, exijam que cada concessão seja escrita: o vocabulário de redação (\"aim to\", \"will not exceed\") é o alvo.",
+    "flow": [
+      "State your mandate",
+      "Read the other side's hedges",
+      "Push back diplomatically",
+      "Agree on exact wording"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Locals should always have the final say over tourism.",
+      "Entry fees turn travel into a luxury.",
+      "A vague agreement is better than no agreement.",
+      "Tour operators have more power than residents."
+    ],
+    "story": "Describe a negotiation you watched or took part in where the words mattered more than the deal. What changed because of one phrase?",
+    "followups": [
+      "What did it really mean?",
+      "Who noticed?",
+      "Would you sign it?",
+      "What would you reword?"
+    ],
+    "teacher_pt": "Peça que o aluno reformule uma opinião forte em linguagem diplomática e depois explique o que ela \"realmente\" quer dizer."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups of three, write a five-line island agreement covering two issues from page 4. Each person represents one side and must approve every word. Read it out and say what each side gave up.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose two issues and your sides.",
+      "Draft five lines together.",
+      "Read it out and name each side's concession."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "We need to arrive at an agreement until Friday.",
+        "right": "We need to reach an agreement by Friday.",
+        "why_pt": "Prazo final: \"by\"; \"until\" é duração."
+      },
+      {
+        "wrong": "The residents are in disadvantage.",
+        "right": "Residents are at a disadvantage.",
+        "why_pt": "Em desvantagem: \"at a disadvantage\"."
+      },
+      {
+        "wrong": "I will pass this to my members.",
+        "right": "I'll take this back to my members.",
+        "why_pt": "Levar de volta para consulta: \"take back to\"."
+      },
+      {
+        "wrong": "This proposal is very polemic.",
+        "right": "This proposal is very controversial.",
+        "why_pt": "\"Polêmico\" é \"controversial\"; \"polemic\" quase não se usa assim."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve um comunicado de 150 palavras anunciando o acordo, em tom neutro, sem favorecer nenhum lado.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}

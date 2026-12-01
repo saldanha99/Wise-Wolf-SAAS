@@ -1,0 +1,357 @@
+{
+  "id": "conv-c2-tech-automation-accountability",
+  "imagesDir": "conv-c2-tech-automation-accountability",
+  "level": "C2",
+  "niche": {
+    "en": "Technology",
+    "pt": "Tecnologia"
+  },
+  "title": "Who's to Blame?",
+  "subtitle": "Mediating decisions about automation and accountability",
+  "situation_pt": "Mediar decisões sobre automação e responsabilidade",
+  "duration": 60,
+  "cando": [
+    "I can weigh efficiency against fairness with precise language.",
+    "I can challenge vague claims of responsibility.",
+    "I can steer a group toward clear lines of accountability."
+  ],
+  "warmup": {
+    "title": "Warm-up",
+    "instruction": "Discuss in pairs. Ask at least one follow-up question each time.",
+    "questions": [
+      "Would you trust an automated system to approve a loan?",
+      "When software makes a mistake, who should apologize?",
+      "Which jobs should never be fully automated?",
+      "Have you ever been treated unfairly by an automated system?",
+      "Is 'the computer says no' ever an acceptable answer?"
+    ],
+    "followups": [
+      "Why that line?",
+      "What would change your mind?",
+      "Who should check it?",
+      "Did anyone take responsibility?"
+    ],
+    "teacher_pt": "Peça que os alunos classifiquem três decisões (filtrar spam, aprovar crédito, demitir alguém) de \"fully automated\" a \"human only\" e justifiquem."
+  },
+  "phrases": {
+    "title": "Useful language",
+    "groups": [
+      {
+        "title": "Pinning down responsibility",
+        "items": [
+          "So who's ultimately accountable here?",
+          "'The system decided' isn't an answer.",
+          "Someone signed off on this. Who?",
+          "Where does the buck stop?"
+        ]
+      },
+      {
+        "title": "Weighing trade-offs",
+        "items": [
+          "It's faster, but at what cost?",
+          "We'd be trading accuracy for fairness.",
+          "The savings are real; so is the risk.",
+          "Is the efficiency worth the exposure?"
+        ]
+      },
+      {
+        "title": "Challenging vague claims",
+        "items": [
+          "What exactly do you mean by 'safe'?",
+          "Says who? Has it been tested?",
+          "That's a big claim. Do we have data?",
+          "'Usually right' isn't good enough here."
+        ]
+      },
+      {
+        "title": "Mediating",
+        "items": [
+          "Let's separate the tool from the decision.",
+          "You're both partly right.",
+          "Can we agree a human checks the edge cases?",
+          "Let's map out who does what."
+        ]
+      },
+      {
+        "title": "Committing to safeguards",
+        "items": [
+          "Any appeal goes to a person, full stop.",
+          "We'll audit it every quarter.",
+          "If error rates rise, we switch it off.",
+          "Let's put that in writing."
+        ]
+      }
+    ],
+    "teacher_pt": "Contraste linguagem vaga (\"the system decided\", \"usually right\") com linguagem precisa (\"who signed off\", \"error rate of 3%\"). Peça que reformulem frases vagas.",
+    "dialogue": [
+      [
+        "A",
+        "The new system rejected 400 claims last month. All automatic."
+      ],
+      [
+        "B",
+        "Fine, but 'the system decided' isn't an answer. Who signed off?"
+      ],
+      [
+        "A",
+        "IT set it up, and Operations approved the rules."
+      ],
+      [
+        "B",
+        "So who apologizes when it gets it wrong?"
+      ],
+      [
+        "A",
+        "Let's separate the tool from the decision."
+      ],
+      [
+        "B",
+        "Agreed. Then any appeal goes to a person, full stop."
+      ]
+    ],
+    "dialogue_hint": "Read it in pairs. Then swap roles and change the details: system, numbers, who signed off."
+  },
+  "infogap": {
+    "title": "Information gap: the automation review",
+    "instruction": "Student A and Student B have different information. Ask your partner questions and complete your table. Don't show your card!",
+    "columns": [
+      "System",
+      "Time saved",
+      "Error rate",
+      "Who's affected",
+      "Owner"
+    ],
+    "rows": [
+      {
+        "dest": "Claims check",
+        "cells": [
+          "60%",
+          "3%",
+          "customers",
+          "Operations"
+        ]
+      },
+      {
+        "dest": "CV screening",
+        "cells": [
+          "80%",
+          "9%",
+          "applicants",
+          "HR"
+        ]
+      },
+      {
+        "dest": "Shift planning",
+        "cells": [
+          "40%",
+          "5%",
+          "nurses",
+          "Ward manager"
+        ]
+      },
+      {
+        "dest": "Chat support",
+        "cells": [
+          "70%",
+          "12%",
+          "older users",
+          "nobody"
+        ]
+      }
+    ],
+    "a_knows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "model": [
+      "What does claims check save?",
+      "What's the CV error rate?",
+      "Who does shift planning affect?",
+      "Who owns chat support?"
+    ],
+    "answers": [
+      "Sixty percent.",
+      "Nine percent.",
+      "Nurses.",
+      "Nobody, apparently."
+    ],
+    "finish": "Finished? Which system worries you most, and why?",
+    "teacher_pt": "O ponto da tabela é \"Chat support — owner: nobody\". Deixe que os alunos percebam sozinhos e discutam a falta de responsável.",
+    "colWidths": [
+      20,
+      17,
+      17,
+      23,
+      23
+    ]
+  },
+  "roleplay": {
+    "title": "Role-play: the automation review",
+    "instruction": "Read your card. Don't read your partner's card. Use the useful language.",
+    "scenes": [
+      {
+        "title": "Scene 1 — The CV filter",
+        "cards": [
+          {
+            "role": "Operations director",
+            "points": [
+              "The CV filter saves HR 80% of screening time.",
+              "You think a 9% error rate is acceptable.",
+              "Defend it, but use figures, not slogans."
+            ],
+            "say": "The savings are real."
+          },
+          {
+            "role": "Ethics advisor",
+            "points": [
+              "Rejected applicants never see a human.",
+              "9% means hundreds of people a year.",
+              "Demand an owner and a human review step."
+            ],
+            "say": "'Usually right' isn't good enough here."
+          }
+        ]
+      },
+      {
+        "title": "Scene 2 — Nobody's system",
+        "cards": [
+          {
+            "role": "Mediator",
+            "points": [
+              "Chat support has a 12% error rate and no owner.",
+              "Both departments say it isn't theirs.",
+              "Get someone to take ownership today."
+            ],
+            "say": "Where does the buck stop?"
+          },
+          {
+            "role": "Department head",
+            "points": [
+              "You're IT or Customer Service: choose one.",
+              "You think the other department should own it.",
+              "Accept ownership only with budget or support."
+            ],
+            "say": "With respect, that's not our remit."
+          }
+        ]
+      }
+    ],
+    "teacher_pt": "Cena 1: A é o diretor de operações. Cena 2: troquem. Na cena 2, o mediador só fecha quando alguém assumir o sistema com nome e prazo.",
+    "flow": [
+      "State the facts with figures",
+      "Challenge vague claims",
+      "Separate tool from decision",
+      "Assign an owner and a safeguard"
+    ]
+  },
+  "discussion": {
+    "title": "Let's talk",
+    "instruction": "Do you agree or disagree? Say why and give an example.",
+    "statements": [
+      "Companies should be legally liable for every automated decision.",
+      "A human in the loop is often just a rubber stamp.",
+      "Automation is fairer than human judgment, which is full of bias.",
+      "If no one can explain a decision, it shouldn't be made by a machine."
+    ],
+    "story": "Describe a time a system or rule made a decision about you that felt wrong. Could you appeal? Who did you talk to?",
+    "followups": [
+      "Who was responsible?",
+      "Did you get an answer?",
+      "What should have happened?",
+      "Would a person have decided differently?"
+    ],
+    "teacher_pt": "Peça precisão: cada opinião precisa de um número, um exemplo ou uma pergunta sobre responsabilidade (\"Who signed off?\")."
+  },
+  "wrap": {
+    "title": "Wrap-up",
+    "challenge": "In groups, choose one system from page 4 and write an accountability card: owner, safeguard, appeal route and the condition for switching it off. Present it in one minute.",
+    "selfcheck": "Check what you can do now:",
+    "steps": [
+      "Choose one system.",
+      "Write owner, safeguard, appeal and off-switch.",
+      "Present it in one minute."
+    ]
+  },
+  "teacher": {
+    "timing": [
+      {
+        "min": 6,
+        "step": "Warm-up em pares"
+      },
+      {
+        "min": 10,
+        "step": "Useful language: leitura, repetição e minidiálogo"
+      },
+      {
+        "min": 12,
+        "step": "Information gap + conferência da tabela"
+      },
+      {
+        "min": 15,
+        "step": "Role-play: 2 cenas, trocando os papéis"
+      },
+      {
+        "min": 11,
+        "step": "Discussão e história pessoal"
+      },
+      {
+        "min": 6,
+        "step": "Wrap-up e autoavaliação"
+      }
+    ],
+    "errors": [
+      {
+        "wrong": "Who is the responsible for this?",
+        "right": "Who's responsible for this?",
+        "why_pt": "\"Responsible\" é adjetivo: sem \"the\"."
+      },
+      {
+        "wrong": "The system has a margin of error of 3%.",
+        "right": "The system has an error rate of 3%.",
+        "why_pt": "Erros reais medidos: \"error rate\"; \"margin of error\" é estatística."
+      },
+      {
+        "wrong": "We need to take a decision today.",
+        "right": "We need to make a decision today.",
+        "why_pt": "Em inglês americano, \"make a decision\"."
+      },
+      {
+        "wrong": "It was a fail of the system.",
+        "right": "It was a system failure.",
+        "why_pt": "Falha: substantivo \"failure\"; \"fail\" é verbo."
+      }
+    ],
+    "extension_pt": "Para a próxima aula: cada aluno escreve um parágrafo de 150 palavras propondo regras de responsabilidade para um sistema automático do seu trabalho ou da sua cidade.",
+    "answer_key_pt": "Tabela completa do information gap (confira com a turma):"
+  }
+}
