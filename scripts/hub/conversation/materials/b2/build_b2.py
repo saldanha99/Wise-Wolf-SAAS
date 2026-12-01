@@ -269,7 +269,7 @@ material(
     groups=[("Stating priorities", ["For me, the deciding factor is…", "What matters most to me is…", "I'm willing to compromise on…, but not on…", "…is a deal-breaker for me."]),
             ("Comparing with figures", ["It costs $8,000 more, but it saves…", "In the long run, it's actually cheaper.", "It uses a third of the fuel.", "That's twice the price of…"]),
             ("Challenging", ["Is it really worth the extra money?", "Do we actually need that much space?", "That's true, but you're forgetting…", "I'm not sure the numbers add up."]),
-            ("Reaching a compromise", ["What if we go for…?", "I could live with that, provided that…", "Let's narrow it down to two.", "Shall we sleep on it?"]),
+            ("Reaching a compromise", ["What if we go for…?", "I could live with that, provided that…", "Let's narrow it down to two.", "Should we sleep on it?"]),
             ("Keeping the conversation going", ["What's your top priority?", "Fair enough.", "Let's look at the numbers.", "Where do you stand on…?"])],
     phr_t="Mostre os comparativos com números: \"twice the price\", \"a third of the fuel\", \"$8,000 more\". Peça que comparem dois carros da tabela.",
     dialogue=[["A", "For me, the deciding factor is the price. The compact is $18,000."], ["B", "But the hybrid saves us about $1,200 a year on fuel."],
