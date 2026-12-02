@@ -1,3 +1,13 @@
+### 02/12/2026 — Alexandre: Master de cortesia aplicado direto na conta (sem o link)
+
+- **Pedido:** Vinícius via Chefe de Gabinete (01/12, ~21h40): Master gratuito e vitalício para o Alexandre, que já tinha conta
+  (`31100953…`, PROFESSOR_PRO TRIALING até 04/12). Feito às 00:13 UTC como `supabase_admin`, numa transação que replica
+  `hub_accept_partner_invite`: trial CANCELLED (`replaced_by partner_courtesy_master`), INSTITUTIONAL ("Master") ACTIVE até
+  2099-12-31, `provider internal`, `exclude_from_metrics`, `reason "cortesia vitalícia - Vinícius 01/12"`; `hub_partners` +
+  código de afiliado (30%); convite `1c229c6a` marcado como usado por essa conta (o link dele não serve mais).
+- **Backup:** `/opt/wisewolf/backup-hub-alexandre-master-20261202T001310Z/` (linhas antes da mudança, em JSON).
+- **Nota:** o usuário `postgres` não tem acesso a `private.hub_partner_invites`; use `-U supabase_admin -d postgres`.
+
 ### 30/11/2026 — Convite de PARCEIRO e afiliado do Hub NO AR (release/hub-parceiro df206ab, ~18:55 UTC)
 
 - **Banco:** migration `20261201020000_hub_parceiro_afiliado.sql` (supabase_admin, transação + marcador). Teste
