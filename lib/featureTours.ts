@@ -1,4 +1,5 @@
 import type { FlatStep, TourRole, TourStep } from './tours';
+import { GAME_NAME } from './realms/brand';
 
 /**
  * Como a escola autoriza o registro das aulas (migration 20260929100000):
@@ -1214,7 +1215,7 @@ export const FEATURE_TOURS: FeatureTour[] = [
     ],
   },
   {
-    id:'2026-11-29-zz-forgotten-realms',title:'Wise Wolves — The Forgotten Realms',roles:['TEACHER'],
+    id:'2026-11-29-zz-forgotten-realms',title:GAME_NAME,roles:['TEACHER'],
     steps:[
       {target:'realms-link',view:'dashboard',title:'Um RPG em inglês para seus alunos',text:'Escolha o aluno e toque em "Gerar link do aluno". O link é pessoal e não pede senha: mande só para a família daquele aluno. A criança cria o personagem, explora Sakura Valley com o lobo WISE e faz missões em inglês; o progresso fica salvo na escola.'},
       {target:'realms-link',view:'dashboard',title:'Modo professor',text:'"Modo professor" abre o jogo no seu login, com a lista de missões, a gramática e o vocabulário de cada uma e perguntas para fazer. Escolha uma missão de 3 a 10 minutos e compartilhe a tela no Meet. Nada é salvo nesse modo.'},

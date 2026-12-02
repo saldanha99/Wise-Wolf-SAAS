@@ -4,7 +4,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import RealmsLinkCard from './RealmsLinkCard';
-import { ITEMS, MAP_H, MAP_W, MISSIONS, NPCS, QUICK_PHRASES, RECIPES, TILE, WISPLINGS, type ItemId, type MissionId, type NpcId, type Point, type WisplingId } from '../../lib/realms/data';
+import { GAME_NAME, GAME_TAGLINE, GAME_TITLE } from '../../lib/realms/brand';
+import { colorName, ITEMS, MAP_H, MAP_W, MISSIONS, NPCS, QUICK_PHRASES, RECIPES, TILE, WISPLINGS, pluralOf, type ItemId, type MissionId, type NpcId, type Point, type WisplingId } from '../../lib/realms/data';
 import { interact, objective, objectiveTarget, quickChat, talkTo, type Line, type Talk, type TalkEvent, type Choice } from '../../lib/realms/dialogs';
 import { completeMission, craft, feed, findPath, MAX_HEARTS, newGame, parseSave, pet, setFlag, walkable, type GameState } from '../../lib/realms/state';
 import { DEFAULT_MIXER, KidsAudio } from '../../lib/kids/sound';
@@ -97,7 +98,7 @@ const RealmsGame: React.FC = () => {
 
   useEffect(() => { gameRef.current = game; }, [game]);
   useEffect(() => { busyRef.current = !!talk || !!panel || breakTime || paused; }, [talk, panel, breakTime, paused]);
-  useEffect(() => { document.title = 'Wise Wolves — The Forgotten Realms'; }, []);
+  useEffect(() => { document.title = GAME_TITLE; }, []);
   useEffect(() => { audio.setMixer(muted ? { music: 0, sfx: 0, voice: 0, listening: 0 } : DEFAULT_MIXER); }, [muted, audio]);
   useEffect(() => () => audio.stopMusic(), [audio]);
 
@@ -158,7 +159,7 @@ const RealmsGame: React.FC = () => {
         gameRef.current = next; setGame(next); dirtyRef.current = true;
       }
       if (dirtyRef.current) void persist();
-      if (!breakShown.current && Date.now() - sessionStart.current > BREAK_AFTER_S * 1000) { breakShown.current = true; setBreakTime(true); sayAloud('You played a lot today. Great adventure! Time for a break?'); }
+      if (!breakShown.current && Date.now() - sessionStart.current > BREAK_AFTER_S * 1000) { breakShown.current = true; setBreakTime(true); sayAloud('Time for a break?'); }
     }, 15000);
     const onHide = () => { if (document.visibilityState === 'hidden') void persist(); };
     document.addEventListener('visibilitychange', onHide);
@@ -168,7 +169,7 @@ const RealmsGame: React.FC = () => {
   // --- conversas -----------------------------------------------------------------
   const applyEvents = useCallback((events: TalkEvent[] = []) => {
     events.forEach(e => {
-      if (e.kind === 'item') { audio.play('coin'); setToast(`${ITEMS[e.item].emoji} +${e.n} ${e.item}`); }
+      if (e.kind === 'item') { audio.play('coin'); setToast(`${ITEMS[e.item].emoji} +${e.n} ${e.n === 1 ? e.item : pluralOf(e.item)}`); }
       if (e.kind === 'mission-start') { audio.play('portal'); setToast(`📜 New mission: ${MISSIONS.find(m => m.id === e.mission)!.title}`); }
       if (e.kind === 'mission-done') { audio.play('victory'); setToast(`🏆 Mission complete: ${MISSIONS.find(m => m.id === e.mission)!.title}`); }
       if (e.kind === 'wispling') { audio.play('achievement'); setToast(`✨ New Wispling: ${WISPLINGS[e.id].name}!`); }
@@ -389,7 +390,7 @@ const RealmsGame: React.FC = () => {
       openTalk({ state: s, lines: [
         { who: 'WISE', text: `Hello, ${nickname}! Welcome to Sakura Valley! I’m WISE, your wolf guide.` },
         { who: 'WISE', text: `${WISPLINGS[companion].name} is your first Wispling. Let’s meet Elder Rowan — he’s the old wolf near the bakery.` },
-        { who: 'WISE', text: 'Walk with the arrows, or tap the map. Press E or tap “Talk” to talk.' },
+        { who: 'WISE', text: 'Use the arrow keys or tap the map to move. Press E or tap “Talk to …” to talk.' },
       ] });
       void persist();
     }, 300);
@@ -403,12 +404,12 @@ const RealmsGame: React.FC = () => {
       no_link: 'Ask your teacher for your adventure link!',
       invalid: 'This link does not work anymore. Ask your teacher for a new one.',
       inactive: 'This adventure is closed now. Talk to your school.',
-      teacher_login: 'This is your teacher’s screen. Ask your teacher for YOUR game link: it opens right away, no password! 🐺',
+      teacher_login: 'Ask your teacher for your game link.',
       error: 'Oops! We can’t open the valley right now. Try again in a moment.',
     };
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-gradient-to-b from-pink-100 to-sky-100 p-6 text-center">
-        <h1 className="text-4xl font-black text-slate-800">🐺 Wise Wolves<br /><span className="text-pink-600">The Forgotten Realms</span></h1>
+        <h1 className="text-4xl font-black text-slate-800">{GAME_NAME}<br /><span className="text-pink-600">{GAME_TAGLINE.en}</span></h1>
         <p className="max-w-md text-xl font-bold text-slate-700">{msg[lockReason] ?? msg.error}</p>
         {lockReason === 'teacher_login' && <a href={`/login?redirectTo=${encodeURIComponent('/realms?mode=teacher')}`} className="text-sm font-bold text-slate-500 underline">Professor(a)? Entre no portal para abrir o Modo professor.</a>}
       </div>
@@ -428,7 +429,7 @@ const RealmsGame: React.FC = () => {
   const line = talk ? talk.lines[talk.index] : null;
   const mpRoom = mp.room;
   const mpObjective = mpRoom && mpRoom.players.length === 2 && !mpRoom.crystal
-    ? (!mpRoom.bridgeAwake ? (mpRole === 'map' ? 'Team mission: tell your friend where the crystal is. Each of you stands on a glowing stone!' : 'Team mission: ask “Where is the crystal?”. Each of you stands on a glowing stone!') : (mpRole === 'key' ? 'Go to the shrine with your friend and touch the crystal!' : 'Go to the shrine with your friend!'))
+    ? (!mpRoom.bridgeAwake ? (mpRole === 'map' ? 'Team mission: tell your friend where the crystal is. Each of you stands on a glowing stone!' : 'Ask: “Where is the crystal?” Then stand on your stone.') : (mpRole === 'key' ? 'Go to the shrine with your friend and touch the crystal!' : 'Go to the shrine with your friend!'))
     : null;
   const showChoices = talk && talk.index === talk.lines.length - 1 && !!talk.choices?.length;
   const companionsFound = (Object.keys(WISPLINGS) as WisplingId[]).filter(id => game.wisplings[id].found);
@@ -440,7 +441,7 @@ const RealmsGame: React.FC = () => {
 
       {/* topo */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[15] flex flex-wrap items-start gap-2 p-2">
-        <div className="pointer-events-auto rounded-2xl bg-white/90 px-3 py-1.5 font-black shadow">🐺 {game.nickname} · 🌸 {game.petals}</div>
+        <div className="pointer-events-auto rounded-2xl bg-white/90 px-3 py-1.5 font-black shadow">🐺 {game.nickname} · 🪙 {game.petals} {game.petals === 1 ? 'coin' : 'coins'}</div>
         <button type="button" onClick={() => sayAloud(mpObjective ?? objective(game))} className="pointer-events-auto max-w-[min(560px,calc(100vw-1rem))] rounded-2xl bg-amber-100/95 px-3 py-1.5 text-left text-sm font-bold shadow sm:text-base">📜 {mpObjective ?? objective(game)} <span aria-hidden>🔊</span></button>
         <div className="pointer-events-auto ml-auto flex gap-1.5">
           {isTeacher && <button type="button" onClick={() => setPanel('teacher')} className="rounded-xl bg-sky-400 px-3 py-2 font-black shadow">🧑‍🏫</button>}
@@ -471,7 +472,7 @@ const RealmsGame: React.FC = () => {
         <div className="absolute inset-x-2 bottom-2 mx-auto max-w-3xl rounded-3xl border-4 border-white bg-white/95 p-4 shadow-2xl sm:bottom-6" role="dialog" aria-label="conversation">
           <div className="flex items-start justify-between gap-3">
             <p className="text-sm font-black uppercase tracking-widest text-pink-600">{line.who === 'WISE' ? '🐺 WISE' : line.who}</p>
-            <button type="button" onClick={() => sayAloud(line.text)} className="rounded-full bg-amber-100 px-3 py-1 text-sm font-bold">🔊 Again</button>
+            <button type="button" onClick={() => sayAloud(line.text)} className="rounded-full bg-amber-100 px-3 py-1 text-sm font-bold">Listen again</button>
           </div>
           <p className="mt-1 text-xl font-bold leading-snug sm:text-2xl">{line.text}</p>
           {showChoices ? (
@@ -496,11 +497,11 @@ const RealmsGame: React.FC = () => {
                 {Object.keys(game.inventory).length === 0 ? <p className="text-lg font-bold text-slate-500">Your bag is empty. Pick apples, berries and flowers!</p> : (
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{(Object.keys(game.inventory) as ItemId[]).map(i => <button key={i} type="button" onClick={() => sayAloud(`${ITEMS[i].text}`)} className="rounded-2xl bg-amber-50 p-3 text-center"><span className="text-3xl">{ITEMS[i].emoji}</span><span className="block text-sm font-black">{i}</span><span className="text-xs font-bold text-slate-500">× {game.inventory[i]}</span></button>)}</div>
                 )}
-                <h3 className="mt-5 text-lg font-black">🔨 Craft</h3>
+                <h3 className="mt-5 text-lg font-black">Make things</h3>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">{RECIPES.map(r => (
                   <button key={r.make} type="button" onClick={() => { const out = craft(game, r.make); gameRef.current = out.state; setGame(out.state); audio.play(out.ok ? 'chest' : 'gentle'); setToast(out.text); sayAloud(out.text); window.setTimeout(() => setToast(null), 2500); if (out.ok) { dirtyRef.current = true; } }} className="rounded-2xl bg-violet-50 p-3 text-left">
                     <b>{ITEMS[r.make].emoji} Make a {r.make}</b>
-                    <span className="block text-sm text-slate-600">{(Object.keys(r.needs) as ItemId[]).map(i => `${r.needs[i]} ${ITEMS[i].emoji} ${i}`).join(' + ')}</span>
+                    <span className="block text-sm text-slate-600">{(Object.keys(r.needs) as ItemId[]).map(i => `${r.needs[i]} ${ITEMS[i].emoji} ${r.needs[i] === 1 ? i : pluralOf(i)}`).join(' + ')}</span>
                   </button>
                 ))}</div>
               </>
@@ -517,17 +518,17 @@ const RealmsGame: React.FC = () => {
                         <b className="text-xl">{w.name}</b><span className="text-sm text-slate-600">{w.kind} · {w.personality} · home: {w.habitat}</span>
                         <span className="ml-auto text-rose-500">{'♥'.repeat(st.hearts)}{'♡'.repeat(MAX_HEARTS - st.hearts)}</span>
                       </div>
-                      <p className="text-sm">{w.ability} Favorite food: <b>{w.loves}</b>.</p>
+                      <p className="text-sm">{w.ability} Likes <b>{w.loves}</b>.</p>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <button type="button" onClick={() => { const r = pet(game, id, Date.now()); gameRef.current = r.state; setGame(r.state); sayAloud(r.text); setToast(r.text); window.setTimeout(() => setToast(null), 2000); dirtyRef.current = true; }} className="rounded-xl bg-pink-200 px-3 py-1.5 font-bold">🤚 Pet</button>
                         {foods.filter(f => (game.inventory[f] ?? 0) > 0).map(f => <button key={f} type="button" onClick={() => { const r = feed(game, id, f); gameRef.current = r.state; setGame(r.state); audio.play('coin'); sayAloud(r.text); setToast(r.text); window.setTimeout(() => setToast(null), 2000); dirtyRef.current = true; }} className="rounded-xl bg-amber-100 px-3 py-1.5 font-bold">Give {ITEMS[f].emoji}</button>)}
                         {game.companion !== id && <button type="button" onClick={() => { const s = { ...game, companion: id }; gameRef.current = s; setGame(s); sayAloud(`${w.name}, follow me!`); dirtyRef.current = true; }} className="rounded-xl bg-violet-500 px-3 py-1.5 font-bold text-white">“{w.name}, follow me!”</button>}
-                        {['#f43f5e', '#0ea5e9', '#22c55e', '#f59e0b'].map(c => <button key={c} type="button" aria-label={`scarf ${c}`} onClick={() => { const s = { ...game, wisplings: { ...game.wisplings, [id]: { ...st, scarf: c } } }; gameRef.current = s; setGame(s); dirtyRef.current = true; }} className={`h-8 w-8 rounded-full border-4 ${st.scarf === c ? 'border-slate-900' : 'border-white'}`} style={{ background: c }} />)}
+                        {['#f43f5e', '#0ea5e9', '#22c55e', '#f59e0b'].map(c => <button key={c} type="button" aria-label={`${colorName(c)} scarf`} onClick={() => { const s = { ...game, wisplings: { ...game.wisplings, [id]: { ...st, scarf: c } } }; gameRef.current = s; setGame(s); dirtyRef.current = true; }} className={`h-8 w-8 rounded-full border-4 ${st.scarf === c ? 'border-slate-900' : 'border-white'}`} style={{ background: c }} />)}
                       </div>
                     </div>
                   );
                 })}
-                <p className="text-xs text-slate-500">{companionsFound.length} of 3 Wisplings found. You find Wisplings in missions.</p>
+                <p className="text-xs text-slate-500">You found {['zero', 'one', 'two', 'three'][companionsFound.length] ?? companionsFound.length} of three Wisplings.</p>
               </div>
             )}
 
@@ -553,7 +554,7 @@ const RealmsGame: React.FC = () => {
                     </div>
                   </>
                 )}
-                {mp.waiting && !mpRoom && <p className="text-lg font-bold">Waiting for the host to say yes… ({mp.waiting})</p>}
+                {mp.waiting && !mpRoom && <p className="text-lg font-bold">Waiting for your friend to let you in. Code: {mp.waiting}</p>}
                 {mpRoom && (
                   <>
                     <p className="text-lg">Room code: <b className="rounded-lg bg-amber-100 px-2 text-2xl tracking-widest">{mpRoom.code}</b></p>
@@ -573,7 +574,7 @@ const RealmsGame: React.FC = () => {
                         {mpRoom.hostId === mpRoom.you && <button type="button" onClick={() => { if (window.confirm('Remove this player from your room?')) mp.block(); }} className="rounded-xl bg-rose-100 px-3 py-2 font-bold">⛔ Remove and block</button>}
                       </>}
                     </div>
-                    <p className="text-xs text-slate-500">In rooms you can only use the chat bubbles. Never share your name, school or phone.</p>
+                    <p className="text-xs text-slate-500">Use the chat bubbles. Keep your real name, school name and phone number private.</p>
                   </>
                 )}
               </div>
@@ -591,15 +592,15 @@ const RealmsGame: React.FC = () => {
                 <label className="flex items-center justify-between font-bold">Sound <input type="checkbox" checked={!muted} onChange={e => setMuted(!e.target.checked)} className="h-6 w-6" /></label>
                 <label className="flex items-center justify-between font-bold">Show the yellow arrow <input type="checkbox" checked={showArrow} onChange={e => setShowArrow(e.target.checked)} className="h-6 w-6" /></label>
                 <label className="block font-bold">Voice speed<input type="range" min={0.6} max={1.2} step={0.05} value={voice.rate} onChange={e => setVoice(v => ({ ...v, rate: Number(e.target.value) }))} className="w-full" /></label>
-                {mode === 'student' && <button type="button" onClick={() => { void persist(); setToast('Saved! See you soon. 🌸'); window.setTimeout(() => setToast(null), 2500); setPanel(null); }} className="w-full rounded-2xl bg-teal-500 py-3 text-lg font-black text-white">💾 Save and rest</button>}
-                <p className="text-xs text-slate-500">{mode === 'student' ? (saveStatus === 'saved' ? 'Your adventure is saved.' : saveStatus === 'error' ? 'We could not save. We will try again.' : 'Your adventure saves by itself.') : 'Teacher mode does not save.'}</p>
+                {mode === 'student' && <button type="button" onClick={() => { setToast('Saving…'); void persist().then(() => setToast('Saved! See you soon.')); window.setTimeout(() => setToast(null), 2500); setPanel(null); }} className="w-full rounded-2xl bg-teal-500 py-3 text-lg font-black text-white">💾 Save and rest</button>}
+                <p className="text-xs text-slate-500">{mode === 'student' ? (saveStatus === 'saved' ? 'Your adventure is saved.' : saveStatus === 'error' ? 'We could not save. We will try again.' : 'The game saves your progress.') : 'Teacher mode does not save.'}</p>
               </div>
             )}
 
             {panel === 'teacher' && (
               <div className="space-y-3">
                 <RealmsLinkCard inGame />
-                <p className="text-sm text-slate-600">Escolha uma missão para mostrar na aula (3–10 min). O jogo do aluno é todo em inglês; este painel é só seu. Nada é salvo no modo professor.</p>
+                <p className="text-sm text-slate-600">Choose a mission to show in class. The game has English and Portuguese instructions. Teacher mode does not save.</p>
                 {MISSIONS.map(m => (
                   <div key={m.id} className="rounded-2xl bg-slate-50 p-3">
                     <div className="flex flex-wrap items-center gap-2"><b>{m.title}</b><span className="rounded-full bg-violet-100 px-2 text-xs font-black">{m.level}</span><span className="text-xs text-slate-500">~{m.minutes} min{m.cooperative ? ' · cooperativa (solo com o WISE nesta versão)' : ''}</span>
@@ -621,11 +622,11 @@ const RealmsGame: React.FC = () => {
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl">
             <p className="text-5xl">🐺🌸</p>
-            <p className="mt-2 text-2xl font-black">You played a lot today. Great adventure!</p>
+            <p className="mt-2 text-2xl font-black">Well played!</p>
             <p className="text-lg font-bold text-slate-600">Time for a break?</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <button type="button" onClick={() => { void persist(); setBreakTime(false); setPaused(true); }} className="rounded-2xl bg-teal-500 px-5 py-3 font-black text-white">💾 Save and rest</button>
-              <button type="button" onClick={() => setBreakTime(false)} className="rounded-2xl bg-slate-100 px-5 py-3 font-bold">5 more minutes</button>
+              <button type="button" onClick={() => setBreakTime(false)} className="rounded-2xl bg-slate-100 px-5 py-3 font-bold">Keep playing</button>
             </div>
           </div>
         </div>

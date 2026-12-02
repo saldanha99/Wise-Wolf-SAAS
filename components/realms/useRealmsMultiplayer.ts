@@ -73,8 +73,8 @@ export function useRealmsMultiplayer(token: string, handlers: MpHandlers) {
         case 'tick': (m.players as { id: string; x: number; y: number; dir: MpPlayer['dir']; connected: boolean }[]).forEach(p => targetsRef.current.set(p.id, p)); break;
         case 'waiting': setWaiting(str('code')); break;
         case 'joinRequest': h.onNotice(`${str('nickname')} wants to join your room!`); break;
-        case 'denied': setWaiting(null); h.onNotice('The host said no this time.'); break;
-        case 'kicked': roomRef.current = null; setRoom(null); h.onNotice('You left the room.'); break;
+        case 'denied': setWaiting(null); h.onNotice('You could not join this room.'); break;
+        case 'kicked': roomRef.current = null; setRoom(null); h.onNotice('You were removed from the room.'); break;
         case 'left': roomRef.current = null; setRoom(null); break;
         case 'said': bubblesRef.current.set(str('from'), { text: str('phrase'), until: Date.now() + 3500 }); h.onSaid(str('nickname'), str('phrase'), str('from') === myIdRef.current); break;
         case 'correct': { const x = Number(m.x), y = Number(m.y); h.onCorrect(x, y); lastSent.current = { x, y, at: Date.now() }; break; }

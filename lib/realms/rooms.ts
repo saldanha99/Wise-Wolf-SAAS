@@ -173,6 +173,6 @@ export function publicRoom(room: Room, forId: string) {
 }
 
 export const ROLE_HINT: Record<Role, string> = {
-  map: 'You know a secret: the crystal is on the island, next to the old shrine. Tell your friend! To wake the Crystal Bridge, each of you stands on one glowing stone.',
-  key: 'You have the crystal key! Your friend knows where the crystal is. Ask: “Where is the crystal?” To wake the bridge, each of you stands on one glowing stone.',
+  map: 'Tell your friend: “The crystal is by the shrine.” Stand on your stone.',
+  key: 'You have the key. Ask: “Where is the crystal?” Stand on your stone.',
 };

@@ -1,6 +1,6 @@
 // Criação do personagem — tudo em inglês, com prévia ao vivo.
 import React, { useEffect, useRef, useState } from 'react';
-import { ACCESSORIES, CLASSES, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, OUTFITS, SKIN_TONES, WISPLINGS, type Avatar, type WisplingId } from '../../lib/realms/data';
+import { ACCESSORIES, CLASSES, colorName, EYE_COLORS, HAIR_COLORS, HAIR_STYLE_LABELS, HAIR_STYLES, OUTFITS, SKIN_TONES, pluralOf, WISPLINGS, type Avatar, type WisplingId } from '../../lib/realms/data';
 import { drawHero, drawWispling, drawWolf } from './realmsArt';
 
 const Preview: React.FC<{ avatar: Avatar; companion: WisplingId }> = ({ avatar, companion }) => {
@@ -28,7 +28,7 @@ const Preview: React.FC<{ avatar: Avatar; companion: WisplingId }> = ({ avatar, 
 const Swatches: React.FC<{ label: string; values: string[]; value: string; onPick: (v: string) => void }> = ({ label, values, value, onPick }) => (
   <div>
     <p className="mb-1 text-sm font-black text-slate-700">{label}</p>
-    <div className="flex flex-wrap gap-2">{values.map(v => <button key={v} type="button" aria-label={`${label} ${v}`} onClick={() => onPick(v)} className={`h-9 w-9 rounded-full border-4 ${value === v ? 'border-slate-900' : 'border-white'}`} style={{ background: v }} />)}</div>
+    <div className="flex flex-wrap gap-2">{values.map(v => <button key={v} type="button" aria-label={`${label}: ${colorName(v)}`} onClick={() => onPick(v)} className={`h-9 w-9 rounded-full border-4 ${value === v ? 'border-slate-900' : 'border-white'}`} style={{ background: v }} />)}</div>
   </div>
 );
 
@@ -50,26 +50,26 @@ export const CharacterCreator: React.FC<{ firstName: string; onDone: (nickname: 
       <div className="space-y-3">
         <Preview avatar={avatar} companion={companion} />
         <div className="rounded-3xl bg-white/90 p-4 text-center shadow">
-          <p className="text-lg font-black text-slate-800">🐺 WISE: “Who are you, explorer?”</p>
-          <label htmlFor="realm-nick" className="mt-2 block text-sm font-bold text-slate-600">Your adventure name</label>
+          <p className="text-lg font-black text-slate-800">What is your game name?</p>
+          <label htmlFor="realm-nick" className="mt-2 block text-sm font-bold text-slate-600">Your game name</label>
           <input id="realm-nick" value={nickname} maxLength={16} onChange={e => setNickname(e.target.value)} className="mt-1 w-full rounded-2xl border-4 border-teal-300 bg-white px-4 py-2 text-center text-2xl font-black text-slate-900 outline-none" placeholder="Name" />
-          <p className="mt-1 text-xs text-slate-500">Use your first name or a nickname. 😊</p>
+          <p className="mt-1 text-xs text-slate-500">Choose a game name.</p>
         </div>
       </div>
       <div className="space-y-4 rounded-3xl bg-white/80 p-4 shadow">
-        <Chips label="Hairstyle" values={HAIR_STYLES} value={avatar.hair} onPick={v => patch({ hair: v })} />
+        <Chips label="Hairstyle" values={HAIR_STYLES} value={avatar.hair} onPick={v => patch({ hair: v })} render={v => HAIR_STYLE_LABELS[v] ?? v} />
         <Swatches label="Hair color" values={HAIR_COLORS} value={avatar.hairColor} onPick={v => patch({ hairColor: v })} />
         <Swatches label="Eye color" values={EYE_COLORS} value={avatar.eyes} onPick={v => patch({ eyes: v })} />
         <Swatches label="Skin" values={SKIN_TONES} value={avatar.skin} onPick={v => patch({ skin: v })} />
         <Swatches label="Clothes" values={OUTFITS} value={avatar.outfit} onPick={v => patch({ outfit: v })} />
         <Chips label="Accessory" values={ACCESSORIES} value={avatar.accessory} onPick={v => patch({ accessory: v })} />
         <div>
-          <p className="mb-1 text-sm font-black text-slate-700">Class</p>
+          <p className="mb-1 text-sm font-black text-slate-700">Choose a role</p>
           <div className="grid gap-2 sm:grid-cols-2">{CLASSES.map(c => <button key={c.id} type="button" onClick={() => { patch({ cls: c.id }); onSpeak(`${c.name}. ${c.text}`); }} className={`rounded-2xl px-3 py-2 text-left ${avatar.cls === c.id ? 'bg-teal-600 text-white' : 'bg-white text-slate-800'}`}><b>{c.name}</b><span className="block text-xs opacity-80">{c.text}</span></button>)}</div>
         </div>
         <div>
           <p className="mb-1 text-sm font-black text-slate-700">Choose your first Wispling</p>
-          <div className="grid gap-2 sm:grid-cols-3">{(Object.keys(WISPLINGS) as WisplingId[]).map(id => { const w = WISPLINGS[id]; return <button key={id} type="button" onClick={() => { setCompanion(id); onSpeak(`${w.name} is ${w.kind}. ${w.ability}`); }} className={`rounded-2xl px-3 py-2 text-left ${companion === id ? 'bg-violet-600 text-white' : 'bg-white text-slate-800'}`}><b>{w.name}</b><span className="block text-xs opacity-80">{w.kind}. {w.ability} Loves: {w.loves}.</span></button>; })}</div>
+          <div className="grid gap-2 sm:grid-cols-3">{(Object.keys(WISPLINGS) as WisplingId[]).map(id => { const w = WISPLINGS[id]; return <button key={id} type="button" onClick={() => { setCompanion(id); onSpeak(`${w.name} is ${w.kind}. ${w.ability}`); }} className={`rounded-2xl px-3 py-2 text-left ${companion === id ? 'bg-violet-600 text-white' : 'bg-white text-slate-800'}`}><b>{w.name}</b><span className="block text-xs opacity-80">{w.kind}. {w.ability} Likes {pluralOf(w.loves)}.</span></button>; })}</div>
         </div>
         <button type="button" disabled={!clean} onClick={() => onDone(clean, avatar, companion)} className="w-full rounded-2xl border-b-4 border-teal-800 bg-teal-500 py-3 text-2xl font-black text-white shadow-lg disabled:opacity-40">Start the adventure! ▶</button>
       </div>

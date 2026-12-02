@@ -22,7 +22,7 @@ function reachable(s: GameState | null, from: Point): Set<string> {
 }
 const adjacentReachable = (r: Set<string>, p: Point) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => r.has(`${p.x + dx},${p.y + dy}`));
 
-describe('Forgotten Realms — mapa', () => {
+describe('RPG — mapa', () => {
   it('mapa retangular, borda fechada, início andável', () => {
     expect(MAP.every(r => r.length === MAP_W)).toBe(true);
     expect(walkable(null, START.x, START.y)).toBe(true);
@@ -44,7 +44,7 @@ describe('Forgotten Realms — mapa', () => {
   });
 });
 
-describe('Forgotten Realms — as 8 missões do começo ao fim', () => {
+describe('RPG — as 8 missões do começo ao fim', () => {
   it('jogo completo', () => {
     let s = newGame('Davi', avatar, 'sprout');
     expect(objective(s)).toBe('Talk to Elder Rowan.');
@@ -76,7 +76,7 @@ describe('Forgotten Realms — as 8 missões do começo ao fim', () => {
     // m4: lanternas fora de ordem recusam, na ordem acendem; acorda o 3º Wispling
     s = talk(s, 'hana', 'Okay!');
     const wrong = interact(s, SPOTS.lantern3.x, SPOTS.lantern3.y, Date.now())!;
-    expect(wrong.lines[0].text).toContain('first the red lantern');
+    expect(wrong.lines[0].text).toContain('Next, light the red lantern');
     for (const k of ['lantern1', 'lantern2', 'lantern3', 'lantern4'] as const) s = touch(s, SPOTS[k]);
     s = talk(s, 'hana');
     expect(s.done).toContain('m4');
@@ -129,15 +129,20 @@ describe('Forgotten Realms — as 8 missões do começo ao fim', () => {
     let s = newGame('Ana', avatar, 'pebble');
     s = { ...s, done: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'], active: 'm7', inventory: { bell: 1 } };
     let t = talkTo(s, 'rowan');
+    // Auditoria 02/12: o presente mostra o modelo e pede de novo, na MESMA etapa (não avança).
     t = answer(t, 'takes');
-    expect(t.lines[0].text).toContain('TOOK');
-    t = answer(t, 'runs'); t = answer(t, 'pushes');
+    expect(t.lines[0].text).toContain('Listen again. Yesterday, a little fox took the bell. Try again.');
+    expect(t.state.done).not.toContain('m7');
+    t = answer(t, 'took');
+    t = answer(t, 'runs');
+    expect(t.lines[0].text).toContain('Try again');
+    t = answer(t, 'ran'); t = answer(t, 'pushes'); t = answer(t, 'pushed');
     expect(t.state.done).toContain('m7');
     expect(t.events?.some(e => e.kind === 'recast')).toBe(true);
   });
 });
 
-describe('Forgotten Realms — Wisplings e oficina', () => {
+describe('RPG — Wisplings e oficina', () => {
   it('comida preferida vale mais coração', () => {
     const s = { ...newGame('A', avatar, 'pebble'), inventory: { apple: 1, berry: 1 } };
     const loved = feed(s, 'pebble', 'apple');

@@ -2,6 +2,7 @@
 // abre o modo professor. O link vale só para aquele aluno e substitui o anterior.
 // O link pessoal abre o jogo sem login (o aluno não precisa saber entrar no portal).
 // Também aparece dentro do Modo professor (inGame), para gerar o link durante a aula.
+import { GAME_NAME } from '../../lib/realms/brand';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
@@ -43,7 +44,7 @@ const RealmsLinkCard: React.FC<{ inGame?: boolean }> = ({ inGame = false }) => {
 
   return (
     <div data-tour="realms-link" className={inGame ? 'rounded-2xl bg-sky-50 p-3 text-slate-900' : 'rounded-2xl border border-brand-border bg-gradient-to-r from-pink-200 via-rose-100 to-sky-200 p-5 text-slate-900'}>
-      <p className="font-black">{inGame ? '🔗 Link para o aluno jogar' : '🐺🌸 Wise Wolves — The Forgotten Realms'}</p>
+      <p className="font-black">{inGame ? '🔗 Link para o aluno jogar' : `🌟 ${GAME_NAME}`}</p>
       <p className="text-xs text-slate-700">Para o aluno jogar: escolha o aluno, toque em <b>Gerar link do aluno</b> e mande o link copiado a ele (WhatsApp ou chat do Meet). Abre direto, <b>sem login e sem senha</b>, e o progresso fica salvo. O link é pessoal: não mande em grupo.{inGame ? ' O endereço desta tela (Modo professor) não funciona para o aluno.' : ' O "Modo professor" é só para você compartilhar a tela: não mande esse endereço ao aluno.'}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <select aria-label="Aluno" value={studentId} onChange={e => { setStudentId(e.target.value); setLink(''); setMsg(''); }} className="min-w-[180px] rounded-lg bg-white px-2 py-1.5 text-sm font-bold">

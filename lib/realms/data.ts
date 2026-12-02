@@ -66,9 +66,28 @@ export const ITEMS: Record<ItemId, { emoji: string; text: string }> = {
   'flower crown': { emoji: '👑', text: 'A crown of flowers.' },
   glasses: { emoji: '👓', text: 'Elder Rowan’s glasses.' },
   bell: { emoji: '🔔', text: 'The festival bell.' },
-  'bridge key': { emoji: '🗝️', text: 'An old crystal key.' },
+  'bridge key': { emoji: '🗝️', text: 'The key to the Crystal Bridge.' },
   map: { emoji: '🗺️', text: 'A map of Sakura Valley.' },
 };
+
+/** Plural de cada item (auditoria 02/12: "berry" → "berries", pão é incontável). */
+export const ITEM_PLURALS: Record<ItemId, string> = {
+  apple: 'apples', egg: 'eggs', berry: 'berries', 'red flower': 'red flowers', 'yellow flower': 'yellow flowers',
+  'blue flower': 'blue flowers', bread: 'loaves of bread', 'berry pie': 'berry pies', 'flower crown': 'flower crowns',
+  glasses: 'glasses', bell: 'bells', 'bridge key': 'bridge keys', map: 'maps',
+};
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+/** "a blue flower", "three berries", "an egg", "a loaf of bread" — número por extenso até dez. */
+export function itemPhrase(item: ItemId, n: number): string {
+  if (n === 1) {
+    if (item === 'bread') return 'a loaf of bread';
+    if (item === 'glasses') return 'the glasses';
+    return `${/^[aeiou]/.test(item) ? 'an' : 'a'} ${item}`;
+  }
+  return `${NUMBER_WORDS[n] ?? String(n)} ${ITEM_PLURALS[item]}`;
+}
+/** Só o plural, para "Likes apples." */
+export const pluralOf = (item: ItemId) => ITEM_PLURALS[item];
 
 export const RECIPES: { make: ItemId; needs: Partial<Record<ItemId, number>> }[] = [
   { make: 'flower crown', needs: { 'red flower': 1, 'yellow flower': 1, 'blue flower': 1 } },
@@ -79,9 +98,9 @@ export const RECIPES: { make: ItemId; needs: Partial<Record<ItemId, number>> }[]
 export type WisplingId = 'lumi' | 'pebble' | 'sprout';
 
 export const WISPLINGS: Record<WisplingId, { name: string; kind: string; personality: string; habitat: string; ability: string; abilityVerb: string; loves: ItemId; color: string }> = {
-  lumi: { name: 'Lumi', kind: 'a little light fox', personality: 'curious and brave', habitat: 'the sky shrine', ability: 'Lumi can glow and wake up crystals.', abilityVerb: 'glow', loves: 'berry', color: '#fde68a' },
+  lumi: { name: 'Lumi', kind: 'a little fox that glows', personality: 'curious and brave', habitat: 'the sky shrine', ability: 'Lumi can glow and wake up crystals.', abilityVerb: 'glow', loves: 'berry', color: '#fde68a' },
   pebble: { name: 'Pebble', kind: 'a tiny stone turtle', personality: 'calm and strong', habitat: 'the river rocks', ability: 'Pebble can push heavy rocks.', abilityVerb: 'push', loves: 'apple', color: '#a8a29e' },
-  sprout: { name: 'Sprout', kind: 'a leaf bunny', personality: 'happy and kind', habitat: 'the flower fields', ability: 'Sprout can make flowers grow.', abilityVerb: 'grow', loves: 'blue flower', color: '#86efac' },
+  sprout: { name: 'Sprout', kind: 'a rabbit with leaf ears', personality: 'happy and kind', habitat: 'the flower fields', ability: 'Sprout can make flowers grow.', abilityVerb: 'grow', loves: 'blue flower', color: '#86efac' },
 };
 
 // --- personagens -----------------------------------------------------------------------
@@ -135,7 +154,7 @@ export const SPOTS: Record<SpotId, Point> = {
 export const LANTERN_COLORS: Record<'lantern1' | 'lantern2' | 'lantern3' | 'lantern4', { color: string; name: string; where: string }> = {
   lantern1: { color: '#ef4444', name: 'red', where: 'next to the bakery' },
   lantern2: { color: '#3b82f6', name: 'blue', where: 'near the well' },
-  lantern3: { color: '#facc15', name: 'yellow', where: 'south of the well' },
+  lantern3: { color: '#facc15', name: 'yellow', where: 'below the well on the map' },
   lantern4: { color: '#22c55e', name: 'green', where: 'near the workbench' },
 };
 
@@ -155,7 +174,7 @@ export interface MissionDef {
 }
 
 export const MISSIONS: MissionDef[] = [
-  { id: 'm1', title: 'Hello, Sakura Valley!', level: 'A1', giver: 'rowan', grammar: ['Introductions', 'Verb to be (I am / you are)'], vocabulary: ['hello', 'my name is', 'nice to meet you', 'explorer'], prompts: ['What’s your name?', 'Are you an explorer?'], minutes: 4 },
+  { id: 'm1', title: 'Hello, Sakura Valley!', level: 'A1', giver: 'rowan', grammar: ['Introductions: My name is … / I am …'], vocabulary: ['hello', 'my name is', 'nice to meet you', 'explorer'], prompts: ['What’s your name?', 'Are you an explorer?'], minutes: 4 },
   { id: 'm2', title: 'Hide-and-Seek Lights', level: 'A1', giver: 'rowan', grammar: ['There is / there are', 'Prepositions: behind, under, next to'], vocabulary: ['tree', 'bridge', 'well', 'light'], prompts: ['Where is the light?', 'It’s under the bridge!'], minutes: 5 },
   { id: 'm3', title: 'Momo’s Bakery', level: 'A1', giver: 'momo', grammar: ['Numbers and plurals', 'Can you … please?'], vocabulary: ['apple', 'egg', 'bread', 'two', 'three'], prompts: ['How many apples?', 'Can you help me, please?'], minutes: 5 },
   { id: 'm4', title: 'The Festival Lanterns', level: 'A1', giver: 'hana', grammar: ['Colors', 'Imperatives (light the …)', 'Prepositions: next to, near'], vocabulary: ['red', 'blue', 'yellow', 'green', 'lantern'], prompts: ['Which lantern is next?', 'Light the blue lantern!'], minutes: 4 },
@@ -185,7 +204,9 @@ export const QUICK_PHRASES: { text: string; level: 'A1' | 'A2' }[] = [
 ];
 
 // --- criação do personagem -------------------------------------------------------------------
+// O valor é gravado no save: 'twin tails' fica como id; a tela mostra "pigtails" (auditoria 02/12).
 export const HAIR_STYLES = ['short', 'long', 'twin tails', 'spiky'] as const;
+export const HAIR_STYLE_LABELS: Record<string, string> = { short: 'short', long: 'long', 'twin tails': 'pigtails', spiky: 'spiky' };
 export const HAIR_COLORS = ['#111827', '#78350f', '#f59e0b', '#ef4444', '#a78bfa', '#f9a8d4', '#e5e7eb'];
 export const EYE_COLORS = ['#1e293b', '#0ea5e9', '#16a34a', '#a16207', '#7c3aed'];
 export const SKIN_TONES = ['#fde3c8', '#f1c9a5', '#e8b48a', '#c68b5e', '#8d5a3b'];
@@ -193,10 +214,20 @@ export const OUTFITS = ['#2563eb', '#dc2626', '#16a34a', '#9333ea', '#f97316', '
 export const ACCESSORIES = ['none', 'hat', 'flower', 'glasses', 'scarf'] as const;
 export const CLASSES = [
   { id: 'explorer', name: 'Explorer', text: 'Explorers love maps and secrets.' },
-  { id: 'mage', name: 'Mage', text: 'Mages know the old magic words.' },
-  { id: 'ranger', name: 'Ranger', text: 'Rangers are friends of all animals.' },
+  { id: 'mage', name: 'Mage', text: 'Mages know magic words.' },
+  { id: 'ranger', name: 'Ranger', text: 'Rangers help animals.' },
   { id: 'healer', name: 'Healer', text: 'Healers take care of everyone.' },
 ] as const;
+
+/** Nome em inglês de cada cor das paletas (leitor de tela e botões de cachecol). */
+export const COLOR_NAMES: Record<string, string> = {
+  '#111827': 'black', '#78350f': 'brown', '#f59e0b': 'orange', '#ef4444': 'red', '#a78bfa': 'purple', '#f9a8d4': 'pink',
+  '#e5e7eb': 'gray', '#1e293b': 'dark gray', '#0ea5e9': 'blue', '#16a34a': 'green', '#a16207': 'brown', '#7c3aed': 'purple',
+  '#fde3c8': 'light', '#f1c9a5': 'light medium', '#e8b48a': 'medium', '#c68b5e': 'medium dark', '#8d5a3b': 'dark',
+  '#2563eb': 'blue', '#dc2626': 'red', '#9333ea': 'purple', '#f97316': 'orange', '#0f766e': 'teal',
+  '#f43f5e': 'red', '#22c55e': 'green',
+};
+export const colorName = (hex: string) => COLOR_NAMES[hex.toLowerCase()] ?? 'color';
 
 export type HairStyle = typeof HAIR_STYLES[number];
 export type Accessory = typeof ACCESSORIES[number];

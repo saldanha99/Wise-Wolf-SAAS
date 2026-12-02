@@ -151,7 +151,7 @@ async function onMessage(c: Conn | null, ws: WebSocket, raw: string, setConn: (c
       const wasAwake = room.bridgeAwake;
       const out = applyMove(room, c.id, Number(m.x), Number(m.y), dir, now);
       if (!out.ok) { const me = room.players.find(p => p.id === c.id); if (me) send(c, { t: 'correct', x: me.x, y: me.y }); return; }
-      if (!wasAwake && room.bridgeAwake) { room.players.forEach(p => send(conns.get(p.id), { t: 'event', kind: 'bridge', text: 'The Crystal Bridge woke up! Let’s go to the island together!' })); broadcastRoom(room); }
+      if (!wasAwake && room.bridgeAwake) { room.players.forEach(p => send(conns.get(p.id), { t: 'event', kind: 'bridge', text: 'The bridge is open. Let’s cross together!' })); broadcastRoom(room); }
       return;
     }
     case 'say': {
@@ -165,7 +165,7 @@ async function onMessage(c: Conn | null, ws: WebSocket, raw: string, setConn: (c
       if (!room) return;
       if (room.crystal) return;
       const out = touchShrine(room, c.id);
-      if (!out.ok) return send(c, { t: 'event', kind: 'hint', text: 'The crystal needs the key — and your whole team next to the shrine!' });
+      if (!out.ok) return send(c, { t: 'event', kind: 'hint', text: 'Take the key to the shrine. Stay with your friend.' });
       room.players.forEach(p => send(conns.get(p.id), { t: 'event', kind: 'crystal', text: 'The crystal is shining! Great job, team!' }));
       return broadcastRoom(room);
     }
@@ -174,7 +174,7 @@ async function onMessage(c: Conn | null, ws: WebSocket, raw: string, setConn: (c
       const other = room.players.find(p => p.id !== c.id);
       const reason = ['unkind', 'spam', 'other'].includes(String(m.reason)) ? String(m.reason) : 'other';
       if (other) await rpc('realm_mp_report', { p_reporter: c.student, p_reported: other.student, p_room: room.code, p_reason: reason });
-      return send(c, { t: 'event', kind: 'reported', text: 'Thank you. Your school will look at it.' });
+      return send(c, { t: 'event', kind: 'reported', text: 'Thank you. We told your school.' });
     }
     case 'block': {
       if (!room) return;

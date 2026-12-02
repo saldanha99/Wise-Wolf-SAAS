@@ -1,5 +1,5 @@
 // Estado salvo do jogador e regras puras (sem React, sem rede).
-import { BLOCKING, ITEMS, MAP, MAP_H, MAP_W, MISSIONS, RECIPES, START, WISPLINGS, type Avatar, type ItemId, type MissionId, type Point, type WisplingId } from './data';
+import { BLOCKING, ITEMS, itemPhrase, pluralOf, MAP, MAP_H, MAP_W, MISSIONS, RECIPES, START, WISPLINGS, type Avatar, type ItemId, type MissionId, type Point, type WisplingId } from './data';
 
 export interface WisplingState { found: boolean; hearts: number; scarf: string; lastPet: number }
 
@@ -81,7 +81,7 @@ export function feed(s: GameState, w: WisplingId, food: ItemId): { state: GameSt
   const hearts = Math.min(MAX_HEARTS, s.wisplings[w].hearts + (loves ? 2 : 1));
   const next = take({ ...s, wisplings: { ...s.wisplings, [w]: { ...s.wisplings[w], hearts } } }, food);
   const n = WISPLINGS[w].name;
-  return { state: next, text: loves ? `${n} loves ${food === 'apple' ? 'apples' : food === 'berry' ? 'berries' : `${food}s`}! Yum!` : `${n} says: “Thank you!”` };
+  return { state: next, text: loves ? `${n} loves ${pluralOf(food)}!` : `${n} says: “Thank you!”` };
 }
 
 export function pet(s: GameState, w: WisplingId, now: number): { state: GameState; text: string } {
@@ -95,7 +95,7 @@ export function craft(s: GameState, make: ItemId): { state: GameState; ok: boole
   const r = RECIPES.find(x => x.make === make);
   if (!r) return { state: s, ok: false, text: 'You can’t make that.' };
   const missing = (Object.keys(r.needs) as ItemId[]).filter(i => !has(s, i, r.needs[i]!));
-  if (missing.length) return { state: s, ok: false, text: `You need: ${missing.map(i => `${r.needs[i]} × ${i}`).join(', ')}.` };
+  if (missing.length) return { state: s, ok: false, text: `You need ${missing.map(i => itemPhrase(i, r.needs[i]!)).join(' and ')}.` };
   let next = s;
   (Object.keys(r.needs) as ItemId[]).forEach(i => { next = take(next, i, r.needs[i]!); });
   return { state: give(next, make), ok: true, text: `You made a ${make}! ${ITEMS[make].emoji}` };
