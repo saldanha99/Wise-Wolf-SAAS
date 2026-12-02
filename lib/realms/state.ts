@@ -1,10 +1,20 @@
 // Estado salvo do jogador e regras puras (sem React, sem rede).
+import type { MissionProgress } from './missions/types';
+import { newProgress } from './missions/engine';
 import { BLOCKING, ITEMS, itemPhrase, pluralOf, MAP, MAP_H, MAP_W, MISSIONS, RECIPES, START, WISPLINGS, type Avatar, type ItemId, type MissionId, type Point, type WisplingId } from './data';
 
 export interface WisplingState { found: boolean; hearts: number; scarf: string; lastPet: number }
 
 export interface GameState {
+  /** Envelope aceito pelo banco (`realm_save` só aceita v = 1). A versão do conteúdo é `rev`. */
   v: 1;
+  /**
+   * Save v2 (02/12/2026): `rev: 2` + `missions` (progresso das missões em dados). O jogo antigo ignora e preserva os
+   * campos novos ao salvar ({...g}); o save antigo vira v2 ao abrir, sem perder nada. `petals` é o saldo de MOEDAS
+   * (1:1 com as pétalas antigas, nome do campo mantido para o save antigo continuar válido).
+   */
+  rev?: 2;
+  missions?: { M01?: MissionProgress };
   nickname: string;
   avatar: Avatar;
   companion: WisplingId;
@@ -26,7 +36,7 @@ export const MAX_SAVE_BYTES = 32_000;
 
 export function newGame(nickname: string, avatar: Avatar, companion: WisplingId): GameState {
   const wisplings = Object.fromEntries((Object.keys(WISPLINGS) as WisplingId[]).map(id => [id, { found: id === companion, hearts: id === companion ? 3 : 0, scarf: '#f43f5e', lastPet: 0 }])) as Record<WisplingId, WisplingState>;
-  return { v: 1, nickname, avatar, companion, wisplings, inventory: {}, flags: {}, done: [], active: null, pos: { ...START }, petals: 5, playSeconds: 0, picked: {} };
+  return { v: 1, rev: 2, missions: { M01: newProgress('M01') }, nickname, avatar, companion, wisplings, inventory: {}, flags: {}, done: [], active: null, pos: { ...START }, petals: 5, playSeconds: 0, picked: {} };
 }
 
 /** Confere um save vindo do banco/armazenamento antes de usar. */
@@ -35,7 +45,16 @@ export function parseSave(raw: unknown): GameState | null {
   const g = raw as Partial<GameState>;
   if (g.v !== 1 || typeof g.nickname !== 'string' || !g.avatar || !g.wisplings || !g.pos) return null;
   if (!Number.isFinite(g.pos.x) || !Number.isFinite(g.pos.y)) return null;
-  return { ...(g as GameState), inventory: g.inventory ?? {}, flags: g.flags ?? {}, done: (g.done ?? []).filter(m => MISSIONS.some(d => d.id === m)), picked: g.picked ?? {} };
+  const done = (g.done ?? []).filter(m => MISSIONS.some(d => d.id === m));
+  const m01 = validProgress(g.missions?.M01) ? g.missions!.M01! : newProgress('M01', done.includes('m1'));
+  return { ...(g as GameState), rev: 2, missions: { ...(g.missions ?? {}), M01: m01 }, inventory: g.inventory ?? {}, flags: g.flags ?? {}, done, picked: g.picked ?? {} };
+}
+
+function validProgress(p: unknown): p is MissionProgress {
+  if (!p || typeof p !== 'object') return false;
+  const m = p as Partial<MissionProgress>;
+  return m.id === 'M01' && Number.isInteger(m.step) && Number.isInteger(m.variant) && typeof m.results === 'object' && m.results !== null
+    && typeof m.done === 'boolean' && typeof m.rewarded === 'boolean';
 }
 
 export const count = (s: GameState, item: ItemId) => s.inventory[item] ?? 0;

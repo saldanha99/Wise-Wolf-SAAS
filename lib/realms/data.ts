@@ -52,7 +52,7 @@ export const START: Point = { x: 6, y: 8 };
 // --- itens ---------------------------------------------------------------------
 export type ItemId =
   | 'apple' | 'egg' | 'berry' | 'red flower' | 'yellow flower' | 'blue flower'
-  | 'bread' | 'berry pie' | 'flower crown' | 'glasses' | 'bell' | 'bridge key' | 'map';
+  | 'bread' | 'berry pie' | 'flower crown' | 'glasses' | 'bell' | 'bridge key' | 'map' | 'explorer pass';
 
 export const ITEMS: Record<ItemId, { emoji: string; text: string }> = {
   apple: { emoji: '🍎', text: 'A red apple.' },
@@ -68,13 +68,14 @@ export const ITEMS: Record<ItemId, { emoji: string; text: string }> = {
   bell: { emoji: '🔔', text: 'The festival bell.' },
   'bridge key': { emoji: '🗝️', text: 'The key to the Crystal Bridge.' },
   map: { emoji: '🗺️', text: 'A map of Sakura Valley.' },
+  'explorer pass': { emoji: '🎫', text: 'Your explorer pass. It has a stamp.' },
 };
 
 /** Plural de cada item (auditoria 02/12: "berry" → "berries", pão é incontável). */
 export const ITEM_PLURALS: Record<ItemId, string> = {
   apple: 'apples', egg: 'eggs', berry: 'berries', 'red flower': 'red flowers', 'yellow flower': 'yellow flowers',
   'blue flower': 'blue flowers', bread: 'loaves of bread', 'berry pie': 'berry pies', 'flower crown': 'flower crowns',
-  glasses: 'glasses', bell: 'bells', 'bridge key': 'bridge keys', map: 'maps',
+  glasses: 'glasses', bell: 'bells', 'bridge key': 'bridge keys', map: 'maps', 'explorer pass': 'explorer passes',
 };
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 /** "a blue flower", "three berries", "an egg", "a loaf of bread" — número por extenso até dez. */
@@ -133,7 +134,7 @@ export const NPCS: NpcDef[] = [
 // --- lugares com interação --------------------------------------------------------------
 export type SpotId =
   | 'bigTree' | 'underBridge' | 'nextToWell' | 'lantern1' | 'lantern2' | 'lantern3' | 'lantern4'
-  | 'bench' | 'oldRock' | 'shrine' | 'workbench' | 'coop' | 'crystalBridge';
+  | 'bench' | 'oldRock' | 'shrine' | 'workbench' | 'coop' | 'crystalBridge' | 'gate';
 
 export const SPOTS: Record<SpotId, Point> = {
   bigTree: { x: 24, y: 4 },
@@ -149,6 +150,8 @@ export const SPOTS: Record<SpotId, Point> = {
   workbench: { x: 15, y: 20 },
   coop: { x: 2, y: 21 },
   crystalBridge: { x: 28, y: 4 },
+  /** Portão no fim da M01 (a M02 ainda não existe: mostra a mensagem de continuidade). */
+  gate: { x: 20, y: 7 },
 };
 
 export const LANTERN_COLORS: Record<'lantern1' | 'lantern2' | 'lantern3' | 'lantern4', { color: string; name: string; where: string }> = {
