@@ -12,6 +12,7 @@ import { DEFAULT_MIXER, KidsAudio } from '../../lib/kids/sound';
 import { DEFAULT_VOICE, speak, type VoiceSettings } from '../../lib/kids/speech';
 import { CharacterCreator } from './CharacterCreator';
 import { useRealmsMultiplayer } from './useRealmsMultiplayer';
+import { createSaveQueue } from '../../lib/realms/saveQueue';
 import { MissionActivity } from './MissionActivity';
 import { PASS_IMAGE } from '../../lib/realms/portraits';
 import { M01 } from '../../lib/realms/missions/m01';
@@ -156,32 +157,26 @@ const RealmsGame: React.FC = () => {
   }, [mode, token, persistence]);
 
   // --- salvar -----------------------------------------------------------------
-  // Um save por vez: dois saves juntos (o automático de 15 s e o da etapa) mandavam a MESMA versão e o segundo
-  // virava "conflito" falso (achado no teste do piloto, 02/12/2026). O pedido que chega no meio só marca e roda depois.
-  const savingRef = useRef<Promise<boolean> | null>(null);
+  // Um save por vez (lib/realms/saveQueue.ts, a mesma do jogo em produção desde 02/12): dois saves juntos davam
+  // falso "aberto em outra janela".
   const conflictRef = useRef(false);
+  const saveQueue = useMemo(() => createSaveQueue(async () => {
+    const s = gameRef.current;
+    if (!s) return false;
+    dirtyRef.current = false;
+    setSaveStatus('saving');
+    const r = await persistence.save({ ...s, pos: { x: Math.round(posRef.current.x), y: Math.round(posRef.current.y) } }, versionRef.current);
+    if (r.ok) { versionRef.current = r.version; setSaveStatus('saved'); return true; }
+    if (r.reason === 'version_conflict') conflictRef.current = true;
+    setSaveStatus(r.reason === 'version_conflict' ? 'conflict' : 'error');
+    return false;
+  }), [persistence]);
   /** Devolve true quando o estado atual ficou gravado. */
   const persist = useCallback(async (): Promise<boolean> => {
     if (mode !== 'student') return true;
     if (conflictRef.current) return false;
-    if (savingRef.current) { dirtyRef.current = true; return savingRef.current; }
-    const run = (async (): Promise<boolean> => {
-      try {
-        do {
-          const s = gameRef.current;
-          if (!s) return false;
-          dirtyRef.current = false;
-          setSaveStatus('saving');
-          const r = await persistence.save({ ...s, pos: { x: Math.round(posRef.current.x), y: Math.round(posRef.current.y) } }, versionRef.current);
-          if (r.ok) { versionRef.current = r.version; setSaveStatus('saved'); }
-          else { if (r.reason === 'version_conflict') conflictRef.current = true; setSaveStatus(r.reason === 'version_conflict' ? 'conflict' : 'error'); return false; }
-        } while (dirtyRef.current);
-        return true;
-      } finally { savingRef.current = null; }
-    })();
-    savingRef.current = run;
-    return run;
-  }, [mode, persistence]);
+    return saveQueue.request();
+  }, [mode, saveQueue]);
 
   useEffect(() => {
     if (phase !== 'play') return;

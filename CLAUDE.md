@@ -22,6 +22,16 @@
   nunca `sed -i` no symlink `/opt/everglades/Caddyfile`). Remover: `/opt/wisewolf/backups/caddy-staging-rpg-20261202T164306Z/rollback.sh`.
 - **Fora:** voz de entrada, arte do Codex (passe, carimbo, cartões), multiplayer (frases do `server.ts` corrigidas, servidor não
   publicado), M02+.
+### 02/12/2026 — Jogo do aluno (/realms): um save por vez, fim do falso "aberto em outra janela" (NO AR 18:08 UTC)
+
+- **Causa (achada no teste do RPG, 02/12):** o jogo salva sozinho a cada 15 s, ao esconder a aba e ao receber item/missão. Dois saves
+  juntos mandavam a MESMA versão esperada para `realm_save`; o 2º voltava `version_conflict`, a tela mostrava "Your adventure is open
+  in another window" e o jogo PARAVA de salvar.
+- **Correção mínima (OK do Vinícius só para isto; nada de nome/missões/textos novos):** `lib/realms/saveQueue.ts` (`createSaveQueue`:
+  um save por vez; o pedido do meio regrava depois com a versão nova; erro de rede = não salvou) usada pelo `persist` do
+  `RealmsGame.tsx`; "Saved!" do "Save and rest" só se gravou. Teste `lib/realms/saveQueue.test.ts` (reproduz o defeito). Revisor Ok.
+- **No ar:** front `index-CZTljm-2.js` (57 arquivos fora de `assets/` iguais; chmod antes do rsync), branch `fix/realms-save-em-fila`.
+  **Rollback:** `/opt/wisewolf/backup-realms-save-fila-20261202T180820Z/rollback.sh` (`dist.prev-realms-save-20261202T180820Z`).
 
 ### 02/12/2026 — Cadastro do professor: senha e dados conferidos antes do contrato; link da sala nunca barra (NO AR 15:31 UTC)
 
