@@ -72,8 +72,10 @@ export function wolfieUsageModel(requested: string, payload: unknown): string {
   const served = payload && typeof payload === "object"
     ? (payload as { model?: unknown }).model
     : undefined;
+  // Sem o sufixo de data do snapshot (gpt-5.4-nano-2026-03-17 → gpt-5.4-nano):
+  // o preço em ai_model_pricing é cadastrado pelo nome sem data.
   return typeof served === "string" && served.trim()
-    ? served.trim().slice(0, 120)
+    ? served.trim().replace(/-\d{4}-\d{2}-\d{2}$/, "").slice(0, 120)
     : wolfieOpenAiModel();
 }
 

@@ -213,6 +213,19 @@ Deno.test("modelo: padrão gpt-6-luna, troca por env só com nome gpt-*", async 
   );
 });
 
+Deno.test("consumo tira a data do snapshot para casar com o preço", async () => {
+  await withModule({ OPENAI_API_KEY: "k" }, () => ok("x"), (mod) => {
+    assertEquals(
+      mod.wolfieUsageModel("a/b", { model: "gpt-6-luna-2026-09-22" }),
+      "gpt-6-luna",
+    );
+    assertEquals(
+      mod.wolfieUsageModel("a/b", { model: "gpt-5.4-nano-2026-03-17" }),
+      "gpt-5.4-nano",
+    );
+  });
+});
+
 Deno.test("consumo grava o modelo que a OpenAI respondeu e o provedor openai", async () => {
   await withModule({ OPENAI_API_KEY: "k" }, () => ok("x"), (mod) => {
     assertEquals(mod.wolfieUsageProvider(), "openai");

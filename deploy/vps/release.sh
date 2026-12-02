@@ -1752,9 +1752,9 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261130250000_hub_precos_anual.sql"
   "supabase/migrations/20261201020000_hub_parceiro_afiliado.sql"
   "supabase/migrations/20261201030000_hub_teacher_ops.sql"
-  "supabase/migrations/20261202230000_wolfie_openai_pricing.sql"
   "supabase/migrations/20261201200000_turbo_visivel_ao_proprio_professor.sql"
   "supabase/migrations/20261201210000_presenca_professor_email_mascarado.sql"
+  "supabase/migrations/20261202230000_wolfie_openai_pricing.sql"
 )
 DATABASE_TEST_RELATIVES=(
   "supabase/tests/saida_do_professor.sql"
