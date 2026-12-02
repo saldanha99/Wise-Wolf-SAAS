@@ -14,6 +14,22 @@
   `.env.functions`) ou saldo no OpenRouter da Wise Wolf. O gasto da Wise Wolf sai da Everglades até lá (saldo ~US$ 29 em 02/12).
 - **Rollback:** `/opt/wisewolf/backup-openrouter-everglades-20261202T223536Z/rollback.sh` (volta a chave do OpenRouter da Wise Wolf).
 
+### 02/12/2026 — Wolfie (wolfie-brain) direto na OpenAI, gpt-6-luna (22:50 UTC)
+
+- **Decisão do Vinícius:** "o Wolf tem que ser com a chave da OpenAI". Só o `wolfie-brain` (Clássico + análise pós-turno) mudou:
+  `_shared/wolfie-text-ai.ts` desvia o chat para `api.openai.com/v1/chat/completions` com a `OPENAI_API_KEY` (a mesma da
+  voz/TTS/transcrição/embeddings, no `.env` do compose). Sem reserva em Anthropic/OpenRouter.
+- **Modelo:** `gpt-6-luna`, `reasoning_effort: none` (US$ 0,10/0,50/0,01 por 1M = preço do Haiku 5.5). Troca:
+  `WOLFIE_OPENAI_MODEL=gpt-*` (precisa de linha em `ai_model_pricing`). Consumo: `provider=openai`, modelo servido sem
+  sufixo de data. Migration aditiva `20261202230000_wolfie_openai_pricing.sql` (aplicada + marcador).
+- **Voltar sem código:** `WOLFIE_TEXT_PROVIDER=gateway` no `.env.functions` + `docker compose up -d --no-deps --force-recreate functions`.
+  Rollback de arquivos: `/opt/wisewolf/backup-wolfie-openai-20261202T224826Z/rollback.sh`.
+- **Continuam na ponte (OpenRouter da Everglades até o Vinícius decidir):** `wolfie-activity` (gerador das práticas do
+  Wolfie), `whatsapp-inbound` (SDR), `pedagogical-content`/`lesson-planner`/hub, `google-meet` (resumos) e o resto que
+  importa `ai-gateway.ts`. `generate-student-insights` é Gemini direto (nunca passou pela ponte).
+- **Conferido em produção (aluno demo, Clássico):** Luna respondeu com correção; `wolfie_brain|openai|gpt-6-luna` em
+  `ai_usage_events`, custo calculado. Print: `/data/OpenBot/Shared/wisewolf/wolfie-openai-20261202/`.
+
 ### 02/12/2026 — Termo por aluno: assina com o nome do cadastro, a caixa libera o botão (NO AR 22:11 UTC)
 
 - **Caso Márcia (termo `6f790b5d`):** marcou "Li o termo e concordo" e o "Aceitar aluno" ficou desligado. O botão exigia o nome
