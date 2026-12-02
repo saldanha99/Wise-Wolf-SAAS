@@ -1,3 +1,19 @@
+### 02/12/2026 — Termo por aluno: assina com o nome do cadastro, a caixa libera o botão (NO AR 22:11 UTC)
+
+- **Caso Márcia (termo `6f790b5d`):** marcou "Li o termo e concordo" e o "Aceitar aluno" ficou desligado. O botão exigia o nome
+  DIGITADO igual a `signer_name` (sem caixa/espaços); o nome cinza que ela via era só o placeholder, o campo estava vazio.
+- **Agora (OK do Vinícius via Chefe):** `StudentTermSign` mostra `view.signer_name` (= `profiles.full_name` do signatário, pela
+  `student_term_link_view`) somente leitura como assinatura; botão = `!busy && accepted && signerName`; o `sign` manda
+  `typed_name = view.signer_name`. Servidor sem mudança (`teacher_student_terms('sign')` confere o mesmo nome e grava texto,
+  hash, data, hora e IP). Sem nome no cadastro = botão desligado. Teste com nome com e sem acento. Revisor Ok (sugeriu depois:
+  `<output>`/`input readOnly` no nome, dica quando falta o nome, e o mesmo UX no `TeacherStudentTerms.tsx` do portal logado).
+- ⚠️ O token do link fica só como hash (`private.student_term_links.token_hash`): não dá para abrir o link de alguém sem o
+  WhatsApp dele. Print feito com o mesmo componente em `vite` local e RPC simulada:
+  `/data/OpenBot/Shared/wisewolf/termo-marcia-20261202/`.
+- **No ar:** front `index-BLcy2-F-.js` (branch `fix/termo-aceite-nome-do-cadastro` `ddc1feb`, base main `e8f4578`; 57 arquivos fora de
+  `assets/` iguais; 4 flags do Hub, Node 24). **Rollback:** `/opt/wisewolf/backup-termo-nome-cadastro-20261202T221150Z/rollback.sh`
+  (`dist.prev-termo-nome-20261202T221150Z`).
+
 ### 02/12/2026 — Jogo do aluno (/realms): um save por vez, fim do falso "aberto em outra janela" (NO AR 18:08 UTC)
 
 - **Causa (achada no teste do RPG, 02/12):** o jogo salva sozinho a cada 15 s, ao esconder a aba e ao receber item/missão. Dois saves
