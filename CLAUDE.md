@@ -24,8 +24,11 @@
   sufixo de data. Migration aditiva `20261202230000_wolfie_openai_pricing.sql` (aplicada + marcador).
 - **Voltar sem código:** `WOLFIE_TEXT_PROVIDER=gateway` no `.env.functions` + `docker compose up -d --no-deps --force-recreate functions`.
   Rollback de arquivos: `/opt/wisewolf/backup-wolfie-openai-20261202T224826Z/rollback.sh`.
-- **Continuam na ponte (OpenRouter da Everglades até o Vinícius decidir):** `wolfie-activity` (gerador das práticas do
-  Wolfie), `whatsapp-inbound` (SDR), `pedagogical-content`/`lesson-planner`/hub, `google-meet` (resumos) e o resto que
+- **22:55 UTC — o Wolfie inteiro:** `wolfie-activity` (geração/correção das práticas, meeting recall) e `wolfie-lesson-track`
+  (trilha da aula) também usam `wolfie-text-ai.ts` (commits `8d5a7d5`, `a1a766c`; Revisor Ok). Áudio/TTS do Gemini no
+  `wolfie-activity` sem mudança. Conferido: prática B1 gerada pelo aluno demo, `wolfie_activity|openai|gpt-6-luna` (9,7 s).
+  Rollback: `/opt/wisewolf/backup-wolfie-activity-openai-20261202T225408Z/rollback.sh`.
+- **Continuam na ponte (OpenRouter da Everglades até o Vinícius decidir):** `whatsapp-inbound` (SDR), `pedagogical-content`/`lesson-planner`/hub, `google-meet` (resumos) e o resto que
   importa `ai-gateway.ts`. `generate-student-insights` é Gemini direto (nunca passou pela ponte).
 - **Conferido em produção (aluno demo, Clássico):** Luna respondeu com correção; `wolfie_brain|openai|gpt-6-luna` em
   `ai_usage_events`, custo calculado. Print: `/data/OpenBot/Shared/wisewolf/wolfie-openai-20261202/`.
