@@ -12,10 +12,15 @@
  *   review_get / review_answer / review_complete → revisões espaçadas
  *
  * Fonte: class_logs aprovados pelo professor + memória VERIFIED do resumo.
- * IA: ponte já existente (_shared/ai-gateway.ts, Haiku), custo em
+ * IA: OpenAI direto desde 02/12/2026 (_shared/wolfie-text-ai.ts, gpt-6-luna), custo em
  * ai_usage_events. Nada de reposição, cobrança ou dado de outro aluno.
  */
-import { aiFetch as fetch, textAiKey } from "../_shared/ai-gateway.ts";
+import {
+  wolfieAiFetch as fetch,
+  wolfieTextAiKey as textAiKey,
+  wolfieUsageModel,
+  wolfieUsageProvider,
+} from "../_shared/wolfie-text-ai.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { authorizeRequest, methodNotAllowed } from "../_shared/request-auth.ts";
 import {
@@ -435,7 +440,11 @@ async function callJson(
     tenantId: student.tenantId,
     userId: student.id,
     feature,
-    model: str(asObject(payload).model, 120) || TEXT_MODEL,
+    provider: wolfieUsageProvider(),
+    model: wolfieUsageModel(
+      str(asObject(payload).model, 120) || TEXT_MODEL,
+      payload,
+    ),
     usage,
   });
   return {

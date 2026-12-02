@@ -1,6 +1,12 @@
 /// <reference lib="deno.ns" />
-// Chat de IA vai para a Anthropic (Haiku 5.5); o OpenRouter saiu em 22/11/2026. Ver _shared/ai-gateway.ts.
-import { aiFetch as fetch, textAiKey } from "../_shared/ai-gateway.ts";
+// Chat de IA do Wolfie vai direto à OpenAI (gpt-6-luna) desde 02/12/2026. Ver _shared/wolfie-text-ai.ts.
+import {
+  wolfieAiFetch as fetch,
+  wolfieModelsToTry,
+  wolfieTextAiKey as textAiKey,
+  wolfieUsageModel,
+  wolfieUsageProvider,
+} from "../_shared/wolfie-text-ai.ts";
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { authorizeRequest, methodNotAllowed } from "../_shared/request-auth.ts";
@@ -400,12 +406,12 @@ function extractJsonObject(text: string): JsonObject | null {
 
 function providerModels(): string[] {
   const configured = (Deno.env.get("OPENROUTER_MODEL") ?? "").trim();
-  return Array.from(
+  return wolfieModelsToTry(Array.from(
     new Set([
       ...(MODEL_SLUG_PATTERN.test(configured) ? [configured] : []),
       ...DEFAULT_MODELS,
     ]),
-  );
+  ));
 }
 
 function providerText(payload: unknown): string | null {
@@ -494,7 +500,7 @@ Return only one valid JSON object matching the exact requested schema. No markdo
       }
       const payload: unknown = await response.json().catch(() => null);
       // Antes de qualquer descarte: tentativa inválida também é cobrada.
-      if (onUsage) await onUsage(model, payload);
+      if (onUsage) await onUsage(wolfieUsageModel(model, payload), payload);
       const text = providerText(payload);
       const parsed = text ? extractJsonObject(text) : null;
       if (parsed) return parsed;
@@ -4207,6 +4213,7 @@ async function handleGenerate(
               tenantId: profile.tenant_id ?? null,
               userId: profile.id ?? null,
               feature: "wolfie_activity",
+              provider: wolfieUsageProvider(),
               model,
               usage: parseAiUsage(payload),
             }),
@@ -5066,6 +5073,7 @@ async function handleSubmitText(
               tenantId: profile.tenant_id ?? null,
               userId: profile.id ?? null,
               feature: "wolfie_activity_eval",
+              provider: wolfieUsageProvider(),
               model,
               usage: parseAiUsage(payload),
             }),
@@ -5280,6 +5288,7 @@ async function handleValidateMeetingRecall(
               tenantId: profile.tenant_id ?? null,
               userId: profile.id ?? null,
               feature: "wolfie_meeting_recall",
+              provider: wolfieUsageProvider(),
               model,
               usage: parseAiUsage(payload),
             }),
