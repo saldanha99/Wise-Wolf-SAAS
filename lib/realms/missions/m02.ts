@@ -11,6 +11,7 @@ const card = (n: number, word: string) => ({ id: String(n), label: { en: word, p
 export const M02: MissionDef = {
   id: 'M02',
   giver: 'kai',
+  region: 'gate',
   ageCard: true,
   title: { en: 'The Gate Card', pt: 'O cartão do portão' },
   objective: {

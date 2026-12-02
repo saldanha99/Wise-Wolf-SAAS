@@ -9,6 +9,7 @@ export const PILOT_NAMES = ['Sky', 'Pip', 'River', 'Nova'];
 export const M01: MissionDef = {
   id: 'M01',
   giver: 'rowan',
+  region: 'bakerySquare',
   title: { en: 'The Explorer Pass', pt: 'O passe de explorador' },
   objective: {
     en: 'Say “My name is …” and “I am a new explorer.”',

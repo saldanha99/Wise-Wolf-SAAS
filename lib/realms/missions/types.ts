@@ -70,6 +70,8 @@ export type MissionKey = 'M01' | 'M02' | 'M03' | 'M04' | 'M05' | 'M06' | 'M07' |
 
 export interface MissionDef {
   id: MissionKey;
+  /** Cenário do painel (arte do Codex, REGION_IMAGE). */
+  region?: import('../portraits').RegionId;
   /** Quem abre a missão (destino antes de começar). */
   giver: NpcId;
   /** O avatar recebe um cartão de idade fictício (6–9) ao começar (M02). */

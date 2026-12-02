@@ -83,11 +83,12 @@ export function checkAnswer(activity: Activity, answer: string | string[], age?:
       if (activity.targets.some(t => same(tokens, withVars(t, age)))) return { kind: 'correct' };
       const also = activity.alsoValid?.find(a => same(tokens, withVars(a.tokens, age)));
       if (also) return { kind: 'alsoValid', feedback: also.feedback };
+      const v = (t: string) => (t === '{age}' && age !== undefined ? numberWord(age) : t);
       for (const h of activity.hints) {
-        if (h.missing && !tokens.includes(h.missing === '{age}' ? numberWord(age) : h.missing)) return { kind: 'wrong', feedback: h.feedback };
+        if (h.missing && !tokens.includes(v(h.missing))) return { kind: 'wrong', feedback: h.feedback };
         if (h.startsNotWith && !same(tokens.slice(0, h.startsNotWith.length), h.startsNotWith)) return { kind: 'wrong', feedback: h.feedback };
         if (h.before) {
-          const a = tokens.indexOf(h.before[0]), b = tokens.indexOf(h.before[1]);
+          const a = tokens.indexOf(v(h.before[0])), b = tokens.indexOf(v(h.before[1]));
           if (a < 0 || b < 0 || a > b) return { kind: 'wrong', feedback: h.feedback };
         }
       }

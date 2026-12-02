@@ -46,7 +46,8 @@ export function ageCardFor(s: GameState, id: MissionKey): number {
 /** Ao abrir a 1ª atividade: marca começada, copia o apelido e entrega o cartão de idade (M02). */
 export function ensureStarted(s: GameState, def: MissionDef): GameState {
   const p = progressOf(s, def.id);
-  if (p.started || def.id === 'M01') return s;
+  if (def.id === 'M01') return s;
+  if (p.started) return def.ageCard && p.age === undefined ? withProgress(s, { ...p, age: ageCardFor(s, def.id) }) : s;
   return withProgress(s, { ...p, started: true, name: pilotOf(s).name || s.nickname, age: def.ageCard ? ageCardFor(s, def.id) : p.age });
 }
 
@@ -89,7 +90,7 @@ export function pilotObjective(s: GameState): Bi | null {
 
 export function pilotTarget(s: GameState): Point | null {
   const a = activeMission(s);
-  if (!a) return pilotOf(s).done && !s.flags.gate_seen ? SPOTS.gate : null;
+  if (!a) return pilotOf(s).done && !s.flags.gate_seen && !progressOf(s, 'M02').done ? SPOTS.gate : null;
   return NPCS.find(n => n.id === targetOf(a))!.pos;
 }
 

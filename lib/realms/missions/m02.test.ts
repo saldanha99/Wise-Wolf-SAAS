@@ -4,7 +4,7 @@ import { newGame, parseSave } from '../state';
 import { missingTranslations, normalizeTokens, numberWord, submit, tileToken } from './engine';
 import { M01 } from './m01';
 import { M02 } from './m02';
-import { activeMission, ageCardFor, ensureStarted, finishMission, gateLines, pilotOf, pilotRoute, progressOf, withProgress } from './pilot';
+import { activeMission, ageCardFor, pilotTarget, ensureStarted, finishMission, gateLines, pilotOf, pilotRoute, progressOf, withProgress } from './pilot';
 import type { MissionProgress } from './types';
 
 const avatar = { hair: 'short' as const, hairColor: '#111827', eyes: '#1e293b', skin: '#f1c9a5', outfit: '#2563eb', accessory: 'none' as const, cls: 'explorer' as const };
@@ -91,5 +91,23 @@ describe('M02 — prova de saída', () => {
     expect(progressOf(reloaded, 'M02')).toMatchObject({ done: true, rewarded: true });
     expect(activeMission(reloaded)).toBeNull();
     expect(gateLines(reloaded)[0].text).toBe('More adventures are coming.');
+  });
+
+  it('dica do {age}: “I am eight old” pede “years old”, não “am” (Revisor)', () => {
+    const p = play(start(), 'Q2');
+    const r = submit(M02, p, normalizeTokens(`I am ${numberWord(p.age!)} old`, 'Sky'), 'typed');
+    expect(r.verdict).toMatchObject({ kind: 'wrong', feedback: { en: 'Add ‘years old’.' } });
+    const s2 = play(start(), 'S2');
+    const r2 = submit(M02, s2, ['i', 'am', numberWord(s2.age!), 'old'], 'tiles');
+    expect(r2.verdict.kind).toBe('wrong');
+    expect((r2.verdict as { feedback?: { en: string } }).feedback?.en).not.toBe('Use ‘am’ after ‘I’.');
+  });
+  it('M02 concluída: sem seta para o portão; M02 começada sem idade ganha o cartão', () => {
+    let s = afterM01();
+    s = withProgress(s, play(progressOf(ensureStarted(s, M02), 'M02')));
+    s = finishMission(s, 'M02').state;
+    expect(pilotTarget(s)).toBeNull();
+    const t = withProgress(afterM01(), { ...progressOf(afterM01(), 'M02'), started: true, age: undefined });
+    expect(progressOf(ensureStarted(t, M02), 'M02').age).toBe(ageCardFor(t, 'M02'));
   });
 });

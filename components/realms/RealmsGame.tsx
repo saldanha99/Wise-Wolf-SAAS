@@ -17,7 +17,7 @@ import { MissionActivity } from './MissionActivity';
 import { PASS_IMAGE } from '../../lib/realms/portraits';
 import { M01 } from '../../lib/realms/missions/m01';
 import { currentNpc, newProgress } from '../../lib/realms/missions/engine';
-import { activeMission, ensureStarted, finishMission, missionDef, pilotObjective, pilotOf, pilotRoute, pilotTarget, progressOf, withPilot, withProgress } from '../../lib/realms/missions/pilot';
+import { CAMPAIGN, activeMission, ensureStarted, finishMission, missionDef, pilotObjective, pilotOf, pilotRoute, pilotTarget, progressOf, withPilot, withProgress } from '../../lib/realms/missions/pilot';
 import type { MissionProgress } from '../../lib/realms/missions/types';
 import type { SubmitResult } from '../../lib/realms/missions/engine';
 import { STONES, SHRINE } from '../../lib/realms/rooms';
@@ -59,7 +59,8 @@ function teacherStart(m: MissionId): GameState {
   const idx = MISSIONS.findIndex(x => x.id === m);
   let s = newGame('Explorer', { hair: 'short', hairColor: '#78350f', eyes: '#1e293b', skin: '#f1c9a5', outfit: '#0f766e', accessory: 'none', cls: 'explorer' }, 'lumi');
   s = { ...s, done: MISSIONS.slice(0, idx).map(x => x.id), wisplings: { lumi: { ...s.wisplings.lumi, found: true }, pebble: { ...s.wisplings.pebble, found: true, hearts: 2 }, sprout: { ...s.wisplings.sprout, found: true, hearts: 2 } } };
-  s = withPilot(s, { ...newProgress('M01'), done: true, rewarded: true });
+  // Missões em dados ficam concluídas: o modo professor das missões antigas não é interceptado (Revisor 02/12).
+  for (const def of CAMPAIGN) s = withProgress(s, { ...newProgress(def.id), done: true, rewarded: true });
   const giver = NPCS.find(n => n.id === MISSIONS[idx].giver)!.pos;
   return { ...s, pos: { x: giver.x + 1, y: giver.y + 1 } };
 }

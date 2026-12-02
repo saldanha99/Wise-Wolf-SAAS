@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { currentSays, fill as fillName, fillBi as fillBiName, normalizeTokens, numberWord, shuffled, submit, requestModel, tileToken, type SubmitResult } from '../../lib/realms/missions/engine';
 import type { AnswerMode, Bi, MissionDef, MissionProgress } from '../../lib/realms/missions/types';
 import { npcName } from '../../lib/realms/missions/pilot';
-import { PASS_IMAGE, PORTRAITS } from '../../lib/realms/portraits';
+import { PASS_IMAGE, PORTRAITS, REGION_IMAGE } from '../../lib/realms/portraits';
 
 /** Entrada por voz: desligada nesta etapa. Ligar exige decisão da escola/família e do jurídico. */
 export const VOICE_INPUT_ENABLED = false;
@@ -104,6 +104,7 @@ export const MissionActivity: React.FC<{
 
   return (
     <div className="absolute inset-x-2 bottom-2 z-30 mx-auto max-h-[86dvh] max-w-3xl overflow-y-auto rounded-3xl border-4 border-white bg-white/97 p-4 shadow-2xl sm:bottom-6" role="dialog" aria-modal="true" aria-label={`${mission.title.en} — ${step.id}`}>
+      {mission.region && <img src={REGION_IMAGE[mission.region]} alt="" aria-hidden="true" loading="lazy" decoding="async" className="-mx-4 -mt-4 mb-3 h-20 w-[calc(100%+2rem)] max-w-none rounded-t-[1.3rem] object-cover object-center sm:h-28" />}
       <div ref={liveRef} tabIndex={-1} aria-live="polite" className="outline-none">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-pink-600">{progress.results.L2?.ok ? <img src={PASS_IMAGE.blank} alt="Explorer pass / Passe de explorador" className="h-8 w-auto" /> : '🎫'} {mission.title.en} · {mission.title.pt}</p>
