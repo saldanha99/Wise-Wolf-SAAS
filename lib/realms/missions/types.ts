@@ -65,8 +65,15 @@ export interface StepDef {
   variants?: { npc: NpcId; says: Bi }[];
 }
 
+/** Missões do currículo (doc 02): M01–M09 obrigatórias, E01–E02 opcionais. */
+export type MissionKey = 'M01' | 'M02' | 'M03' | 'M04' | 'M05' | 'M06' | 'M07' | 'M08' | 'M09' | 'E01' | 'E02';
+
 export interface MissionDef {
-  id: 'M01';
+  id: MissionKey;
+  /** Quem abre a missão (destino antes de começar). */
+  giver: NpcId;
+  /** O avatar recebe um cartão de idade fictício (6–9) ao começar (M02). */
+  ageCard?: boolean;
   title: Bi;
   objective: Bi;
   steps: StepDef[];
@@ -74,7 +81,7 @@ export interface MissionDef {
   required: string[];
   /** Etapas que precisam de resultado válido SEM ajuda. */
   independent: string[];
-  reward: { coins: number; item: 'map' };
+  reward: { coins: number; item?: 'map' };
   closing: { who: NpcId | 'WISE'; line: Bi }[];
   next: { npc: NpcId | 'gate'; instruction: Bi };
 }
@@ -90,7 +97,7 @@ export interface ItemResult {
 }
 
 export interface MissionProgress {
-  id: 'M01';
+  id: MissionKey;
   started: boolean;
   /** Índice da etapa atual em `steps`. */
   step: number;
@@ -103,6 +110,8 @@ export interface MissionProgress {
   helped: boolean;
   /** Apelido escolhido no cartão (só nas falas do piloto). */
   name: string;
+  /** Idade FICTÍCIA do cartão do avatar (6–9), nunca a da criança (M02). */
+  age?: number;
   results: Record<string, ItemResult>;
   done: boolean;
   rewarded: boolean;

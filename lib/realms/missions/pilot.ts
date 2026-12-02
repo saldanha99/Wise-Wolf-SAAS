@@ -1,22 +1,54 @@
-// Liga a missão-piloto M01 ao mundo: quem fala, destino do diário, seta, portão e recompensa única.
+// Campanha de missões em dados (M01 → M02 → …): quem fala, destino do diário, seta, portão e recompensa única.
+// Nome do arquivo mantido (era só o piloto M01); a regra agora vale para qualquer missão da CAMPAIGN.
 import { NPCS, SPOTS, type NpcId, type Point } from '../data';
 import { completeMission, give, has, isDone, type GameState } from '../state';
 import { currentNpc, currentStep, fillBi, newProgress } from './engine';
 import { M01 } from './m01';
-import type { Bi, MissionProgress } from './types';
+import { M02 } from './m02';
+import type { Bi, MissionDef, MissionKey, MissionProgress } from './types';
+
+/** Ordem do currículo (doc 02). Missão nova entra aqui. */
+export const CAMPAIGN: MissionDef[] = [M01, M02];
+export const missionDef = (id: MissionKey) => CAMPAIGN.find(m => m.id === id)!;
 
 export const npcName = (id: NpcId) => NPCS.find(n => n.id === id)!.name;
 
-/** Progresso do piloto, criado na hora se o save ainda não tem (save antigo = revisão). */
-export function pilotOf(s: GameState): MissionProgress {
-  return s.missions?.M01 ?? newProgress('M01', isDone(s, 'm1'));
+export function progressOf(s: GameState, id: MissionKey): MissionProgress {
+  return s.missions?.[id] ?? newProgress(id, id === 'M01' && isDone(s, 'm1'));
+}
+export const withProgress = (s: GameState, p: MissionProgress): GameState => ({ ...s, rev: 2, missions: { ...(s.missions ?? {}), [p.id]: p } });
+
+/** Compatibilidade: o piloto M01. */
+export const pilotOf = (s: GameState) => progressOf(s, 'M01');
+export const withPilot = withProgress;
+
+/**
+ * Missão em jogo. Save antigo que ainda não abriu a revisão da M01: nenhuma (as missões antigas seguem).
+ * Depois da M01, a primeira missão da campanha ainda não concluída.
+ */
+export function activeMission(s: GameState): { def: MissionDef; progress: MissionProgress } | null {
+  const p1 = pilotOf(s);
+  if (!p1.done) return p1.review && !p1.started ? null : { def: M01, progress: p1 };
+  for (const def of CAMPAIGN.slice(1)) {
+    const p = progressOf(s, def.id);
+    if (!p.done || !p.rewarded) return { def, progress: p };
+  }
+  return null;
 }
 
-export const withPilot = (s: GameState, p: MissionProgress): GameState => ({ ...s, rev: 2, missions: { ...(s.missions ?? {}), M01: p } });
+/** Idade FICTÍCIA do cartão (6–9), estável por save e missão. Nunca a idade da criança. */
+export function ageCardFor(s: GameState, id: MissionKey): number {
+  let h = 7;
+  for (const c of `${s.nickname}:${id}`) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return 6 + (h % 4);
+}
 
-/** Partida nova: o piloto é o caminho obrigatório. Save antigo: o piloto fica como revisão opcional. */
-export const pilotRequired = (s: GameState) => { const p = pilotOf(s); return !p.done && !p.review; };
-export const pilotRunning = (s: GameState) => { const p = pilotOf(s); return p.started && !p.done; };
+/** Ao abrir a 1ª atividade: marca começada, copia o apelido e entrega o cartão de idade (M02). */
+export function ensureStarted(s: GameState, def: MissionDef): GameState {
+  const p = progressOf(s, def.id);
+  if (p.started || def.id === 'M01') return s;
+  return withProgress(s, { ...p, started: true, name: pilotOf(s).name || s.nickname, age: def.ageCard ? ageCardFor(s, def.id) : p.age });
+}
 
 export interface BiLine { who: string; text: string; pt?: string }
 
@@ -28,65 +60,68 @@ export type PilotRoute =
 
 const destination = (who: NpcId): Bi => (who === 'rowan'
   ? { en: 'Talk to Rowan.', pt: 'Fale com o Rowan.' }
-  : { en: `Talk to ${npcName(who)}.`, pt: `Fale com ${who === 'hana' ? 'a' : 'o'} ${npcName(who)}.` });
+  : { en: `Talk to ${npcName(who)}.`, pt: `Fale com ${who === 'hana' || who === 'aya' || who === 'mei' ? 'a' : 'o'} ${npcName(who)}.` });
 
-/** O que acontece ao falar com um morador enquanto o piloto está em jogo. Null = conversa de sempre. */
+const targetOf = (a: { def: MissionDef; progress: MissionProgress }): NpcId =>
+  (a.progress.started ? currentNpc(a.def, a.progress) : a.def.giver) ?? a.def.giver;
+
+/** O que acontece ao falar com um morador enquanto uma missão em dados está em jogo. Null = conversa de sempre. */
 export function pilotRoute(s: GameState, npc: NpcId): PilotRoute {
-  const p = pilotOf(s);
-  if (p.done) return null;
-  if (p.review && !p.started) return npc === 'rowan' ? { kind: 'offer-review' } : null;
-  const target = p.started ? currentNpc(M01, p) : 'rowan';
-  if (npc === target) return { kind: 'activity' };
-  const d = pilotObjective(s) ?? destination(target ?? 'rowan');
+  const p1 = pilotOf(s);
+  if (!p1.done && p1.review && !p1.started) return npc === 'rowan' ? { kind: 'offer-review' } : null;
+  const a = activeMission(s);
+  if (!a) return null;
+  if (npc === targetOf(a)) return { kind: 'activity' };
+  const d = pilotObjective(s) ?? destination(targetOf(a));
   // Morador fora da sequência: diálogo ambiental + destino atual. Não marca prova nem recompensa.
   return { kind: 'lines', lines: [{ who: npcName(npc), text: 'Hello!', pt: 'Olá!' }, { who: 'WISE', text: d.en, pt: d.pt }] };
 }
 
 /** Objetivo do diário (EN/PT). Null = objetivo das missões antigas. */
 export function pilotObjective(s: GameState): Bi | null {
-  const p = pilotOf(s);
-  if (p.done) return isDone(s, 'm1') && !s.flags.gate_seen ? { en: 'Go to the gate.', pt: 'Vá até o portão.' } : null;
-  if (p.review && !p.started) return null;
-  const st = p.started ? currentStep(M01, p) : null;
-  if (st?.goTo && p.variant === 0) return st.goTo;
-  return destination((p.started ? currentNpc(M01, p) : 'rowan') ?? 'rowan');
+  const a = activeMission(s);
+  if (!a) return pilotOf(s).done && !s.flags.gate_seen && !progressOf(s, 'M02').done ? { en: 'Go to the gate.', pt: 'Vá até o portão.' } : null;
+  if (!a.progress.started && a.def.id !== 'M01') return { en: 'Go to the gate.', pt: 'Vá até o portão.' };
+  const st = a.progress.started ? currentStep(a.def, a.progress) : null;
+  if (st?.goTo && a.progress.variant === 0) return fillBi(st.goTo, a.progress.name, a.progress.age);
+  return destination(targetOf(a));
 }
 
 export function pilotTarget(s: GameState): Point | null {
-  const p = pilotOf(s);
-  if (p.done) return !s.flags.gate_seen ? SPOTS.gate : null;
-  if (p.review && !p.started) return null;
-  const who = (p.started ? currentNpc(M01, p) : 'rowan') ?? 'rowan';
-  return NPCS.find(n => n.id === who)!.pos;
+  const a = activeMission(s);
+  if (!a) return pilotOf(s).done && !s.flags.gate_seen ? SPOTS.gate : null;
+  return NPCS.find(n => n.id === targetOf(a))!.pos;
 }
 
 /**
- * Conclusão: passe carimbado, mapa e 5 moedas UMA vez (clique duplo, reabrir o Kai ou sincronizar não repetem).
- * Revisão de save antigo: o mapa e as moedas da apresentação antiga não se repetem.
+ * Conclusão de uma missão: recompensa UMA vez (clique duplo, reabrir o morador ou sincronizar não repetem).
+ * M01 em revisão de save antigo: o mapa e as moedas da apresentação antiga não se repetem.
  */
-export function finishPilot(s: GameState): { state: GameState; lines: BiLine[]; rewards: { item?: 'map'; coins: number }[] } {
-  const p = pilotOf(s);
+export function finishMission(s: GameState, id: MissionKey): { state: GameState; lines: BiLine[]; rewards: { item?: 'map'; coins: number }[] } {
+  const def = missionDef(id);
+  const p = progressOf(s, id);
   if (!p.done || p.rewarded) return { state: s, lines: [], rewards: [] };
   let next = s;
   const rewards: { item?: 'map'; coins: number }[] = [];
-  // O passe NÃO vai para o inventário: o jogo antigo quebra a mochila com item que não conhece (Revisor 02/12).
-  // A mochila mostra o passe carimbado a partir de `missions.M01.done`.
+  // O passe da M01 NÃO vai para o inventário: o jogo antigo quebra a mochila com item que não conhece (Revisor 02/12).
   if (!p.review) {
-    if (!has(next, 'map')) { next = give(next, 'map'); rewards.push({ item: 'map', coins: 0 }); }
-    next = { ...next, petals: next.petals + M01.reward.coins };
-    rewards.push({ coins: M01.reward.coins });
+    if (def.reward.item && !has(next, def.reward.item)) { next = give(next, def.reward.item); rewards.push({ item: def.reward.item, coins: 0 }); }
+    next = { ...next, petals: next.petals + def.reward.coins };
+    rewards.push({ coins: def.reward.coins });
   }
-  // A apresentação antiga (m1) fica cumprida para as missões seguintes continuarem.
-  if (!isDone(next, 'm1')) next = completeMission(next, 'm1', 0);
-  next = withPilot(next, { ...p, rewarded: true });
-  const closing = p.review ? M01.closing.filter(c => c.who !== 'rowan') : M01.closing; // revisão: sem "Take this map."
-  const lines = closing.map(c => { const b = fillBi(c.line, p.name); return { who: c.who === 'WISE' ? 'WISE' : npcName(c.who), text: b.en, pt: b.pt }; });
+  // A apresentação antiga (m1) fica cumprida para as missões antigas continuarem.
+  if (id === 'M01' && !isDone(next, 'm1')) next = completeMission(next, 'm1', 0);
+  next = withProgress(next, { ...p, rewarded: true });
+  const closing = id === 'M01' && p.review ? def.closing.filter(c => c.who !== 'rowan') : def.closing; // revisão: sem "Take this map."
+  const lines = closing.map(c => { const b = fillBi(c.line, p.name, p.age); return { who: c.who === 'WISE' ? 'WISE' : npcName(c.who), text: b.en, pt: b.pt }; });
   return { state: next, lines, rewards };
 }
+export const finishPilot = (s: GameState) => finishMission(s, 'M01');
 
-/** Portão (fim do piloto): enquanto a M02 não existe, mostra a mensagem de continuidade. */
+/** Portão: antes da M01, pede o passe; com a M02 em jogo, manda falar com o Kai; depois, continuidade. */
 export function gateLines(s: GameState): BiLine[] {
-  const p = pilotOf(s);
-  if (!p.done) return [{ who: 'WISE', text: 'Get your explorer pass first. Talk to Rowan.', pt: 'Primeiro pegue o seu passe de explorador. Fale com o Rowan.' }];
-  return [{ who: 'WISE', text: M01.next.instruction.en, pt: M01.next.instruction.pt }];
+  if (!pilotOf(s).done) return [{ who: 'WISE', text: 'Get your explorer pass first. Talk to Rowan.', pt: 'Primeiro pegue o seu passe de explorador. Fale com o Rowan.' }];
+  const m2 = progressOf(s, 'M02');
+  if (!m2.done) return [{ who: 'WISE', text: 'The gate is closed. Talk to Kai.', pt: 'O portão está fechado. Fale com o Kai.' }];
+  return [{ who: 'WISE', text: M02.next.instruction.en, pt: M02.next.instruction.pt }];
 }

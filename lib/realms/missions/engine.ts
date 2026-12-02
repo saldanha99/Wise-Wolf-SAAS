@@ -8,8 +8,14 @@ export function newProgress(id: MissionDef['id'], review = false): MissionProgre
   return { id, started: false, step: 0, variant: 0, round: 0, attempts: 0, helped: false, name: '', results: {}, done: false, rewarded: false, review };
 }
 
-export const fill = (text: string, name: string) => text.replace(/\{name\}/g, name || 'Sky');
-export const fillBi = (b: Bi, name: string): Bi => ({ en: fill(b.en, name), pt: fill(b.pt, name) });
+/** Números por extenso (cartões de idade, quantidades). */
+export const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+export const numberWord = (n?: number) => (n !== undefined && NUMBER_WORDS[n]) || '';
+
+/** `{name}` = apelido do cartão; `{age}` = idade do cartão em palavra (EN) e em número (PT). */
+export const fill = (text: string, name: string, age?: number, lang: 'en' | 'pt' = 'en') =>
+  text.replace(/\{name\}/g, name || 'Sky').replace(/\{age\}/g, age === undefined ? '' : lang === 'en' ? numberWord(age) : String(age));
+export const fillBi = (b: Bi, name: string, age?: number): Bi => ({ en: fill(b.en, name, age, 'en'), pt: fill(b.pt, name, age, 'pt') });
 
 export const currentStep = (m: MissionDef, p: MissionProgress): StepDef | null => (p.done ? null : m.steps[p.step] ?? null);
 
@@ -35,7 +41,9 @@ const GREETINGS = new Set(['hello', 'hi', 'hey']);
  */
 export function normalizeTokens(raw: string, name: string): string[] {
   // Chaves digitadas não viram o cartão do apelido ("My name is {name}" não passa) — Revisor 02/12.
-  let text = raw.toLowerCase().replace(/[’‘`´]/g, "'").replace(/[{}]/g, ' ');
+  let text = raw.toLowerCase().replace(/[’‘`´]/g, "'").replace(/[{}]/g, ' ')
+    // Algarismo digitado vale o número por extenso ("8" = "eight").
+    .replace(/\b(10|[0-9])\b/g, d => ` ${NUMBER_WORDS[Number(d)]} `);
   const nm = name.trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Só a palavra inteira ("issky" não vira "is {name}").
   if (nm) text = text.replace(new RegExp(`(^|[^a-z])${nm}(?=$|[^a-z])`, 'g'), '$1 {name} ');
@@ -49,8 +57,11 @@ export function normalizeTokens(raw: string, name: string): string[] {
   return tokens;
 }
 
-/** Peça do cartão de apelido vira `{name}`; as outras, minúsculas. */
-export const tileToken = (tile: string) => (tile === '{name}' ? '{name}' : tile.toLowerCase());
+/** Peça do cartão de apelido vira `{name}`; a da idade, a palavra do número; as outras, minúsculas. */
+export const tileToken = (tile: string, age?: number) => (tile === '{name}' ? '{name}' : tile === '{age}' ? numberWord(age) : tile.toLowerCase());
+
+/** Alvos com `{age}` viram a palavra da idade do cartão. */
+const withVars = (tokens: string[], age?: number) => tokens.map(t => (t === '{age}' ? numberWord(age) : t));
 
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((t, i) => t === b[i]);
 
@@ -59,7 +70,7 @@ export type Verdict =
   | { kind: 'alsoValid'; feedback: Bi }
   | { kind: 'wrong'; feedback?: Bi };
 
-export function checkAnswer(activity: Activity, answer: string | string[]): Verdict {
+export function checkAnswer(activity: Activity, answer: string | string[], age?: number): Verdict {
   switch (activity.kind) {
     case 'name':
       return typeof answer === 'string' && activity.names.includes(answer) ? { kind: 'correct' } : { kind: 'wrong' };
@@ -69,11 +80,11 @@ export function checkAnswer(activity: Activity, answer: string | string[]): Verd
       return answer === activity.answer ? { kind: 'correct' } : { kind: 'wrong', feedback: activity.wrong };
     case 'build': {
       const tokens = Array.isArray(answer) ? answer : [];
-      if (activity.targets.some(t => same(tokens, t))) return { kind: 'correct' };
-      const also = activity.alsoValid?.find(a => same(tokens, a.tokens));
+      if (activity.targets.some(t => same(tokens, withVars(t, age)))) return { kind: 'correct' };
+      const also = activity.alsoValid?.find(a => same(tokens, withVars(a.tokens, age)));
       if (also) return { kind: 'alsoValid', feedback: also.feedback };
       for (const h of activity.hints) {
-        if (h.missing && !tokens.includes(h.missing)) return { kind: 'wrong', feedback: h.feedback };
+        if (h.missing && !tokens.includes(h.missing === '{age}' ? numberWord(age) : h.missing)) return { kind: 'wrong', feedback: h.feedback };
         if (h.startsNotWith && !same(tokens.slice(0, h.startsNotWith.length), h.startsNotWith)) return { kind: 'wrong', feedback: h.feedback };
         if (h.before) {
           const a = tokens.indexOf(h.before[0]), b = tokens.indexOf(h.before[1]);
@@ -108,7 +119,7 @@ export interface SubmitResult {
 export function submit(m: MissionDef, p: MissionProgress, answer: string | string[], mode: AnswerMode): SubmitResult {
   const st = currentStep(m, p);
   if (!st) return { progress: p, verdict: { kind: 'wrong' }, showModel: false, transfer: false, advanced: false, completed: false };
-  const verdict = checkAnswer(st.activity, answer);
+  const verdict = checkAnswer(st.activity, answer, p.age);
   const base = { verdict, showModel: false, transfer: false, advanced: false, completed: false };
 
   if (verdict.kind !== 'correct') {

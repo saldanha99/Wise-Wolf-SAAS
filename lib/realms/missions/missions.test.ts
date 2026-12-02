@@ -150,7 +150,7 @@ describe('M01 — testes de aceite (doc 04)', () => {
     expect(first.state.inventory['explorer pass']).toBeUndefined(); // passe vem de missions.M01 (jogo antigo não quebra)
     expect(pilotOf(first.state)).toMatchObject({ done: true, rewarded: true });
     expect(second.state.petals).toBe(before + 5);
-    expect(pilotRoute(second.state, 'kai')).toBeNull(); // Kai volta à conversa normal
+    expect(pilotRoute(second.state, 'kai')).toEqual({ kind: 'activity' }); // Kai agora abre a M02 (campanha)
   });
 
   it('9. save legado: progresso antigo preservado, piloto como revisão sem repetir mapa e moedas', () => {
@@ -166,11 +166,11 @@ describe('M01 — testes de aceite (doc 04)', () => {
     expect(done.state.petals).toBe(30);
   });
 
-  it('10. finalizar antes da M02: M01 persiste e o portão mostra a mensagem de continuidade', () => {
+  it('10. finalizar antes da M02: M01 persiste e o portão manda falar com o Kai', () => {
     const s = finishPilot(withPilot(fresh(), playUntil(pilotOf(fresh())))).state;
     const reloaded = parseSave(JSON.parse(JSON.stringify(s)))!;
     expect(pilotOf(reloaded)).toMatchObject({ done: true, rewarded: true });
-    expect(gateLines(reloaded)[0]).toMatchObject({ text: 'More adventures are coming.', pt: 'Vêm mais aventuras por aí.' });
+    expect(gateLines(reloaded)[0]).toMatchObject({ text: 'The gate is closed. Talk to Kai.', pt: 'O portão está fechado. Fale com o Kai.' });
     expect(reloaded.done).toContain('m1');
   });
 

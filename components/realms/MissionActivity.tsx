@@ -1,7 +1,7 @@
 // Executor visual de uma etapa de missão em dados (etapa 1 da revisão pedagógica, 02/12/2026).
 // Toque é o padrão; a voz de ENTRADA fica desligada (LGPD, dado de criança) — só a voz de saída lê o inglês.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { currentSays, fill, fillBi, normalizeTokens, shuffled, submit, requestModel, tileToken, type SubmitResult } from '../../lib/realms/missions/engine';
+import { currentSays, fill as fillName, fillBi as fillBiName, normalizeTokens, numberWord, shuffled, submit, requestModel, tileToken, type SubmitResult } from '../../lib/realms/missions/engine';
 import type { AnswerMode, Bi, MissionDef, MissionProgress } from '../../lib/realms/missions/types';
 import { npcName } from '../../lib/realms/missions/pilot';
 import { PASS_IMAGE, PORTRAITS } from '../../lib/realms/portraits';
@@ -32,6 +32,9 @@ export const MissionActivity: React.FC<{
   onClose: () => void;
 }> = ({ mission, progress, nickname, speak, onChange, onClose }) => {
   const step = mission.steps[progress.step];
+  const age = progress.age;
+  const fill = (text: string, n: string) => fillName(text, n, age);
+  const fillBi = (b: Bi, n: string) => fillBiName(b, n, age);
   const name = progress.name || nickname;
   const act = step.activity;
   const says = currentSays(mission, progress);
@@ -104,7 +107,7 @@ export const MissionActivity: React.FC<{
       <div ref={liveRef} tabIndex={-1} aria-live="polite" className="outline-none">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-pink-600">{progress.results.L2?.ok ? <img src={PASS_IMAGE.blank} alt="Explorer pass / Passe de explorador" className="h-8 w-auto" /> : '🎫'} {mission.title.en} · {mission.title.pt}</p>
-          <span className="rounded-full bg-violet-100 px-2 text-xs font-black text-violet-700">{progress.step} / {mission.steps.length - 1}</span>
+          <span className="flex items-center gap-2">{mission.ageCard && age !== undefined && <span className="rounded-xl border-2 border-amber-400 bg-amber-50 px-2 py-0.5 text-xs font-black text-amber-800" title="Your age card / Seu cartão de idade">🪪 {age} · {numberWord(age)} years old</span>}<span className="rounded-full bg-violet-100 px-2 text-xs font-black text-violet-700">{progress.step + (mission.steps[0].activity.kind === 'name' ? 0 : 1)} / {mission.steps.length - (mission.steps[0].activity.kind === 'name' ? 1 : 0)}</span></span>
         </div>
         {says && !(act.kind === 'choose' && act.listen) && (
           <div className="mt-2 flex items-start gap-3 rounded-2xl bg-amber-50 p-3">{PORTRAITS[(whoLabel === 'WISE' ? 'WISE' : npc) as keyof typeof PORTRAITS] && <img src={PORTRAITS[(whoLabel === 'WISE' ? 'WISE' : npc) as keyof typeof PORTRAITS]} alt="" className="h-16 w-16 shrink-0 rounded-2xl bg-white object-contain" />}<p className="min-w-0"><span className="text-xs font-black uppercase text-amber-700">{whoLabel}</span><BiText b={fillBi(says, name)} big /></p></div>
@@ -155,10 +158,10 @@ export const MissionActivity: React.FC<{
           {!typing && (
             <>
               <div className="flex min-h-[56px] flex-wrap gap-2 rounded-2xl border-2 border-dashed border-violet-300 bg-violet-50 p-2" aria-label="Your sentence / Sua frase">
-                {picked.map((idx, k) => <button key={k} type="button" onClick={() => setPicked(picked.filter((_, j) => j !== k))} className="min-h-[44px] min-w-[44px] rounded-xl bg-violet-600 px-3 text-lg font-black text-white">{bank[Number(idx)] === '{name}' ? name : bank[Number(idx)]}</button>)}
+                {picked.map((idx, k) => <button key={k} type="button" onClick={() => setPicked(picked.filter((_, j) => j !== k))} className="min-h-[44px] min-w-[44px] rounded-xl bg-violet-600 px-3 text-lg font-black text-white">{bank[Number(idx)] === '{name}' ? name : bank[Number(idx)] === '{age}' ? numberWord(age) : bank[Number(idx)]}</button>)}
               </div>
               <div className="flex flex-wrap gap-2">
-                {bank.map((t, i) => !picked.includes(`${i}`) && <button key={i} type="button" onClick={() => setPicked([...picked, `${i}`])} className="min-h-[44px] min-w-[44px] rounded-xl border-b-4 border-slate-300 bg-white px-3 text-lg font-black">{t === '{name}' ? `🪪 ${name}` : t}</button>)}
+                {bank.map((t, i) => !picked.includes(`${i}`) && <button key={i} type="button" onClick={() => setPicked([...picked, `${i}`])} className="min-h-[44px] min-w-[44px] rounded-xl border-b-4 border-slate-300 bg-white px-3 text-lg font-black">{t === '{name}' ? `🪪 ${name}` : t === '{age}' ? `🪪 ${numberWord(age)}` : t}</button>)}
               </div>
             </>
           )}
@@ -179,7 +182,7 @@ export const MissionActivity: React.FC<{
         {act.kind === 'build' && (
           <>
             {typing ? <Btn onClick={() => setTyping(false)}>🧩 Use the words / Use as palavras</Btn> : act.typing && <Btn onClick={() => setTyping(true)}>⌨️ Type / Digitar</Btn>}
-            <Btn tone="main" disabled={typing ? !typed.trim() : picked.length === 0} onClick={() => send(typing ? normalizeTokens(typed, name) : picked.map(i => tileToken(bank[Number(i)])), typing ? 'typed' : 'tiles')}>✅ Check / Conferir</Btn>
+            <Btn tone="main" disabled={typing ? !typed.trim() : picked.length === 0} onClick={() => send(typing ? normalizeTokens(typed, name) : picked.map(i => tileToken(bank[Number(i)], age)), typing ? 'typed' : 'tiles')}>✅ Check / Conferir</Btn>
             {!typing && picked.length > 0 && <Btn onClick={() => setPicked([])}>↩️ Try again / Tentar de novo</Btn>}
             {step.output && !act.repeat && !modelVisible && <Btn onClick={showMe}>👀 Show me / Mostre para mim</Btn>}
           </>

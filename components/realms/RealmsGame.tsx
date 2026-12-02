@@ -17,7 +17,7 @@ import { MissionActivity } from './MissionActivity';
 import { PASS_IMAGE } from '../../lib/realms/portraits';
 import { M01 } from '../../lib/realms/missions/m01';
 import { currentNpc, newProgress } from '../../lib/realms/missions/engine';
-import { finishPilot, pilotObjective, pilotOf, pilotRoute, pilotTarget, withPilot } from '../../lib/realms/missions/pilot';
+import { activeMission, ensureStarted, finishMission, missionDef, pilotObjective, pilotOf, pilotRoute, pilotTarget, progressOf, withPilot, withProgress } from '../../lib/realms/missions/pilot';
 import type { MissionProgress } from '../../lib/realms/missions/types';
 import type { SubmitResult } from '../../lib/realms/missions/engine';
 import { STONES, SHRINE } from '../../lib/realms/rooms';
@@ -224,24 +224,25 @@ const RealmsGame: React.FC = () => {
   /** Resposta conferida pela missão: grava o progresso; na conclusão, recompensa UMA vez e fala o encerramento. */
   const onActivityChange = useCallback((progress: MissionProgress, result?: SubmitResult) => {
     const s0 = gameRef.current; if (!s0) return;
-    const before = currentNpc(M01, pilotOf(s0));
-    let s1 = withPilot(s0, progress);
+    const def = missionDef(progress.id);
+    const before = currentNpc(def, progressOf(s0, progress.id));
+    let s1 = withProgress(s0, progress);
     gameRef.current = s1; setGame(s1); dirtyRef.current = true;
     if (result?.advanced || result?.transfer) void persist();
     // Etapa seguinte com OUTRO morador: fecha a atividade e o WISE indica o destino (a criança vai até lá).
-    const after = currentNpc(M01, progress);
+    const after = currentNpc(def, progress);
     if (!result?.completed && after && after !== before) {
       setActivity(false);
       const go = pilotObjective(s1);
       if (go) openTalk({ state: s1, lines: [{ who: 'WISE', text: go.en, pt: go.pt }] });
     }
     if (result?.completed) {
-      const fin = finishPilot(s1);
+      const fin = finishMission(s1, progress.id);
       s1 = fin.state; gameRef.current = s1; setGame(s1);
       setActivity(false);
       audio.play('victory');
       openTalk({ state: s1, lines: fin.lines, events: fin.rewards.filter(r => r.item).map(r => ({ kind: 'item' as const, item: r.item!, n: 1 })) });
-      if (fin.rewards.some(r => r.coins)) window.setTimeout(() => showToastRef.current?.(`🪙 +${M01.reward.coins} coins`), 1600);
+      if (fin.rewards.some(r => r.coins)) window.setTimeout(() => showToastRef.current?.(`🪙 +${def.reward.coins} coins`), 1600);
       void persist();
     }
   }, [audio, openTalk, persist]);
@@ -293,7 +294,7 @@ const RealmsGame: React.FC = () => {
       audio.play('click');
       // Missão em dados (M01): o morador da etapa abre a atividade; os outros indicam o destino.
       const route = pilotRoute(s, npc.id);
-      if (route?.kind === 'activity') { setActivity(true); return; }
+      if (route?.kind === 'activity') { const a = activeMission(s); if (a) { const s1 = ensureStarted(s, a.def); if (s1 !== s) { gameRef.current = s1; setGame(s1); dirtyRef.current = true; } } setActivity(true); return; }
       if (route?.kind === 'lines') { openTalk({ state: s, lines: route.lines }); return; }
       if (route?.kind === 'offer-review') {
         openTalk({
@@ -568,8 +569,8 @@ const RealmsGame: React.FC = () => {
       )}
 
       {/* missão em dados (M01) */}
-      {activity && !talk && !pilotOf(game).done && (
-        <MissionActivity mission={M01} progress={pilotOf(game)} nickname={game.nickname} speak={speakPilot} onChange={onActivityChange} onClose={() => { setActivity(false); void persist(); }} />
+      {activity && !talk && activeMission(game) && !activeMission(game)!.progress.done && (
+        <MissionActivity mission={activeMission(game)!.def} progress={activeMission(game)!.progress} nickname={game.nickname} speak={speakPilot} onChange={onActivityChange} onClose={() => { setActivity(false); void persist(); }} />
       )}
 
       {/* painéis */}
@@ -673,6 +674,7 @@ const RealmsGame: React.FC = () => {
             {panel === 'missions' && (
               <div className="space-y-2">
                 <div className={`rounded-2xl p-3 ${pilotOf(game).done ? 'bg-emerald-50' : 'bg-amber-100'}`}><b>{pilotOf(game).done ? '✅' : '⭐'} 🎫 {M01.title.en}</b> <span className="text-xs font-bold text-slate-500">A1{pilotOf(game).review ? ' · review' : ''}</span><p className="text-sm" lang="pt-BR">{M01.title.pt} — {M01.objective.pt}</p>{pilotGoal && <p className="text-sm font-bold">{pilotGoal.en} / {pilotGoal.pt}</p>}</div>
+                {pilotOf(game).done && <div className={`rounded-2xl p-3 ${progressOf(game, 'M02').done ? 'bg-emerald-50' : 'bg-amber-100'}`}><b>{progressOf(game, 'M02').done ? '✅' : '⭐'} 🪪 {missionDef('M02').title.en}</b> <span className="text-xs font-bold text-slate-500">A1</span><p className="text-sm" lang="pt-BR">{missionDef('M02').title.pt} — {missionDef('M02').objective.pt}</p></div>}
                 {MISSIONS.map(m => {
                 const done = game.done.includes(m.id), active = game.active === m.id;
                 return <div key={m.id} className={`rounded-2xl p-3 ${active ? 'bg-amber-100' : done ? 'bg-emerald-50' : 'bg-slate-50'}`}><b>{done ? '✅' : active ? '⭐' : '🔒'} {m.title}</b> <span className="text-xs font-bold text-slate-500">{m.level}{m.cooperative ? ' · team' : ''}</span>{active && <p className="text-sm">{objective(game)}</p>}</div>;

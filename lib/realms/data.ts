@@ -120,7 +120,8 @@ export const NPCS: NpcDef[] = [
   { id: 'rowan', name: 'Elder Rowan', pos: { x: 4, y: 6 }, look: { kind: 'wolf', body: '#64748b' } },
   { id: 'momo', name: 'Momo', pos: { x: 13, y: 6 }, look: { kind: 'bear', body: '#b45309' } },
   { id: 'hana', name: 'Hana', pos: { x: 22, y: 9 }, look: { kind: 'kid', body: '#f472b6', hair: '#1f2937', skin: '#fcd9b6' } },
-  { id: 'kai', name: 'Kai', pos: { x: 7, y: 11 }, look: { kind: 'kid', body: '#22c55e', hair: '#78350f', skin: '#e8b48a' } },
+  // No portão (doc 03, 02/12/2026: Kai mostra os cartões de idade da M02). Antes ficava em (7, 11).
+  { id: 'kai', name: 'Kai', pos: { x: 20, y: 8 }, look: { kind: 'kid', body: '#22c55e', hair: '#78350f', skin: '#e8b48a' } },
   { id: 'aya', name: 'Aya', pos: { x: 33, y: 20 }, look: { kind: 'kid', body: '#fbbf24', hair: '#78350f', skin: '#e8b48a', hat: '#3b82f6', bag: '#facc15' } },
   { id: 'mei', name: 'Mei', pos: { x: 24, y: 21 }, look: { kind: 'kid', body: '#a78bfa', hair: '#111827', skin: '#fcd9b6', hat: '#ef4444', bag: '#facc15' } },
   { id: 'yuki', name: 'Yuki', pos: { x: 3, y: 15 }, look: { kind: 'kid', body: '#38bdf8', hair: '#f5f5f4', skin: '#fde3c8', hat: '#3b82f6', bag: '#22c55e' } },

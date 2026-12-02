@@ -1,5 +1,5 @@
 // Estado salvo do jogador e regras puras (sem React, sem rede).
-import type { MissionProgress } from './missions/types';
+import type { MissionKey, MissionProgress } from './missions/types';
 import { newProgress } from './missions/engine';
 import { BLOCKING, ITEMS, itemPhrase, pluralOf, MAP, MAP_H, MAP_W, MISSIONS, RECIPES, START, WISPLINGS, type Avatar, type ItemId, type MissionId, type Point, type WisplingId } from './data';
 
@@ -14,7 +14,7 @@ export interface GameState {
    * (1:1 com as pétalas antigas, nome do campo mantido para o save antigo continuar válido).
    */
   rev?: 2;
-  missions?: { M01?: MissionProgress };
+  missions?: Partial<Record<MissionKey, MissionProgress>>;
   nickname: string;
   avatar: Avatar;
   companion: WisplingId;
@@ -46,14 +46,17 @@ export function parseSave(raw: unknown): GameState | null {
   if (g.v !== 1 || typeof g.nickname !== 'string' || !g.avatar || !g.wisplings || !g.pos) return null;
   if (!Number.isFinite(g.pos.x) || !Number.isFinite(g.pos.y)) return null;
   const done = (g.done ?? []).filter(m => MISSIONS.some(d => d.id === m));
-  const m01 = validProgress(g.missions?.M01) ? g.missions!.M01! : newProgress('M01', done.includes('m1'));
-  return { ...(g as GameState), rev: 2, missions: { ...(g.missions ?? {}), M01: m01 }, inventory: g.inventory ?? {}, flags: g.flags ?? {}, done, picked: g.picked ?? {} };
+  // Cada missão é conferida; a que vier estragada some (a M01 volta do começo, ou como revisão no save antigo).
+  const missions: Partial<Record<MissionKey, MissionProgress>> = {};
+  for (const [k, v] of Object.entries(g.missions ?? {})) if (validProgress(v, k)) missions[k as MissionKey] = v;
+  if (!missions.M01) missions.M01 = newProgress('M01', done.includes('m1'));
+  return { ...(g as GameState), rev: 2, missions, inventory: g.inventory ?? {}, flags: g.flags ?? {}, done, picked: g.picked ?? {} };
 }
 
-function validProgress(p: unknown): p is MissionProgress {
+function validProgress(p: unknown, key: string): p is MissionProgress {
   if (!p || typeof p !== 'object') return false;
   const m = p as Partial<MissionProgress>;
-  return m.id === 'M01' && Number.isInteger(m.step) && Number.isInteger(m.variant) && typeof m.results === 'object' && m.results !== null
+  return m.id === key && /^(M0[1-9]|E0[12])$/.test(key) && Number.isInteger(m.step) && Number.isInteger(m.variant) && typeof m.results === 'object' && m.results !== null
     && typeof m.done === 'boolean' && typeof m.rewarded === 'boolean';
 }
 
