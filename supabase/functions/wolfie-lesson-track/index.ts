@@ -86,7 +86,7 @@ const corsHeaders = {
 };
 
 const OPENROUTER_CHAT = "https://openrouter.ai/api/v1/chat/completions";
-// A ponte troca pelo Haiku 5.5 da Anthropic; o OpenRouter fica de reserva.
+// wolfie-text-ai.ts manda à OpenAI (gpt-6-luna); este nome só vale na rota antiga (WOLFIE_TEXT_PROVIDER=gateway).
 const TEXT_MODEL = "anthropic/claude-haiku-4.5";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LOOKBACK_DAYS = 14;
