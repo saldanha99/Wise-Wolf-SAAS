@@ -1,3 +1,19 @@
+### 02/12/2026 — IA de texto fora do ar: chave da Anthropic recusada (401); reserva pelo OpenRouter da Everglades (22:35 UTC)
+
+- **Caso Larissa (Wolfie, 22:05–22:08 UTC):** "Não consegui responder agora" = `wolfie-brain` 503. A `ANTHROPIC_API_KEY` da Wise Wolf
+  (a mesma da Everglades e do Vault `ANTHROPIC_API_KEY_WISEWOLF`) dá 401 "Invalid Anthropic API Key" (até em `GET /v1/models`);
+  último gasto gravado na Anthropic: 01/12 14:10 UTC. A reserva do `ai-gateway` caía no OpenRouter da Wise Wolf, SEM SALDO
+  (US$ 30 de crédito, 30,20 usados → 402). Afetou toda IA de texto (Wolfie clássico de todos os alunos, SDR do WhatsApp,
+  `pedagogical-content`, insights, resumos do Meet). A voz ao vivo (Gemini) e TTS/transcrição (OpenAI) seguiram funcionando.
+- **Decisão do Vinícius (02/12):** usar o OpenRouter da Everglades. Só `.env.functions` mudou (`OPENROUTER_API_KEY`); sem código.
+  A reserva já manda o modelo equivalente (`anthropic/claude-haiku-5.5` US$ 0,10/0,50 por 1M, Sonnet 5.5 onde o código pede):
+  mesma qualidade e preço do Gemini mais barato. A cada 10 min a 1ª chamada ainda tenta a Anthropic (401) e cai na reserva.
+- **Conferido em produção (aluno demo, modo clássico):** prática gerada e Luna respondendo; `wolfie-brain` 200.
+  Print: `/data/OpenBot/Shared/wisewolf/wolfie-larissa-20261202/`.
+- ⚠️ **Pendente do Vinícius:** chave nova da Anthropic (salvar no Vault como `ANTHROPIC_API_KEY_WISEWOLF` e trocar no
+  `.env.functions`) ou saldo no OpenRouter da Wise Wolf. O gasto da Wise Wolf sai da Everglades até lá (saldo ~US$ 29 em 02/12).
+- **Rollback:** `/opt/wisewolf/backup-openrouter-everglades-20261202T223536Z/rollback.sh` (volta a chave do OpenRouter da Wise Wolf).
+
 ### 02/12/2026 — Termo por aluno: assina com o nome do cadastro, a caixa libera o botão (NO AR 22:11 UTC)
 
 - **Caso Márcia (termo `6f790b5d`):** marcou "Li o termo e concordo" e o "Aceitar aluno" ficou desligado. O botão exigia o nome
