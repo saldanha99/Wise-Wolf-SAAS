@@ -37,13 +37,19 @@ export function teacherFormProblem(values: TeacherFormValues): TeacherFormProble
   if (email.length < 5 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return problem('email');
   }
-  if (values.password.length < TEACHER_PASSWORD_MIN || values.password.length > TEACHER_PASSWORD_MAX) {
+  // O servidor conta a senha sem os espaços das pontas (requiredString).
+  const password = values.password.trim();
+  if (password.length < TEACHER_PASSWORD_MIN || password.length > TEACHER_PASSWORD_MAX) {
     return problem('password');
   }
   const name = values.name.trim();
   if (name.length < 2 || name.length > 120) return problem('name');
-  const phoneDigits = values.phone.replace(/\D/g, '');
-  if (phoneDigits.length < 10 || phoneDigits.length > 15) return problem('phone');
+  // O servidor mede o texto (8–24) antes de tirar o que não é dígito (10–15).
+  const phoneText = values.phone.trim();
+  const phoneDigits = phoneText.replace(/\D/g, '');
+  if (phoneText.length < 8 || phoneText.length > 24 || phoneDigits.length < 10 || phoneDigits.length > 15) {
+    return problem('phone');
+  }
   if (values.pixKey.trim().length > 160) return problem('pixKey');
   const rg = values.rg.trim();
   if (rg.length < 3 || rg.length > 30) return problem('rg');
