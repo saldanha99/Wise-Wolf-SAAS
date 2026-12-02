@@ -8,7 +8,7 @@ export interface Bi { en: string; pt: string }
 /** Como a criança respondeu (guardado por item; nunca áudio nem transcrição). */
 export type AnswerMode = 'audio' | 'text' | 'tiles' | 'typed';
 
-export interface ChooseOption { id: string; label: Bi; icon: string }
+export interface ChooseOption { id: string; label: Bi; icon: string; /** Retrato/ilustração (arte do Codex); o emoji fica de reserva. */ image?: string }
 
 export interface FeedbackRule {
   /** A resposta (normalizada) não contém esta palavra. */

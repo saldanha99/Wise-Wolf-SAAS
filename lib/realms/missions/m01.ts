@@ -2,6 +2,7 @@
 // Fonte: /data/OpenBot/Shared/wisewolf/rpg-revisao/04-piloto-apresentacao.md (direção pedagógica, 02/12/2026).
 // Textos copiados do roteiro; mudar aqui = mudar o roteiro aprovado.
 import type { MissionDef } from './types';
+import { PORTRAITS } from '../portraits';
 
 export const PILOT_NAMES = ['Sky', 'Pip', 'River', 'Nova'];
 
@@ -27,9 +28,9 @@ export const M01: MissionDef = {
         kind: 'choose',
         listen: { who: 'rowan', line: { en: 'Hello! My name is Rowan.', pt: 'Olá! Meu nome é Rowan.' } },
         options: [
-          { id: 'rowan', label: { en: 'Rowan', pt: 'Rowan' }, icon: '🐺' },
-          { id: 'momo', label: { en: 'Momo', pt: 'Momo' }, icon: '🐻' },
-          { id: 'hana', label: { en: 'Hana', pt: 'Hana' }, icon: '👧' },
+          { id: 'rowan', label: { en: 'Rowan', pt: 'Rowan' }, icon: '🐺', image: PORTRAITS.rowan },
+          { id: 'momo', label: { en: 'Momo', pt: 'Momo' }, icon: '🐻', image: PORTRAITS.momo },
+          { id: 'hana', label: { en: 'Hana', pt: 'Hana' }, icon: '👧', image: PORTRAITS.hana },
         ],
         answer: 'rowan',
         readInstead: true,
@@ -43,9 +44,9 @@ export const M01: MissionDef = {
       activity: {
         kind: 'choose',
         options: [
-          { id: 'explorer', label: { en: 'with a map', pt: 'com um mapa' }, icon: '🧭🗺️' },
-          { id: 'baker', label: { en: 'with a basket', pt: 'com uma cesta' }, icon: '🧺🥖' },
-          { id: 'fisher', label: { en: 'with a fishing rod', pt: 'com uma vara de pesca' }, icon: '🎣' },
+          { id: 'explorer', label: { en: 'with a map', pt: 'com um mapa' }, icon: '🧭🗺️', image: PORTRAITS.explorer },
+          { id: 'baker', label: { en: 'with a basket', pt: 'com uma cesta' }, icon: '🧺🥖', image: PORTRAITS.momo },
+          { id: 'fisher', label: { en: 'with a fishing rod', pt: 'com uma vara de pesca' }, icon: '🎣', image: PORTRAITS.kenji },
         ],
         answer: 'explorer',
       },

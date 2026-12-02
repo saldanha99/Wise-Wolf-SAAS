@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { currentSays, fill, fillBi, normalizeTokens, shuffled, submit, requestModel, tileToken, type SubmitResult } from '../../lib/realms/missions/engine';
 import type { AnswerMode, Bi, MissionDef, MissionProgress } from '../../lib/realms/missions/types';
 import { npcName } from '../../lib/realms/missions/pilot';
+import { PASS_IMAGE, PORTRAITS } from '../../lib/realms/portraits';
 
 /** Entrada por voz: desligada nesta etapa. Ligar exige decisão da escola/família e do jurídico. */
 export const VOICE_INPUT_ENABLED = false;
@@ -102,11 +103,11 @@ export const MissionActivity: React.FC<{
     <div className="absolute inset-x-2 bottom-2 z-30 mx-auto max-h-[86dvh] max-w-3xl overflow-y-auto rounded-3xl border-4 border-white bg-white/97 p-4 shadow-2xl sm:bottom-6" role="dialog" aria-modal="true" aria-label={`${mission.title.en} — ${step.id}`}>
       <div ref={liveRef} tabIndex={-1} aria-live="polite" className="outline-none">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-black uppercase tracking-widest text-pink-600">🎫 {mission.title.en} · {mission.title.pt}</p>
+          <p className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-pink-600">{progress.results.L2?.ok ? <img src={PASS_IMAGE.blank} alt="Explorer pass / Passe de explorador" className="h-8 w-auto" /> : '🎫'} {mission.title.en} · {mission.title.pt}</p>
           <span className="rounded-full bg-violet-100 px-2 text-xs font-black text-violet-700">{progress.step} / {mission.steps.length - 1}</span>
         </div>
         {says && !(act.kind === 'choose' && act.listen) && (
-          <p className="mt-2 rounded-2xl bg-amber-50 p-3"><span className="text-xs font-black uppercase text-amber-700">{whoLabel}</span><BiText b={fillBi(says, name)} big /></p>
+          <div className="mt-2 flex items-start gap-3 rounded-2xl bg-amber-50 p-3">{PORTRAITS[(whoLabel === 'WISE' ? 'WISE' : npc) as keyof typeof PORTRAITS] && <img src={PORTRAITS[(whoLabel === 'WISE' ? 'WISE' : npc) as keyof typeof PORTRAITS]} alt="" className="h-16 w-16 shrink-0 rounded-2xl bg-white object-contain" />}<p className="min-w-0"><span className="text-xs font-black uppercase text-amber-700">{whoLabel}</span><BiText b={fillBi(says, name)} big /></p></div>
         )}
         {act.kind === 'choose' && act.listen && (
           <p className="mt-2 rounded-2xl bg-amber-50 p-3 text-sm font-bold text-amber-800">
@@ -130,7 +131,7 @@ export const MissionActivity: React.FC<{
         <div className="mt-3 grid grid-cols-3 gap-2">
           {act.options.map(o => (
             <button key={o.id} type="button" disabled={feedback?.tone === 'good'} onClick={() => send(o.id, act.listen ? (readInstead || audioFailed ? 'text' : 'audio') : 'tiles')} className="min-h-[96px] rounded-2xl border-b-4 border-slate-300 bg-slate-50 p-2 text-center">
-              <span className="block text-3xl" aria-hidden>{o.icon}</span>
+              {o.image ? <img src={o.image} alt="" className="mx-auto h-20 w-20 object-contain" /> : <span className="block text-3xl" aria-hidden>{o.icon}</span>}
               <span className="block text-sm font-black" lang="en">{o.label.en}</span>
               <span className="block text-xs font-bold text-slate-500" lang="pt-BR">{o.label.pt}</span>
             </button>

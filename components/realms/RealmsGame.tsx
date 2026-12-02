@@ -13,6 +13,7 @@ import { DEFAULT_VOICE, speak, type VoiceSettings } from '../../lib/kids/speech'
 import { CharacterCreator } from './CharacterCreator';
 import { useRealmsMultiplayer } from './useRealmsMultiplayer';
 import { MissionActivity } from './MissionActivity';
+import { PASS_IMAGE } from '../../lib/realms/portraits';
 import { M01 } from '../../lib/realms/missions/m01';
 import { currentNpc, newProgress } from '../../lib/realms/missions/engine';
 import { finishPilot, pilotObjective, pilotOf, pilotRoute, pilotTarget, withPilot } from '../../lib/realms/missions/pilot';
@@ -587,7 +588,7 @@ const RealmsGame: React.FC = () => {
 
             {panel === 'bag' && (
               <>
-                {pilotOf(game).done && <p className="mb-2 rounded-2xl bg-emerald-50 p-3 font-black">🎫 Explorer pass · stamped <span className="block text-sm font-bold text-slate-500">Passe de explorador · carimbado</span></p>}
+                {pilotOf(game).done && <div className="mb-2 flex items-center gap-3 rounded-2xl bg-emerald-50 p-3"><img src={PASS_IMAGE.stamped} alt="" className="h-14 w-auto" /><p className="font-black">Explorer pass · stamped <span className="block text-sm font-bold text-slate-500">Passe de explorador · carimbado</span></p></div>}
                 {Object.keys(game.inventory).length === 0 ? <p className="text-lg font-bold text-slate-500">Your bag is empty. Pick apples, berries and flowers!</p> : (
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{(Object.keys(game.inventory) as ItemId[]).filter(i => ITEMS[i]).map(i => <button key={i} type="button" onClick={() => sayAloud(`${ITEMS[i].text}`)} className="rounded-2xl bg-amber-50 p-3 text-center"><span className="text-3xl">{ITEMS[i].emoji}</span><span className="block text-sm font-black">{i}</span><span className="text-xs font-bold text-slate-500">× {game.inventory[i]}</span></button>)}</div>
                 )}
