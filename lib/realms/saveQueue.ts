@@ -15,7 +15,8 @@ export function createSaveQueue(runOnce: () => Promise<boolean>) {
         try {
           do {
             dirty = false;
-            if (!(await runOnce())) return false;
+            // Erro de rede (promise rejeitada) conta como "não salvou": a tela nunca fica presa em "Saving…".
+            if (!(await runOnce().catch(() => false))) return false;
           } while (dirty);
           return true;
         } finally {

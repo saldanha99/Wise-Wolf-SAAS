@@ -35,6 +35,13 @@ describe('createSaveQueue', () => {
     expect(r.map(x => x.ok)).toEqual([true, false]);
   });
 
+  it('erro de rede vira false e libera a fila (Revisor)', async () => {
+    let n = 0;
+    const q = createSaveQueue(async () => { if (++n === 1) throw new Error('offline'); return true; });
+    expect(await q.request()).toBe(false);
+    expect(await q.request()).toBe(true);
+  });
+
   it('falha para a fila e libera o próximo pedido', async () => {
     let n = 0;
     const q = createSaveQueue(async () => (++n === 1 ? false : true));
