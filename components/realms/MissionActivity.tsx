@@ -44,6 +44,10 @@ export const MissionActivity: React.FC<{
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [modelVisible, setModelVisible] = useState(false);
   const liveRef = useRef<HTMLDivElement>(null);
+  const timerRef = useRef<number | null>(null);
+  useEffect(() => () => { if (timerRef.current) window.clearTimeout(timerRef.current); }, []);
+  // Esc fecha (o progresso já está guardado).
+  useEffect(() => { const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, [onClose]);
 
   // Etapa nova: limpa a tela, anuncia e lê a fala (sem realçar quem fala no desafio de escuta).
   useEffect(() => {
@@ -56,7 +60,6 @@ export const MissionActivity: React.FC<{
   }, [progress.step, progress.variant, progress.round]);
 
   const bank = useMemo(() => (act.kind === 'build' ? shuffled(act.tiles, `${step.id}:${progress.variant}:${progress.round ?? 0}`) : []), [act, step.id, progress.variant, progress.round]);
-  const available = bank.filter((t, i) => picked.filter(p => p === `${i}`).length === 0);
 
   const send = (answer: string | string[], mode: AnswerMode) => {
     const r = submit(mission, progress, answer, mode);
@@ -78,7 +81,7 @@ export const MissionActivity: React.FC<{
     }
     if (r.showModel) { setModelVisible(true); if (act.kind === 'build') speak(fill(act.model.en, name)); }
     setPicked([]); setTyped('');
-    window.setTimeout(() => onChange(r.progress, r), r.advanced || r.transfer ? 1300 : 0);
+    timerRef.current = window.setTimeout(() => onChange(r.progress, r), r.advanced || r.transfer ? 1300 : 0);
   };
 
   const showMe = () => {
@@ -96,7 +99,7 @@ export const MissionActivity: React.FC<{
   const whoLabel = npc === 'rowan' && step.id === 'L1' ? 'WISE' : npcName(npc);
 
   return (
-    <div className="absolute inset-x-2 bottom-2 z-30 mx-auto max-h-[86dvh] max-w-3xl overflow-y-auto rounded-3xl border-4 border-white bg-white/97 p-4 shadow-2xl sm:bottom-6" role="dialog" aria-label={`${mission.title.en} — ${step.id}`}>
+    <div className="absolute inset-x-2 bottom-2 z-30 mx-auto max-h-[86dvh] max-w-3xl overflow-y-auto rounded-3xl border-4 border-white bg-white/97 p-4 shadow-2xl sm:bottom-6" role="dialog" aria-modal="true" aria-label={`${mission.title.en} — ${step.id}`}>
       <div ref={liveRef} tabIndex={-1} aria-live="polite" className="outline-none">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-black uppercase tracking-widest text-pink-600">🎫 {mission.title.en} · {mission.title.pt}</p>
@@ -118,7 +121,7 @@ export const MissionActivity: React.FC<{
       {act.kind === 'name' && (
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {act.names.map(n => (
-            <button key={n} type="button" onClick={() => { speak(`My name is ${n}.`); send(n, 'tiles'); }} className={`min-h-[64px] rounded-2xl border-b-4 px-3 py-3 text-xl font-black ${n === nickname ? 'border-violet-800 bg-violet-500 text-white' : 'border-slate-300 bg-slate-50 text-slate-900'}`}>🪪 {n}</button>
+            <button key={n} type="button" disabled={feedback?.tone === 'good'} onClick={() => { speak(`My name is ${n}.`); send(n, 'tiles'); }} className={`min-h-[64px] rounded-2xl border-b-4 px-3 py-3 text-xl font-black ${n === nickname ? 'border-violet-800 bg-violet-500 text-white' : 'border-slate-300 bg-slate-50 text-slate-900'}`}>🪪 {n}</button>
           ))}
         </div>
       )}
@@ -151,12 +154,11 @@ export const MissionActivity: React.FC<{
           {!typing && (
             <>
               <div className="flex min-h-[56px] flex-wrap gap-2 rounded-2xl border-2 border-dashed border-violet-300 bg-violet-50 p-2" aria-label="Your sentence / Sua frase">
-                {picked.map((idx, k) => <button key={k} type="button" onClick={() => setPicked(picked.filter((_, j) => j !== k))} className="min-h-[44px] rounded-xl bg-violet-600 px-3 text-lg font-black text-white">{bank[Number(idx)] === '{name}' ? name : bank[Number(idx)]}</button>)}
+                {picked.map((idx, k) => <button key={k} type="button" onClick={() => setPicked(picked.filter((_, j) => j !== k))} className="min-h-[44px] min-w-[44px] rounded-xl bg-violet-600 px-3 text-lg font-black text-white">{bank[Number(idx)] === '{name}' ? name : bank[Number(idx)]}</button>)}
               </div>
               <div className="flex flex-wrap gap-2">
-                {bank.map((t, i) => !picked.includes(`${i}`) && <button key={i} type="button" onClick={() => setPicked([...picked, `${i}`])} className="min-h-[44px] rounded-xl border-b-4 border-slate-300 bg-white px-3 text-lg font-black">{t === '{name}' ? `🪪 ${name}` : t}</button>)}
+                {bank.map((t, i) => !picked.includes(`${i}`) && <button key={i} type="button" onClick={() => setPicked([...picked, `${i}`])} className="min-h-[44px] min-w-[44px] rounded-xl border-b-4 border-slate-300 bg-white px-3 text-lg font-black">{t === '{name}' ? `🪪 ${name}` : t}</button>)}
               </div>
-              {available.length === 0 && null}
             </>
           )}
           {typing && (

@@ -157,24 +157,29 @@ const RealmsGame: React.FC = () => {
   // --- salvar -----------------------------------------------------------------
   // Um save por vez: dois saves juntos (o automático de 15 s e o da etapa) mandavam a MESMA versão e o segundo
   // virava "conflito" falso (achado no teste do piloto, 02/12/2026). O pedido que chega no meio só marca e roda depois.
-  const savingRef = useRef<Promise<void> | null>(null);
+  const savingRef = useRef<Promise<boolean> | null>(null);
   const conflictRef = useRef(false);
-  const persist = useCallback(async (): Promise<void> => {
-    if (mode !== 'student' || conflictRef.current) return;
+  /** Devolve true quando o estado atual ficou gravado. */
+  const persist = useCallback(async (): Promise<boolean> => {
+    if (mode !== 'student') return true;
+    if (conflictRef.current) return false;
     if (savingRef.current) { dirtyRef.current = true; return savingRef.current; }
-    const run = (async () => {
-      do {
-        const s = gameRef.current;
-        if (!s) return;
-        dirtyRef.current = false;
-        setSaveStatus('saving');
-        const r = await persistence.save({ ...s, pos: { x: Math.round(posRef.current.x), y: Math.round(posRef.current.y) } }, versionRef.current);
-        if (r.ok) { versionRef.current = r.version; setSaveStatus('saved'); }
-        else { if (r.reason === 'version_conflict') conflictRef.current = true; setSaveStatus(r.reason === 'version_conflict' ? 'conflict' : 'error'); return; }
-      } while (dirtyRef.current);
+    const run = (async (): Promise<boolean> => {
+      try {
+        do {
+          const s = gameRef.current;
+          if (!s) return false;
+          dirtyRef.current = false;
+          setSaveStatus('saving');
+          const r = await persistence.save({ ...s, pos: { x: Math.round(posRef.current.x), y: Math.round(posRef.current.y) } }, versionRef.current);
+          if (r.ok) { versionRef.current = r.version; setSaveStatus('saved'); }
+          else { if (r.reason === 'version_conflict') conflictRef.current = true; setSaveStatus(r.reason === 'version_conflict' ? 'conflict' : 'error'); return false; }
+        } while (dirtyRef.current);
+        return true;
+      } finally { savingRef.current = null; }
     })();
     savingRef.current = run;
-    try { await run; } finally { savingRef.current = null; }
+    return run;
   }, [mode, persistence]);
 
   useEffect(() => {
@@ -582,8 +587,9 @@ const RealmsGame: React.FC = () => {
 
             {panel === 'bag' && (
               <>
+                {pilotOf(game).done && <p className="mb-2 rounded-2xl bg-emerald-50 p-3 font-black">🎫 Explorer pass · stamped <span className="block text-sm font-bold text-slate-500">Passe de explorador · carimbado</span></p>}
                 {Object.keys(game.inventory).length === 0 ? <p className="text-lg font-bold text-slate-500">Your bag is empty. Pick apples, berries and flowers!</p> : (
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{(Object.keys(game.inventory) as ItemId[]).map(i => <button key={i} type="button" onClick={() => sayAloud(`${ITEMS[i].text}`)} className="rounded-2xl bg-amber-50 p-3 text-center"><span className="text-3xl">{ITEMS[i].emoji}</span><span className="block text-sm font-black">{i}</span><span className="text-xs font-bold text-slate-500">× {game.inventory[i]}</span></button>)}</div>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{(Object.keys(game.inventory) as ItemId[]).filter(i => ITEMS[i]).map(i => <button key={i} type="button" onClick={() => sayAloud(`${ITEMS[i].text}`)} className="rounded-2xl bg-amber-50 p-3 text-center"><span className="text-3xl">{ITEMS[i].emoji}</span><span className="block text-sm font-black">{i}</span><span className="text-xs font-bold text-slate-500">× {game.inventory[i]}</span></button>)}</div>
                 )}
                 <h3 className="mt-5 text-lg font-black">Make things</h3>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">{RECIPES.map(r => (
@@ -682,7 +688,7 @@ const RealmsGame: React.FC = () => {
                 <label className="flex items-center justify-between font-bold">Sound <input type="checkbox" checked={!muted} onChange={e => setMuted(!e.target.checked)} className="h-6 w-6" /></label>
                 <label className="flex items-center justify-between font-bold">Show the yellow arrow <input type="checkbox" checked={showArrow} onChange={e => setShowArrow(e.target.checked)} className="h-6 w-6" /></label>
                 <label className="block font-bold">Voice speed<input type="range" min={0.6} max={1.2} step={0.05} value={voice.rate} onChange={e => setVoice(v => ({ ...v, rate: Number(e.target.value) }))} className="w-full" /></label>
-                {mode === 'student' && <button type="button" onClick={() => { setToast('Saving…'); void persist().then(() => setToast('Saved! See you soon.')); window.setTimeout(() => setToast(null), 2500); setPanel(null); }} className="w-full rounded-2xl bg-teal-500 py-3 text-lg font-black text-white">💾 Save and rest</button>}
+                {mode === 'student' && <button type="button" onClick={() => { setToast('Saving… / Salvando…'); void persist().then(ok => setToast(ok ? 'Saved! See you soon. / Jogo salvo! Até logo.' : 'Not saved. Try again. / Não salvou. Tente de novo.')); window.setTimeout(() => setToast(null), 2500); setPanel(null); }} className="w-full rounded-2xl bg-teal-500 py-3 text-lg font-black text-white">💾 Save and rest</button>}
                 <p className="text-xs text-slate-500">{mode === 'student' ? (saveStatus === 'saved' ? 'Your adventure is saved.' : saveStatus === 'error' ? 'We could not save. We will try again.' : 'The game saves your progress.') : 'Teacher mode does not save.'}</p>
               </div>
             )}

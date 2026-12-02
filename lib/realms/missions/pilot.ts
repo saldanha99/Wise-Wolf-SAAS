@@ -64,12 +64,13 @@ export function pilotTarget(s: GameState): Point | null {
  * Conclusão: passe carimbado, mapa e 5 moedas UMA vez (clique duplo, reabrir o Kai ou sincronizar não repetem).
  * Revisão de save antigo: o mapa e as moedas da apresentação antiga não se repetem.
  */
-export function finishPilot(s: GameState): { state: GameState; lines: BiLine[]; rewards: { item?: 'map' | 'explorer pass'; coins: number }[] } {
+export function finishPilot(s: GameState): { state: GameState; lines: BiLine[]; rewards: { item?: 'map'; coins: number }[] } {
   const p = pilotOf(s);
   if (!p.done || p.rewarded) return { state: s, lines: [], rewards: [] };
   let next = s;
-  const rewards: { item?: 'map' | 'explorer pass'; coins: number }[] = [];
-  if (!has(next, 'explorer pass')) { next = give(next, 'explorer pass'); rewards.push({ item: 'explorer pass', coins: 0 }); }
+  const rewards: { item?: 'map'; coins: number }[] = [];
+  // O passe NÃO vai para o inventário: o jogo antigo quebra a mochila com item que não conhece (Revisor 02/12).
+  // A mochila mostra o passe carimbado a partir de `missions.M01.done`.
   if (!p.review) {
     if (!has(next, 'map')) { next = give(next, 'map'); rewards.push({ item: 'map', coins: 0 }); }
     next = { ...next, petals: next.petals + M01.reward.coins };
@@ -78,7 +79,8 @@ export function finishPilot(s: GameState): { state: GameState; lines: BiLine[]; 
   // A apresentação antiga (m1) fica cumprida para as missões seguintes continuarem.
   if (!isDone(next, 'm1')) next = completeMission(next, 'm1', 0);
   next = withPilot(next, { ...p, rewarded: true });
-  const lines = M01.closing.map(c => { const b = fillBi(c.line, p.name); return { who: c.who === 'WISE' ? 'WISE' : npcName(c.who), text: b.en, pt: b.pt }; });
+  const closing = p.review ? M01.closing.filter(c => c.who !== 'rowan') : M01.closing; // revisão: sem "Take this map."
+  const lines = closing.map(c => { const b = fillBi(c.line, p.name); return { who: c.who === 'WISE' ? 'WISE' : npcName(c.who), text: b.en, pt: b.pt }; });
   return { state: next, lines, rewards };
 }
 

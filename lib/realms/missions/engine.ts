@@ -34,9 +34,11 @@ const GREETINGS = new Set(['hello', 'hi', 'hey']);
  * inicial e contrações ("I'm" → "i am", "he's" → "he is") não mudam o resultado. O apelido é UMA peça.
  */
 export function normalizeTokens(raw: string, name: string): string[] {
-  let text = raw.toLowerCase().replace(/[’‘`´]/g, "'");
-  const nm = name.trim().toLowerCase();
-  if (nm) text = text.split(nm).join(' {name} ');
+  // Chaves digitadas não viram o cartão do apelido ("My name is {name}" não passa) — Revisor 02/12.
+  let text = raw.toLowerCase().replace(/[’‘`´]/g, "'").replace(/[{}]/g, ' ');
+  const nm = name.trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Só a palavra inteira ("issky" não vira "is {name}").
+  if (nm) text = text.replace(new RegExp(`(^|[^a-z])${nm}(?=$|[^a-z])`, 'g'), '$1 {name} ');
   text = text
     .replace(/\b(i)'m\b/g, '$1 am')
     .replace(/\b(he|she|it|what|that)'s\b/g, '$1 is')

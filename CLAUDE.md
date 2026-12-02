@@ -18,10 +18,8 @@
 - **Testes:** `lib/realms/missions/missions.test.ts` (10 aceites do doc 04) + suíte 1839/1839. E2E no staging com o aluno da
   `demo-escola`; relatório e prints em `rpg-revisao/staging-etapa1/`.
 - **Staging:** `https://staging-rpg-wisewolf.179-236-255-4.sslip.io/realms` (container `wisewolf-staging-rpg`, `/opt/wisewolf/staging-rpg`).
-  ⚠️ **Caddy:** o `everglades-proxy` monta `/opt/everglades/Caddyfile` pelo INODE e está com o arquivo de 01/12 16:20 UTC (o host foi
-  substituído depois; 43 linhas do host NÃO estão no ar). O bloco do staging foi carregado de `/config/Caddyfile.live-with-rpg`
-  (viva + bloco). Remover: `/opt/wisewolf/backups/caddy-staging-rpg-20261202T164306Z/rollback.sh`. Reiniciar o proxy publica TUDO
-  que está pendente no host (combinar com o dono antes).
+  Caddy: bloco no arquivo real `/opt/everglades/caddy/Caddyfile` (o proxy monta o DIRETÓRIO desde 02/12 ~17:00 UTC, Dev Next.js;
+  nunca `sed -i` no symlink `/opt/everglades/Caddyfile`). Remover: `/opt/wisewolf/backups/caddy-staging-rpg-20261202T164306Z/rollback.sh`.
 - **Fora:** voz de entrada, arte do Codex (passe, carimbo, cartões), multiplayer (frases do `server.ts` corrigidas, servidor não
   publicado), M02+.
 

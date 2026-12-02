@@ -51,6 +51,12 @@ describe('M01 — normalização da resposta digitada', () => {
     expect(toks('I’m a new explorer!')).toEqual(['i', 'am', 'a', 'new', 'explorer']);
     expect(toks("Hi! I'm a new explorer.")).toEqual(['i', 'am', 'a', 'new', 'explorer']);
   });
+  it('chaves e apelido colado não passam (Revisor 02/12)', () => {
+    expect(checkAnswer(M01.steps[7].activity, toks('My name is {name}'))).toMatchObject({ kind: 'wrong' });
+    expect(checkAnswer(M01.steps[7].activity, toks('My name issky'))).toMatchObject({ kind: 'wrong' });
+    expect(checkAnswer(M01.steps[7].activity, toks('My name is Skyler'))).toMatchObject({ kind: 'wrong' });
+    expect(checkAnswer(M01.steps[7].activity, toks('my name is SKY'))).toMatchObject({ kind: 'correct' });
+  });
   it('nome diferente do cartão não vale como o apelido', () => {
     expect(checkAnswer(M01.steps[7].activity, toks('My name is Pedro'))).toMatchObject({ kind: 'wrong' });
   });
@@ -141,7 +147,8 @@ describe('M01 — testes de aceite (doc 04)', () => {
     const second = finishPilot(first.state);
     expect(second.rewards).toEqual([]);
     expect(first.state.inventory.map).toBe(1);
-    expect(first.state.inventory['explorer pass']).toBe(1);
+    expect(first.state.inventory['explorer pass']).toBeUndefined(); // passe vem de missions.M01 (jogo antigo não quebra)
+    expect(pilotOf(first.state)).toMatchObject({ done: true, rewarded: true });
     expect(second.state.petals).toBe(before + 5);
     expect(pilotRoute(second.state, 'kai')).toBeNull(); // Kai volta à conversa normal
   });
