@@ -3,7 +3,7 @@
 - **Pedido (direção pedagógica via Chefe):** o jogo ensinava pouco (escolher frase pronta, sem verificação). Roteiro em
   `/data/OpenBot/Shared/wisewolf/rpg-revisao/` (01 auditoria 103 trocas, 02 currículo M01–M09, 03 aventura/arte, 04 piloto M01).
   Branch `feat/rpg-glowtrail-etapa1`. Produção só com OK do Vinícius e da direção pedagógica.
-- **Nome:** `lib/realms/brand.ts` (`GAME_NAME` = "Glowtrail", provisório; o nome antigo era marca de terceiros). Aba, capa,
+- **Nome:** `lib/realms/brand.ts` (`GAME_NAME` = "Hello, Lanterns!", escolhido pelo Vinícius em 02/12; o nome antigo era marca de terceiros). Aba, capa,
   cartão do professor, tour e fala final usam a constante. Rota `/realms` e `realm_*` ficam.
 - **Missões em dados:** `lib/realms/missions/` — `types.ts` (texto `{en, pt}` obrigatório; `missingTranslations` no teste),
   `m01.ts` (roteiro do doc 04 copiado), `engine.ts` (puro: normalização, `checkAnswer`, `submit` — 2 erros em item de saída →

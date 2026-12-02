@@ -1130,7 +1130,7 @@ const App: React.FC = () => {
     </Suspense>;
   }
 
-  // Wise Wolves — The Forgotten Realms: só aluno com link pessoal (?t=) ou professor logado (?mode=teacher).
+  // Hello, Lanterns! (jogo de inglês): só aluno com link pessoal (?t=) ou professor logado (?mode=teacher).
   if (path === '/realms') {
     return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-pink-100"><Loader2 className="animate-spin text-pink-600" size={32} /></div>}>
       <RealmsGame />

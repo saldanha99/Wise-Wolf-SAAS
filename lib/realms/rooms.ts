@@ -1,4 +1,4 @@
-// Salas privadas do Forgotten Realms — regras do servidor (autoritativas), sem rede.
+// Salas privadas do Hello, Lanterns! — regras do servidor (autoritativas), sem rede.
 // O servidor (services/realms-server) só liga isto ao WebSocket.
 import { BLOCKING, MAP, MAP_H, MAP_W, QUICK_PHRASES, START, type Avatar, type WisplingId } from './data';
 

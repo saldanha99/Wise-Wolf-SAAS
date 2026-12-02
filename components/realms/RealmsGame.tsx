@@ -1,4 +1,4 @@
-// Wise Wolves — The Forgotten Realms (/realms). Single-player da 1ª entrega.
+// Hello, Lanterns! (/realms; nome em lib/realms/brand.ts). Single-player da 1ª entrega.
 // Entrada: link pessoal do aluno (?t=), criado pela escola; sem senha.
 // Modo professor (?mode=teacher): exige sessão de professor/direção no portal; não salva.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';

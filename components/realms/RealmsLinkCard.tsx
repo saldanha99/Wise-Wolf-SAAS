@@ -1,4 +1,4 @@
-// Cartão do professor: gera o link pessoal do aluno para o Forgotten Realms e
+// Cartão do professor: gera o link pessoal do aluno para o Hello, Lanterns! e
 // abre o modo professor. O link vale só para aquele aluno e substitui o anterior.
 // O link pessoal abre o jogo sem login (o aluno não precisa saber entrar no portal).
 // Também aparece dentro do Modo professor (inGame), para gerar o link durante a aula.

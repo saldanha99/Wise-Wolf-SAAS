@@ -1,4 +1,4 @@
-// Servidor de jogo do Forgotten Realms (salas privadas, autoritativo).
+// Servidor de jogo do Hello, Lanterns! (salas privadas, autoritativo).
 // Roda num container próprio na VPS, atrás do Caddy em wss://system.../realms-ws.
 // Confere cada link pessoal no banco (realm_mp_identity, só service_role),
 // guarda as salas em memória e valida todo movimento, fala e missão.

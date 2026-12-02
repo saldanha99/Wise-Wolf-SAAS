@@ -1,4 +1,4 @@
-// Wise Wolves — The Forgotten Realms: dados do mundo (Sakura Valley).
+// Hello, Lanterns!: dados do mundo (Sakura Valley).
 // Tudo que a criança lê no jogo é em inglês. Comentários em português.
 
 export const TILE = 32;
