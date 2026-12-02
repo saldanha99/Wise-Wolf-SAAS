@@ -1,3 +1,25 @@
+### 02/12/2026 — Cadastro do professor: senha e dados conferidos antes do contrato; link da sala nunca barra (NO AR 15:31 UTC)
+
+- **Caso Márcia (convite `e4542353`), 01/12 21:13–21:18 UTC:** três 400 do `register-teacher` DEPOIS do contrato
+  assinado. O log da função se perdeu (container recriado 21:25); o campo saiu do tamanho da resposta no log do Kong,
+  reproduzido em produção com o mesmo gzip (`Accept-Encoding: gzip`): **93 = `password`** (fora de 8–128, contada sem os
+  espaços das pontas), **150 = `meetLink`**, 102 = `contractAccepted`, 101 = `cpf`. Medir assim de novo quando faltar log.
+- **Servidor (`25e6ce3`):** `normalizeMeetingLink` pega o 1º link http(s) do texto ("Link: https://meet…"); o que não for
+  https com domínio (texto solto, mailto:, javascript:, user:pw@, localhost) vira campo em branco — nunca 400.
+- **Front (`25e6ce3` + `327059c`, Revisor Ok):** `lib/teacherOnboardingCheck.ts` confere no "Revisar contrato" as MESMAS
+  regras e mensagens do servidor (importadas de `register-teacher/input-errors.ts` e `normalize.ts`; senha com `trim`,
+  WhatsApp 8–24 caracteres e 10–15 dígitos), com foco no campo. Senha: "mínimo 8 caracteres" + `minLength`.
+- **E2E em produção (oferta de teste `9937dcc7`, Google simulado por `teacher_invite_google_take_state` + `_confirm`):**
+  senha "1234567 " parou no formulário com a mensagem; link "Link: https://meet…" gravado como
+  `https://meet.google.com/abc-defg-hij`; conta + contrato v3 + convite consumido (200). ⚠️ O boas-vindas vai por WhatsApp
+  para o telefone do formulário: use número que não existe no WhatsApp (conferido `exists:false`). Limpeza: 14 linhas
+  (`e2e-test-rows.jsonl` no backup, inclusive `whatsapp_messages_log`) + PDF do bucket `contracts` pela API do Storage.
+- **Convite da Márcia prorrogado 7 dias:** vence 10/12 12:11 BRT (`rollback-offer.sql` no backup). ⚠️ `create_invite_offer`
+  dá 48 h ao convite de professor.
+- **No ar:** `register-teacher` (index, normalize + teste; linha do manifest) e front `index-CURikLA3.js` (57 arquivos fora de
+  `assets/` iguais; chmod antes do rsync). **Rollback:** `/opt/wisewolf/backup-cadastro-marcia-20261202T153107Z/rollback.sh`
+  (função + front de `dist.prev-cadastro-marcia-20261202T153107Z`).
+
 ### 01/12/2026 — Presença do professor no relatório do Meet com e-mail mascarado (NO AR 21:25 UTC, dd791c2 + a99b9c2)
 
 - **Causa (caso Daniel, 01/12):** o relatório de presença do Google chega em português com a coluna "Enviar e-mail" (o
