@@ -22,7 +22,6 @@ const StudentTermSign: React.FC = () => {
     const [busy, setBusy] = useState(false);
     const [done, setDone] = useState<'signed' | 'declined' | 'confirmed' | null>(null);
     const [showBody, setShowBody] = useState(false);
-    const [typedName, setTypedName] = useState('');
     const [accepted, setAccepted] = useState(false);
     const [identity, setIdentity] = useState<IdentityForm>({ kind: 'INDIVIDUAL', companyName: '', cnpj: '', companyAddress: '', representativeCpf: '' });
     const [authority, setAuthority] = useState(false);
@@ -68,7 +67,7 @@ const StudentTermSign: React.FC = () => {
 
     const sign = async () => {
         if (!view) return;
-        if (await act('sign', { typed_name: typedName, content_hash: view.content_hash, accepted: true, has_authority: true })) setDone('signed');
+        if (await act('sign', { typed_name: view.signer_name, content_hash: view.content_hash, accepted: true, has_authority: true })) setDone('signed');
     };
 
     const decline = async () => {
@@ -162,7 +161,8 @@ const StudentTermSign: React.FC = () => {
     }
 
     const isTeacher = view.signer === 'TEACHER';
-    const nameOk = typedName.trim().toLowerCase() === (view.signer_name || '').trim().toLowerCase();
+    // Assinatura = nome do cadastro (perfil). O servidor confere o mesmo nome e grava texto, data, hora e IP.
+    const signerName = (view.signer_name || '').trim();
 
     return shell(
         <>
@@ -271,13 +271,13 @@ const StudentTermSign: React.FC = () => {
                             Li o termo e concordo com as condições{isTeacher ? '' : ', em nome da escola'}.
                         </label>
                         <div>
-                            <label htmlFor="term-typed-name" className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 block">Assine digitando seu nome completo</label>
-                            <input id="term-typed-name" value={typedName} onChange={e => setTypedName(e.target.value)} placeholder={view.signer_name} autoComplete="off"
-                                className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base text-slate-800" style={{ fontFamily: 'cursive' }} />
-                            {typedName.trim().length > 3 && !nameOk && <p className="text-[11px] text-amber-600 mt-1">Digite o nome exatamente como no cadastro: {view.signer_name}</p>}
+                            <p id="term-signer-label" className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 block">Assinatura (nome do seu cadastro)</p>
+                            <div id="term-signer-name" aria-labelledby="term-signer-label" data-testid="term-signer-name"
+                                className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base text-slate-800" style={{ fontFamily: 'cursive' }}>{signerName || '—'}</div>
+                            <p className="text-[11px] text-slate-500 mt-1">Ao marcar a caixa e tocar no botão, você assina com este nome.</p>
                         </div>
                         {error && <p className="text-xs text-red-500 font-bold">{error}</p>}
-                        <button type="button" onClick={sign} disabled={busy || !accepted || !nameOk} className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest disabled:opacity-40 flex items-center justify-center gap-2">
+                        <button type="button" onClick={sign} disabled={busy || !accepted || !signerName} className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest disabled:opacity-40 flex items-center justify-center gap-2">
                             {busy ? <Loader2 size={14} className="animate-spin" /> : <FileSignature size={14} />} {isTeacher ? 'Aceitar aluno' : 'Assinar pela escola'}
                         </button>
                         {isTeacher && (

@@ -32,21 +32,47 @@ describe('aceite do termo pelo link do WhatsApp', () => {
     expect(summary).toContain('10 vezes');
   });
 
-  it('só libera a assinatura com o nome do cadastro e o aceite marcado', async () => {
+  it('assina com o nome do cadastro: só a caixa libera o botão, sem digitar nada', async () => {
     rpc.mockResolvedValueOnce({ data: view, error: null }).mockResolvedValueOnce({ data: { ok: true, phase: 'FAMILY_PENDING' }, error: null });
     render(<StudentTermSign />);
     const button = await screen.findByRole('button', { name: /Aceitar aluno/i });
-    fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.change(screen.getByLabelText(/Assine digitando/i), { target: { value: 'Outra Pessoa' } });
+    expect(screen.getByTestId('term-signer-name').textContent).toBe('Maria Fixture');
+    expect(screen.queryByRole('textbox')).toBeNull();
     expect((button as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText(/Assine digitando/i), { target: { value: 'maria fixture' } });
+    fireEvent.click(screen.getByRole('checkbox'));
     expect((button as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(button);
     await waitFor(() => expect(screen.getByText('Assinado ✅')).toBeTruthy());
     expect(rpc).toHaveBeenLastCalledWith('student_term_link_act', {
       p_token: TOKEN, p_action: 'sign',
-      p_payload: { typed_name: 'maria fixture', content_hash: view.content_hash, accepted: true, has_authority: true },
+      p_payload: { typed_name: 'Maria Fixture', content_hash: view.content_hash, accepted: true, has_authority: true },
     });
+  });
+
+  it('caso Márcia (02/12): nome do cadastro aparece preenchido e o botão ativa só com a caixa', async () => {
+    for (const name of ['Marcia Santos Araujo', 'Márcia Santos Araújo']) {
+      rpc.mockReset();
+      rpc.mockResolvedValueOnce({ data: { ...view, signer_name: name, teacher_name: name }, error: null })
+        .mockResolvedValueOnce({ data: { ok: true, phase: 'FAMILY_PENDING' }, error: null });
+      const { unmount } = render(<StudentTermSign />);
+      const button = await screen.findByRole('button', { name: /Aceitar aluno/i });
+      expect(screen.getByTestId('term-signer-name').textContent).toBe(name);
+      fireEvent.click(screen.getByRole('checkbox'));
+      expect((button as HTMLButtonElement).disabled).toBe(false);
+      fireEvent.click(button);
+      await waitFor(() => expect(rpc).toHaveBeenLastCalledWith('student_term_link_act', expect.objectContaining({
+        p_action: 'sign', p_payload: expect.objectContaining({ typed_name: name, accepted: true }),
+      })));
+      unmount();
+    }
+  });
+
+  it('sem nome no cadastro o botão fica desligado mesmo com a caixa', async () => {
+    rpc.mockResolvedValueOnce({ data: { ...view, signer_name: '' }, error: null });
+    render(<StudentTermSign />);
+    const button = await screen.findByRole('button', { name: /Aceitar aluno/i });
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect((button as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('pede os dados de prestador antes de assinar quando faltam', async () => {
