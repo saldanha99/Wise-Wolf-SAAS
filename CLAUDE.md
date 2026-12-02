@@ -1,3 +1,30 @@
+### 02/12/2026 — RPG de inglês, etapa 1: missões em dados, M01 piloto, 103 correções e nome Glowtrail (SÓ STAGING)
+
+- **Pedido (direção pedagógica via Chefe):** o jogo ensinava pouco (escolher frase pronta, sem verificação). Roteiro em
+  `/data/OpenBot/Shared/wisewolf/rpg-revisao/` (01 auditoria 103 trocas, 02 currículo M01–M09, 03 aventura/arte, 04 piloto M01).
+  Branch `feat/rpg-glowtrail-etapa1`. Produção só com OK do Vinícius e da direção pedagógica.
+- **Nome:** `lib/realms/brand.ts` (`GAME_NAME` = "Glowtrail", provisório; o nome antigo era marca de terceiros). Aba, capa,
+  cartão do professor, tour e fala final usam a constante. Rota `/realms` e `realm_*` ficam.
+- **Missões em dados:** `lib/realms/missions/` — `types.ts` (texto `{en, pt}` obrigatório; `missingTranslations` no teste),
+  `m01.ts` (roteiro do doc 04 copiado), `engine.ts` (puro: normalização, `checkAnswer`, `submit` — 2 erros em item de saída →
+  modelo; acerto com modelo = treino → variante de transferência; concluir exige L1–Q2 válidos e Q1/Q2 sem ajuda),
+  `pilot.ts` (quem fala, diário, seta, portão, recompensa UMA vez). Tela: `components/realms/MissionActivity.tsx` (toque padrão,
+  `VOICE_INPUT_ENABLED = false` por LGPD, "Read instead", "Type", "Show me", aria-live). NPC fora da sequência só cumprimenta e
+  indica o destino.
+- **Save v2 sem banco novo:** `realm_save` só aceita `v = '1'`; o v2 é `rev: 2` + `missions.M01` DENTRO do envelope v1. O jogo
+  antigo preserva os campos ({...g}). Save antigo vira v2 ao abrir; com `m1` feita, o piloto é revisão (sem mapa/moedas de novo).
+  `petals` é o saldo de MOEDAS (1:1). Apelidos fictícios Sky/Pip/River/Nova no lugar do nome real.
+- **Saves em fila:** `persist()` roda um por vez (o automático de 15 s e o da etapa davam falso "aberto em outra janela").
+- **Testes:** `lib/realms/missions/missions.test.ts` (10 aceites do doc 04) + suíte 1839/1839. E2E no staging com o aluno da
+  `demo-escola`; relatório e prints em `rpg-revisao/staging-etapa1/`.
+- **Staging:** `https://staging-rpg-wisewolf.179-236-255-4.sslip.io/realms` (container `wisewolf-staging-rpg`, `/opt/wisewolf/staging-rpg`).
+  ⚠️ **Caddy:** o `everglades-proxy` monta `/opt/everglades/Caddyfile` pelo INODE e está com o arquivo de 01/12 16:20 UTC (o host foi
+  substituído depois; 43 linhas do host NÃO estão no ar). O bloco do staging foi carregado de `/config/Caddyfile.live-with-rpg`
+  (viva + bloco). Remover: `/opt/wisewolf/backups/caddy-staging-rpg-20261202T164306Z/rollback.sh`. Reiniciar o proxy publica TUDO
+  que está pendente no host (combinar com o dono antes).
+- **Fora:** voz de entrada, arte do Codex (passe, carimbo, cartões), multiplayer (frases do `server.ts` corrigidas, servidor não
+  publicado), M02+.
+
 ### 02/12/2026 — Cadastro do professor: senha e dados conferidos antes do contrato; link da sala nunca barra (NO AR 15:31 UTC)
 
 - **Caso Márcia (convite `e4542353`), 01/12 21:13–21:18 UTC:** três 400 do `register-teacher` DEPOIS do contrato
