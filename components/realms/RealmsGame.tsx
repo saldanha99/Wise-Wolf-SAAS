@@ -11,6 +11,7 @@ import { DEFAULT_MIXER, KidsAudio } from '../../lib/kids/sound';
 import { DEFAULT_VOICE, speak, type VoiceSettings } from '../../lib/kids/speech';
 import { CharacterCreator } from './CharacterCreator';
 import { useRealmsMultiplayer } from './useRealmsMultiplayer';
+import { createSaveQueue } from '../../lib/realms/saveQueue';
 import { STONES, SHRINE } from '../../lib/realms/rooms';
 import { drawGround, drawHero, drawMarker, drawNpc, drawObjectsRow, drawWispling, drawWolf } from './realmsArt';
 
@@ -139,15 +140,25 @@ const RealmsGame: React.FC = () => {
   }, [mode, token, persistence]);
 
   // --- salvar -----------------------------------------------------------------
-  const persist = useCallback(async () => {
+  // Um save por vez (lib/realms/saveQueue.ts): dois saves juntos davam falso "aberto em outra janela".
+  const conflictRef = useRef(false);
+  const saveQueue = useMemo(() => createSaveQueue(async () => {
     const s = gameRef.current;
-    if (!s || mode !== 'student' || saveStatus === 'conflict') return;
+    if (!s) return false;
     dirtyRef.current = false;
     setSaveStatus('saving');
     const r = await persistence.save({ ...s, pos: { x: Math.round(posRef.current.x), y: Math.round(posRef.current.y) } }, versionRef.current);
-    if (r.ok) { versionRef.current = r.version; setSaveStatus('saved'); }
-    else setSaveStatus(r.reason === 'version_conflict' ? 'conflict' : 'error');
-  }, [mode, persistence, saveStatus]);
+    if (r.ok) { versionRef.current = r.version; setSaveStatus('saved'); return true; }
+    if (r.reason === 'version_conflict') conflictRef.current = true;
+    setSaveStatus(r.reason === 'version_conflict' ? 'conflict' : 'error');
+    return false;
+  }), [persistence]);
+  /** Devolve true quando o estado atual ficou gravado. */
+  const persist = useCallback(async (): Promise<boolean> => {
+    if (mode !== 'student') return true;
+    if (conflictRef.current) return false;
+    return saveQueue.request();
+  }, [mode, saveQueue]);
 
   useEffect(() => {
     if (phase !== 'play') return;
@@ -591,7 +602,7 @@ const RealmsGame: React.FC = () => {
                 <label className="flex items-center justify-between font-bold">Sound <input type="checkbox" checked={!muted} onChange={e => setMuted(!e.target.checked)} className="h-6 w-6" /></label>
                 <label className="flex items-center justify-between font-bold">Show the yellow arrow <input type="checkbox" checked={showArrow} onChange={e => setShowArrow(e.target.checked)} className="h-6 w-6" /></label>
                 <label className="block font-bold">Voice speed<input type="range" min={0.6} max={1.2} step={0.05} value={voice.rate} onChange={e => setVoice(v => ({ ...v, rate: Number(e.target.value) }))} className="w-full" /></label>
-                {mode === 'student' && <button type="button" onClick={() => { void persist(); setToast('Saved! See you soon. 🌸'); window.setTimeout(() => setToast(null), 2500); setPanel(null); }} className="w-full rounded-2xl bg-teal-500 py-3 text-lg font-black text-white">💾 Save and rest</button>}
+                {mode === 'student' && <button type="button" onClick={() => { setToast('Saving…'); void persist().then(ok => { setToast(ok ? 'Saved! See you soon. 🌸' : 'Not saved. Try again.'); window.setTimeout(() => setToast(null), 2500); }); setPanel(null); }} className="w-full rounded-2xl bg-teal-500 py-3 text-lg font-black text-white">💾 Save and rest</button>}
                 <p className="text-xs text-slate-500">{mode === 'student' ? (saveStatus === 'saved' ? 'Your adventure is saved.' : saveStatus === 'error' ? 'We could not save. We will try again.' : 'Your adventure saves by itself.') : 'Teacher mode does not save.'}</p>
               </div>
             )}
