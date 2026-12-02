@@ -1,7 +1,7 @@
 // Liga a missão-piloto M01 ao mundo: quem fala, destino do diário, seta, portão e recompensa única.
 import { NPCS, SPOTS, type NpcId, type Point } from '../data';
 import { completeMission, give, has, isDone, type GameState } from '../state';
-import { currentNpc, fillBi, newProgress } from './engine';
+import { currentNpc, currentStep, fillBi, newProgress } from './engine';
 import { M01 } from './m01';
 import type { Bi, MissionProgress } from './types';
 
@@ -37,7 +37,7 @@ export function pilotRoute(s: GameState, npc: NpcId): PilotRoute {
   if (p.review && !p.started) return npc === 'rowan' ? { kind: 'offer-review' } : null;
   const target = p.started ? currentNpc(M01, p) : 'rowan';
   if (npc === target) return { kind: 'activity' };
-  const d = destination(target ?? 'rowan');
+  const d = pilotObjective(s) ?? destination(target ?? 'rowan');
   // Morador fora da sequência: diálogo ambiental + destino atual. Não marca prova nem recompensa.
   return { kind: 'lines', lines: [{ who: npcName(npc), text: 'Hello!', pt: 'Olá!' }, { who: 'WISE', text: d.en, pt: d.pt }] };
 }
@@ -47,6 +47,8 @@ export function pilotObjective(s: GameState): Bi | null {
   const p = pilotOf(s);
   if (p.done) return isDone(s, 'm1') && !s.flags.gate_seen ? { en: 'Go to the gate.', pt: 'Vá até o portão.' } : null;
   if (p.review && !p.started) return null;
+  const st = p.started ? currentStep(M01, p) : null;
+  if (st?.goTo && p.variant === 0) return st.goTo;
   return destination((p.started ? currentNpc(M01, p) : 'rowan') ?? 'rowan');
 }
 

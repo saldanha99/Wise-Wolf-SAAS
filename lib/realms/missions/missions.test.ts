@@ -37,6 +37,14 @@ describe('M01 — conteúdo', () => {
   });
 });
 
+describe('M01 — destino do diário', () => {
+  it('S2 diz “Go back to Rowan.” e a atividade pede “Finish the sentence.”', () => {
+    const p = playUntil(pilotOf(fresh()), 'S2');
+    expect(pilotObjective(withPilot(fresh(), p))).toEqual({ en: 'Go back to Rowan.', pt: 'Volte ao Rowan.' });
+    expect(M01.steps[p.step].instruction).toEqual({ en: 'Finish the sentence.', pt: 'Complete a frase.' });
+  });
+});
+
 describe('M01 — normalização da resposta digitada', () => {
   it('aceita caixa, espaços, pontuação, cumprimento inicial e apóstrofo tipográfico', () => {
     expect(toks('  hello,   MY name is sky!! ')).toEqual(['my', 'name', 'is', '{name}']);
@@ -94,7 +102,7 @@ describe('M01 — testes de aceite (doc 04)', () => {
     expect(currentNpc(M01, r.progress)).toBe('rowan'); // variante: Rowan no portão
     p = submit(M01, r.progress, tiles('I', 'am', 'a', 'new', 'explorer'), 'tiles').progress;
     expect(p.done).toBe(true);
-    expect(p.results.Q2).toMatchObject({ ok: true, helped: false });
+    expect(p.results.Q2).toMatchObject({ ok: true, helped: false, usedHelp: true });
   });
 
   it('5b. "Show me" também vira treino e pede a transferência', () => {

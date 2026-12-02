@@ -53,6 +53,8 @@ export interface StepDef {
   npc: NpcId;
   /** Fala do personagem antes da atividade. */
   says?: Bi;
+  /** Destino no diário quando a etapa muda de morador (padrão: "Talk to …"). */
+  goTo?: Bi;
   instruction: Bi;
   activity: Activity;
   right: Bi;
@@ -77,7 +79,15 @@ export interface MissionDef {
   next: { npc: NpcId | 'gate'; instruction: Bi };
 }
 
-export interface ItemResult { ok: boolean; mode: AnswerMode; helped: boolean; attempts: number }
+export interface ItemResult {
+  ok: boolean;
+  mode: AnswerMode;
+  /** O acerto registrado veio com o modelo à vista (treino). */
+  helped: boolean;
+  attempts: number;
+  /** Houve ajuda em alguma tentativa anterior deste item (o acerto final pode ser independente). */
+  usedHelp?: boolean;
+}
 
 export interface MissionProgress {
   id: 'M01';

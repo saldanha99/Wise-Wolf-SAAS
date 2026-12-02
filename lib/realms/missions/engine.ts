@@ -123,7 +123,7 @@ export function submit(m: MissionDef, p: MissionProgress, answer: string | strin
     const variants = st.variants?.length ?? 1;
     next = {
       ...next,
-      results: { ...next.results, [st.id]: { ok: true, mode, helped: true, attempts: p.attempts + 1 } },
+      results: { ...next.results, [st.id]: { ok: true, mode, helped: true, attempts: p.attempts + 1, usedHelp: true } },
       variant: (p.variant + 1) % variants,
       round: (p.round ?? 0) + 1,
       attempts: 0,
@@ -134,7 +134,7 @@ export function submit(m: MissionDef, p: MissionProgress, answer: string | strin
 
   next = {
     ...next,
-    results: { ...next.results, [st.id]: { ok: true, mode, helped: false, attempts: p.attempts + 1 } },
+    results: { ...next.results, [st.id]: { ok: true, mode, helped: false, attempts: p.attempts + 1, usedHelp: !!p.results[st.id]?.usedHelp } },
     step: p.step + 1,
     variant: 0,
     attempts: 0,
@@ -176,7 +176,7 @@ export function missingTranslations(m: MissionDef): string[] {
   chk(m.title, 'title'); chk(m.objective, 'objective'); chk(m.next.instruction, 'next');
   m.closing.forEach((c, i) => chk(c.line, `closing.${i}`));
   m.steps.forEach(st => {
-    chk(st.says, `${st.id}.says`); chk(st.instruction, `${st.id}.instruction`); chk(st.right, `${st.id}.right`); chk(st.wrong, `${st.id}.wrong`);
+    chk(st.says, `${st.id}.says`); chk(st.goTo, `${st.id}.goTo`); chk(st.instruction, `${st.id}.instruction`); chk(st.right, `${st.id}.right`); chk(st.wrong, `${st.id}.wrong`);
     st.variants?.forEach((v, i) => chk(v.says, `${st.id}.variant${i}`));
     const a = st.activity;
     if (a.kind === 'choose') { chk(a.listen?.line, `${st.id}.listen`); a.options.forEach(o => chk(o.label, `${st.id}.option.${o.id}`)); }

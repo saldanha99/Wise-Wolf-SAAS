@@ -86,7 +86,8 @@ export const M01: MissionDef = {
     {
       id: 'S2', npc: 'rowan', output: true,
       says: { en: 'Tell me about yourself.', pt: 'Fale um pouco sobre você.' },
-      instruction: { en: 'Go back to Rowan.', pt: 'Volte ao Rowan.' },
+      goTo: { en: 'Go back to Rowan.', pt: 'Volte ao Rowan.' },
+      instruction: { en: 'Finish the sentence.', pt: 'Complete a frase.' },
       activity: { kind: 'gap', before: 'I', after: 'a new explorer.', options: ['am', 'is', 'are'], answer: 'am', wrong: { en: 'Use ‘am’ after ‘I’.', pt: 'Use ‘am’ depois de ‘I’.' } },
       right: { en: 'Your pass is ready for a stamp.', pt: 'Seu passe já pode receber um carimbo.' },
     },

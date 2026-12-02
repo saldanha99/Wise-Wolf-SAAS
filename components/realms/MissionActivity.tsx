@@ -38,7 +38,6 @@ export const MissionActivity: React.FC<{
   const [picked, setPicked] = useState<string[]>([]);
   const [typed, setTyped] = useState('');
   const [typing, setTyping] = useState(false);
-  const [usingTiles, setUsingTiles] = useState(act.kind === 'build');
   const [readInstead, setReadInstead] = useState(false);
   const [audioFailed, setAudioFailed] = useState(false);
   const [answered, setAnswered] = useState<string | null>(null);
@@ -62,10 +61,14 @@ export const MissionActivity: React.FC<{
   const send = (answer: string | string[], mode: AnswerMode) => {
     const r = submit(mission, progress, answer, mode);
     if (typeof answer === 'string') setAnswered(answer);
-    if (r.verdict.kind === 'correct') {
+    if (r.verdict.kind === 'correct' && r.transfer) {
+      // Acerto com o modelo à vista: é treino, não conclusão. Pede o mesmo sem modelo (transferência).
+      const practice = { en: 'Good practice! Now try it on your own.', pt: 'Bom treino! Agora tente sem o modelo.' };
+      setFeedback({ tone: 'info', text: practice });
+      speak(practice.en);
+    } else if (r.verdict.kind === 'correct') {
       setFeedback({ tone: 'good', text: fillBi(step.right, r.progress.name || name) });
       speak(fill(step.right.en, r.progress.name || name));
-      if (r.transfer) window.setTimeout(() => setFeedback({ tone: 'info', text: { en: 'Good practice! Now try it on your own.', pt: 'Bom treino! Agora tente sozinho.' } }), 1400);
     } else if (r.verdict.kind === 'alsoValid') {
       setFeedback({ tone: 'try', text: r.verdict.feedback });
     } else {
@@ -145,7 +148,7 @@ export const MissionActivity: React.FC<{
             <p className="rounded-2xl bg-sky-50 p-3"><span className="text-xs font-black uppercase text-sky-700">{modelVisible && !act.repeat ? 'Model · Modelo' : 'Say · Diga'}</span><BiText b={fillBi(act.model, name)} big /></p>
           )}
           {!VOICE_INPUT_ENABLED && <p className="text-sm font-bold text-slate-600">Say it aloud if you can. <span className="text-slate-500">/ Diga em voz alta se puder.</span></p>}
-          {usingTiles && !typing && (
+          {!typing && (
             <>
               <div className="flex min-h-[56px] flex-wrap gap-2 rounded-2xl border-2 border-dashed border-violet-300 bg-violet-50 p-2" aria-label="Your sentence / Sua frase">
                 {picked.map((idx, k) => <button key={k} type="button" onClick={() => setPicked(picked.filter((_, j) => j !== k))} className="min-h-[44px] rounded-xl bg-violet-600 px-3 text-lg font-black text-white">{bank[Number(idx)] === '{name}' ? name : bank[Number(idx)]}</button>)}
@@ -172,7 +175,7 @@ export const MissionActivity: React.FC<{
         {act.kind === 'choose' && act.readInstead && !readInstead && !audioFailed && <Btn onClick={() => setReadInstead(true)}>📖 Read instead / Prefiro ler</Btn>}
         {act.kind === 'build' && (
           <>
-            {typing ? <Btn onClick={() => { setTyping(false); setUsingTiles(true); }}>🧩 Use the words / Use as palavras</Btn> : act.typing && <Btn onClick={() => setTyping(true)}>⌨️ Type / Digitar</Btn>}
+            {typing ? <Btn onClick={() => setTyping(false)}>🧩 Use the words / Use as palavras</Btn> : act.typing && <Btn onClick={() => setTyping(true)}>⌨️ Type / Digitar</Btn>}
             <Btn tone="main" disabled={typing ? !typed.trim() : picked.length === 0} onClick={() => send(typing ? normalizeTokens(typed, name) : picked.map(i => tileToken(bank[Number(i)])), typing ? 'typed' : 'tiles')}>✅ Check / Conferir</Btn>
             {!typing && picked.length > 0 && <Btn onClick={() => setPicked([])}>↩️ Try again / Tentar de novo</Btn>}
             {step.output && !act.repeat && !modelVisible && <Btn onClick={showMe}>👀 Show me / Mostre para mim</Btn>}

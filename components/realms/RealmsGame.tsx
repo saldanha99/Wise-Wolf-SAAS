@@ -14,7 +14,7 @@ import { CharacterCreator } from './CharacterCreator';
 import { useRealmsMultiplayer } from './useRealmsMultiplayer';
 import { MissionActivity } from './MissionActivity';
 import { M01 } from '../../lib/realms/missions/m01';
-import { newProgress } from '../../lib/realms/missions/engine';
+import { currentNpc, newProgress } from '../../lib/realms/missions/engine';
 import { finishPilot, pilotObjective, pilotOf, pilotRoute, pilotTarget, withPilot } from '../../lib/realms/missions/pilot';
 import type { MissionProgress } from '../../lib/realms/missions/types';
 import type { SubmitResult } from '../../lib/realms/missions/engine';
@@ -155,15 +155,27 @@ const RealmsGame: React.FC = () => {
   }, [mode, token, persistence]);
 
   // --- salvar -----------------------------------------------------------------
-  const persist = useCallback(async () => {
-    const s = gameRef.current;
-    if (!s || mode !== 'student' || saveStatus === 'conflict') return;
-    dirtyRef.current = false;
-    setSaveStatus('saving');
-    const r = await persistence.save({ ...s, pos: { x: Math.round(posRef.current.x), y: Math.round(posRef.current.y) } }, versionRef.current);
-    if (r.ok) { versionRef.current = r.version; setSaveStatus('saved'); }
-    else setSaveStatus(r.reason === 'version_conflict' ? 'conflict' : 'error');
-  }, [mode, persistence, saveStatus]);
+  // Um save por vez: dois saves juntos (o automático de 15 s e o da etapa) mandavam a MESMA versão e o segundo
+  // virava "conflito" falso (achado no teste do piloto, 02/12/2026). O pedido que chega no meio só marca e roda depois.
+  const savingRef = useRef<Promise<void> | null>(null);
+  const conflictRef = useRef(false);
+  const persist = useCallback(async (): Promise<void> => {
+    if (mode !== 'student' || conflictRef.current) return;
+    if (savingRef.current) { dirtyRef.current = true; return savingRef.current; }
+    const run = (async () => {
+      do {
+        const s = gameRef.current;
+        if (!s) return;
+        dirtyRef.current = false;
+        setSaveStatus('saving');
+        const r = await persistence.save({ ...s, pos: { x: Math.round(posRef.current.x), y: Math.round(posRef.current.y) } }, versionRef.current);
+        if (r.ok) { versionRef.current = r.version; setSaveStatus('saved'); }
+        else { if (r.reason === 'version_conflict') conflictRef.current = true; setSaveStatus(r.reason === 'version_conflict' ? 'conflict' : 'error'); return; }
+      } while (dirtyRef.current);
+    })();
+    savingRef.current = run;
+    try { await run; } finally { savingRef.current = null; }
+  }, [mode, persistence]);
 
   useEffect(() => {
     if (phase !== 'play') return;
@@ -211,9 +223,17 @@ const RealmsGame: React.FC = () => {
   /** Resposta conferida pela missão: grava o progresso; na conclusão, recompensa UMA vez e fala o encerramento. */
   const onActivityChange = useCallback((progress: MissionProgress, result?: SubmitResult) => {
     const s0 = gameRef.current; if (!s0) return;
+    const before = currentNpc(M01, pilotOf(s0));
     let s1 = withPilot(s0, progress);
     gameRef.current = s1; setGame(s1); dirtyRef.current = true;
     if (result?.advanced || result?.transfer) void persist();
+    // Etapa seguinte com OUTRO morador: fecha a atividade e o WISE indica o destino (a criança vai até lá).
+    const after = currentNpc(M01, progress);
+    if (!result?.completed && after && after !== before) {
+      setActivity(false);
+      const go = pilotObjective(s1);
+      if (go) openTalk({ state: s1, lines: [{ who: 'WISE', text: go.en, pt: go.pt }] });
+    }
     if (result?.completed) {
       const fin = finishPilot(s1);
       s1 = fin.state; gameRef.current = s1; setGame(s1);
@@ -511,7 +531,7 @@ const RealmsGame: React.FC = () => {
           <button type="button" onClick={() => setPanel('settings')} className="rounded-xl bg-white/90 px-3 py-2 shadow" aria-label="Settings">⚙️</button>
         </div>
       </div>
-      {saveStatus === 'conflict' && <div className="absolute left-1/2 top-14 -translate-x-1/2 rounded-xl bg-rose-500 px-4 py-2 text-sm font-bold text-white">Your adventure is open in another window. This window is not saving.</div>}
+      {saveStatus === 'conflict' && <div className="absolute left-1/2 top-14 -translate-x-1/2 rounded-xl bg-rose-500 px-4 py-2 text-sm font-bold text-white">Use the other window. / Use a outra janela. This window is not saving. / Esta janela não está salvando.</div>}
       {toast && <div className="absolute left-1/2 top-28 z-20 max-w-[90vw] -translate-x-1/2 rounded-2xl bg-white px-5 py-2 text-center text-lg font-black shadow-xl">{toast}</div>}
 
       {/* botões da direita */}
@@ -527,7 +547,7 @@ const RealmsGame: React.FC = () => {
           <button key={i} type="button" onPointerDown={() => { padRef.current = d as Dir; pathRef.current = []; }} onPointerUp={() => { padRef.current = null; }} onPointerLeave={() => { padRef.current = null; }} onPointerCancel={() => { padRef.current = null; }} className="h-14 w-14 rounded-2xl bg-white/70 text-xl font-black shadow active:bg-white" aria-label={`move ${d}`}>{icon}</button>
         ) : <span key={i} />)}
       </div>
-      {prompt && !talk && <button type="button" onClick={() => tryInteract()} className="absolute bottom-6 right-4 rounded-full border-b-4 border-teal-800 bg-teal-400 px-6 py-4 text-xl font-black shadow-xl sm:right-24">💬 {prompt}</button>}
+      {prompt && !talk && !activity && <button type="button" onClick={() => tryInteract()} className="absolute bottom-6 right-4 rounded-full border-b-4 border-teal-800 bg-teal-400 px-6 py-4 text-xl font-black shadow-xl sm:right-24">💬 {prompt}</button>}
 
       {/* conversa */}
       {talk && line && (
