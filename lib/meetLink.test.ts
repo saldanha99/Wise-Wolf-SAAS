@@ -17,7 +17,7 @@ describe('normalizeMeetLink', () => {
     expect(normalizeMeetLink('nenhum')).toBe('nenhum');
   });
 
-  it('não reescreve outro esquema (o servidor recusa e a tela explica)', () => {
+  it('não reescreve outro esquema (o servidor ignora o campo)', () => {
     expect(normalizeMeetLink('mailto:x@y.com')).toBe('mailto:x@y.com');
   });
 });

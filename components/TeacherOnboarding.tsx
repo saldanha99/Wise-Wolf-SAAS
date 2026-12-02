@@ -10,6 +10,7 @@ import { openGoogleAuthorization } from '../lib/googleAuthorizationWindow';
 import { parseTeacherProviderIdentity } from '../lib/teacherProviderIdentity';
 import { normalizeMeetLink } from '../lib/meetLink';
 import { clearTeacherDraft, formFieldForServerField, loadTeacherDraft, saveTeacherDraft } from '../lib/teacherOnboardingDraft';
+import { teacherFormProblem, TEACHER_PASSWORD_MIN } from '../lib/teacherOnboardingCheck';
 
 const TeacherOnboarding: React.FC = () => {
     const [loading, setLoading] = useState(false);
@@ -208,6 +209,18 @@ const TeacherOnboarding: React.FC = () => {
 
     const goToContract = (e: React.FormEvent) => {
         e.preventDefault();
+        // O que o servidor recusaria é avisado aqui, antes do contrato (caso Márcia,
+        // 02/12/2026: senha curta só era recusada depois de assinar).
+        const formProblem = teacherFormProblem({ email, password, name, phone, pixKey, rg, cpf, address, birthDate });
+        if (formProblem) {
+            setContractError(formProblem.message);
+            window.setTimeout(() => {
+                const input = document.querySelector<HTMLInputElement>(`[name="${formProblem.field}"]`);
+                input?.scrollIntoView({ block: 'center' });
+                input?.focus();
+            }, 50);
+            return;
+        }
         if (!providerReady) { setContractError('Confira a razão social, o CNPJ, o endereço da empresa e o CPF do representante antes de continuar.'); return; }
         if (googleAccountRequired && !googleEmail) {
             setGoogleError('Confirme primeiro a conta Google com que você entrará nas aulas.');
@@ -564,9 +577,10 @@ const TeacherOnboarding: React.FC = () => {
                             />
 
                             <Input
-                                label="Senha"
+                                label={`Senha (mínimo ${TEACHER_PASSWORD_MIN} caracteres)`}
                                 name="password"
                                 type="password"
+                                minLength={TEACHER_PASSWORD_MIN}
                                 value={password} onChange={e => setPassword(e.target.value)}
                                 icon={<Lock size={16} />} required
                             />

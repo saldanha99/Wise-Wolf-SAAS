@@ -181,9 +181,8 @@ async function handleRequest(req: Request): Promise<Response> {
     const name = collapseSpaces(requiredString(body.name, "name", 2, 120));
     const phone = normalizedPhone(body.phone);
     const pixKey = optionalString(body.pixKey, "pixKey", 160);
-    const normalizedMeetingLink = normalizeMeetingLink(body.meetLink);
-    if (normalizedMeetingLink === "invalid") throw new InputError("meetLink");
-    const meetingLink = normalizedMeetingLink;
+    // Opcional: link inválido fica em branco, nunca recusa o cadastro.
+    const meetingLink = normalizeMeetingLink(body.meetLink);
     const rg = requiredString(body.rg, "rg", 3, 30);
     const cpf = cpfDigits(body.cpf);
     if (!cpf) throw new InputError("cpf");

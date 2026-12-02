@@ -24,10 +24,35 @@ Deno.test("link da sala: conserta o que dá e ignora o que não é link", () => 
   assertEquals(normalizeMeetingLink("nenhum"), null);
   assertEquals(normalizeMeetingLink("não tenho"), null);
   assertEquals(normalizeMeetingLink("-"), null);
-  assertEquals(normalizeMeetingLink("javascript:alert(1)"), "invalid");
-  assertEquals(normalizeMeetingLink("mailto:a@b.com"), "invalid");
-  assertEquals(normalizeMeetingLink("https://user:pw@x.com"), "invalid");
-  assertEquals(normalizeMeetingLink(42), "invalid");
+  // Nunca barra o cadastro: o que não é link https vira campo em branco.
+  assertEquals(normalizeMeetingLink("javascript:alert(1)"), null);
+  assertEquals(normalizeMeetingLink("mailto:a@b.com"), null);
+  assertEquals(normalizeMeetingLink("https://user:pw@x.com"), null);
+  assertEquals(normalizeMeetingLink(42), null);
+  assertEquals(normalizeMeetingLink("https://localhost/sala"), null);
+  assertEquals(normalizeMeetingLink("x".repeat(3000)), null);
+});
+
+Deno.test("link da sala colado junto de texto (caso Márcia, 02/12)", () => {
+  assertEquals(
+    normalizeMeetingLink("Link: https://meet.google.com/abc-defg-hij"),
+    "https://meet.google.com/abc-defg-hij",
+  );
+  assertEquals(
+    normalizeMeetingLink(
+      "Participar com o Google Meet: https://meet.google.com/abc-defg-hij.",
+    ),
+    "https://meet.google.com/abc-defg-hij",
+  );
+  assertEquals(
+    normalizeMeetingLink("https://meet.google.com/abc-defg-hij (minha sala)"),
+    "https://meet.google.com/abc-defg-hij",
+  );
+  assertEquals(
+    normalizeMeetingLink("meu zoom http://zoom.us/j/123?pwd=x"),
+    "https://zoom.us/j/123?pwd=x",
+  );
+  assertEquals(normalizeMeetingLink("https:// meet.google.com/abc"), null);
 });
 
 Deno.test("CPF com pontuação vira só dígitos; tamanho errado é recusa", () => {

@@ -5,33 +5,36 @@
  * salvar; quem chama decide se `null` é recusa.
  */
 
-/** Link opcional da sala. Sem esquema ganha https://; texto sem domínio
- * ("nenhum", "depois", "-") é tratado como campo em branco; http vira https. */
-export function normalizeMeetingLink(
-  value: unknown,
-): string | null | "invalid" {
-  if (value === undefined || value === null) return null;
-  if (typeof value !== "string") return "invalid";
+/** Link opcional da sala. Nunca barra o cadastro (caso Márcia, 02/12/2026: o
+ * campo é opcional e um texto colado junto do link recusava tudo no último
+ * passo, depois do contrato). Acha o primeiro link http(s) no texto ("Link:
+ * https://meet…", link com espaço no fim); sem esquema ganha https://; http
+ * vira https. O que não for link https com domínio (texto solto, mailto:,
+ * javascript:, usuário e senha no link) é ignorado: o campo fica em branco. */
+export function normalizeMeetingLink(value: unknown): string | null {
+  if (typeof value !== "string") return null;
   const trimmed = value.trim();
-  if (!trimmed) return null;
-  if (trimmed.length > 2048) return "invalid";
-  let candidate = trimmed;
-  if (/^http:\/\//i.test(candidate)) {
-    candidate = `https://${candidate.slice(7)}`;
-  } else if (!/^[a-z][a-z0-9+.-]*:/i.test(candidate)) {
-    const bare = candidate.replace(/^\/+/, "");
+  if (!trimmed || trimmed.length > 2048) return null;
+  let candidate: string | null = null;
+  const embedded = /https?:\/\/[^\s<>"'`]+/i.exec(trimmed);
+  if (embedded) {
+    candidate = embedded[0].replace(/[).,;:!?\]}]+$/, "");
+  } else if (!/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) {
+    const bare = trimmed.replace(/^\/+/, "");
     if (/\s/.test(bare) || !/^[^/]+\.[^/]+/.test(bare)) return null;
-    candidate = `https://${bare}`;
+    candidate = bare;
   }
+  if (!candidate) return null;
+  if (/^http:\/\//i.test(candidate)) candidate = candidate.slice(7);
+  else if (/^https:\/\//i.test(candidate)) candidate = candidate.slice(8);
   try {
-    const url = new URL(candidate);
-    if (url.protocol !== "https:" || url.username || url.password) {
-      return "invalid";
+    const url = new URL(`https://${candidate}`);
+    if (url.username || url.password || !url.hostname.includes(".")) {
+      return null;
     }
-    if (!url.hostname.includes(".")) return "invalid";
     return url.toString();
   } catch {
-    return "invalid";
+    return null;
   }
 }
 
