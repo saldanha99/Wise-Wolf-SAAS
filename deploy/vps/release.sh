@@ -1752,6 +1752,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261130250000_hub_precos_anual.sql"
   "supabase/migrations/20261201020000_hub_parceiro_afiliado.sql"
   "supabase/migrations/20261201030000_hub_teacher_ops.sql"
+  "supabase/migrations/20261202230000_wolfie_openai_pricing.sql"
   "supabase/migrations/20261201200000_turbo_visivel_ao_proprio_professor.sql"
   "supabase/migrations/20261201210000_presenca_professor_email_mascarado.sql"
 )
@@ -1997,6 +1998,7 @@ DATABASE_TEST_RELATIVES=(
   "supabase/tests/hub_precos_anual.sql"
   "supabase/tests/hub_parceiro_afiliado.sql"
   "supabase/tests/hub_teacher_ops.sql"
+  "supabase/tests/wolfie_openai_pricing.sql"
   "supabase/tests/presenca_professor_email_mascarado.sql"
 )
 FUNCTION_RELATIVE="supabase/functions/wolfie-activity"
@@ -2043,6 +2045,7 @@ SHARED_HUB_PROVIDER_OPERATIONS_RELATIVE="supabase/functions/_shared/hub-provider
 SHARED_WOLFIE_PRODUCT_ACCESS_RELATIVE="supabase/functions/_shared/wolfie-product-access.ts"
 SHARED_PAYMENT_EMAIL_RELATIVE="supabase/functions/_shared/payment-email.ts"
 SHARED_AI_GATEWAY_RELATIVE="supabase/functions/_shared/ai-gateway.ts"
+SHARED_WOLFIE_TEXT_AI_RELATIVE="supabase/functions/_shared/wolfie-text-ai.ts"
 SHARED_TUTOR_PERSONA_RELATIVE="supabase/functions/_shared/tutor-persona.ts"
 SHARED_TUTOR_VOICE_RELATIVE="supabase/functions/_shared/tutor-voice.ts"
 SHARED_EXERCISE_VALIDATOR_RELATIVE="supabase/functions/_shared/exercise-validator.ts"
@@ -2229,6 +2232,7 @@ done
 [[ -s "$SHARED_WOLFIE_PRODUCT_ACCESS_RELATIVE" ]] || die "gate comercial do Wolfie ausente"
 [[ -s "$SHARED_PAYMENT_EMAIL_RELATIVE" ]] || die "envio de e-mail dos avisos de cobrança ausente"
 [[ -s "$SHARED_AI_GATEWAY_RELATIVE" ]] || die "ponte de IA compartilhada ausente"
+[[ -s "$SHARED_WOLFIE_TEXT_AI_RELATIVE" ]] || die "IA de texto do Wolfie (OpenAI) ausente"
 [[ -s "$SHARED_TUTOR_PERSONA_RELATIVE" ]] || die "persona do tutor compartilhada ausente"
 [[ -s "$SHARED_TUTOR_VOICE_RELATIVE" ]] || die "voz do tutor compartilhada ausente"
 [[ -s "$SHARED_EXERCISE_VALIDATOR_RELATIVE" ]] || die "validador de exercícios compartilhado ausente"
@@ -2364,6 +2368,7 @@ append_release_input_checksum() {
     "$SHARED_WOLFIE_PRODUCT_ACCESS_RELATIVE" \
     "$SHARED_PAYMENT_EMAIL_RELATIVE" \
     "$SHARED_AI_GATEWAY_RELATIVE" \
+    "$SHARED_WOLFIE_TEXT_AI_RELATIVE" \
     "$SHARED_TUTOR_PERSONA_RELATIVE" \
     "$SHARED_TUTOR_VOICE_RELATIVE" \
     "$SHARED_EXERCISE_VALIDATOR_RELATIVE" \
@@ -2555,6 +2560,8 @@ rsync -a -- "$SHARED_PAYMENT_EMAIL_RELATIVE" \
   "$DEPLOY_SSH_HOST:$remote_release/functions/_shared/payment-email.ts"
 rsync -a -- "$SHARED_AI_GATEWAY_RELATIVE" \
   "$DEPLOY_SSH_HOST:$remote_release/functions/_shared/ai-gateway.ts"
+rsync -a -- "$SHARED_WOLFIE_TEXT_AI_RELATIVE" \
+  "$DEPLOY_SSH_HOST:$remote_release/functions/_shared/wolfie-text-ai.ts"
 rsync -a -- "$SHARED_TUTOR_PERSONA_RELATIVE" \
   "$DEPLOY_SSH_HOST:$remote_release/functions/_shared/tutor-persona.ts"
 rsync -a -- "$SHARED_TUTOR_VOICE_RELATIVE" \
@@ -2773,6 +2780,7 @@ hub_billing_safety_shared_swapped=0
 wolfie_product_access_shared_swapped=0
 payment_email_shared_swapped=0
 ai_gateway_shared_swapped=0
+wolfie_text_ai_shared_swapped=0
 tutor_persona_shared_swapped=0
 tutor_voice_shared_swapped=0
 exercise_validator_shared_swapped=0
@@ -2956,6 +2964,7 @@ if [[ "$preserve_remote_functions" != "1" ]]; then
 [[ -s "$release_dir/functions/_shared/wolfie-product-access.ts" ]]
 [[ -s "$release_dir/functions/_shared/payment-email.ts" ]]
 [[ -s "$release_dir/functions/_shared/ai-gateway.ts" ]]
+[[ -s "$release_dir/functions/_shared/wolfie-text-ai.ts" ]]
 [[ -s "$release_dir/functions/_shared/tutor-persona.ts" ]]
 [[ -s "$release_dir/functions/_shared/tutor-voice.ts" ]]
 [[ -s "$release_dir/functions/_shared/exercise-validator.ts" ]]
@@ -3257,6 +3266,14 @@ restore_previous_release() {
         "$functions_dir/_shared/ai-gateway.ts"
     else
       rm -f -- "$functions_dir/_shared/ai-gateway.ts"
+    fi
+  fi
+  if [[ "$wolfie_text_ai_shared_swapped" = "1" ]]; then
+    if [[ -f "$backup_dir/wolfie-text-ai.ts" ]]; then
+      cp -a -- "$backup_dir/wolfie-text-ai.ts" \
+        "$functions_dir/_shared/wolfie-text-ai.ts"
+    else
+      rm -f -- "$functions_dir/_shared/wolfie-text-ai.ts"
     fi
   fi
   if [[ "$tutor_persona_shared_swapped" = "1" ]]; then
@@ -4707,6 +4724,14 @@ fi
 ai_gateway_shared_swapped=1
 cp -a -- "$release_dir/functions/_shared/ai-gateway.ts" \
   "$functions_dir/_shared/ai-gateway.ts"
+
+if [[ -f "$functions_dir/_shared/wolfie-text-ai.ts" ]]; then
+  cp -a -- "$functions_dir/_shared/wolfie-text-ai.ts" \
+    "$backup_dir/wolfie-text-ai.ts"
+fi
+wolfie_text_ai_shared_swapped=1
+cp -a -- "$release_dir/functions/_shared/wolfie-text-ai.ts" \
+  "$functions_dir/_shared/wolfie-text-ai.ts"
 
 if [[ -f "$functions_dir/_shared/tutor-persona.ts" ]]; then
   cp -a -- "$functions_dir/_shared/tutor-persona.ts" \

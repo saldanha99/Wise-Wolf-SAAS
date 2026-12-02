@@ -1,10 +1,16 @@
 /// <reference lib="deno.ns" />
-// Chat de IA vai para a Anthropic (Haiku 5.5); o OpenRouter saiu em 22/11/2026. Ver _shared/ai-gateway.ts.
+// Chat de IA do Wolfie vai direto à OpenAI (gpt-6-luna) desde 02/12/2026. Ver _shared/wolfie-text-ai.ts.
 import {
   applyTutorPersona,
   tutorPersonaFromTenant,
 } from "../_shared/tutor-persona.ts";
-import { aiFetch as fetch, textAiKey } from "../_shared/ai-gateway.ts";
+import {
+  wolfieAiFetch as fetch,
+  wolfieModelsToTry,
+  wolfieTextAiKey as textAiKey,
+  wolfieUsageModel,
+  wolfieUsageProvider,
+} from "../_shared/wolfie-text-ai.ts";
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import {
@@ -2028,7 +2034,7 @@ function getModelsToTry(): string[] {
   const models = configured && /^[a-z0-9._-]+\/[a-z0-9._:-]+$/i.test(configured)
     ? [configured, ...OPENROUTER_FALLBACK_MODELS]
     : [...OPENROUTER_FALLBACK_MODELS];
-  return [...new Set(models)];
+  return wolfieModelsToTry([...new Set(models)]);
 }
 
 function extractOpenRouterText(value: unknown): string | null {
@@ -2503,7 +2509,10 @@ async function callOpenRouter(
       // Antes de qualquer `continue`: tokens são cobrados mesmo quando a
       // resposta é descartada adiante por conteúdo inválido.
       const attemptUsage = parseAiUsage(providerPayload);
-      if (attemptUsage) usageByModel.push({ model, usage: attemptUsage });
+      const usageModel = wolfieUsageModel(model, providerPayload);
+      if (attemptUsage) {
+        usageByModel.push({ model: usageModel, usage: attemptUsage });
+      }
 
       const providerText = extractOpenRouterText(providerPayload);
       const parsed = providerText ? extractJsonObject(providerText) : null;
@@ -2559,7 +2568,7 @@ async function callOpenRouter(
       parsed.assistant_language = assistantLanguage;
       return {
         payload: parsed,
-        model,
+        model: usageModel,
         assistantLanguage,
         usageByModel,
       };
@@ -4924,7 +4933,7 @@ async function analyzeAndPersistRealtimeTurn(input: {
         tenantId: input.profile.tenant_id,
         userId: input.profile.id,
         feature: "wolfie_realtime_post_turn",
-        provider: "openrouter",
+        provider: wolfieUsageProvider(),
         model: attempt.model,
         usage: attempt.usage,
       });
@@ -7382,7 +7391,7 @@ serve(async (req) => {
         tenantId: profile.tenant_id ?? null,
         userId: profile.id ?? null,
         feature: "wolfie_brain",
-        provider: "openrouter",
+        provider: wolfieUsageProvider(),
         model: attempt.model,
         usage: attempt.usage,
       });
