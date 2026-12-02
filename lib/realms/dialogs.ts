@@ -2,16 +2,19 @@
 // dizer entre frases naturais. Não há "resposta errada" com punição: quando a
 // frase não serve, o personagem reage como gente (e repete o modelo certo).
 import { ITEMS, itemPhrase, LANTERN_COLORS, MAP, MISSIONS, NPCS, SPOTS, WISPLINGS, type ItemId, type MissionId, type NpcId, type Point, type WisplingId } from './data';
+import { gateLines, pilotOf } from './missions/pilot';
 import { completeMission, count, discoverNext, flag, flowerAt, give, has, isDone, nextMission, ready, setFlag, startMission, take, type GameState } from './state';
 
-export interface Line { who: string; text: string }
+export interface Line { who: string; text: string; pt?: string }
 export interface Choice { text: string; run: (s: GameState) => Talk }
 export type TalkEvent =
   | { kind: 'mission-start'; mission: MissionId }
   | { kind: 'mission-done'; mission: MissionId }
   | { kind: 'item'; item: ItemId; n: number }
   | { kind: 'wispling'; id: WisplingId }
-  | { kind: 'recast' };
+  | { kind: 'recast' }
+  /** Abre a etapa atual da missão em dados (M01). */
+  | { kind: 'activity' };
 export interface Talk { state: GameState; lines: Line[]; choices?: Choice[]; events?: TalkEvent[] }
 
 const npcName = (id: NpcId) => NPCS.find(n => n.id === id)!.name;
@@ -284,6 +287,7 @@ export function interact(s: GameState, x: number, y: number, now: number): Talk 
   const t = MAP[y]?.[x];
   const here = { x, y };
   const spot = (Object.keys(SPOTS) as (keyof typeof SPOTS)[]).find(k => SPOTS[k].x === x && SPOTS[k].y === y);
+  if (spot === 'gate') return end(pilotOf(s).done ? setFlag(s, 'gate_seen') : s, gateLines(s));
 
   // Luzes escondidas (m2): checa antes do objeto do tile.
   if (s.active === 'm2' && spot && ['bigTree', 'underBridge', 'nextToWell'].includes(spot) && !flag(s, `light_${spot}`)) {

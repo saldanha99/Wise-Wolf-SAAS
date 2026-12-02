@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ACCESSORIES, CLASSES, colorName, EYE_COLORS, HAIR_COLORS, HAIR_STYLE_LABELS, HAIR_STYLES, OUTFITS, SKIN_TONES, pluralOf, WISPLINGS, type Avatar, type WisplingId } from '../../lib/realms/data';
 import { drawHero, drawWispling, drawWolf } from './realmsArt';
+import { PILOT_NAMES } from '../../lib/realms/missions/m01';
 
 const Preview: React.FC<{ avatar: Avatar; companion: WisplingId }> = ({ avatar, companion }) => {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -40,7 +41,9 @@ const Chips = <T extends string,>({ label, values, value, onPick, render }: { la
 );
 
 export const CharacterCreator: React.FC<{ firstName: string; onDone: (nickname: string, avatar: Avatar, companion: WisplingId) => void; onSpeak: (t: string) => void }> = ({ firstName, onDone, onSpeak }) => {
-  const [nickname, setNickname] = useState(firstName);
+  // Apelido de jogo fictício (doc 04): nada de nome real da criança no jogo. `firstName` só personaliza o cumprimento.
+  void firstName;
+  const [nickname, setNickname] = useState(PILOT_NAMES[0]);
   const [avatar, setAvatar] = useState<Avatar>({ hair: 'short', hairColor: HAIR_COLORS[1], eyes: EYE_COLORS[0], skin: SKIN_TONES[1], outfit: OUTFITS[0], accessory: 'none', cls: 'explorer' });
   const [companion, setCompanion] = useState<WisplingId>('lumi');
   const patch = (p: Partial<Avatar>) => setAvatar(a => ({ ...a, ...p }));
@@ -51,9 +54,11 @@ export const CharacterCreator: React.FC<{ firstName: string; onDone: (nickname: 
         <Preview avatar={avatar} companion={companion} />
         <div className="rounded-3xl bg-white/90 p-4 text-center shadow">
           <p className="text-lg font-black text-slate-800">What is your game name?</p>
-          <label htmlFor="realm-nick" className="mt-2 block text-sm font-bold text-slate-600">Your game name</label>
-          <input id="realm-nick" value={nickname} maxLength={16} onChange={e => setNickname(e.target.value)} className="mt-1 w-full rounded-2xl border-4 border-teal-300 bg-white px-4 py-2 text-center text-2xl font-black text-slate-900 outline-none" placeholder="Name" />
-          <p className="mt-1 text-xs text-slate-500">Choose a game name.</p>
+          <p className="text-sm font-bold text-slate-500">Qual é o seu apelido no jogo?</p>
+          <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Your game name / Seu apelido no jogo">
+            {PILOT_NAMES.map(n => <button key={n} type="button" role="radio" aria-checked={nickname === n} onClick={() => { setNickname(n); onSpeak(`My name is ${n}.`); }} className={`min-h-[52px] rounded-2xl border-b-4 text-xl font-black ${nickname === n ? 'border-teal-800 bg-teal-500 text-white' : 'border-slate-300 bg-white text-slate-900'}`}>🪪 {n}</button>)}
+          </div>
+          <p className="mt-1 text-xs text-slate-500">Choose a game name. / Escolha um apelido para o jogo.</p>
         </div>
       </div>
       <div className="space-y-4 rounded-3xl bg-white/80 p-4 shadow">

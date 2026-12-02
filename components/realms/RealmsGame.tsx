@@ -12,6 +12,12 @@ import { DEFAULT_MIXER, KidsAudio } from '../../lib/kids/sound';
 import { DEFAULT_VOICE, speak, type VoiceSettings } from '../../lib/kids/speech';
 import { CharacterCreator } from './CharacterCreator';
 import { useRealmsMultiplayer } from './useRealmsMultiplayer';
+import { MissionActivity } from './MissionActivity';
+import { M01 } from '../../lib/realms/missions/m01';
+import { newProgress } from '../../lib/realms/missions/engine';
+import { finishPilot, pilotObjective, pilotOf, pilotRoute, pilotTarget, withPilot } from '../../lib/realms/missions/pilot';
+import type { MissionProgress } from '../../lib/realms/missions/types';
+import type { SubmitResult } from '../../lib/realms/missions/engine';
 import { STONES, SHRINE } from '../../lib/realms/rooms';
 import { drawGround, drawHero, drawMarker, drawNpc, drawObjectsRow, drawWispling, drawWolf } from './realmsArt';
 
@@ -51,8 +57,16 @@ function teacherStart(m: MissionId): GameState {
   const idx = MISSIONS.findIndex(x => x.id === m);
   let s = newGame('Explorer', { hair: 'short', hairColor: '#78350f', eyes: '#1e293b', skin: '#f1c9a5', outfit: '#0f766e', accessory: 'none', cls: 'explorer' }, 'lumi');
   s = { ...s, done: MISSIONS.slice(0, idx).map(x => x.id), wisplings: { lumi: { ...s.wisplings.lumi, found: true }, pebble: { ...s.wisplings.pebble, found: true, hearts: 2 }, sprout: { ...s.wisplings.sprout, found: true, hearts: 2 } } };
+  s = withPilot(s, { ...newProgress('M01'), done: true, rewarded: true });
   const giver = NPCS.find(n => n.id === MISSIONS[idx].giver)!.pos;
   return { ...s, pos: { x: giver.x + 1, y: giver.y + 1 } };
+}
+
+/** Modo professor: o piloto M01 do começo, sem gravar nada no aluno. */
+function teacherStartPilot(): GameState {
+  const s = newGame('Sky', { hair: 'short', hairColor: '#78350f', eyes: '#1e293b', skin: '#f1c9a5', outfit: '#0f766e', accessory: 'none', cls: 'explorer' }, 'lumi');
+  const rowan = NPCS.find(n => n.id === 'rowan')!.pos;
+  return { ...s, pos: { x: rowan.x + 1, y: rowan.y + 1 } };
 }
 
 const RealmsGame: React.FC = () => {
@@ -97,7 +111,8 @@ const RealmsGame: React.FC = () => {
   const busyRef = useRef(false);
 
   useEffect(() => { gameRef.current = game; }, [game]);
-  useEffect(() => { busyRef.current = !!talk || !!panel || breakTime || paused; }, [talk, panel, breakTime, paused]);
+  const [activity, setActivity] = useState(false);
+  useEffect(() => { busyRef.current = !!talk || !!panel || breakTime || paused || activity; }, [talk, panel, breakTime, paused, activity]);
   useEffect(() => { document.title = GAME_TITLE; }, []);
   useEffect(() => { audio.setMixer(muted ? { music: 0, sfx: 0, voice: 0, listening: 0 } : DEFAULT_MIXER); }, [muted, audio]);
   useEffect(() => () => audio.stopMusic(), [audio]);
@@ -121,7 +136,7 @@ const RealmsGame: React.FC = () => {
         if (!alive) return;
         if (!ok) { setLockReason('teacher_login'); setPhase('locked'); return; }
         setIsTeacher(true);
-        const s = teacherStart('m1');
+        const s = teacherStartPilot();
         posRef.current = { ...s.pos };
         setGame(s); setPanel('teacher'); setPhase('play');
         return;
@@ -173,6 +188,7 @@ const RealmsGame: React.FC = () => {
       if (e.kind === 'mission-start') { audio.play('portal'); setToast(`📜 New mission: ${MISSIONS.find(m => m.id === e.mission)!.title}`); }
       if (e.kind === 'mission-done') { audio.play('victory'); setToast(`🏆 Mission complete: ${MISSIONS.find(m => m.id === e.mission)!.title}`); }
       if (e.kind === 'wispling') { audio.play('achievement'); setToast(`✨ New Wispling: ${WISPLINGS[e.id].name}!`); }
+      if (e.kind === 'activity') { setActivity(true); }
     });
     if (events.length) { window.setTimeout(() => setToast(null), 3200); dirtyRef.current = true; void persist(); }
   }, [audio, persist]);
@@ -185,7 +201,33 @@ const RealmsGame: React.FC = () => {
     applyEvents(t.events);
   }, [applyEvents, sayAloud]);
 
+  /** Voz de saída do piloto: devolve false quando não tocou (sem voz no aparelho ou som desligado) → "Prefiro ler". */
+  const speakPilot = useCallback((text: string): Promise<boolean> => {
+    if (muted) return Promise.resolve(false);
+    audio.duck(true);
+    return speak(text, voice, 1).then(ok => { audio.duck(false); return ok; });
+  }, [muted, audio, voice]);
+
+  /** Resposta conferida pela missão: grava o progresso; na conclusão, recompensa UMA vez e fala o encerramento. */
+  const onActivityChange = useCallback((progress: MissionProgress, result?: SubmitResult) => {
+    const s0 = gameRef.current; if (!s0) return;
+    let s1 = withPilot(s0, progress);
+    gameRef.current = s1; setGame(s1); dirtyRef.current = true;
+    if (result?.advanced || result?.transfer) void persist();
+    if (result?.completed) {
+      const fin = finishPilot(s1);
+      s1 = fin.state; gameRef.current = s1; setGame(s1);
+      setActivity(false);
+      audio.play('victory');
+      openTalk({ state: s1, lines: fin.lines, events: fin.rewards.filter(r => r.item).map(r => ({ kind: 'item' as const, item: r.item!, n: 1 })) });
+      if (fin.rewards.some(r => r.coins)) window.setTimeout(() => showToastRef.current?.(`🪙 +${M01.reward.coins} coins`), 1600);
+      void persist();
+    }
+  }, [audio, openTalk, persist]);
+  const showToastRef = useRef<((t: string, ms?: number) => void) | null>(null);
+
   const showToast = useCallback((text: string, ms = 3000) => { setToast(text); window.setTimeout(() => setToast(t => (t === text ? null : t)), ms); }, []);
+  showToastRef.current = showToast;
   const mp = useRealmsMultiplayer(token, {
     onEvent: (kind, text, role) => {
       if (kind === 'role' && role) { setMpRole(role); audio.play('portal'); openTalk({ state: gameRef.current!, lines: [{ who: 'WISE', text }] }); return; }
@@ -226,7 +268,26 @@ const RealmsGame: React.FC = () => {
     const s = gameRef.current; if (!s || busyRef.current) return;
     const px = Math.round(posRef.current.x), py = Math.round(posRef.current.y);
     const npc = target?.npc ? NPCS.find(n => n.id === target.npc) : NPCS.find(n => Math.abs(n.pos.x - px) + Math.abs(n.pos.y - py) <= 1);
-    if (npc && Math.abs(npc.pos.x - px) + Math.abs(npc.pos.y - py) <= 1) { audio.play('click'); openTalk(talkTo(s, npc.id)); return; }
+    if (npc && Math.abs(npc.pos.x - px) + Math.abs(npc.pos.y - py) <= 1) {
+      audio.play('click');
+      // Missão em dados (M01): o morador da etapa abre a atividade; os outros indicam o destino.
+      const route = pilotRoute(s, npc.id);
+      if (route?.kind === 'activity') { setActivity(true); return; }
+      if (route?.kind === 'lines') { openTalk({ state: s, lines: route.lines }); return; }
+      if (route?.kind === 'offer-review') {
+        openTalk({
+          state: s,
+          lines: [{ who: 'Elder Rowan', text: 'Do you want to practice the Explorer Pass?', pt: 'Quer praticar o passe de explorador?' }],
+          choices: [
+            { text: 'Yes, please!', run: x => ({ state: x, lines: [], events: [{ kind: 'activity' }] }) },
+            { text: 'Not now.', run: x => talkTo(x, 'rowan') },
+          ],
+        });
+        return;
+      }
+      openTalk(talkTo(s, npc.id));
+      return;
+    }
     const r = mpRef.current.roomRef.current;
     if (r && r.players.length === 2 && !r.crystal && Math.abs(SHRINE.x - px) + Math.abs(SHRINE.y - py) <= 1) { mpRef.current.shrine(); return; }
     const d = dirRef.current;
@@ -341,7 +402,7 @@ const RealmsGame: React.FC = () => {
           if (b && b.until > Date.now()) label(`💬 ${b.text}`, o.x * TILE + 16, o.y * TILE - 28, '#fef08a');
         });
         if (room) { const b = mpRef.current.myIdRef.current ? mpRef.current.bubblesRef.current.get(mpRef.current.myIdRef.current) : undefined; if (b && b.until > Date.now()) label(`💬 ${b.text}`, posRef.current.x * TILE + 16, posRef.current.y * TILE - 28, '#fef08a'); }
-        const target = showArrow ? objectiveTarget(s) : null;
+        const target = showArrow ? (pilotTarget(s) ?? objectiveTarget(s)) : null;
         if (target) drawMarker(ctx, target.x, target.y, now);
         // aviso "Talk"
         promptTick += dt;
@@ -388,9 +449,9 @@ const RealmsGame: React.FC = () => {
     dirtyRef.current = true;
     window.setTimeout(() => {
       openTalk({ state: s, lines: [
-        { who: 'WISE', text: `Hello, ${nickname}! Welcome to Sakura Valley! I’m WISE, your wolf guide.` },
-        { who: 'WISE', text: `${WISPLINGS[companion].name} is your first Wispling. Let’s meet Elder Rowan — he’s the old wolf near the bakery.` },
-        { who: 'WISE', text: 'Use the arrow keys or tap the map to move. Press E or tap “Talk to …” to talk.' },
+        { who: 'WISE', text: `Hello, ${nickname}! Welcome to Sakura Valley! I’m WISE, your wolf guide.`, pt: `Olá, ${nickname}! Boas-vindas ao Vale Sakura! Eu sou o WISE, seu guia lobo.` },
+        { who: 'WISE', text: `${WISPLINGS[companion].name} is your first Wispling. Let’s meet Rowan. He is near the bakery.`, pt: `${WISPLINGS[companion].name} é o seu primeiro Wispling. Vamos conhecer o Rowan. Ele está perto da padaria.` },
+        { who: 'WISE', text: 'Use the arrow keys or tap the map to move. Press E or tap “Talk to …” to talk.', pt: 'Use as setas ou toque no mapa para andar. Aperte E ou toque em “Talk to …” para conversar.' },
       ] });
       void persist();
     }, 300);
@@ -432,6 +493,7 @@ const RealmsGame: React.FC = () => {
     ? (!mpRoom.bridgeAwake ? (mpRole === 'map' ? 'Team mission: tell your friend where the crystal is. Each of you stands on a glowing stone!' : 'Ask: “Where is the crystal?” Then stand on your stone.') : (mpRole === 'key' ? 'Go to the shrine with your friend and touch the crystal!' : 'Go to the shrine with your friend!'))
     : null;
   const showChoices = talk && talk.index === talk.lines.length - 1 && !!talk.choices?.length;
+  const pilotGoal = pilotObjective(game);
   const companionsFound = (Object.keys(WISPLINGS) as WisplingId[]).filter(id => game.wisplings[id].found);
   const foods: ItemId[] = ['apple', 'berry', 'bread', 'berry pie', 'blue flower', 'red flower', 'yellow flower'];
 
@@ -442,7 +504,7 @@ const RealmsGame: React.FC = () => {
       {/* topo */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[15] flex flex-wrap items-start gap-2 p-2">
         <div className="pointer-events-auto rounded-2xl bg-white/90 px-3 py-1.5 font-black shadow">🐺 {game.nickname} · 🪙 {game.petals} {game.petals === 1 ? 'coin' : 'coins'}</div>
-        <button type="button" onClick={() => sayAloud(mpObjective ?? objective(game))} className="pointer-events-auto max-w-[min(560px,calc(100vw-1rem))] rounded-2xl bg-amber-100/95 px-3 py-1.5 text-left text-sm font-bold shadow sm:text-base">📜 {mpObjective ?? objective(game)} <span aria-hidden>🔊</span></button>
+        <button type="button" onClick={() => sayAloud(mpObjective ?? pilotGoal?.en ?? objective(game))} className="pointer-events-auto max-w-[min(560px,calc(100vw-1rem))] rounded-2xl bg-amber-100/95 px-3 py-1.5 text-left text-sm font-bold shadow sm:text-base">📜 {mpObjective ?? pilotGoal?.en ?? objective(game)} {!mpObjective && pilotGoal && <span className="block text-xs text-amber-800" lang="pt-BR">{pilotGoal.pt}</span>}<span aria-hidden>🔊</span></button>
         <div className="pointer-events-auto ml-auto flex gap-1.5">
           {isTeacher && <button type="button" onClick={() => setPanel('teacher')} className="rounded-xl bg-sky-400 px-3 py-2 font-black shadow">🧑‍🏫</button>}
           {isTeacher && <button type="button" onClick={() => setPaused(p => !p)} className="rounded-xl bg-white/90 px-3 py-2 font-black shadow">{paused ? '▶' : '⏸'}</button>}
@@ -474,13 +536,19 @@ const RealmsGame: React.FC = () => {
             <p className="text-sm font-black uppercase tracking-widest text-pink-600">{line.who === 'WISE' ? '🐺 WISE' : line.who}</p>
             <button type="button" onClick={() => sayAloud(line.text)} className="rounded-full bg-amber-100 px-3 py-1 text-sm font-bold">Listen again</button>
           </div>
-          <p className="mt-1 text-xl font-bold leading-snug sm:text-2xl">{line.text}</p>
+          <p className="mt-1 text-xl font-bold leading-snug sm:text-2xl" lang="en">{line.text}</p>
+          {line.pt && <p className="text-base font-bold text-slate-500" lang="pt-BR">{line.pt}</p>}
           {showChoices ? (
             <div className="mt-3 grid gap-2 sm:grid-cols-2">{talk.choices!.map(c => <button key={c.text} type="button" onClick={() => choose(c)} className="rounded-2xl border-b-4 border-violet-800 bg-violet-500 px-4 py-3 text-left text-lg font-black text-white">💬 “{c.text}”</button>)}</div>
           ) : (
             <button type="button" onClick={nextLine} className="mt-3 rounded-2xl bg-teal-500 px-6 py-2 text-lg font-black text-white">{talk.index + 1 < talk.lines.length ? 'Next ▶' : 'OK'}</button>
           )}
         </div>
+      )}
+
+      {/* missão em dados (M01) */}
+      {activity && !talk && !pilotOf(game).done && (
+        <MissionActivity mission={M01} progress={pilotOf(game)} nickname={game.nickname} speak={speakPilot} onChange={onActivityChange} onClose={() => { setActivity(false); void persist(); }} />
       )}
 
       {/* painéis */}
@@ -581,7 +649,9 @@ const RealmsGame: React.FC = () => {
             )}
 
             {panel === 'missions' && (
-              <div className="space-y-2">{MISSIONS.map(m => {
+              <div className="space-y-2">
+                <div className={`rounded-2xl p-3 ${pilotOf(game).done ? 'bg-emerald-50' : 'bg-amber-100'}`}><b>{pilotOf(game).done ? '✅' : '⭐'} 🎫 {M01.title.en}</b> <span className="text-xs font-bold text-slate-500">A1{pilotOf(game).review ? ' · review' : ''}</span><p className="text-sm" lang="pt-BR">{M01.title.pt} — {M01.objective.pt}</p>{pilotGoal && <p className="text-sm font-bold">{pilotGoal.en} / {pilotGoal.pt}</p>}</div>
+                {MISSIONS.map(m => {
                 const done = game.done.includes(m.id), active = game.active === m.id;
                 return <div key={m.id} className={`rounded-2xl p-3 ${active ? 'bg-amber-100' : done ? 'bg-emerald-50' : 'bg-slate-50'}`}><b>{done ? '✅' : active ? '⭐' : '🔒'} {m.title}</b> <span className="text-xs font-bold text-slate-500">{m.level}{m.cooperative ? ' · team' : ''}</span>{active && <p className="text-sm">{objective(game)}</p>}</div>;
               })}</div>
@@ -601,6 +671,12 @@ const RealmsGame: React.FC = () => {
               <div className="space-y-3">
                 <RealmsLinkCard inGame />
                 <p className="text-sm text-slate-600">Choose a mission to show in class. The game has English and Portuguese instructions. Teacher mode does not save.</p>
+                <div className="rounded-2xl bg-amber-50 p-3">
+                  <div className="flex flex-wrap items-center gap-2"><b>🎫 M01 · {M01.title.en} / {M01.title.pt}</b><span className="rounded-full bg-violet-100 px-2 text-xs font-black">A1 · piloto</span><span className="text-xs text-slate-500">~5–7 min · não grava no aluno</span>
+                    <button type="button" onClick={() => { const s = teacherStartPilot(); posRef.current = { ...s.pos }; trailRef.current = []; gameRef.current = s; setGame(s); setPanel(null); setPaused(false); }} className="ml-auto rounded-xl bg-violet-600 px-3 py-1.5 text-sm font-black text-white">Começar ▶</button></div>
+                  <p className="mt-1 text-xs"><b>Objetivo:</b> {M01.objective.pt}</p>
+                  <p className="text-xs"><b>Prova:</b> L1/L2 compreensão e vocabulário, R1/R2 repetição, S1/S2 completar, Q1/Q2 produção sem modelo.</p>
+                </div>
                 {MISSIONS.map(m => (
                   <div key={m.id} className="rounded-2xl bg-slate-50 p-3">
                     <div className="flex flex-wrap items-center gap-2"><b>{m.title}</b><span className="rounded-full bg-violet-100 px-2 text-xs font-black">{m.level}</span><span className="text-xs text-slate-500">~{m.minutes} min{m.cooperative ? ' · cooperativa (solo com o WISE nesta versão)' : ''}</span>
