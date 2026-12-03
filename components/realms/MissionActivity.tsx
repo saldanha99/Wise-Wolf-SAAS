@@ -55,6 +55,7 @@ export const MissionActivity: React.FC<{
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [modelVisible, setModelVisible] = useState(false);
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const basketSize = Object.values(counts).reduce((total, count) => total + count, 0);
   const listen = listenOf(act);
   const picture = currentPicture(mission, progress);
   const liveRef = useRef<HTMLDivElement>(null);
@@ -166,7 +167,7 @@ export const MissionActivity: React.FC<{
 
       {act.kind === 'basket' && (
         <div className="mt-3 space-y-2">
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {act.items.map(o => {
               const n = counts[o.id] ?? 0;
               return (
@@ -175,9 +176,9 @@ export const MissionActivity: React.FC<{
                   <span className="block text-sm font-black" lang="en">{o.label.en}</span>
                   <span className="block text-xs font-bold text-slate-500" lang="pt-BR">{o.label.pt}</span>
                   <div className="mt-1 flex items-center justify-center gap-2">
-                    <button type="button" aria-label={`Less ${o.label.en} / Menos`} disabled={n === 0 || feedback?.tone === 'good'} onClick={() => setCounts({ ...counts, [o.id]: n - 1 })} className="h-11 w-11 rounded-xl bg-white text-xl font-black shadow disabled:opacity-40">−</button>
-                    <span className="min-w-[2ch] text-2xl font-black" aria-live="polite">{n}</span>
-                    <button type="button" aria-label={`More ${o.label.en} / Mais`} disabled={n >= act.max || feedback?.tone === 'good'} onClick={() => setCounts({ ...counts, [o.id]: n + 1 })} className="h-11 w-11 rounded-xl bg-white text-xl font-black shadow disabled:opacity-40">+</button>
+                    <button type="button" aria-label={`Less ${o.label.en} / Menos ${o.label.pt}`} disabled={n === 0 || feedback?.tone === 'good'} onClick={() => setCounts({ ...counts, [o.id]: n - 1 })} className="h-11 min-w-9 rounded-xl bg-white text-xl font-black shadow disabled:opacity-40 sm:w-11">−</button>
+                    <span className="min-w-[2ch] text-2xl font-black" aria-live="polite"><span className="sr-only">{o.label.en} / {o.label.pt} · </span>{n}</span>
+                    <button type="button" aria-label={`More ${o.label.en} / Mais ${o.label.pt}`} disabled={basketSize >= act.max || feedback?.tone === 'good'} onClick={() => setCounts({ ...counts, [o.id]: n + 1 })} className="h-11 min-w-9 rounded-xl bg-white text-xl font-black shadow disabled:opacity-40 sm:w-11">+</button>
                   </div>
                 </div>
               );
@@ -224,7 +225,7 @@ export const MissionActivity: React.FC<{
       <div className="mt-3 flex flex-wrap gap-2">
         {act.kind !== 'name' && <Btn onClick={listenAgain}>🔊 Listen again / Ouvir de novo</Btn>}
         {(act.kind === 'choose' || act.kind === 'basket') && act.readInstead && !readInstead && !audioFailed && <Btn onClick={() => setReadInstead(true)}>📖 Read instead / Prefiro ler</Btn>}
-        {act.kind === 'basket' && <Btn tone="main" disabled={feedback?.tone === 'good' || !Object.values(counts).some(n => Number(n) > 0)} onClick={() => send(basketKey(counts), readInstead || audioFailed ? 'text' : 'audio')}>✅ Check / Conferir</Btn>}
+        {act.kind === 'basket' && <Btn tone="main" disabled={feedback?.tone === 'good' || basketSize === 0} onClick={() => send(basketKey(counts), readInstead || audioFailed ? 'text' : 'audio')}>✅ Check / Conferir</Btn>}
         {act.kind === 'build' && (
           <>
             {typing ? <Btn onClick={() => setTyping(false)}>🧩 Use the words / Use as palavras</Btn> : act.typing && <Btn onClick={() => setTyping(true)}>⌨️ Type / Digitar</Btn>}

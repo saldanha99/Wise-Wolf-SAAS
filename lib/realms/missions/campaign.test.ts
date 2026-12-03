@@ -184,5 +184,15 @@ describe('campanha e aventura', () => {
     expect(chestsReady(b.state).map(c => c.id)).toEqual(['C02']);
     expect(keepsakes(b.state).some(k => k.id === 'blue-scarf')).toBe(true);
     expect(activeMission(b.state)?.def.id).toBe('M06');
+    const c2 = CHESTS[1];
+    const bothOpened = withProgress(b.state, play(c2, progressOf(ensureStarted(b.state, c2), c2.id)));
+    const bothRewarded = finishMission(bothOpened, c2.id).state;
+    const reloaded = parseSave(JSON.parse(JSON.stringify(bothRewarded)))!;
+    expect(chestsReady(reloaded)).toEqual([]);
+    expect(keepsakes(reloaded)).toEqual(keepsakes(bothRewarded));
+    for (const chest of CHESTS) {
+      expect(progressOf(reloaded, chest.id)).toMatchObject({ done: true, rewarded: true });
+      expect(finishMission(reloaded, chest.id).state.petals).toBe(coins + 4);
+    }
   });
 });

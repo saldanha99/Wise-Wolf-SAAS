@@ -56,7 +56,7 @@ export function parseSave(raw: unknown): GameState | null {
 function validProgress(p: unknown, key: string): p is MissionProgress {
   if (!p || typeof p !== 'object') return false;
   const m = p as Partial<MissionProgress>;
-  return m.id === key && /^(M0[1-9]|E0[12])$/.test(key) && Number.isInteger(m.step) && Number.isInteger(m.variant) && typeof m.results === 'object' && m.results !== null
+  return m.id === key && /^(M0[1-9]|[CE]0[12])$/.test(key) && Number.isInteger(m.step) && Number.isInteger(m.variant) && typeof m.results === 'object' && m.results !== null
     && typeof m.done === 'boolean' && typeof m.rewarded === 'boolean';
 }
 

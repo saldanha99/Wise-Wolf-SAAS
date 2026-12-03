@@ -220,7 +220,7 @@ const RealmsGame: React.FC = () => {
       if (e.kind === 'mission-start') { audio.play('portal'); setToast(`📜 New mission: ${MISSIONS.find(m => m.id === e.mission)!.title}`); }
       if (e.kind === 'mission-done') { audio.play('victory'); setToast(`🏆 Mission complete: ${MISSIONS.find(m => m.id === e.mission)!.title}`); }
       if (e.kind === 'wispling') { audio.play('achievement'); setToast(`✨ New Wispling: ${WISPLINGS[e.id].name}!`); }
-      if (e.kind === 'activity') { setActivity(true); }
+      if (e.kind === 'activity') { setChestId(null); setActivity(true); }
     });
     if (events.length) { window.setTimeout(() => setToast(null), 3200); dirtyRef.current = true; void persist(); }
   }, [audio, persist]);
@@ -247,7 +247,7 @@ const RealmsGame: React.FC = () => {
     const before = currentNpc(def, progressOf(s0, progress.id));
     let s1 = withProgress(s0, progress);
     gameRef.current = s1; setGame(s1); dirtyRef.current = true;
-    if (result?.advanced || result?.transfer) void persist();
+    if (result && !result.completed && (result.advanced || result.transfer)) void persist();
     // Etapa seguinte com OUTRO morador: fecha a atividade e o WISE indica o destino (a criança vai até lá).
     const after = currentNpc(def, progress);
     if (!result?.completed && after && after !== before) {
@@ -323,7 +323,13 @@ const RealmsGame: React.FC = () => {
       audio.play('click');
       // Missão em dados (M01): o morador da etapa abre a atividade; os outros indicam o destino.
       const route = pilotRoute(s, npc.id);
-      if (route?.kind === 'activity') { const a = activeMission(s); if (a) { const s1 = ensureStarted(s, a.def); if (s1 !== s) { gameRef.current = s1; setGame(s1); dirtyRef.current = true; } } setActivity(true); return; }
+      if (route?.kind === 'activity' && am) {
+        const s1 = ensureStarted(s, am.def);
+        if (s1 !== s) { gameRef.current = s1; setGame(s1); dirtyRef.current = true; }
+        setChestId(null);
+        setActivity(true);
+        return;
+      }
       if (route?.kind === 'lines') { openTalk({ state: s, lines: route.lines }); return; }
       if (route?.kind === 'offer-review') {
         openTalk({
@@ -558,7 +564,7 @@ const RealmsGame: React.FC = () => {
         <div className="pointer-events-auto rounded-2xl bg-white/90 px-3 py-1.5 font-black shadow">🐺 {game.nickname} · 🪙 {game.petals} {game.petals === 1 ? 'coin' : 'coins'}</div>
         <button type="button" onClick={() => sayAloud(mpObjective ?? pilotGoal?.en ?? objective(game))} className="pointer-events-auto max-w-[min(560px,calc(100vw-1rem))] rounded-2xl bg-amber-100/95 px-3 py-1.5 text-left text-sm font-bold shadow sm:text-base">📜 {mpObjective ?? pilotGoal?.en ?? objective(game)} {!mpObjective && pilotGoal && <span className="block text-xs text-amber-800" lang="pt-BR">{pilotGoal.pt}</span>}<span aria-hidden>🔊</span></button>
         <div className="pointer-events-auto ml-auto flex gap-1.5">
-          {isTeacher && <button type="button" onClick={() => setPanel('teacher')} className="rounded-xl bg-sky-400 px-3 py-2 font-black shadow">🧑‍🏫</button>}
+          {isTeacher && <button type="button" aria-label="Modo professor" onClick={() => { setActivity(false); setChestId(null); setTalk(null); setPanel('teacher'); }} className="rounded-xl bg-sky-400 px-3 py-2 font-black shadow">🧑‍🏫</button>}
           {isTeacher && <button type="button" onClick={() => setPaused(p => !p)} className="rounded-xl bg-white/90 px-3 py-2 font-black shadow">{paused ? '▶' : '⏸'}</button>}
           <button type="button" onClick={() => setPanel('settings')} className="rounded-xl bg-white/90 px-3 py-2 shadow" aria-label="Settings">⚙️</button>
         </div>
@@ -600,7 +606,7 @@ const RealmsGame: React.FC = () => {
 
       {/* missão em dados (M01) */}
       {activity && !talk && current && !current.progress.done && (
-        <MissionActivity mission={current.def} progress={current.progress} nickname={game.nickname} speak={speakPilot} onChange={onActivityChange} onClose={() => { setActivity(false); setChestId(null); void persist(); }} />
+        <MissionActivity key={current.def.id} mission={current.def} progress={current.progress} nickname={game.nickname} speak={speakPilot} onChange={onActivityChange} onClose={() => { setActivity(false); setChestId(null); void persist(); }} />
       )}
 
       {/* painéis */}
