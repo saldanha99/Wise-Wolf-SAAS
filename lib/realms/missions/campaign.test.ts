@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { newGame, parseSave, walkable, type GameState } from '../state';
 import { SPOTS } from '../data';
-import { basketKey, checkAnswer, missingTranslations, missionPassed, normalizeTokens, submit, tileToken } from './engine';
+import { basketKey, checkAnswer, missingTranslations, missionPassed, newProgress, normalizeTokens, submit, tileToken } from './engine';
 import { CAMPAIGN, activeMission, ensureStarted, finishMission, gateLines, pilotObjective, pilotRoute, pilotTarget, progressOf, withProgress } from './pilot';
 import { CHESTS } from './chests';
 import { chestsReady, keepsakes, REGIONS, regionImage, regionOpen } from './adventure';
@@ -116,6 +116,18 @@ describe('estruturas-alvo (contrações e erros típicos)', () => {
     expect(checkAnswer(q1, basketKey({ apple: 2, egg: 2 }))).toMatchObject({ kind: 'wrong', feedback: { en: 'Count the apples and eggs again.' } });
     expect(checkAnswer(q1, basketKey({ apple: 3, egg: 2, berry: 1 })).kind).toBe('wrong');
     expect(checkAnswer(step('M06', 'Q2'), normalizeTokens('Can I have a piece of bread, please?', 'Sky')).kind).toBe('correct');
+  });
+  it('M06: corrigir a cesta depois de dois erros ainda conta como resposta independente', () => {
+    const mission = CAMPAIGN.find(def => def.id === 'M06')!;
+    const start = { ...newProgress('M06'), started: true };
+    const basket = play(mission, start, 'Q1');
+    const wrong = basketKey({ apple: 2, egg: 2 });
+    const first = submit(mission, basket, wrong, 'text');
+    const second = submit(mission, first.progress, wrong, 'text');
+    expect(second.showModel).toBeFalsy();
+    const corrected = submit(mission, second.progress, basketKey({ apple: 3, egg: 2 }), 'text');
+    expect(corrected.advanced).toBe(true);
+    expect(missionPassed(mission, play(mission, corrected.progress))).toBe(true);
   });
   it('M07: “It is yellow” e “This flower’s yellow” valem; a flor inteira não é a pétala', () => {
     expect(checkAnswer(step('M07', 'Q3'), normalizeTokens('It is yellow.', 'Sky')).kind).toBe('correct');

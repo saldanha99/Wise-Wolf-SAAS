@@ -85,7 +85,7 @@ export const M06: MissionDef = {
       right: { en: 'Good practice!', pt: 'Bom treino!' }, // [DEV]
     },
     {
-      id: 'Q1', npc: 'momo', output: true,
+      id: 'Q1', npc: 'momo',
       says: { en: 'Listen to Momo’s order.', pt: 'Ouça o pedido do Momo.' }, // [DEV]
       instruction: { en: 'Put the right things in the basket.', pt: 'Coloque as coisas certas na cesta.' }, // [DEV]
       activity: {
