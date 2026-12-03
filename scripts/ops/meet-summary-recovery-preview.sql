@@ -52,9 +52,8 @@ with historical_failure as (
         and g.status = 'RUNNING' and g.lease_expires_at > now()
     ) then 'in_progress'
     when not exists (
-      select 1 from private.meeting_artifact_revisions r
-      where r.lesson_session_id = s.id and r.tenant_id = s.tenant_id
-        and r.kind = 'TRANSCRIPT' and r.expires_at > now()
+      select 1 from private.meet_summary_session_sources(s.id) r
+      where r.kind = 'TRANSCRIPT'
     ) then 'transcript_unavailable'
     else 'eligible'
   end as result
