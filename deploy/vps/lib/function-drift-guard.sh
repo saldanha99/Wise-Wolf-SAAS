@@ -54,10 +54,72 @@ done
 REMOTE_SCRIPT
 }
 
-# Uso: assert_no_out_of_band_function_changes <host> <functions_dir>
+# Inventário do hotfix Wolfie de 02–03/12/2026. Inclui os diretórios inteiros
+# e o fechamento dos imports locais compartilhados, sem ler configuração.
+_wolfie_reconciliation_script() {
+  cat <<'REMOTE_SCRIPT'
+set -Eeuo pipefail
+cd "$1"
+directories=(wolfie-activity wolfie-brain wolfie-lesson-track)
+shared=(
+  _shared/ai-gateway.ts
+  _shared/ai-usage.ts
+  _shared/request-auth.ts
+  _shared/tutor-persona.ts
+  _shared/wolfie-global-meeting-policy.ts
+  _shared/wolfie-product-access.ts
+  _shared/wolfie-text-ai.ts
+)
+for directory in "${directories[@]}"; do
+  [[ -d "$directory" && -f "$directory/index.ts" ]]
+done
+[[ -d _shared && ! -L _shared ]]
+[[ -z "$(find "${directories[@]}" ! -type f ! -type d -print -quit)" ]]
+{
+  find "${directories[@]}" -type f -print0
+  printf '%s\0' "${shared[@]}"
+} | while IFS= read -r -d '' path; do
+  [[ "$path" =~ ^[A-Za-z0-9._/-]+$ && -f "$path" && ! -L "$path" ]]
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$path"
+  else
+    shasum -a 256 "$path"
+  fi
+done | LC_ALL=C sort
+REMOTE_SCRIPT
+}
+
+compare_wolfie_reconciliation() {
+  local ssh_host=$1 functions_dir=$2 local_functions=$3
+  local actual_script proposed_manifest live_manifest manifest_digest
+  local reviewed_digest=88a57fccba85c0a57f7f75538beb1908988bb52d06a4b956624f9526706afed3
+  actual_script="$(_wolfie_reconciliation_script)" || return 1
+  proposed_manifest="$(bash -s -- "$local_functions" <<<"$actual_script")" || return 1
+  manifest_digest="$(printf '%s\n' "$proposed_manifest" | shasum -a 256)" || return 1
+  [[ "${manifest_digest%% *}" = "$reviewed_digest" ]] || return 1
+  live_manifest="$(ssh -o BatchMode=yes "$ssh_host" bash -s -- "$functions_dir" <<<"$actual_script")" || return 1
+  [[ "$live_manifest" = "$proposed_manifest" ]] || return 1
+  printf '%s\n' "$proposed_manifest"
+}
+
+# A reconciliação permite unicamente a deriva identificada para as três
+# funções, e só com os mesmos bytes na VPS e na árvore aprovada.
+can_reconcile_wolfie_drift() {
+  local drift=$1 line
+  while IFS= read -r line; do
+    case "$line" in
+      '  wolfie-activity — mudou na VPS desde o último release' | \
+      '  wolfie-brain — mudou na VPS desde o último release' | \
+      '  wolfie-lesson-track — mudou na VPS desde o último release') ;;
+      *) return 1 ;;
+    esac
+  done <<<"${drift%$'\n'}"
+}
+
+# Uso: assert_no_out_of_band_function_changes <host> <functions_dir> [local_functions]
 assert_no_out_of_band_function_changes() {
-  local ssh_host=$1 functions_dir=$2
-  local atual manifesto divergentes
+  local ssh_host=$1 functions_dir=$2 local_functions=${3:-}
+  local atual manifesto divergentes reconciliation_manifest
 
   echo "== Trava de publicação às cegas =="
 
@@ -70,6 +132,10 @@ assert_no_out_of_band_function_changes() {
     "cat '$RELEASE_FUNCTION_MANIFEST' 2>/dev/null" || true)"
 
   if [[ -z "$manifesto" ]]; then
+    if [[ "${DEPLOY_RECONCILE_WOLFIE_DRIFT:-0}" = "1" ]]; then
+      die "a reconciliação Wolfie exige o manifesto do último release"
+      return 1
+    fi
     # Primeiro release depois desta trava existir. Não dá para acusar deriva sem
     # linha de base — mas dizer isso em voz alta importa: esta publicação é a
     # única que ainda passa sem verificação.
@@ -90,6 +156,21 @@ assert_no_out_of_band_function_changes() {
     [[ "$hash_atual" = "$hash_esperado" ]] ||
       divergentes+="  $nome — mudou na VPS desde o último release"$'\n'
   done <<<"$manifesto"
+
+  if [[ "${DEPLOY_RECONCILE_WOLFIE_DRIFT:-0}" = "1" ]]; then
+    if [[ -n "$divergentes" ]] && ! can_reconcile_wolfie_drift "$divergentes"; then
+      printf '%s' "$divergentes" >&2
+      die "a reconciliação Wolfie não permite outras divergências"
+      return 1
+    fi
+    reconciliation_manifest="$(compare_wolfie_reconciliation "$ssh_host" "$functions_dir" "$local_functions")" || {
+      die "a reconciliação Wolfie exige funções e módulos compartilhados idênticos à VPS"
+      return 1
+    }
+    WOLFIE_RECONCILIATION_MANIFEST="$reconciliation_manifest"
+    echo "Reconciliação Wolfie verificada por SHA-256; as versões ativas serão preservadas."
+    return 0
+  fi
 
   if [[ -n "$divergentes" ]]; then
     printf '%s' "$divergentes" >&2

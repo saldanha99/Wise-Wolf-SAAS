@@ -78,6 +78,13 @@ if [[ "$caller_wolfie_scenario_ui_v2_was_set" = "true" ]]; then
   VITE_WOLFIE_SCENARIO_UI_V2="$caller_wolfie_scenario_ui_v2_value"
 fi
 DEPLOY_PRESERVE_REMOTE_FUNCTIONS="${DEPLOY_PRESERVE_REMOTE_FUNCTIONS:-0}"
+DEPLOY_RECONCILE_WOLFIE_DRIFT="${DEPLOY_RECONCILE_WOLFIE_DRIFT:-0}"
+[[ "$DEPLOY_RECONCILE_WOLFIE_DRIFT" = "0" || "$DEPLOY_RECONCILE_WOLFIE_DRIFT" = "1" ]] ||
+  die "DEPLOY_RECONCILE_WOLFIE_DRIFT deve ser 0 ou 1"
+if [[ "$DEPLOY_RECONCILE_WOLFIE_DRIFT" = "1" && "${DEPLOY_ALLOW_FUNCTION_DRIFT:-0}" = "1" ]]; then
+  die "a reconciliação Wolfie não pode ser combinada com DEPLOY_ALLOW_FUNCTION_DRIFT"
+fi
+WOLFIE_RECONCILIATION_MANIFEST=""
 VITE_HUB_PUBLIC_VIDEOS="${VITE_HUB_PUBLIC_VIDEOS:-false}"
 [[ "$VITE_HUB_PUBLIC_VIDEOS" = "true" || "$VITE_HUB_PUBLIC_VIDEOS" = "false" ]] ||
   die "VITE_HUB_PUBLIC_VIDEOS deve ser true ou false"
@@ -374,7 +381,7 @@ $preflight$;
 SQL
 REMOTE
 
-assert_no_out_of_band_function_changes "$DEPLOY_SSH_HOST" "$DEPLOY_FUNCTIONS_DIR"
+assert_no_out_of_band_function_changes "$DEPLOY_SSH_HOST" "$DEPLOY_FUNCTIONS_DIR" "$PROJECT_DIR/supabase/functions"
 if [[ "$DEPLOY_PRESERVE_REMOTE_FUNCTIONS" = "1" ]]; then
   echo "Modo de preservação: edge functions remotas não serão enviadas, trocadas, reiniciadas nem registradas no manifesto."
 fi
@@ -2048,6 +2055,7 @@ SHARED_WOLFIE_PRODUCT_ACCESS_RELATIVE="supabase/functions/_shared/wolfie-product
 SHARED_PAYMENT_EMAIL_RELATIVE="supabase/functions/_shared/payment-email.ts"
 SHARED_AI_GATEWAY_RELATIVE="supabase/functions/_shared/ai-gateway.ts"
 SHARED_WOLFIE_TEXT_AI_RELATIVE="supabase/functions/_shared/wolfie-text-ai.ts"
+SHARED_WOLFIE_TEXT_AI_RELATIVE="supabase/functions/_shared/wolfie-text-ai.ts"
 SHARED_TUTOR_PERSONA_RELATIVE="supabase/functions/_shared/tutor-persona.ts"
 SHARED_TUTOR_VOICE_RELATIVE="supabase/functions/_shared/tutor-voice.ts"
 SHARED_EXERCISE_VALIDATOR_RELATIVE="supabase/functions/_shared/exercise-validator.ts"
@@ -2235,6 +2243,7 @@ done
 [[ -s "$SHARED_PAYMENT_EMAIL_RELATIVE" ]] || die "envio de e-mail dos avisos de cobrança ausente"
 [[ -s "$SHARED_AI_GATEWAY_RELATIVE" ]] || die "ponte de IA compartilhada ausente"
 [[ -s "$SHARED_WOLFIE_TEXT_AI_RELATIVE" ]] || die "IA de texto do Wolfie (OpenAI) ausente"
+[[ -s "$SHARED_WOLFIE_TEXT_AI_RELATIVE" ]] || die "IA de texto do Wolfie (OpenAI) ausente"
 [[ -s "$SHARED_TUTOR_PERSONA_RELATIVE" ]] || die "persona do tutor compartilhada ausente"
 [[ -s "$SHARED_TUTOR_VOICE_RELATIVE" ]] || die "voz do tutor compartilhada ausente"
 [[ -s "$SHARED_EXERCISE_VALIDATOR_RELATIVE" ]] || die "validador de exercícios compartilhado ausente"
@@ -2370,6 +2379,7 @@ append_release_input_checksum() {
     "$SHARED_WOLFIE_PRODUCT_ACCESS_RELATIVE" \
     "$SHARED_PAYMENT_EMAIL_RELATIVE" \
     "$SHARED_AI_GATEWAY_RELATIVE" \
+    "$SHARED_WOLFIE_TEXT_AI_RELATIVE" \
     "$SHARED_WOLFIE_TEXT_AI_RELATIVE" \
     "$SHARED_TUTOR_PERSONA_RELATIVE" \
     "$SHARED_TUTOR_VOICE_RELATIVE" \
@@ -2564,6 +2574,8 @@ rsync -a -- "$SHARED_AI_GATEWAY_RELATIVE" \
   "$DEPLOY_SSH_HOST:$remote_release/functions/_shared/ai-gateway.ts"
 rsync -a -- "$SHARED_WOLFIE_TEXT_AI_RELATIVE" \
   "$DEPLOY_SSH_HOST:$remote_release/functions/_shared/wolfie-text-ai.ts"
+rsync -a -- "$SHARED_WOLFIE_TEXT_AI_RELATIVE" \
+  "$DEPLOY_SSH_HOST:$remote_release/functions/_shared/wolfie-text-ai.ts"
 rsync -a -- "$SHARED_TUTOR_PERSONA_RELATIVE" \
   "$DEPLOY_SSH_HOST:$remote_release/functions/_shared/tutor-persona.ts"
 rsync -a -- "$SHARED_TUTOR_VOICE_RELATIVE" \
@@ -2624,6 +2636,16 @@ for database_test_relative in "${DATABASE_TEST_RELATIVES[@]}"; do
 done
 assert_release_tree_still_publishable "$PROJECT_DIR" "$RELEASE_HEAD_AT_PREFLIGHT"
 
+wolfie_reconciliation_b64="-"
+if [[ "$DEPLOY_RECONCILE_WOLFIE_DRIFT" = "1" ]]; then
+  [[ -n "$WOLFIE_RECONCILIATION_MANIFEST" ]] || die "manifesto de reconciliação Wolfie ausente"
+  reconciliation_at_preflight="$WOLFIE_RECONCILIATION_MANIFEST"
+  assert_no_out_of_band_function_changes "$DEPLOY_SSH_HOST" "$DEPLOY_FUNCTIONS_DIR" "$PROJECT_DIR/supabase/functions"
+  [[ "$reconciliation_at_preflight" = "$WOLFIE_RECONCILIATION_MANIFEST" ]] ||
+    die "o manifesto de reconciliação Wolfie mudou após o preflight"
+  wolfie_reconciliation_b64="$(printf '%s\n' "$WOLFIE_RECONCILIATION_MANIFEST" | base64 | tr -d '\r\n')"
+fi
+
 echo "== Ativação transacional e smoke tests =="
 activation_status=0
 ssh -o BatchMode=yes "$DEPLOY_SSH_HOST" bash -s -- \
@@ -2640,7 +2662,8 @@ ssh -o BatchMode=yes "$DEPLOY_SSH_HOST" bash -s -- \
   "$wolfie_asset_lock_b64" \
   "$wolfie_asset_count" \
   "$DEPLOY_PRESERVE_REMOTE_FUNCTIONS" \
-  "$expected_current_release" <<'REMOTE' || activation_status=$?
+  "$expected_current_release" \
+  "$wolfie_reconciliation_b64" <<'REMOTE' || activation_status=$?
 set -Eeuo pipefail
 umask 077
 
@@ -2660,6 +2683,7 @@ wolfie_asset_lock_b64=${11}
 wolfie_asset_count=${12}
 preserve_remote_functions=${13}
 expected_current_release=${14}
+wolfie_reconciliation_b64=${15}
 
 validate_remote_path() {
   local remote_path=$1
@@ -2783,6 +2807,7 @@ wolfie_product_access_shared_swapped=0
 payment_email_shared_swapped=0
 ai_gateway_shared_swapped=0
 wolfie_text_ai_shared_swapped=0
+wolfie_text_ai_shared_swapped=0
 tutor_persona_shared_swapped=0
 tutor_voice_shared_swapped=0
 exercise_validator_shared_swapped=0
@@ -2829,6 +2854,31 @@ release_symlink="$(find "$release_dir" -type l -print -quit)"
   cd "$release_dir" &&
     sha256sum --check --strict --quiet release-inputs.sha256
 )
+if [[ "$wolfie_reconciliation_b64" != "-" ]]; then
+  [[ "$wolfie_reconciliation_b64" =~ ^[A-Za-z0-9+/=]+$ ]]
+  expected_functions_manifest="$(printf '%s' "$wolfie_reconciliation_b64" | base64 -d)"
+  for reviewed_root in "$functions_dir" "$release_dir/functions"; do
+    (
+      cd "$reviewed_root" || exit 1
+      [[ -d _shared && ! -L _shared ]] || exit 1
+      for reviewed_dir in wolfie-activity wolfie-brain wolfie-lesson-track; do
+        [[ -d "$reviewed_dir" && ! -L "$reviewed_dir" ]] || exit 1
+        [[ -z "$(find "$reviewed_dir" ! -type f ! -type d -print -quit)" ]] || exit 1
+        expected_count="$(awk -v prefix="$reviewed_dir/" 'index($2, prefix) == 1 { total++ } END { print total+0 }' <<<"$expected_functions_manifest")" || exit 1
+        actual_count="$(find "$reviewed_dir" -type f -printf 'x' | wc -c)" || exit 1
+        [[ "$expected_count" -gt 0 && "$actual_count" -eq "$expected_count" ]] || exit 1
+      done
+      while read -r _ reviewed_file; do
+        [[ -f "$reviewed_file" && ! -L "$reviewed_file" ]] || exit 1
+      done <<<"$expected_functions_manifest"
+      sha256sum --check --strict --quiet <<<"$expected_functions_manifest"
+    ) || {
+      echo "ERRO: o pacote ou as funções ativas não correspondem à reconciliação Wolfie." >&2
+      exit 1
+    }
+  done
+fi
+
 frontend_id="$(cd "$compose_dir" && docker compose ps -q frontend)"
 [[ -n "$frontend_id" ]]
 frontend_image="$(docker inspect "$frontend_id" --format '{{.Image}}')"
@@ -2966,6 +3016,7 @@ if [[ "$preserve_remote_functions" != "1" ]]; then
 [[ -s "$release_dir/functions/_shared/wolfie-product-access.ts" ]]
 [[ -s "$release_dir/functions/_shared/payment-email.ts" ]]
 [[ -s "$release_dir/functions/_shared/ai-gateway.ts" ]]
+[[ -s "$release_dir/functions/_shared/wolfie-text-ai.ts" ]]
 [[ -s "$release_dir/functions/_shared/wolfie-text-ai.ts" ]]
 [[ -s "$release_dir/functions/_shared/tutor-persona.ts" ]]
 [[ -s "$release_dir/functions/_shared/tutor-voice.ts" ]]
@@ -3268,6 +3319,14 @@ restore_previous_release() {
         "$functions_dir/_shared/ai-gateway.ts"
     else
       rm -f -- "$functions_dir/_shared/ai-gateway.ts"
+    fi
+  fi
+  if [[ "$wolfie_text_ai_shared_swapped" = "1" ]]; then
+    if [[ -f "$backup_dir/wolfie-text-ai.ts" ]]; then
+      cp -a -- "$backup_dir/wolfie-text-ai.ts" \
+        "$functions_dir/_shared/wolfie-text-ai.ts"
+    else
+      rm -f -- "$functions_dir/_shared/wolfie-text-ai.ts"
     fi
   fi
   if [[ "$wolfie_text_ai_shared_swapped" = "1" ]]; then
@@ -4726,6 +4785,13 @@ fi
 ai_gateway_shared_swapped=1
 cp -a -- "$release_dir/functions/_shared/ai-gateway.ts" \
   "$functions_dir/_shared/ai-gateway.ts"
+if [[ -f "$functions_dir/_shared/wolfie-text-ai.ts" ]]; then
+  cp -a -- "$functions_dir/_shared/wolfie-text-ai.ts" \
+    "$backup_dir/wolfie-text-ai.ts"
+fi
+wolfie_text_ai_shared_swapped=1
+cp -a -- "$release_dir/functions/_shared/wolfie-text-ai.ts" \
+  "$functions_dir/_shared/wolfie-text-ai.ts"
 
 if [[ -f "$functions_dir/_shared/wolfie-text-ai.ts" ]]; then
   cp -a -- "$functions_dir/_shared/wolfie-text-ai.ts" \
