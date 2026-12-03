@@ -1,5 +1,3 @@
-begin;
-
 -- Direct attribution shares offer eligibility and commission lifecycle with coupons.
 -- It freezes the referral rate without changing any enrollment pricing.
 
@@ -297,5 +295,3 @@ revoke all on function public.create_enrollment_offer_with_direct_affiliate(json
   from public, anon, authenticated, service_role;
 grant execute on function public.create_enrollment_offer_with_direct_affiliate(jsonb,uuid,numeric,text)
   to authenticated;
-
-commit;
