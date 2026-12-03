@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "slug": "library",
-  "generatedAt": "2026-08-24T21:06:16.407Z",
+  "generatedAt": "2026-12-03T17:04:06.229Z",
   "language": "pt-BR",
   "compositionId": "HubLibraryPtBr",
   "commercialUseAllowed": true,
-  "renderFingerprintSha256": "e3d78ccf170792f585e4a0b89b123160799cfcb85ef13c19001822f47cccf40c",
+  "renderFingerprintSha256": "160dd112b70e555e9070f9a926c89c11a20a441a0d7ee08645ed33342b7e7978",
   "artifacts": {
-    "videoSha256": "404da54ae47bf91b0d5455618819f5746b3232058922ebc0bdde9f563a7c3240",
-    "posterSha256": "90b94bd1b3821ed2cff82e6dd8e249ad160f8452df61b2315ad68f6b0ee35fa0",
+    "videoSha256": "45bdb27e79e2ee0d539c5569492703a07a794f49e0ec529d56a9b2501922ce09",
+    "posterSha256": "df2933783d135b4c0528680b7471d6b8ed90916ebc909998dac6276e9b0d29a0",
     "captionsSha256": "4a1ef22026a1797db6513964412661a1005496b994f49fe0b56d6db56184bc2a"
   },
-  "receiptFingerprintSha256": "c80b0def77268794f6f34ff47f03f5038236380331fa576ec6b3e9b65da01b98"
+  "receiptFingerprintSha256": "d7623ab25f78c8e2e8c5c1e3aeb65b33c71259dc2d1be604ffe6efe379a02a39"
 }

@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "slug": "school-os",
-  "generatedAt": "2026-08-24T21:06:34.463Z",
+  "generatedAt": "2026-12-03T17:44:36.208Z",
   "language": "pt-BR",
   "compositionId": "HubSchoolOsPtBr",
   "commercialUseAllowed": true,
-  "renderFingerprintSha256": "15b1c771696ff32883e02810b153d6627bc1d1095a663b64cb03da8041f53660",
+  "renderFingerprintSha256": "ba37929be5521add8f780678f0bdb1b6476f77ec8d42873e6b4c90f96e7fb1b7",
   "artifacts": {
-    "videoSha256": "572c2d9666ba2635e5c69b1424a18eda37d28005f8ed47268706350e04bb2233",
-    "posterSha256": "b98524a5fe4df79c4e4a3ff8ca9c49606b72b47e4a7289c3c4a3524d1b7dcc56",
+    "videoSha256": "b0da1fa59c59d31efa779230079d7c1879662996b2a989d3074bc717da758208",
+    "posterSha256": "bd26c984f65e15aaccdf8d73470233a6d072e229fa479a267772e9125a85bd5f",
     "captionsSha256": "ba6a200542bd5aeb6b1a1e24c986019566b08c3da5881e34777b7482be10d2a7"
   },
-  "receiptFingerprintSha256": "778ef8959ee4fec5c7b34f544bf35a341345b4fd989751f32770855417abf4b8"
+  "receiptFingerprintSha256": "34cc24f6074996661e46ff53e23476881a6ed66f041aee9ff1ca51780afa211b"
 }
