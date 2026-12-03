@@ -13,6 +13,7 @@ export const M02: MissionDef = {
   giver: 'kai',
   region: 'gate',
   ageCard: true,
+  startGoTo: { en: 'Go to the gate.', pt: 'Vá até o portão.' },
   title: { en: 'The Gate Card', pt: 'O cartão do portão' },
   objective: {
     en: 'Ask “How old are you?” and answer with the age on your card.',
@@ -134,7 +135,7 @@ export const M02: MissionDef = {
     { who: 'kai', line: { en: 'The gate is open!', pt: 'O portão abriu!' } },
     { who: 'WISE', line: { en: 'Great job! Let’s explore.', pt: 'Muito bem! Vamos explorar.' } }, // [DEV]
   ],
-  next: { npc: 'gate', instruction: { en: 'More adventures are coming.', pt: 'Vêm mais aventuras por aí.' } },
+  next: { npc: 'kai', instruction: { en: 'Talk to Kai. Meet his friends.', pt: 'Fale com o Kai. Conheça os amigos dele.' } }, // [DEV]
 };
 
 export const M02_PORTRAIT = PORTRAITS.kai;

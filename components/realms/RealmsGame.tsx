@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase';
 import RealmsLinkCard from './RealmsLinkCard';
 import { GAME_NAME, GAME_TAGLINE, GAME_TITLE } from '../../lib/realms/brand';
-import { colorName, ITEMS, MAP_H, MAP_W, MISSIONS, NPCS, QUICK_PHRASES, RECIPES, TILE, WISPLINGS, pluralOf, type ItemId, type MissionId, type NpcId, type Point, type WisplingId } from '../../lib/realms/data';
+import { colorName, ITEMS, MAP_H, MAP_W, MISSIONS, NPCS, SPOTS, QUICK_PHRASES, RECIPES, TILE, WISPLINGS, pluralOf, type ItemId, type MissionId, type NpcId, type Point, type WisplingId } from '../../lib/realms/data';
 import { interact, objective, objectiveTarget, quickChat, talkTo, type Line, type Talk, type TalkEvent, type Choice } from '../../lib/realms/dialogs';
 import { completeMission, craft, feed, findPath, MAX_HEARTS, newGame, parseSave, pet, setFlag, walkable, type GameState } from '../../lib/realms/state';
 import { DEFAULT_MIXER, KidsAudio } from '../../lib/kids/sound';
@@ -18,7 +18,8 @@ import { PASS_IMAGE } from '../../lib/realms/portraits';
 import { M01 } from '../../lib/realms/missions/m01';
 import { currentNpc, newProgress } from '../../lib/realms/missions/engine';
 import { CAMPAIGN, activeMission, ensureStarted, finishMission, missionDef, pilotObjective, pilotOf, pilotRoute, pilotTarget, progressOf, withPilot, withProgress } from '../../lib/realms/missions/pilot';
-import type { MissionProgress } from '../../lib/realms/missions/types';
+import type { MissionKey, MissionProgress } from '../../lib/realms/missions/types';
+import { REGIONS, chestsReady, keepsakes, opener, regionImage, regionOpen } from '../../lib/realms/missions/adventure';
 import type { SubmitResult } from '../../lib/realms/missions/engine';
 import { STONES, SHRINE } from '../../lib/realms/rooms';
 import { drawGround, drawHero, drawMarker, drawNpc, drawObjectsRow, drawWispling, drawWolf } from './realmsArt';
@@ -115,6 +116,8 @@ const RealmsGame: React.FC = () => {
 
   useEffect(() => { gameRef.current = game; }, [game]);
   const [activity, setActivity] = useState(false);
+  /** Baú lateral aberto pelo mapa da aventura (fora da campanha); null = missão em jogo. */
+  const [chestId, setChestId] = useState<MissionKey | null>(null);
   useEffect(() => { busyRef.current = !!talk || !!panel || breakTime || paused || activity; }, [talk, panel, breakTime, paused, activity]);
   useEffect(() => { document.title = GAME_TITLE; }, []);
   useEffect(() => { audio.setMixer(muted ? { music: 0, sfx: 0, voice: 0, listening: 0 } : DEFAULT_MIXER); }, [muted, audio]);
@@ -240,7 +243,7 @@ const RealmsGame: React.FC = () => {
     if (result?.completed) {
       const fin = finishMission(s1, progress.id);
       s1 = fin.state; gameRef.current = s1; setGame(s1);
-      setActivity(false);
+      setActivity(false); setChestId(null);
       audio.play('victory');
       openTalk({ state: s1, lines: fin.lines, events: fin.rewards.filter(r => r.item).map(r => ({ kind: 'item' as const, item: r.item!, n: 1 })) });
       if (fin.rewards.some(r => r.coins)) window.setTimeout(() => showToastRef.current?.(`🪙 +${def.reward.coins} coins`), 1600);
@@ -290,6 +293,16 @@ const RealmsGame: React.FC = () => {
   const tryInteract = useCallback((target?: { npc?: NpcId; tile?: Point }) => {
     const s = gameRef.current; if (!s || busyRef.current) return;
     const px = Math.round(posRef.current.x), py = Math.round(posRef.current.y);
+    // Missão num lugar do mapa (M09: a Ponte de Cristal): o lugar abre a atividade.
+    const am = activeMission(s);
+    if (am?.def.at && !target?.npc) {
+      const spot = SPOTS[am.def.at];
+      if (Math.abs(spot.x - px) + Math.abs(spot.y - py) <= 1) {
+        audio.play('click');
+        const s1 = ensureStarted(s, am.def); if (s1 !== s) { gameRef.current = s1; setGame(s1); dirtyRef.current = true; }
+        setChestId(null); setActivity(true); return;
+      }
+    }
     const npc = target?.npc ? NPCS.find(n => n.id === target.npc) : NPCS.find(n => Math.abs(n.pos.x - px) + Math.abs(n.pos.y - py) <= 1);
     if (npc && Math.abs(npc.pos.x - px) + Math.abs(npc.pos.y - py) <= 1) {
       audio.play('click');
@@ -517,6 +530,7 @@ const RealmsGame: React.FC = () => {
     : null;
   const showChoices = talk && talk.index === talk.lines.length - 1 && !!talk.choices?.length;
   const pilotGoal = pilotObjective(game);
+  const current = chestId ? { def: missionDef(chestId), progress: progressOf(game, chestId) } : activeMission(game);
   const companionsFound = (Object.keys(WISPLINGS) as WisplingId[]).filter(id => game.wisplings[id].found);
   const foods: ItemId[] = ['apple', 'berry', 'bread', 'berry pie', 'blue flower', 'red flower', 'yellow flower'];
 
@@ -570,8 +584,8 @@ const RealmsGame: React.FC = () => {
       )}
 
       {/* missão em dados (M01) */}
-      {activity && !talk && activeMission(game) && !activeMission(game)!.progress.done && (
-        <MissionActivity mission={activeMission(game)!.def} progress={activeMission(game)!.progress} nickname={game.nickname} speak={speakPilot} onChange={onActivityChange} onClose={() => { setActivity(false); void persist(); }} />
+      {activity && !talk && current && !current.progress.done && (
+        <MissionActivity mission={current.def} progress={current.progress} nickname={game.nickname} speak={speakPilot} onChange={onActivityChange} onClose={() => { setActivity(false); setChestId(null); void persist(); }} />
       )}
 
       {/* painéis */}
@@ -586,6 +600,12 @@ const RealmsGame: React.FC = () => {
             {panel === 'bag' && (
               <>
                 {pilotOf(game).done && <div className="mb-2 flex items-center gap-3 rounded-2xl bg-emerald-50 p-3"><img src={PASS_IMAGE.stamped} alt="" className="h-14 w-auto" /><p className="font-black">Explorer pass · stamped <span className="block text-sm font-bold text-slate-500">Passe de explorador · carimbado</span></p></div>}
+                {keepsakes(game).length > 0 && (
+                  <div className="mb-3">
+                    <h3 className="text-lg font-black">Treasures <span className="text-sm font-bold text-slate-500">/ Achados da aventura</span></h3>
+                    <div className="mt-1 grid grid-cols-3 gap-2 sm:grid-cols-4">{keepsakes(game).map(k => <button key={k.id} type="button" onClick={() => sayAloud(k.label.en)} className="rounded-2xl bg-emerald-50 p-2 text-center"><img src={k.image} alt="" className="mx-auto h-14 w-14 object-contain" /><span className="block text-sm font-black">{k.label.en}</span><span className="block text-xs font-bold text-slate-500" lang="pt-BR">{k.label.pt}</span></button>)}</div>
+                  </div>
+                )}
                 {Object.keys(game.inventory).length === 0 ? <p className="text-lg font-bold text-slate-500">Your bag is empty. Pick apples, berries and flowers!</p> : (
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{(Object.keys(game.inventory) as ItemId[]).filter(i => ITEMS[i]).map(i => <button key={i} type="button" onClick={() => sayAloud(`${ITEMS[i].text}`)} className="rounded-2xl bg-amber-50 p-3 text-center"><span className="text-3xl">{ITEMS[i].emoji}</span><span className="block text-sm font-black">{i}</span><span className="text-xs font-bold text-slate-500">× {game.inventory[i]}</span></button>)}</div>
                 )}
@@ -675,7 +695,19 @@ const RealmsGame: React.FC = () => {
             {panel === 'missions' && (
               <div className="space-y-2">
                 <div className={`rounded-2xl p-3 ${pilotOf(game).done ? 'bg-emerald-50' : 'bg-amber-100'}`}><b>{pilotOf(game).done ? '✅' : '⭐'} 🎫 {M01.title.en}</b> <span className="text-xs font-bold text-slate-500">A1{pilotOf(game).review ? ' · review' : ''}</span><p className="text-sm" lang="pt-BR">{M01.title.pt} — {M01.objective.pt}</p>{pilotGoal && <p className="text-sm font-bold">{pilotGoal.en} / {pilotGoal.pt}</p>}</div>
-                {pilotOf(game).done && <div className={`rounded-2xl p-3 ${progressOf(game, 'M02').done ? 'bg-emerald-50' : 'bg-amber-100'}`}><b>{progressOf(game, 'M02').done ? '✅' : '⭐'} 🪪 {missionDef('M02').title.en}</b> <span className="text-xs font-bold text-slate-500">A1</span><p className="text-sm" lang="pt-BR">{missionDef('M02').title.pt} — {missionDef('M02').objective.pt}</p></div>}
+                {CAMPAIGN.slice(1).map((m, i) => {
+                  const p = progressOf(game, m.id);
+                  const prev = CAMPAIGN[i];
+                  const unlocked = progressOf(game, prev.id).done || (prev.id === 'M01' && pilotOf(game).done);
+                  const done = p.done && p.rewarded;
+                  return <div key={m.id} className={`rounded-2xl p-3 ${done ? 'bg-emerald-50' : unlocked ? 'bg-amber-100' : 'bg-slate-50 opacity-70'}`}><b>{done ? '✅' : unlocked ? '⭐' : '🔒'} {m.id} · {m.title.en}</b> <span className="text-xs font-bold text-slate-500">A1</span><p className="text-sm" lang="pt-BR">{m.title.pt}{unlocked ? ` — ${m.objective.pt}` : ` — termine a ${prev.id} para abrir`}</p></div>;
+                })}
+                <h3 className="pt-2 text-lg font-black">🗺️ Adventure map <span className="text-sm font-bold text-slate-500">/ Mapa da aventura</span></h3>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{REGIONS.map(r => {
+                  const open = regionOpen(game, r); const o = opener(r);
+                  return <div key={r.id} className={`overflow-hidden rounded-2xl border-2 ${open ? 'border-emerald-300' : 'border-slate-200'}`}><img src={regionImage(game, r)} alt="" loading="lazy" className={`h-16 w-full object-cover ${open ? '' : 'grayscale opacity-40'}`} /><p className="p-1.5 text-xs font-black">{open ? '' : '🔒 '}{r.name.en}<span className="block font-bold text-slate-500" lang="pt-BR">{r.name.pt}{!open && o ? ` · abre com a ${o.id}` : ''}</span></p></div>;
+                })}</div>
+                {chestsReady(game).map(c => <button key={c.id} type="button" onClick={() => { const s1 = ensureStarted(game, c); gameRef.current = s1; setGame(s1); dirtyRef.current = true; setPanel(null); setChestId(c.id); setActivity(true); }} className="flex w-full items-center gap-3 rounded-2xl border-b-4 border-amber-500 bg-amber-200 p-3 text-left font-black">🧰 {c.title.en}<span className="text-sm font-bold text-amber-900" lang="pt-BR">{c.title.pt} · ouça a pista (+{c.reward.coins} moedas)</span></button>)}
                 {MISSIONS.map(m => {
                 const done = game.done.includes(m.id), active = game.active === m.id;
                 return <div key={m.id} className={`rounded-2xl p-3 ${active ? 'bg-amber-100' : done ? 'bg-emerald-50' : 'bg-slate-50'}`}><b>{done ? '✅' : active ? '⭐' : '🔒'} {m.title}</b> <span className="text-xs font-bold text-slate-500">{m.level}{m.cooperative ? ' · team' : ''}</span>{active && <p className="text-sm">{objective(game)}</p>}</div>;

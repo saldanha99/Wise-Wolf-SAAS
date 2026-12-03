@@ -4,6 +4,7 @@ import { newGame, parseSave } from '../state';
 import { missingTranslations, normalizeTokens, numberWord, submit, tileToken } from './engine';
 import { M01 } from './m01';
 import { M02 } from './m02';
+import { NPCS } from '../data';
 import { activeMission, ageCardFor, pilotTarget, ensureStarted, finishMission, gateLines, pilotOf, pilotRoute, progressOf, withProgress } from './pilot';
 import type { MissionProgress } from './types';
 
@@ -80,7 +81,7 @@ describe('M02 — prova de saída', () => {
     expect(p.variant).toBe(1);
     expect(M02.steps[p.step].variants![p.variant].npc).toBe('momo');
   });
-  it('recompensa uma vez e o portão diz que vêm mais aventuras; o save guarda a M02', () => {
+  it('recompensa uma vez e o portão abre para a M03 (Kai); o save guarda a M02', () => {
     let s = afterM01();
     s = withProgress(s, play(progressOf(ensureStarted(s, M02), 'M02')));
     const coins = s.petals;
@@ -89,8 +90,8 @@ describe('M02 — prova de saída', () => {
     expect(b.state.petals).toBe(coins + 5);
     const reloaded = parseSave(JSON.parse(JSON.stringify(b.state)))!;
     expect(progressOf(reloaded, 'M02')).toMatchObject({ done: true, rewarded: true });
-    expect(activeMission(reloaded)).toBeNull();
-    expect(gateLines(reloaded)[0].text).toBe('More adventures are coming.');
+    expect(activeMission(reloaded)?.def.id).toBe('M03');
+    expect(gateLines(reloaded)[0]).toMatchObject({ text: 'The gate is open. Talk to Kai.', pt: 'O portão está aberto. Fale com o Kai.' });
   });
 
   it('dica do {age}: “I am eight old” pede “years old”, não “am” (Revisor)', () => {
@@ -102,11 +103,11 @@ describe('M02 — prova de saída', () => {
     expect(r2.verdict.kind).toBe('wrong');
     expect((r2.verdict as { feedback?: { en: string } }).feedback?.en).not.toBe('Use ‘am’ after ‘I’.');
   });
-  it('M02 concluída: sem seta para o portão; M02 começada sem idade ganha o cartão', () => {
+  it('M02 concluída: a seta vai para o Kai (M03); M02 começada sem idade ganha o cartão', () => {
     let s = afterM01();
     s = withProgress(s, play(progressOf(ensureStarted(s, M02), 'M02')));
     s = finishMission(s, 'M02').state;
-    expect(pilotTarget(s)).toBeNull();
+    expect(pilotTarget(s)).toEqual(NPCS.find(n => n.id === 'kai')!.pos);
     const t = withProgress(afterM01(), { ...progressOf(afterM01(), 'M02'), started: true, age: undefined });
     expect(progressOf(ensureStarted(t, M02), 'M02').age).toBe(ageCardFor(t, 'M02'));
   });

@@ -1,10 +1,17 @@
 // Executor visual de uma etapa de missão em dados (etapa 1 da revisão pedagógica, 02/12/2026).
 // Toque é o padrão; a voz de ENTRADA fica desligada (LGPD, dado de criança) — só a voz de saída lê o inglês.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { currentSays, fill as fillName, fillBi as fillBiName, normalizeTokens, numberWord, shuffled, submit, requestModel, tileToken, type SubmitResult } from '../../lib/realms/missions/engine';
-import type { AnswerMode, Bi, MissionDef, MissionProgress } from '../../lib/realms/missions/types';
+import { basketKey, currentPicture, currentSays, fill as fillName, fillBi as fillBiName, normalizeTokens, numberWord, shuffled, submit, requestModel, tileToken, type SubmitResult } from '../../lib/realms/missions/engine';
+import type { Activity, AnswerMode, Bi, MissionDef, MissionProgress, Speaker } from '../../lib/realms/missions/types';
 import { npcName } from '../../lib/realms/missions/pilot';
-import { PASS_IMAGE, PORTRAITS, REGION_IMAGE } from '../../lib/realms/portraits';
+import { COMPANION_IMAGE, PASS_IMAGE, PORTRAITS, REGION_IMAGE } from '../../lib/realms/portraits';
+
+const SPEAKER: Record<Speaker, { name: string; image?: string }> = {
+  WISE: { name: 'WISE', image: PORTRAITS.WISE }, lumi: { name: 'Lumi', image: COMPANION_IMAGE.lumi },
+  pebble: { name: 'Pebble', image: COMPANION_IMAGE.pebble }, sprout: { name: 'Sprout', image: COMPANION_IMAGE.sprout },
+};
+/** Fala ouvida e avaliada (escolha ou cesta): o texto só aparece por "Prefiro ler" e a tradução depois do envio. */
+const listenOf = (a: Activity) => (a.kind === 'choose' || a.kind === 'basket' ? a.listen : undefined);
 
 /** Entrada por voz: desligada nesta etapa. Ligar exige decisão da escola/família e do jurídico. */
 export const VOICE_INPUT_ENABLED = false;
@@ -47,6 +54,9 @@ export const MissionActivity: React.FC<{
   const [answered, setAnswered] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [modelVisible, setModelVisible] = useState(false);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const listen = listenOf(act);
+  const picture = currentPicture(mission, progress);
   const liveRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
   useEffect(() => () => { if (timerRef.current) window.clearTimeout(timerRef.current); }, []);
@@ -55,10 +65,10 @@ export const MissionActivity: React.FC<{
 
   // Etapa nova: limpa a tela, anuncia e lê a fala (sem realçar quem fala no desafio de escuta).
   useEffect(() => {
-    setPicked([]); setTyped(''); setTyping(false); setReadInstead(false); setAnswered(null); setFeedback(null);
+    setPicked([]); setTyped(''); setTyping(false); setReadInstead(false); setAnswered(null); setFeedback(null); setCounts({});
     setModelVisible(progress.helped);
     liveRef.current?.focus();
-    const line = act.kind === 'choose' && act.listen ? act.listen.line.en : says ? fill(says.en, name) : act.kind === 'build' && act.repeat ? fill(act.model.en, name) : null;
+    const line = listen ? listen.line.en : says ? fill(says.en, name) : act.kind === 'build' && act.repeat ? fill(act.model.en, name) : null;
     if (line) void Promise.resolve(speak(line)).then(ok => { if (ok === false) setAudioFailed(true); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progress.step, progress.variant, progress.round]);
@@ -96,28 +106,39 @@ export const MissionActivity: React.FC<{
   };
 
   const listenAgain = () => {
-    const line = act.kind === 'choose' && act.listen ? act.listen.line.en : act.kind === 'build' && (act.repeat || modelVisible) ? fill(act.model.en, name) : says ? fill(says.en, name) : fill(step.instruction.en, name);
+    const line = listen ? listen.line.en : act.kind === 'build' && (act.repeat || modelVisible) ? fill(act.model.en, name) : says ? fill(says.en, name) : fill(step.instruction.en, name);
     void Promise.resolve(speak(line)).then(ok => { if (ok === false) setAudioFailed(true); });
   };
 
-  const whoLabel = npc === 'rowan' && step.id === 'L1' ? 'WISE' : npcName(npc);
+  const speaker = step.speaker ? SPEAKER[step.speaker] : null;
+  const whoLabel = speaker ? speaker.name : npc === 'rowan' && step.id === 'L1' ? 'WISE' : npcName(npc);
+  const whoImage = speaker ? speaker.image : PORTRAITS[(whoLabel === 'WISE' ? 'WISE' : npc) as keyof typeof PORTRAITS];
 
   return (
     <div className="absolute inset-x-2 bottom-2 z-30 mx-auto max-h-[86dvh] max-w-3xl overflow-y-auto rounded-3xl border-4 border-white bg-white/97 p-4 shadow-2xl sm:bottom-6" role="dialog" aria-modal="true" aria-label={`${mission.title.en} — ${step.id}`}>
       {mission.region && <img src={REGION_IMAGE[mission.region]} alt="" aria-hidden="true" loading="lazy" decoding="async" className="-mx-4 -mt-4 mb-3 h-20 w-[calc(100%+2rem)] max-w-none rounded-t-[1.3rem] object-cover object-center sm:h-28" />}
       <div ref={liveRef} tabIndex={-1} aria-live="polite" className="outline-none">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-pink-600">{progress.results.L2?.ok ? <img src={PASS_IMAGE.blank} alt="Explorer pass / Passe de explorador" className="h-8 w-auto" /> : '🎫'} {mission.title.en} · {mission.title.pt}</p>
+          <p className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-pink-600">{mission.id === 'M01' && progress.results.L2?.ok ? <img src={PASS_IMAGE.blank} alt="Explorer pass / Passe de explorador" className="h-8 w-auto" /> : '🎫'} {mission.title.en} · {mission.title.pt}</p>
           <span className="flex items-center gap-2">{mission.ageCard && age !== undefined && <span className="rounded-xl border-2 border-amber-400 bg-amber-50 px-2 py-0.5 text-xs font-black text-amber-800" title="Your age card / Seu cartão de idade">🪪 {age} · {numberWord(age)} years old</span>}<span className="rounded-full bg-violet-100 px-2 text-xs font-black text-violet-700">{progress.step + (mission.steps[0].activity.kind === 'name' ? 0 : 1)} / {mission.steps.length - (mission.steps[0].activity.kind === 'name' ? 1 : 0)}</span></span>
         </div>
-        {says && !(act.kind === 'choose' && act.listen) && (
-          <div className="mt-2 flex items-start gap-3 rounded-2xl bg-amber-50 p-3">{PORTRAITS[(whoLabel === 'WISE' ? 'WISE' : npc) as keyof typeof PORTRAITS] && <img src={PORTRAITS[(whoLabel === 'WISE' ? 'WISE' : npc) as keyof typeof PORTRAITS]} alt="" className="h-16 w-16 shrink-0 rounded-2xl bg-white object-contain" />}<p className="min-w-0"><span className="text-xs font-black uppercase text-amber-700">{whoLabel}</span><BiText b={fillBi(says, name)} big /></p></div>
+        {says && !listen && (
+          <div className="mt-2 flex items-start gap-3 rounded-2xl bg-amber-50 p-3">{whoImage && <img src={whoImage} alt="" className="h-16 w-16 shrink-0 rounded-2xl bg-white object-contain" />}<p className="min-w-0"><span className="text-xs font-black uppercase text-amber-700">{whoLabel}</span><BiText b={fillBi(says, name)} big /></p></div>
         )}
-        {act.kind === 'choose' && act.listen && (
-          <p className="mt-2 rounded-2xl bg-amber-50 p-3 text-sm font-bold text-amber-800">
-            {step.says && <BiText b={step.says} />}
-            {(readInstead || audioFailed) && <span className="mt-1 block text-lg font-black text-slate-900" lang="en">“{act.listen.line.en}”{answered && <span lang="pt-BR" className="block text-sm text-slate-500">{act.listen.line.pt}</span>}</span>}
+        {listen && (
+          <p className="mt-2 flex items-start gap-3 rounded-2xl bg-amber-50 p-3 text-sm font-bold text-amber-800">
+            {speaker?.image && <img src={speaker.image} alt="" className="h-12 w-12 shrink-0 rounded-2xl bg-white object-contain" />}
+            <span className="min-w-0">
+              {says && <BiText b={fillBi(says, name)} />}
+              {(readInstead || audioFailed) && <span className="mt-1 block text-lg font-black text-slate-900" lang="en">“{listen.line.en}”{answered && <span lang="pt-BR" className="block text-sm text-slate-500">{listen.line.pt}</span>}</span>}
+            </span>
           </p>
+        )}
+        {picture?.image && (
+          <figure className="mt-3 flex items-center gap-3 rounded-2xl bg-sky-50 p-2">
+            <img src={picture.image} alt={picture.caption?.en ?? ''} className="h-24 w-24 shrink-0 rounded-xl bg-white object-contain" />
+            {picture.caption && <figcaption className="rounded-xl border-2 border-sky-300 bg-white px-3 py-1 text-lg font-black" title="Name card / Cartão de nome">🪪 {picture.caption.en}</figcaption>}
+          </figure>
         )}
         <div className="mt-3"><BiText b={fillBi(step.instruction, name)} big /></div>
       </div>
@@ -140,6 +161,29 @@ export const MissionActivity: React.FC<{
               <span className="block text-xs font-bold text-slate-500" lang="pt-BR">{o.label.pt}</span>
             </button>
           ))}
+        </div>
+      )}
+
+      {act.kind === 'basket' && (
+        <div className="mt-3 space-y-2">
+          <div className="grid grid-cols-3 gap-2">
+            {act.items.map(o => {
+              const n = counts[o.id] ?? 0;
+              return (
+                <div key={o.id} className="rounded-2xl border-b-4 border-slate-300 bg-slate-50 p-2 text-center">
+                  {o.image ? <img src={o.image} alt="" className="mx-auto h-16 w-16 object-contain" /> : <span className="block text-3xl" aria-hidden>{o.icon}</span>}
+                  <span className="block text-sm font-black" lang="en">{o.label.en}</span>
+                  <span className="block text-xs font-bold text-slate-500" lang="pt-BR">{o.label.pt}</span>
+                  <div className="mt-1 flex items-center justify-center gap-2">
+                    <button type="button" aria-label={`Less ${o.label.en} / Menos`} disabled={n === 0 || feedback?.tone === 'good'} onClick={() => setCounts({ ...counts, [o.id]: n - 1 })} className="h-11 w-11 rounded-xl bg-white text-xl font-black shadow disabled:opacity-40">−</button>
+                    <span className="min-w-[2ch] text-2xl font-black" aria-live="polite">{n}</span>
+                    <button type="button" aria-label={`More ${o.label.en} / Mais`} disabled={n >= act.max || feedback?.tone === 'good'} onClick={() => setCounts({ ...counts, [o.id]: n + 1 })} className="h-11 w-11 rounded-xl bg-white text-xl font-black shadow disabled:opacity-40">+</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="rounded-2xl bg-amber-50 p-2 text-center text-xl" aria-label="Your basket / Sua cesta">🧺 {act.items.flatMap(o => Array.from({ length: counts[o.id] ?? 0 }, () => o.icon)).join(' ') || '…'}</p>
         </div>
       )}
 
@@ -179,7 +223,8 @@ export const MissionActivity: React.FC<{
       {/* --- controles -------------------------------------------------------------------- */}
       <div className="mt-3 flex flex-wrap gap-2">
         {act.kind !== 'name' && <Btn onClick={listenAgain}>🔊 Listen again / Ouvir de novo</Btn>}
-        {act.kind === 'choose' && act.readInstead && !readInstead && !audioFailed && <Btn onClick={() => setReadInstead(true)}>📖 Read instead / Prefiro ler</Btn>}
+        {(act.kind === 'choose' || act.kind === 'basket') && act.readInstead && !readInstead && !audioFailed && <Btn onClick={() => setReadInstead(true)}>📖 Read instead / Prefiro ler</Btn>}
+        {act.kind === 'basket' && <Btn tone="main" disabled={feedback?.tone === 'good' || !Object.values(counts).some(n => Number(n) > 0)} onClick={() => send(basketKey(counts), readInstead || audioFailed ? 'text' : 'audio')}>✅ Check / Conferir</Btn>}
         {act.kind === 'build' && (
           <>
             {typing ? <Btn onClick={() => setTyping(false)}>🧩 Use the words / Use as palavras</Btn> : act.typing && <Btn onClick={() => setTyping(true)}>⌨️ Type / Digitar</Btn>}
