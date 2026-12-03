@@ -22,10 +22,16 @@ begin
    limit 1;
   if v_student is null then return; end if;
   select p.id into v_to from public.profiles p
-   where p.role = 'TEACHER' and p.tenant_id = v_tenant and p.id <> v_from and coalesce(p.lifecycle_status, 'active') = 'active' limit 1;
+   where p.role = 'TEACHER' and p.tenant_id = v_tenant and p.id <> v_from
+     and p.contract_accepted is true
+     and public.teacher_opportunity_recipient_eligible(v_tenant, p.id)
+   order by p.id limit 1;
   if v_to is null then return; end if;
 
-  select jsonb_agg(jsonb_build_object('day', public.dow_name_to_int(b.day_of_week), 'date', null, 'time', left(b.time_slot, 5)))
+  select private.student_term_slots(
+    jsonb_agg(jsonb_build_object('day_of_week', b.day_of_week, 'time_slot', b.time_slot)),
+    'RECURRING'
+  )
     into v_slots from public.bookings b where b.student_id = v_student and b.teacher_id = v_from and b.status = 'SCHEDULED';
 
   insert into public.teacher_transfers(id, tenant_id, student_id, from_teacher_id, to_teacher_id, proposed_slots, cutover_date, reason)
