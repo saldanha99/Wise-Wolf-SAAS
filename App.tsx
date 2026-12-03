@@ -152,6 +152,8 @@ const StudentAITutor = lazy(() => import('./src/pages/student/StudentAITutor'));
 const HRModule = lazy(() => import('./components/HRModule'));
 const TrainingAdmin = lazy(() => import('./components/training/TrainingAdmin'));
 const TrainingView = lazy(() => import('./components/training/TrainingView'));
+const TeacherOnboardingProtocol = lazy(() => import('./components/training/TeacherOnboardingProtocol'));
+const TeacherOnboardingAdmin = lazy(() => import('./components/training/TeacherOnboardingAdmin'));
 const ManualTrialScheduler = lazy(() => import('./components/ManualTrialScheduler'));
 const AffiliatePanel = lazy(() => import('./components/AffiliatePanel'));
 const TeacherInviteGenerator = lazy(() => import('./components/TeacherInviteGenerator'));
@@ -427,7 +429,7 @@ const App: React.FC = () => {
     if (!uid || (!TOUR_ROLES.includes(role) && role !== UserRole.SALESPERSON && role !== UserRole.COORDINATOR)) return;
     let vivo = true;
     void (async () => {
-      const { data } = await supabase.from('profiles').select('onboarded').eq('id', uid).maybeSingle();
+      const { data } = await supabase.from('profiles').select('onboarded, tenant_id').eq('id', uid).maybeSingle();
       // Modo do registro das aulas da escola (também para "Novidades"). Falha
       // na leitura não derruba as outras novidades: só os tours que dependem
       // do modo ficam de fora.
@@ -444,7 +446,7 @@ const App: React.FC = () => {
       if (data?.onboarded === false && TOUR_ROLES.includes(role)) { setTourOpen(true); return; }
       const { data: seen, error } = await supabase.from('feature_tour_views').select('tour_id').eq('user_id', uid);
       if (!vivo || error) { if (error) console.warn('[tour] novidades indisponíveis', error.message); return; }
-      const next = pendingFeatureTours(role, (seen ?? []).map(r => r.tour_id), { recordingMode: recording, linkedAffiliate })[0];
+      const next = pendingFeatureTours(role, (seen ?? []).map(r => r.tour_id), { recordingMode: recording, linkedAffiliate, tenantId: data?.tenant_id ?? undefined })[0];
       if (next) setFeatureTour(next);
     })();
     return () => { vivo = false; };
@@ -1569,9 +1571,15 @@ const App: React.FC = () => {
       'wolfie-lab': <WolfieLab tenantId={currentTenant?.id} />,
       'trials': <TrialsToContracts tenantId={currentTenant?.id} user={user} />,
       'hr': <HRModule user={user} tenantId={currentTenant?.id} />,
-      'training': user.role === UserRole.SCHOOL_ADMIN || user.role === UserRole.SUPER_ADMIN || (user as any).is_trainer
-        ? <TrainingAdmin tenantId={currentTenant?.id || ''} currentUser={user} />
-        : <TrainingView user={user} />,
+      'training': <div className="space-y-4">
+        {currentTenant?.id === 'school-wise-wolf' && (user.role === UserRole.SCHOOL_ADMIN || user.role === UserRole.COORDINATOR) && (
+          <TeacherOnboardingAdmin key={user.id} />
+        )}
+        {user.role === UserRole.TEACHER && currentTenant?.id === 'school-wise-wolf' && <TeacherOnboardingProtocol key={user.id} />}
+        {user.role === UserRole.SCHOOL_ADMIN || user.role === UserRole.SUPER_ADMIN || (user as any).is_trainer
+          ? <TrainingAdmin tenantId={currentTenant?.id || ''} currentUser={user} />
+          : <TrainingView user={user} />}
+      </div>,
       'referral': <AffiliatePanel user={user} linkedAffiliate={hasLinkedAffiliate} />,
       'recruiting': <div className="max-w-2xl mx-auto py-6 space-y-4">
         <TeacherInviteGenerator tenantId={currentTenant?.id || ''} />
@@ -1990,7 +1998,7 @@ const App: React.FC = () => {
                   onProfile={() => setActiveTab('profile')}
                   onLogout={handleLogout}
                   onOpenTour={TOUR_ROLES.includes(user.role as string) ? () => { dossierLink.release(); setTourOpen(true); } : undefined}
-                  onOpenNews={latestFeatureTourFor(user.role, { recordingMode, linkedAffiliate: hasLinkedAffiliate }) ? () => { const t = latestFeatureTourFor(user.role, { recordingMode, linkedAffiliate: hasLinkedAffiliate }); if (t) { dossierLink.release(); setFeatureTour(t); } } : undefined}
+                  onOpenNews={latestFeatureTourFor(user.role, { recordingMode, linkedAffiliate: hasLinkedAffiliate, tenantId: currentTenant?.id }) ? () => { const t = latestFeatureTourFor(user.role, { recordingMode, linkedAffiliate: hasLinkedAffiliate, tenantId: currentTenant?.id }); if (t) { dossierLink.release(); setFeatureTour(t); } } : undefined}
                 />
               </div>
             </div>
@@ -2047,7 +2055,7 @@ const App: React.FC = () => {
               // Quem acabou de conhecer o produto viu tudo como novo: as
               // novidades já lançadas não voltam como tour separado.
               await supabase.from('profiles').update({ onboarded: true }).eq('id', user.id);
-              await markFeatureToursSeen(pendingFeatureTours(user.role, [], { recordingMode, linkedAffiliate: hasLinkedAffiliate }));
+              await markFeatureToursSeen(pendingFeatureTours(user.role, [], { recordingMode, linkedAffiliate: hasLinkedAffiliate, tenantId: currentTenant?.id }));
             }}
             onClose={() => setTourOpen(false)}
           />

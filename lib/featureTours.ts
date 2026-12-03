@@ -21,6 +21,7 @@ export interface FeatureTourContext {
    */
   recordingMode: RecordingAuthorizationMode | null;
   linkedAffiliate?: boolean;
+  tenantId?: string;
 }
 
 /**
@@ -58,6 +59,7 @@ export interface FeatureTour {
    */
   recordingMode?: RecordingAuthorizationMode;
   linkedAffiliateOnly?: boolean;
+  tenantId?: string;
 }
 
 export const FEATURE_TOURS: FeatureTour[] = [
@@ -1258,6 +1260,18 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'dre-a-classificar',view:'dre-12m',title:'Cartão Asaas a classificar',text:'Faturas do Cartão Asaas e contas pagas pela conta Asaas aparecem aqui e ficam fora do resultado até serem classificadas. O tráfego pago lançado (Meta e Google) já está nas despesas e não é somado duas vezes.'},
     ],
   },
+  {
+    id: '2026-12-03-protocolo-entrada-teacher',
+    title: 'Protocolo de entrada do professor',
+    roles: ['SCHOOL_ADMIN', 'COORDINATOR'],
+    tenantId: 'school-wise-wolf',
+    steps: [{
+      target: 'teacher-onboarding-admin',
+      view: 'training',
+      title: 'Protocolo de entrada',
+      text: 'Em Treinamentos, crie uma versão do guia, revise o PDF e aprove a atribuição a cada professor novo.',
+    }],
+  },
 ];
 
 /**
@@ -1266,6 +1280,7 @@ export const FEATURE_TOURS: FeatureTour[] = [
  */
 function fitsContext(tour: FeatureTour, context?: FeatureTourContext): boolean {
   if (!context) return true;
+  if (tour.tenantId && context.tenantId !== tour.tenantId) return false;
   if (tour.linkedAffiliateOnly && context.linkedAffiliate !== true) return false;
   return !tour.recordingMode || context.recordingMode === tour.recordingMode;
 }

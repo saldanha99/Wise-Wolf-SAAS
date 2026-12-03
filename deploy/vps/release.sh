@@ -1750,6 +1750,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261130140000_troca_com_aluno_suspenso_por_decisao.sql"
   "supabase/migrations/20261130150000_financeiro_custos_avulsos_e_premissas.sql"
   "supabase/migrations/20261130250000_hub_precos_anual.sql"
+  "supabase/migrations/20261203203000_protocolo_entrada_teacher.sql"
   "supabase/migrations/20261201020000_hub_parceiro_afiliado.sql"
   "supabase/migrations/20261201030000_hub_teacher_ops.sql"
   "supabase/migrations/20261201200000_turbo_visivel_ao_proprio_professor.sql"
