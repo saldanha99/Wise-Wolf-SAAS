@@ -21,6 +21,7 @@ vi.mock('../lib/supabase', () => {
 import TeacherScheduleExplorer from './TeacherScheduleExplorer';
 import TeacherAvailabilityEditor from './TeacherAvailabilityEditor';
 import AdminPaymentsList from './AdminPaymentsList';
+import { dateForDayIndex, weekStartOf } from '../lib/scheduleGrid';
 
 afterEach(cleanup);
 
@@ -30,6 +31,35 @@ const teacher = {
 } as never;
 
 describe('Mapa de Aulas', () => {
+  it('mostra as aulas fixas a partir da data de início, inclusive ao mudar de semana', async () => {
+    const weekStart = weekStartOf();
+    const start_date = dateForDayIndex(weekStart, 4);
+    tables.bookings = [
+      { id: 'b1', teacher_id: 't1', day_of_week: 'Quarta', time_slot: '09:00:00', start_date, student: { id: 's1', full_name: 'Aluno Novo Fixture' } },
+      { id: 'b2', teacher_id: 't1', day_of_week: 'Sexta', time_slot: '09:00:00', start_date, student: { id: 's1', full_name: 'Aluno Novo Fixture' } },
+      { id: 'b3', teacher_id: 't1', day_of_week: 'Quarta', time_slot: '10:00:00', start_date: null, student: { id: 's2', full_name: 'Aluno Antigo Fixture' } },
+    ];
+    tables.teacher_availability = [];
+    tables.appointments = [];
+    tables.profiles = [];
+
+    render(<TeacherScheduleExplorer user={{ role: 'SCHOOL_ADMIN' }} teachers={[teacher]} />);
+    const grid = await screen.findByRole('table');
+    expect(await within(grid).findByText('Aluno Novo Fixture')).toBeTruthy();
+    expect(within(grid).getByText('Aluno Antigo Fixture')).toBeTruthy();
+    expect(await screen.findByText('2 aulas · 0 livres')).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText('Próxima semana'));
+    expect(within(grid).getAllByText('Aluno Novo Fixture')).toHaveLength(2);
+    expect(await screen.findByText('3 aulas · 0 livres')).toBeTruthy();
+
+    fireEvent.click(screen.getByTitle('Voltar para a semana atual'));
+    fireEvent.click(screen.getByLabelText('Semana anterior'));
+    expect(within(grid).queryByText('Aluno Novo Fixture')).toBeNull();
+    expect(within(grid).getByText('Aluno Antigo Fixture')).toBeTruthy();
+    expect(await screen.findByText('1 aulas · 0 livres')).toBeTruthy();
+  });
+
   it('recolhe as horas vazias, mostra a carga e onde cabe aluno novo', async () => {
     tables.bookings = [
       { id: 'b1', teacher_id: 't1', day_of_week: 'Segunda', time_slot: '10:00:00', type: 'regular', module: 'A1', student: { id: 's1', full_name: 'Theo Fixture' } },

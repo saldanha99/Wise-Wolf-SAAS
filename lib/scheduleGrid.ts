@@ -40,6 +40,12 @@ export const dateForDayIndex = (weekStart: Date, dayIdx: number): string => {
     return localYMD(d);
 };
 
+export const isFixedBookingInWeek = (
+    startDate: string | null | undefined,
+    dayIdx: number,
+    weekStart: Date,
+): boolean => !startDate || startDate <= dateForDayIndex(weekStart, dayIdx);
+
 // Rótulo curto da coluna ("Segunda 11/08") — é o que deixa explícito, na tela,
 // que a grade é de uma semana concreta e não de um molde perpétuo.
 export const dayLabelWithDate = (weekStart: Date, dayIdx: number, dayName: string): string => {

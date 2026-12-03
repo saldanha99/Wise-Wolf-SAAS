@@ -35,6 +35,7 @@ import {
   dateForDayIndex,
   findRescheduleForSlot,
   findTrialForSlot,
+  isFixedBookingInWeek,
   reschedulesForTeacherGrid,
   trialsForGrid,
   weekStartOf,
@@ -90,11 +91,10 @@ const TeacherScheduleExplorer: React.FC<TeacherScheduleExplorerProps> = ({ user,
   const [specFilter, setSpecFilter] = useState<string>('');
   const [isAllocating, setIsAllocating] = useState(false);
   const [isAssignmentModalOpen, setIsAssignmentModalOpen] = useState(false);
-  const [bookings, setBookings] = useState<Record<string, any>>({});
+  const [fixedBookings, setFixedBookings] = useState<Record<string, any[]>>({});
   const [studentsList, setStudentsList] = useState<any[]>([]);
   const [availableSlots, setAvailableSlots] = useState<Set<string>>(new Set());
   const [editingBooking, setEditingBooking] = useState<any | null>(null);
-  const [conflicts, setConflicts] = useState<Set<string>>(new Set());
   const [slotSearch, setSlotSearch] = useState('');
   // A grade é de uma SEMANA concreta. Sem isso, reposição e experimental — que
   // são eventos de um dia — eram desenhadas num molde perpétuo e ocupavam o
@@ -120,6 +120,20 @@ const TeacherScheduleExplorer: React.FC<TeacherScheduleExplorerProps> = ({ user,
     return base;
   }, [weekOffset]);
 
+  const { bookings, conflicts } = React.useMemo(() => {
+    const visible: Record<string, any> = {};
+    const overlapping = new Set<string>();
+    for (const [key, rows] of Object.entries(fixedBookings)) {
+      const dayIdx = Number(key.split('-')[0]);
+      for (const booking of rows) {
+        if (!isFixedBookingInWeek(booking.startDate, dayIdx, weekStart)) continue;
+        if (visible[key] && visible[key].studentId !== booking.studentId) overlapping.add(key);
+        visible[key] = booking;
+      }
+    }
+    return { bookings: visible, conflicts: overlapping };
+  }, [fixedBookings, weekStart]);
+
   useEffect(() => {
     if (teachers && teachers.length > 0) {
       if (initialTeacherName) {
@@ -143,7 +157,7 @@ const TeacherScheduleExplorer: React.FC<TeacherScheduleExplorerProps> = ({ user,
     let cancelled = false;
     void (async () => {
       const [bk, av] = await Promise.all([
-        supabase.from('bookings').select('teacher_id, day_of_week, time_slot').in('teacher_id', ids).in('status', ['SCHEDULED', 'scheduled']),
+        supabase.from('bookings').select('teacher_id, day_of_week, time_slot, start_date').in('teacher_id', ids).in('status', ['SCHEDULED', 'scheduled']),
         supabase.from('teacher_availability').select('teacher_id, day_of_week, start_time').in('teacher_id', ids),
       ]);
       if (cancelled || bk.error || av.error) return;
@@ -152,9 +166,9 @@ const TeacherScheduleExplorer: React.FC<TeacherScheduleExplorerProps> = ({ user,
         return d >= 0 && typeof time === 'string' ? `${d}-${time.slice(0, 5)}` : null;
       };
       const booked = new Map<string, Set<string>>();
-      for (const row of (bk.data || []) as { teacher_id: string; day_of_week: unknown; time_slot: unknown }[]) {
+      for (const row of (bk.data || []) as { teacher_id: string; day_of_week: unknown; time_slot: unknown; start_date?: string | null }[]) {
         const k = slotKey(row.day_of_week, row.time_slot);
-        if (!k) continue;
+        if (!k || !isFixedBookingInWeek(row.start_date, Number(k.split('-')[0]), weekStart)) continue;
         if (!booked.has(row.teacher_id)) booked.set(row.teacher_id, new Set());
         booked.get(row.teacher_id)!.add(k);
       }
@@ -169,7 +183,7 @@ const TeacherScheduleExplorer: React.FC<TeacherScheduleExplorerProps> = ({ user,
       setTeacherLoads(next);
     })();
     return () => { cancelled = true; };
-  }, [teacherIdsKey]);
+  }, [teacherIdsKey, weekStart]);
 
   const fetchDetailData = async () => {
     if (!selectedTeacher) return;
@@ -180,7 +194,7 @@ const TeacherScheduleExplorer: React.FC<TeacherScheduleExplorerProps> = ({ user,
     const [bookingsRes, availRes, trialsRes, stdsRes, holdsRes, termSlotsRes] = await Promise.all([
       supabase
         .from('bookings')
-        .select('id, day_of_week, time_slot, type, module, student:student_id(full_name, id, tenant_id, module, occupation, phone, meeting_link)')
+        .select('id, day_of_week, time_slot, start_date, type, module, student:student_id(full_name, id, tenant_id, module, occupation, phone, meeting_link)')
         .eq('teacher_id', selectedTeacher.id)
         .in('status', ['SCHEDULED', 'scheduled']),
       supabase
@@ -218,8 +232,7 @@ const TeacherScheduleExplorer: React.FC<TeacherScheduleExplorerProps> = ({ user,
     const profilesById = new Map(
       ((stdsRes.data || []) as any[]).map(profile => [String(profile.id), profile])
     );
-    const newBookings: Record<string, any> = {};
-    const conflictKeys = new Set<string>();
+    const newBookings: Record<string, any[]> = {};
 
     if (bookingsRes.data) {
       bookingsRes.data.forEach((b: any) => {
@@ -228,19 +241,17 @@ const TeacherScheduleExplorer: React.FC<TeacherScheduleExplorerProps> = ({ user,
         if (typeof b.time_slot === 'string') {
           const timeKey = b.time_slot.substring(0, 5);
           if (dIdx >= 0) {
-             // Conflito: dois alunos no mesmo horário deste professor
-             if (newBookings[`${dIdx}-${timeKey}`] && newBookings[`${dIdx}-${timeKey}`].studentId !== b.student?.id) {
-               conflictKeys.add(`${dIdx}-${timeKey}`);
-             }
-             newBookings[`${dIdx}-${timeKey}`] = {
+             const key = `${dIdx}-${timeKey}`;
+             (newBookings[key] ??= []).push({
               id: b.id,
+              startDate: b.start_date,
               studentId: b.student?.id,
               student: fullProfile?.full_name || 'Aluno',
               module: fullProfile?.module || b.module || 'Gen',
               type: b.type,
               avatar: fullProfile?.avatar_url || `https://ui-avatars.com/api/?name=${fullProfile?.full_name}`,
               fullProfile
-            };
+             });
           }
         }
       });
@@ -251,8 +262,7 @@ const TeacherScheduleExplorer: React.FC<TeacherScheduleExplorerProps> = ({ user,
     // estado próprio e é desenhada como camada temporária, filtrada por semana.
     setTrials((trialsRes.data as unknown as GridTrial[]) || []);
 
-    setBookings(newBookings);
-    setConflicts(conflictKeys);
+    setFixedBookings(newBookings);
 
     if (availRes.data) {
       const newAvail = new Set<string>();
@@ -310,7 +320,7 @@ const TeacherScheduleExplorer: React.FC<TeacherScheduleExplorerProps> = ({ user,
       const dayIdx = normalizeWeekdayToIndex(item.day);
       if (dayIdx < 0) return;
       const key = `${dayIdx}-${item.time}`;
-      if (bookings[key]) {
+      if (fixedBookings[key]?.length) {
         conflicts.push(`${item.day} às ${item.time}`);
       }
     });
