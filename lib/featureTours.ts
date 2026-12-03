@@ -370,17 +370,6 @@ export const FEATURE_TOURS: FeatureTour[] = [
     ],
   },
   {
-    id: '2026-12-03-planner-tipo-de-planejamento',
-    title: 'Tipos de planejamento no Planner AI',
-    roles: ['TEACHER', 'SCHOOL_ADMIN', 'COORDINATOR'],
-    steps: [{
-      target: 'planner-task-mode',
-      view: 'lesson-planner-ai',
-      title: 'Tipos de planejamento',
-      text: 'Escolha Plano de aula para montar um plano. O Planner pode recomendar materiais já aprovados como referência.',
-    }],
-  },
-  {
     id: '2026-09-27-resumo-automatico',
     title: 'Resumo da aula por IA',
     roles: ['SCHOOL_ADMIN'],
@@ -1268,6 +1257,17 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'dre-12-meses',view:'dre-12m',title:'Taxas reais do Asaas',text:'O DRE 12 meses passou a usar o extrato do Asaas, buscado todo dia: taxa de cobrança, de mensagens e de antecipação de verdade, desde janeiro. O imposto agora é o DAS do MEI (R$ 86,05), estimado só no mês sem DAS lançado.'},
       {target:'dre-a-classificar',view:'dre-12m',title:'Cartão Asaas a classificar',text:'Faturas do Cartão Asaas e contas pagas pela conta Asaas aparecem aqui e ficam fora do resultado até serem classificadas. O tráfego pago lançado (Meta e Google) já está nas despesas e não é somado duas vezes.'},
     ],
+  },
+  {
+    id: '2026-12-03-planner-tipo-de-planejamento',
+    title: 'Tipos de planejamento no Planner AI',
+    roles: ['TEACHER', 'SCHOOL_ADMIN', 'COORDINATOR'],
+    steps: [{
+      target: 'planner-task-mode',
+      view: 'lesson-planner-ai',
+      title: 'Tipos de planejamento',
+      text: 'Escolha Plano de aula para montar um plano. O Planner pode recomendar materiais já aprovados como referência.',
+    }],
   },
 ];
 

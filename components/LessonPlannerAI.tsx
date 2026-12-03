@@ -729,7 +729,7 @@ const LessonPlannerAI: React.FC<LessonPlannerAIProps> = ({ user, tenantId, adapt
                                     Tipo de planejamento
                                 </label>
                                 <select
-                                    data-tour={!adapter ? 'planner-task-mode' : undefined}
+                                    data-tour="planner-task-mode"
                                     className="w-full px-5 py-4 bg-brand-surface-2 dark:bg-slate-950 border border-brand-border rounded-2xl text-sm font-bold text-brand-text dark:text-slate-200 outline-hidden focus:ring-4 focus:ring-tenant-primary/10 transition-all"
                                     value={taskMode}
                                     onChange={(event) => setTaskMode(event.target.value as PlannerTaskMode)}

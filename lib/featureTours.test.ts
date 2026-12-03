@@ -94,8 +94,8 @@ describe('pendingFeatureTours / latestFeatureTourFor', () => {
   });
 
   it('"Novidades" reabre o tour mais recente do papel; papel sem novidade não tem entrada', () => {
-    expect(latestFeatureTourFor('TEACHER')?.id).toBe('2026-11-30-izolve-kids-temas-e-sozinho');
-    expect(latestFeatureTourFor('SCHOOL_ADMIN')?.id).toBe('2026-11-30-zzzzzz-taxa-real-do-asaas');
+    expect(latestFeatureTourFor('TEACHER')?.id).toBe('2026-12-03-planner-tipo-de-planejamento');
+    expect(latestFeatureTourFor('SCHOOL_ADMIN')?.id).toBe('2026-12-03-planner-tipo-de-planejamento');
     expect(latestFeatureTourFor('STUDENT', { recordingMode: null, linkedAffiliate: false })?.id).toBe('2026-11-22-wolfie-trilha-da-aula');
     expect(latestFeatureTourFor('SALESPERSON')?.id).toBe('2026-10-01-z-confirmacao-de-repasses-afiliado');
   });
@@ -184,15 +184,15 @@ describe('pendingFeatureTours / latestFeatureTourFor', () => {
     // O professor da Wise Wolf que só viu o primeiro tour do termo recebe, no
     // próximo login, o do modo da escola — não os do termo.
     const next = pendingFeatureTours('TEACHER', FEATURE_TOURS
-      .filter(t => t.roles.includes('TEACHER') && !t.recordingMode && t.id < '2026-09-29')
+      .filter(t => t.roles.includes('TEACHER') && !t.recordingMode)
       .map(t => t.id).concat('2026-09-26-registro-das-aulas-professor'), school)[0];
     expect(next?.id).toBe('2026-09-29-registro-autorizado-pela-escola-professor');
 
     // "Novidades" também segue o modo.
-    expect(latestFeatureTourFor('TEACHER', school)?.id).toBe('2026-11-30-izolve-kids-temas-e-sozinho');
-    expect(latestFeatureTourFor('TEACHER', individual)?.id).toBe('2026-11-30-izolve-kids-temas-e-sozinho');
-    expect(latestFeatureTourFor('SCHOOL_ADMIN', individual)?.id).toBe('2026-11-30-zzzzzz-taxa-real-do-asaas');
-    expect(latestFeatureTourFor('SCHOOL_ADMIN', unknown)?.id).toBe('2026-11-30-zzzzzz-taxa-real-do-asaas');
+    expect(latestFeatureTourFor('TEACHER', school)?.id).toBe('2026-12-03-planner-tipo-de-planejamento');
+    expect(latestFeatureTourFor('TEACHER', individual)?.id).toBe('2026-12-03-planner-tipo-de-planejamento');
+    expect(latestFeatureTourFor('SCHOOL_ADMIN', individual)?.id).toBe('2026-12-03-planner-tipo-de-planejamento');
+    expect(latestFeatureTourFor('SCHOOL_ADMIN', unknown)?.id).toBe('2026-12-03-planner-tipo-de-planejamento');
   });
 
   it('tour que pede aceite, link ou envio do termo é só do aceite individual', () => {
