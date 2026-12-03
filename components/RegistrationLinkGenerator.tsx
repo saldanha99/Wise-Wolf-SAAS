@@ -126,10 +126,12 @@ const RegistrationLinkGenerator: React.FC<RegistrationLinkGeneratorProps> = ({ t
         let cancelled = false;
         setAffiliateLookup('searching');
         const timer = setTimeout(async () => {
-            const { data, error } = await supabase.rpc('find_affiliates', {
-                p_query: query,
-                p_tenant_id: tenantId || null,
-            });
+            const { data, error } = affiliateMode === 'direct'
+                ? await supabase.rpc('find_enrollment_direct_affiliates', { p_query: query })
+                : await supabase.rpc('find_affiliates', {
+                    p_query: query,
+                    p_tenant_id: tenantId || null,
+                });
             if (cancelled) return;
             if (error) {
                 setAffiliateOptions([]);
