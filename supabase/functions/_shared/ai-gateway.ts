@@ -362,19 +362,25 @@ export function resetAnthropicFallbackState(): void {
   anthropicDownUntil = 0;
 }
 
-/** Corpo da função com o modelo equivalente, sem mexer no resto. */
+/** Corpo da reserva com o modelo equivalente e as opções da função. */
 export function bodyForOpenRouter(
   parsed: Record<string, unknown>,
   anthropicModel: string,
+  jsonInstruction?: string,
 ): string {
   // Sem temperature (03/12/2026): o Haiku/Sonnet 5.5 recusam esse campo (o
   // toAnthropicBody já o tira). Com provider.require_parameters (Meet,
   // sugestões do cartão, Hub) o OpenRouter não acha endpoint e devolve 404.
   const { temperature: _temperature, ...rest } = parsed;
-  return JSON.stringify({
-    ...rest,
-    model: openRouterEquivalentModel(anthropicModel),
-  });
+  rest.model = openRouterEquivalentModel(anthropicModel);
+  if (jsonInstruction && Array.isArray(rest.messages)) {
+    delete rest.response_format;
+    rest.messages = [
+      { role: "system", content: jsonInstruction },
+      ...rest.messages,
+    ];
+  }
+  return JSON.stringify(rest);
 }
 
 /** Chat pelo OpenRouter (provedor de antes), com o corpo original da função. */
@@ -423,6 +429,7 @@ async function chatViaOpenRouter(
 export async function aiFetch(
   input: string | URL | Request,
   init?: RequestInit,
+  options?: { openRouterFallbackJsonInstruction?: string },
 ): Promise<Response> {
   const url = targetUrl(input);
   if (!url.startsWith(OPENROUTER_HOST)) return nativeFetch(input, init);
@@ -453,10 +460,18 @@ export async function aiFetch(
   }
 
   const model = pickModel(parsed.model);
+  const fallbackInit = () => ({
+    ...init,
+    body: bodyForOpenRouter(
+      parsed,
+      model,
+      options?.openRouterFallbackJsonInstruction,
+    ),
+  });
   const started = Date.now();
   if (openRouterFallbackEnabled() && anthropicCoolingDown(started)) {
     const paused = await chatViaOpenRouter(
-      { ...init, body: bodyForOpenRouter(parsed, model) },
+      fallbackInit(),
       "anthropic_em_pausa_10min",
     ).catch(() => null);
     if (paused?.ok) return paused;
@@ -497,7 +512,7 @@ export async function aiFetch(
         `[ai-gateway] anthropic HTTP ${resp.status} asked=${parsed.model}; reserva no OpenRouter por 10 min. ${detail}`,
       );
       const fallback = await chatViaOpenRouter(
-        { ...init, body: bodyForOpenRouter(parsed, model) },
+        fallbackInit(),
         `anthropic_http_${resp.status}`,
       ).catch(() => null);
       if (fallback?.ok) return fallback;
@@ -521,7 +536,7 @@ export async function aiFetch(
     if (openRouterFallbackEnabled()) {
       markAnthropicDown();
       const fallback = await chatViaOpenRouter(
-        { ...init, body: bodyForOpenRouter(parsed, model) },
+        fallbackInit(),
         `anthropic_${(error as Error)?.name ?? "erro"}`,
       ).catch(() => null);
       if (fallback?.ok) return fallback;

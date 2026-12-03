@@ -463,3 +463,74 @@ Deno.test("reserva no OpenRouter tira temperature (5.5 recusa; require_parameter
   assertEquals(body.provider.data_collection, "deny");
   assertEquals(body.response_format.type, "json_schema");
 });
+
+Deno.test("Planner fallback sends the schema as instructions only on OpenRouter", async () => {
+  const messages = [{ role: "user", content: "Synthetic lesson" }];
+  const responseFormat = {
+    type: "json_schema",
+    json_schema: { name: "planner" },
+  };
+  const provider = {
+    require_parameters: true,
+    data_collection: "deny",
+    zdr: true,
+  };
+  const init = {
+    method: "POST",
+    body: JSON.stringify({
+      model: "anthropic/claude-sonnet-5.5",
+      messages,
+      response_format: responseFormat,
+      provider,
+      temperature: 0.1,
+    }),
+  };
+  const instruction = "Return one JSON object with the planning fields.";
+  await withGateway(
+    (url) => url.includes("anthropic.com") ? creditError() : ok("{}"),
+    async (mod, calls) => {
+      const options = { openRouterFallbackJsonInstruction: instruction };
+      const url = "https://openrouter.ai/api/v1/chat/completions";
+      assertEquals((await mod.aiFetch(url, init, options)).status, 200);
+      assertEquals(
+        JSON.stringify(calls[0].body.response_format),
+        JSON.stringify(responseFormat),
+      );
+      assertEquals(
+        JSON.stringify(calls[0].body.messages),
+        JSON.stringify(messages),
+      );
+
+      assertEquals(calls.length, 2);
+      for (const call of calls.slice(1)) {
+        assertEquals(call.body.model, "anthropic/claude-sonnet-5.5");
+        assertEquals(call.body.temperature, undefined);
+        assertEquals(call.body.response_format, undefined);
+        assertEquals(
+          JSON.stringify(call.body.provider),
+          JSON.stringify(provider),
+        );
+        assertEquals(
+          JSON.stringify(call.body.messages),
+          JSON.stringify([
+            { role: "system", content: instruction },
+            ...messages,
+          ]),
+        );
+      }
+
+      calls.length = 0;
+      assertEquals((await mod.aiFetch(url, init, options)).status, 200);
+      assertEquals(calls.length, 1);
+      assertEquals(calls[0].body.response_format, undefined);
+
+      calls.length = 0;
+      assertEquals((await mod.aiFetch(url, init)).status, 200);
+      assertEquals(calls.length, 1);
+      assertEquals(
+        JSON.stringify(calls[0].body.response_format),
+        JSON.stringify(responseFormat),
+      );
+    },
+  );
+});

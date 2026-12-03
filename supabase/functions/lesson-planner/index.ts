@@ -15,8 +15,7 @@ import {
 } from "../_shared/request-auth.ts";
 import {
   boundedText,
-  chatCompletionFailure,
-  extractChatCompletionText,
+  decodePlannerPayload,
   extractEmbeddingVector,
   filterRecommendedMaterials,
   isRecord,
@@ -36,6 +35,7 @@ import {
   selectPlannerModel,
 } from "./core.ts";
 import {
+  PLANNER_FALLBACK_JSON_INSTRUCTION,
   PLANNER_RESULT_JSON_SCHEMA,
   WISE_WOLF_TRAINING_ENGINE_PROMPT,
 } from "./wise-wolf-training-engine.ts";
@@ -125,13 +125,6 @@ interface OpenRouterSuccess {
 type OpenRouterCallResult =
   | OpenRouterSuccess
   | { ok: false; response: Response };
-
-type DecodedPlannerPayload =
-  | { ok: true; value: unknown }
-  | {
-    ok: false;
-    reason: "refusal" | "provider_error" | "incomplete" | "invalid_json";
-  };
 
 async function requireStudentAccess(
   context: RequestAuthContext,
@@ -422,28 +415,6 @@ const openRouterHeaders = (apiKey: string): Record<string, string> => ({
   "X-OpenRouter-Title": "Wise Wolf Planner AI",
 });
 
-const decodePlannerPayload = (
-  payload: OpenRouterChatPayload,
-): DecodedPlannerPayload => {
-  const providerFailure = chatCompletionFailure(payload);
-  const outputText = extractChatCompletionText(payload);
-  if (providerFailure || !outputText) {
-    return {
-      ok: false,
-      reason: providerFailure === "refusal"
-        ? "refusal"
-        : providerFailure === "provider_error"
-        ? "provider_error"
-        : "incomplete",
-    };
-  }
-  try {
-    return { ok: true, value: JSON.parse(outputText) };
-  } catch {
-    return { ok: false, reason: "invalid_json" };
-  }
-};
-
 const combinedOpenRouterUsage = (
   attempts: OpenRouterSuccess[],
 ): Record<string, unknown> => {
@@ -681,6 +652,7 @@ async function callOpenRouter(
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(modelProfile.timeoutMs),
       },
+      { openRouterFallbackJsonInstruction: PLANNER_FALLBACK_JSON_INSTRUCTION },
     );
 
     if (!response.ok) {

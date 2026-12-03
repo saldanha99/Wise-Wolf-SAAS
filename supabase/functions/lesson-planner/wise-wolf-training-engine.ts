@@ -361,3 +361,7 @@ export const PLANNER_RESULT_JSON_SCHEMA = {
     },
   },
 } as const;
+
+export const PLANNER_FALLBACK_JSON_INSTRUCTION =
+  "Return exactly one JSON object matching this schema. Do not use Markdown or add text outside the object.\n" +
+  JSON.stringify(PLANNER_RESULT_JSON_SCHEMA);

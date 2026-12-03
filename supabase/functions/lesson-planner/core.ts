@@ -1,4 +1,5 @@
 import {
+  PLANNER_RESULT_JSON_SCHEMA,
   PLANNER_TASK_MODES,
   type PlannerTaskMode,
 } from "./wise-wolf-training-engine.ts";
@@ -527,6 +528,79 @@ const stringArrayField = (
   key: string,
   maxItems = 30,
 ): string[] => boundedStringArray(record[key], maxItems, 600);
+
+// Only the keywords used by PLANNER_RESULT_JSON_SCHEMA are needed here.
+type PlannerSchema =
+  | { type: "string"; enum?: readonly string[] }
+  | { type: "boolean" }
+  | { type: "integer"; minimum: number; maximum: number }
+  | { type: "array"; minItems?: number; maxItems: number; items: PlannerSchema }
+  | {
+    type: "object";
+    additionalProperties: false;
+    required: readonly string[];
+    properties: Readonly<Record<string, PlannerSchema>>;
+  };
+
+function matchesPlannerSchema(value: unknown, schema: PlannerSchema): boolean {
+  switch (schema.type) {
+    case "object":
+      return isRecord(value) &&
+        schema.required.every((key) => Object.hasOwn(value, key)) &&
+        Object.entries(value).every(([key, field]) =>
+          Object.hasOwn(schema.properties, key) &&
+          matchesPlannerSchema(field, schema.properties[key])
+        );
+    case "array":
+      return Array.isArray(value) && value.length >= (schema.minItems ?? 0) &&
+        value.length <= schema.maxItems &&
+        value.every((item) => matchesPlannerSchema(item, schema.items));
+    case "integer":
+      return typeof value === "number" && Number.isInteger(value) &&
+        value >= schema.minimum && value <= schema.maximum;
+    case "string":
+      return typeof value === "string" &&
+        (schema.enum?.includes(value) ?? true);
+    case "boolean":
+      return typeof value === "boolean";
+  }
+}
+
+type DecodedPlannerPayload =
+  | { ok: true; value: unknown }
+  | {
+    ok: false;
+    reason:
+      | "refusal"
+      | "provider_error"
+      | "incomplete"
+      | "invalid_json"
+      | "invalid_structure";
+  };
+
+export function decodePlannerPayload(payload: unknown): DecodedPlannerPayload {
+  const providerFailure = chatCompletionFailure(payload);
+  const outputText = extractChatCompletionText(payload);
+  if (providerFailure || !outputText) {
+    return {
+      ok: false,
+      reason: providerFailure === "refusal"
+        ? "refusal"
+        : providerFailure === "provider_error"
+        ? "provider_error"
+        : "incomplete",
+    };
+  }
+  let value: unknown;
+  try {
+    value = JSON.parse(outputText);
+  } catch {
+    return { ok: false, reason: "invalid_json" };
+  }
+  return matchesPlannerSchema(value, PLANNER_RESULT_JSON_SCHEMA)
+    ? { ok: true, value }
+    : { ok: false, reason: "invalid_structure" };
+}
 
 export function plannerResultQualityGaps(
   value: unknown,

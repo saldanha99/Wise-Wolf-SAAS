@@ -2,6 +2,7 @@
 
 import {
   chatCompletionFailure,
+  decodePlannerPayload,
   extractChatCompletionText,
   extractEmbeddingVector,
   filterRecommendedMaterials,
@@ -455,4 +456,22 @@ Deno.test("safety identifier is stable and separates tenants", async () => {
   assertEquals(first, repeated);
   assert(first !== other);
   assert(/^wwp_[0-9a-f]{32}$/.test(first));
+});
+
+Deno.test("Planner decodes plain JSON and rejects invalid nested fields", () => {
+  const complete = modelResult();
+  const decode = (content: string) =>
+    decodePlannerPayload({ choices: [{ message: { content } }] });
+
+  assertEquals(decode(JSON.stringify(complete)), { ok: true, value: complete });
+  assertEquals(decode("not JSON"), { ok: false, reason: "invalid_json" });
+  assertEquals(decode("[]"), { ok: false, reason: "invalid_structure" });
+  const invalid = {
+    ...complete,
+    sections: [{ ...complete.sections[0], minutes: "40" }],
+  };
+  assertEquals(decode(JSON.stringify(invalid)), {
+    ok: false,
+    reason: "invalid_structure",
+  });
 });
