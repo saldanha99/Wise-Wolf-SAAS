@@ -363,12 +363,16 @@ export function resetAnthropicFallbackState(): void {
 }
 
 /** Corpo da função com o modelo equivalente, sem mexer no resto. */
-function bodyForOpenRouter(
+export function bodyForOpenRouter(
   parsed: Record<string, unknown>,
   anthropicModel: string,
 ): string {
+  // Sem temperature (03/12/2026): o Haiku/Sonnet 5.5 recusam esse campo (o
+  // toAnthropicBody já o tira). Com provider.require_parameters (Meet,
+  // sugestões do cartão, Hub) o OpenRouter não acha endpoint e devolve 404.
+  const { temperature: _temperature, ...rest } = parsed;
   return JSON.stringify({
-    ...parsed,
+    ...rest,
     model: openRouterEquivalentModel(anthropicModel),
   });
 }

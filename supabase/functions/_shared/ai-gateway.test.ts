@@ -447,3 +447,19 @@ Deno.test("Anthropic respondendo de novo encerra a pausa", async () => {
     },
   );
 });
+
+Deno.test("reserva no OpenRouter tira temperature (5.5 recusa; require_parameters daria 404)", async () => {
+  const mod = await import(`./ai-gateway.ts?temp=${crypto.randomUUID()}`);
+  const body = JSON.parse(mod.bodyForOpenRouter({
+    model: "anthropic/claude-haiku-4.5",
+    temperature: 0.1,
+    messages: [{ role: "user", content: "oi" }],
+    response_format: { type: "json_schema" },
+    provider: { require_parameters: true, data_collection: "deny" },
+  }, "claude-haiku-5-5"));
+  assertEquals(body.temperature, undefined);
+  assertEquals(body.model, "anthropic/claude-haiku-5.5");
+  assertEquals(body.provider.require_parameters, true);
+  assertEquals(body.provider.data_collection, "deny");
+  assertEquals(body.response_format.type, "json_schema");
+});
