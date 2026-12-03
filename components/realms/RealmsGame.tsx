@@ -18,7 +18,7 @@ import { PASS_IMAGE } from '../../lib/realms/portraits';
 import { M01 } from '../../lib/realms/missions/m01';
 import { currentNpc, newProgress } from '../../lib/realms/missions/engine';
 import { CAMPAIGN, activeMission, ensureStarted, finishMission, missionDef, pilotObjective, pilotOf, pilotRoute, pilotTarget, progressOf, withPilot, withProgress } from '../../lib/realms/missions/pilot';
-import type { MissionKey, MissionProgress } from '../../lib/realms/missions/types';
+import type { MissionDef, MissionKey, MissionProgress } from '../../lib/realms/missions/types';
 import { REGIONS, chestsReady, keepsakes, opener, regionImage, regionOpen } from '../../lib/realms/missions/adventure';
 import type { SubmitResult } from '../../lib/realms/missions/engine';
 import { STONES, SHRINE } from '../../lib/realms/rooms';
@@ -71,6 +71,21 @@ function teacherStartPilot(): GameState {
   const s = newGame('Sky', { hair: 'short', hairColor: '#78350f', eyes: '#1e293b', skin: '#f1c9a5', outfit: '#0f766e', accessory: 'none', cls: 'explorer' }, 'lumi');
   const rowan = NPCS.find(n => n.id === 'rowan')!.pos;
   return { ...s, pos: { x: rowan.x + 1, y: rowan.y + 1 } };
+}
+
+function teacherStartCampaign(mission: MissionDef): GameState {
+  let state = teacherStartPilot();
+  for (const previous of CAMPAIGN.slice(0, CAMPAIGN.indexOf(mission))) {
+    state = finishMission(withProgress(state, { ...newProgress(previous.id), done: true }), previous.id).state;
+  }
+  const target = mission.at ? SPOTS[mission.at] : NPCS.find(npc => npc.id === mission.giver)!.pos;
+  const adjacent = [
+    { x: target.x, y: target.y + 1 },
+    { x: target.x + 1, y: target.y },
+    { x: target.x, y: target.y - 1 },
+    { x: target.x - 1, y: target.y },
+  ].find(({ x, y }) => walkable(state, x, y) && !solidNpc(x, y));
+  return ensureStarted({ ...state, pos: adjacent ?? state.pos }, mission);
 }
 
 const RealmsGame: React.FC = () => {
@@ -728,12 +743,25 @@ const RealmsGame: React.FC = () => {
               <div className="space-y-3">
                 <RealmsLinkCard inGame />
                 <p className="text-sm text-slate-600">Choose a mission to show in class. The game has English and Portuguese instructions. Teacher mode does not save.</p>
-                <div className="rounded-2xl bg-amber-50 p-3">
-                  <div className="flex flex-wrap items-center gap-2"><b>🎫 M01 · {M01.title.en} / {M01.title.pt}</b><span className="rounded-full bg-violet-100 px-2 text-xs font-black">A1 · piloto</span><span className="text-xs text-slate-500">~5–7 min · não grava no aluno</span>
-                    <button type="button" onClick={() => { const s = teacherStartPilot(); posRef.current = { ...s.pos }; trailRef.current = []; gameRef.current = s; setGame(s); setPanel(null); setPaused(false); }} className="ml-auto rounded-xl bg-violet-600 px-3 py-1.5 text-sm font-black text-white">Começar ▶</button></div>
-                  <p className="mt-1 text-xs"><b>Objetivo:</b> {M01.objective.pt}</p>
-                  <p className="text-xs"><b>Prova:</b> L1/L2 compreensão e vocabulário, R1/R2 repetição, S1/S2 completar, Q1/Q2 produção sem modelo.</p>
-                </div>
+                {CAMPAIGN.map(mission => (
+                  <div key={mission.id} className="rounded-2xl bg-amber-50 p-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <b>{mission.id} · {mission.title.en} / {mission.title.pt}</b>
+                      <button type="button" aria-label={`Começar ${mission.id}`} onClick={() => {
+                        const state = teacherStartCampaign(mission);
+                        posRef.current = { ...state.pos };
+                        trailRef.current = [];
+                        gameRef.current = state;
+                        setGame(state);
+                        setPanel(null);
+                        setPaused(false);
+                        setChestId(null);
+                        setActivity(true);
+                      }} className="ml-auto rounded-xl bg-violet-600 px-3 py-1.5 text-sm font-black text-white">Começar ▶</button>
+                    </div>
+                    <p className="mt-1 text-xs"><b>Objetivo</b> · {mission.objective.pt}</p>
+                  </div>
+                ))}
                 {MISSIONS.map(m => (
                   <div key={m.id} className="rounded-2xl bg-slate-50 p-3">
                     <div className="flex flex-wrap items-center gap-2"><b>{m.title}</b><span className="rounded-full bg-violet-100 px-2 text-xs font-black">{m.level}</span><span className="text-xs text-slate-500">~{m.minutes} min{m.cooperative ? ' · cooperativa (solo com o WISE nesta versão)' : ''}</span>
