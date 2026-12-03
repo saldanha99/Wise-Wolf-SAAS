@@ -79,9 +79,9 @@ describe('catálogo de tours de novidade', () => {
 describe('pendingFeatureTours / latestFeatureTourFor', () => {
   it('filtra por papel e pelo que já foi visto, mantendo a ordem', () => {
     const all = pendingFeatureTours('SCHOOL_ADMIN', []);
-    expect(all.map(t => t.id)).toEqual(FEATURE_TOURS.filter(t => t.roles.includes('SCHOOL_ADMIN')).map(t => t.id));
+    expect(all.map(t => t.id)).toEqual(FEATURE_TOURS.filter(t => t.roles.includes('SCHOOL_ADMIN') && !t.tenantId).map(t => t.id));
     expect(pendingFeatureTours('SCHOOL_ADMIN', all.map(t => t.id))).toEqual([]);
-    expect(pendingFeatureTours('STUDENT', [])).toEqual(FEATURE_TOURS.filter(t => t.roles.includes('STUDENT')));
+    expect(pendingFeatureTours('STUDENT', [])).toEqual(FEATURE_TOURS.filter(t => t.roles.includes('STUDENT') && !t.tenantId));
   });
 
   it('mostra o tour da conta vinculada só à aluna que também é afiliada', () => {
