@@ -168,6 +168,8 @@ assert_no_out_of_band_function_changes() {
       return 1
     }
     WOLFIE_RECONCILIATION_MANIFEST="$reconciliation_manifest"
+    WOLFIE_RECONCILIATION_INVENTORY_SHA256="$(printf '%s\n' "$atual" | shasum -a 256)" || return 1
+    WOLFIE_RECONCILIATION_INVENTORY_SHA256="${WOLFIE_RECONCILIATION_INVENTORY_SHA256%% *}"
     echo "Reconciliação Wolfie verificada por SHA-256; as versões ativas serão preservadas."
     return 0
   fi
