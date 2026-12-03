@@ -45,7 +45,20 @@ export type Activity =
     repeat: boolean;
     typing: boolean;
   }
-  | { kind: 'gap'; before: string; after: string; options: string[]; answer: string; wrong: Bi };
+  | { kind: 'gap'; before: string; after: string; options: string[]; answer: string; wrong: Bi }
+  | {
+    /** Separar itens nas quantidades pedidas (M06). A resposta é `id:n` em ordem alfabética, sem zeros. */
+    kind: 'basket';
+    listen?: { who: NpcId; line: Bi };
+    items: ChooseOption[];
+    answer: Record<string, number>;
+    max: number;
+    wrong: Bi;
+    readInstead?: boolean;
+  };
+
+/** Quem aparece falando quando não é um morador (companheiros e o guia). */
+export type Speaker = 'WISE' | 'lumi' | 'pebble' | 'sprout';
 
 export interface StepDef {
   id: string;
@@ -62,11 +75,23 @@ export interface StepDef {
   /** Etapa de saída: aceita "Mostre para mim" e exige transferência sem modelo depois de ajuda. */
   output?: boolean;
   /** Personagens das variantes de transferência (a primeira é a etapa original). */
-  variants?: { npc: NpcId; says: Bi }[];
+  variants?: { npc: NpcId; says: Bi; picture?: Picture }[];
+  /** Quem fala na tela (o morador continua sendo o destino no mapa). */
+  speaker?: Speaker;
+  /** Cena mostrada na etapa (retrato com cartão de nome, animal, flor). Nunca traz a frase pronta. */
+  picture?: Picture;
 }
 
+export interface Picture { image: string; caption?: Bi }
+
 /** Missões do currículo (doc 02): M01–M09 obrigatórias, E01–E02 opcionais. */
-export type MissionKey = 'M01' | 'M02' | 'M03' | 'M04' | 'M05' | 'M06' | 'M07' | 'M08' | 'M09' | 'E01' | 'E02';
+export type MissionKey = 'M01' | 'M02' | 'M03' | 'M04' | 'M05' | 'M06' | 'M07' | 'M08' | 'M09' | 'E01' | 'E02' | 'C01' | 'C02';
+
+/** Lugar do mapa onde a missão acontece em vez de um morador (M09: a ponte). */
+export type MissionSpot = 'crystalBridge';
+
+/** Achado do percurso: mostrado na mochila como lembrança, fora do inventário antigo (que quebra com item novo). */
+export interface Keepsake { id: string; label: Bi; image: string }
 
 export interface MissionDef {
   id: MissionKey;
@@ -74,6 +99,12 @@ export interface MissionDef {
   region?: import('../portraits').RegionId;
   /** Quem abre a missão (destino antes de começar). */
   giver: NpcId;
+  /** A missão abre num lugar do mapa, não num morador. */
+  at?: MissionSpot;
+  /** Destino do diário antes de começar (padrão: "Talk to <giver>."). */
+  startGoTo?: Bi;
+  /** Baú lateral (C01, C02): fora da campanha, abre pelo mapa da aventura. */
+  chest?: boolean;
   /** O avatar recebe um cartão de idade fictício (6–9) ao começar (M02). */
   ageCard?: boolean;
   title: Bi;
@@ -83,7 +114,7 @@ export interface MissionDef {
   required: string[];
   /** Etapas que precisam de resultado válido SEM ajuda. */
   independent: string[];
-  reward: { coins: number; item?: 'map' };
+  reward: { coins: number; item?: 'map'; keepsake?: Keepsake };
   closing: { who: NpcId | 'WISE'; line: Bi }[];
   next: { npc: NpcId | 'gate'; instruction: Bi };
 }

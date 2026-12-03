@@ -65,6 +65,10 @@ const withVars = (tokens: string[], age?: number) => tokens.map(t => (t === '{ag
 
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((t, i) => t === b[i]);
 
+/** Cesta como texto estável: `apple:3,egg:2` (ordem alfabética, sem zeros). */
+export const basketKey = (counts: Record<string, number>) =>
+  Object.keys(counts).filter(k => counts[k] > 0).sort().map(k => `${k}:${counts[k]}`).join(',');
+
 export type Verdict =
   | { kind: 'correct' }
   | { kind: 'alsoValid'; feedback: Bi }
@@ -78,6 +82,8 @@ export function checkAnswer(activity: Activity, answer: string | string[], age?:
       return answer === activity.answer ? { kind: 'correct' } : { kind: 'wrong' };
     case 'gap':
       return answer === activity.answer ? { kind: 'correct' } : { kind: 'wrong', feedback: activity.wrong };
+    case 'basket':
+      return typeof answer === 'string' && answer === basketKey(activity.answer) ? { kind: 'correct' } : { kind: 'wrong', feedback: activity.wrong };
     case 'build': {
       const tokens = Array.isArray(answer) ? answer : [];
       if (activity.targets.some(t => same(tokens, withVars(t, age)))) return { kind: 'correct' };
@@ -187,15 +193,23 @@ export function shuffled<T>(items: readonly T[], seed: string): T[] {
 export function missingTranslations(m: MissionDef): string[] {
   const bad: string[] = [];
   const chk = (b: Bi | undefined, where: string) => { if (b && (!b.en.trim() || !b.pt.trim())) bad.push(where); };
-  chk(m.title, 'title'); chk(m.objective, 'objective'); chk(m.next.instruction, 'next');
+  chk(m.title, 'title'); chk(m.objective, 'objective'); chk(m.next.instruction, 'next'); chk(m.startGoTo, 'startGoTo'); chk(m.reward.keepsake?.label, 'keepsake');
   m.closing.forEach((c, i) => chk(c.line, `closing.${i}`));
   m.steps.forEach(st => {
     chk(st.says, `${st.id}.says`); chk(st.goTo, `${st.id}.goTo`); chk(st.instruction, `${st.id}.instruction`); chk(st.right, `${st.id}.right`); chk(st.wrong, `${st.id}.wrong`);
-    st.variants?.forEach((v, i) => chk(v.says, `${st.id}.variant${i}`));
+    st.variants?.forEach((v, i) => { chk(v.says, `${st.id}.variant${i}`); chk(v.picture?.caption, `${st.id}.variant${i}.picture`); });
+    chk(st.picture?.caption, `${st.id}.picture`);
     const a = st.activity;
     if (a.kind === 'choose') { chk(a.listen?.line, `${st.id}.listen`); a.options.forEach(o => chk(o.label, `${st.id}.option.${o.id}`)); }
     if (a.kind === 'gap') chk(a.wrong, `${st.id}.gap.wrong`);
+    if (a.kind === 'basket') { chk(a.wrong, `${st.id}.basket.wrong`); chk(a.listen?.line, `${st.id}.listen`); a.items.forEach(o => chk(o.label, `${st.id}.item.${o.id}`)); }
     if (a.kind === 'build') { chk(a.model, `${st.id}.model`); a.hints.forEach((h, i) => chk(h.feedback, `${st.id}.hint${i}`)); a.alsoValid?.forEach((v, i) => chk(v.feedback, `${st.id}.also${i}`)); }
   });
   return bad;
+}
+
+/** Cena da etapa (a variante de transferência pode trocar a imagem). */
+export function currentPicture(m: MissionDef, p: MissionProgress) {
+  const st = currentStep(m, p);
+  return st?.variants?.[p.variant]?.picture ?? st?.picture;
 }
