@@ -370,6 +370,17 @@ export const FEATURE_TOURS: FeatureTour[] = [
     ],
   },
   {
+    id: '2026-12-03-planner-tipo-de-planejamento',
+    title: 'Tipos de planejamento no Planner AI',
+    roles: ['TEACHER', 'SCHOOL_ADMIN', 'COORDINATOR'],
+    steps: [{
+      target: 'planner-task-mode',
+      view: 'lesson-planner-ai',
+      title: 'Tipos de planejamento',
+      text: 'Escolha Plano de aula para montar um plano. O Planner pode recomendar materiais já aprovados como referência.',
+    }],
+  },
+  {
     id: '2026-09-27-resumo-automatico',
     title: 'Resumo da aula por IA',
     roles: ['SCHOOL_ADMIN'],

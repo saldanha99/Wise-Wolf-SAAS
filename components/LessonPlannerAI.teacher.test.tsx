@@ -102,6 +102,7 @@ describe('Planner IA do professor', () => {
     render(<LessonPlannerAI user={teacher} tenantId="school-wise-wolf" />);
 
     await screen.findByText('Theo · A2 · cobertura até 28/09');
+    expect(screen.queryByRole('option', { name: 'Gerar material' })).toBeNull();
     const select = screen.getAllByRole('combobox')[0];
     expect(rpc).toHaveBeenCalledWith('my_planner_students');
     // A lista do professor não é mais a agenda lida no navegador.

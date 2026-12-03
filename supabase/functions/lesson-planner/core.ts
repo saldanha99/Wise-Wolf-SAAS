@@ -251,7 +251,7 @@ const normalizedTaskMode = (value: unknown): PlannerTaskMode => {
     return "lesson_plan";
   }
   if (
-    typeof value === "string" &&
+    typeof value === "string" && value !== "material_generation" &&
     PLANNER_TASK_MODES.includes(value as PlannerTaskMode)
   ) {
     return value as PlannerTaskMode;

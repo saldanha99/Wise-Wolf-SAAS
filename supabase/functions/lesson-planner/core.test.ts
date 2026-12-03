@@ -134,6 +134,26 @@ Deno.test("parsePlannerRequest rejects a supplied unknown task mode", () => {
   assert(thrown);
 });
 
+Deno.test("the school Planner rejects standalone material generation", () => {
+  for (
+    const taskMode of [
+      { task_mode: "material_generation" },
+      { taskMode: "material_generation" },
+    ]
+  ) {
+    let reason: unknown;
+    try {
+      parsePlannerRequest({
+        student_id: "9cc8acc8-b68a-4b43-a471-934e31c6c7d1",
+        ...taskMode,
+      });
+    } catch (error) {
+      reason = error instanceof Error ? error.message : error;
+    }
+    assertEquals(reason, "invalid_task_mode");
+  }
+});
+
 Deno.test("parsePlannerRequest normalizes non-finite durations", () => {
   const parsed = parsePlannerRequest({
     student_id: "9cc8acc8-b68a-4b43-a471-934e31c6c7d1",

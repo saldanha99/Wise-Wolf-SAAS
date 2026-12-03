@@ -600,6 +600,11 @@ async function callOpenRouter(
   const messages: Array<Record<string, string>> = [
     { role: "system", content: WISE_WOLF_TRAINING_ENGINE_PROMPT },
     { role: "system", content: APPROVED_LESSONS_SYSTEM_PROMPT },
+    {
+      role: "system",
+      content:
+        "Entregue somente o tipo de planejamento escolhido. A geração avulsa de materiais não está disponível neste Planner. Em materials, recomende apenas referências existentes permitidas.",
+    },
   ];
   if (qualityGaps.length) {
     messages.push({
