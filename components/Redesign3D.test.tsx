@@ -39,7 +39,7 @@ describe('Mapa de Aulas', () => {
       { id: 'b2', teacher_id: 't1', day_of_week: 'Sexta', time_slot: '09:00:00', start_date, student: { id: 's1', full_name: 'Aluno Novo Fixture' } },
       { id: 'b3', teacher_id: 't1', day_of_week: 'Quarta', time_slot: '10:00:00', start_date: null, student: { id: 's2', full_name: 'Aluno Antigo Fixture' } },
     ];
-    tables.teacher_availability = [];
+    tables.teacher_availability = ['09:00', '09:30'].map(start_time => ({ teacher_id: 't1', day_of_week: 3, start_time }));
     tables.appointments = [];
     tables.profiles = [];
 
@@ -47,17 +47,18 @@ describe('Mapa de Aulas', () => {
     const grid = await screen.findByRole('table');
     expect(await within(grid).findByText('Aluno Novo Fixture')).toBeTruthy();
     expect(within(grid).getByText('Aluno Antigo Fixture')).toBeTruthy();
-    expect(await screen.findByText('2 aulas · 0 livres')).toBeTruthy();
+    expect(await screen.findByText('2 aulas · 2 livres')).toBeTruthy();
+    expect(screen.queryByText('Qua 09:00–10:00')).toBeNull();
 
     fireEvent.click(screen.getByLabelText('Próxima semana'));
     expect(within(grid).getAllByText('Aluno Novo Fixture')).toHaveLength(2);
-    expect(await screen.findByText('3 aulas · 0 livres')).toBeTruthy();
+    expect(await screen.findByText('3 aulas · 1 livres')).toBeTruthy();
 
     fireEvent.click(screen.getByTitle('Voltar para a semana atual'));
     fireEvent.click(screen.getByLabelText('Semana anterior'));
     expect(within(grid).queryByText('Aluno Novo Fixture')).toBeNull();
     expect(within(grid).getByText('Aluno Antigo Fixture')).toBeTruthy();
-    expect(await screen.findByText('1 aulas · 0 livres')).toBeTruthy();
+    expect(await screen.findByText('1 aulas · 2 livres')).toBeTruthy();
   });
 
   it('recolhe as horas vazias, mostra a carga e onde cabe aluno novo', async () => {

@@ -818,7 +818,9 @@ const TeacherScheduleExplorer: React.FC<TeacherScheduleExplorerProps> = ({ user,
     [compactGrid, readSlot],
   );
   const loads = React.useMemo(() => dayLoads(TIMES, DAYS.length, readSlot), [readSlot]);
-  const windows = React.useMemo(() => freeWindows(TIMES, DAYS.length, readSlot).slice(0, 4), [readSlot]);
+  const windows = React.useMemo(() => freeWindows(TIMES, DAYS.length, (dayIdx, time) =>
+    fixedBookings[`${dayIdx}-${time}`]?.length ? 'booked' : readSlot(dayIdx, time),
+  ).slice(0, 4), [fixedBookings, readSlot]);
   const todayYMD = localYMD(now);
   const nowSlot = weekOffset === 0 ? currentSlot(TIMES, now) : null;
   const inFocusWindow = (dIdx: number, time: string) =>
