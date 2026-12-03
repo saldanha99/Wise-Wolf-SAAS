@@ -24,6 +24,19 @@ const recurringOffer = {
     firstBillingDate: '2026-09-10',
 };
 
+describe('atribuição direta no checkout', () => {
+    it.each([0, 49])('mantém a taxa escolhida de R$ %s e a mensalidade', (enrollmentFee) => {
+        const offer = { ...recurringOffer, enrollmentFee };
+        const attributed = { ...offer, vendorId: 'fixture-affiliate' };
+        expect(calculateEnrollmentQuote(attributed)).toEqual(calculateEnrollmentQuote(offer));
+        expect(calculateEnrollmentQuote(attributed)).toMatchObject({
+            enrollmentFee,
+            dueToday: enrollmentFee,
+            installmentValue: 169,
+        });
+    });
+});
+
 describe('pró-rata da matrícula', () => {
     it('zera um valor residual quando a opção está desativada', () => {
         const terms = normalizeEnrollmentProRataTerms({

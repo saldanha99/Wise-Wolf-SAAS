@@ -105,18 +105,18 @@ const RegistrationLinkGenerator: React.FC<RegistrationLinkGeneratorProps> = ({ t
     // Manual Price State
     const [isManualPrice, setIsManualPrice] = useState(false);
 
-    // Indicação de afiliado: o cupom (ou o nome de quem indicou, dito na
-    // conversa) isenta a taxa de matrícula e vincula a comissão. Quem decide é o
-    // servidor (`create_enrollment_offer_with_affiliate`): ele confere o cupom
-    // e congela o valor da comissão na oferta, no mesmo commit do link.
+    const [affiliateMode, setAffiliateMode] = useState<'none' | 'direct' | 'coupon'>('none');
     const [affiliateQuery, setAffiliateQuery] = useState('');
     const [affiliateOptions, setAffiliateOptions] = useState<AffiliateMatch[]>([]);
     const [selectedAffiliate, setSelectedAffiliate] = useState<AffiliateMatch | null>(null);
     const [affiliateLookup, setAffiliateLookup] = useState<'idle' | 'searching' | 'options' | 'none' | 'error'>('idle');
-    const affiliateApplies = Boolean(selectedAffiliate) && duration !== 0;
+    const affiliateApplies = affiliateMode === 'coupon' && Boolean(selectedAffiliate) && duration !== 0;
+    const directAffiliateId = affiliateMode === 'direct' && duration !== 0
+        ? selectedAffiliate?.vendor_id || null
+        : null;
 
     useEffect(() => {
-        if (selectedAffiliate) return;
+        if (selectedAffiliate || affiliateMode === 'none') return;
         const query = affiliateQuery.trim();
         if (query.length < 2) {
             setAffiliateOptions([]);
@@ -137,10 +137,9 @@ const RegistrationLinkGenerator: React.FC<RegistrationLinkGeneratorProps> = ({ t
                 return;
             }
             const matches = Array.isArray(data) ? data as AffiliateMatch[] : [];
-            const decision = resolveAffiliateLookup(matches);
-            // Cupom exato resolve sozinho. Nome pede um clique: "ga" também casa
-            // com "Olga", e com duas Gabrielas quem gera o link escolhe pelo cupom.
-            if (decision.kind === 'single' && decision.affiliate.match === 'CODE') {
+            const options = affiliateMode === 'coupon' ? matches.filter(match => match.match === 'CODE') : matches;
+            const decision = resolveAffiliateLookup(options);
+            if (affiliateMode === 'coupon' && decision.kind === 'single') {
                 setSelectedAffiliate(decision.affiliate);
                 setAffiliateOptions([]);
                 setAffiliateLookup('idle');
@@ -148,7 +147,7 @@ const RegistrationLinkGenerator: React.FC<RegistrationLinkGeneratorProps> = ({ t
                 setAffiliateOptions([]);
                 setAffiliateLookup('none');
             } else {
-                setAffiliateOptions(matches);
+                setAffiliateOptions(options);
                 setAffiliateLookup('options');
             }
         }, 400);
@@ -156,7 +155,7 @@ const RegistrationLinkGenerator: React.FC<RegistrationLinkGeneratorProps> = ({ t
             cancelled = true;
             clearTimeout(timer);
         };
-    }, [affiliateQuery, selectedAffiliate, tenantId]);
+    }, [affiliateMode, affiliateQuery, selectedAffiliate, tenantId]);
 
     const clearAffiliate = () => {
         setSelectedAffiliate(null);
@@ -164,6 +163,11 @@ const RegistrationLinkGenerator: React.FC<RegistrationLinkGeneratorProps> = ({ t
         setAffiliateOptions([]);
         setAffiliateLookup('idle');
     };
+
+    useEffect(() => {
+        clearAffiliate();
+        setAffiliateMode('none');
+    }, [tenantId]);
 
     // Pricing carregado do banco (com fallback hardcoded)
     const [pricingMatrix, setPricingMatrix] = useState<PricingMatrix>(pricingService.FALLBACK_PRICING);
@@ -353,6 +357,9 @@ const RegistrationLinkGenerator: React.FC<RegistrationLinkGeneratorProps> = ({ t
     const generateLink = async () => {
         setFormError('');
         if (!tenantId) return setFormError('A unidade ativa não foi identificada. Recarregue a página.');
+        if (duration !== 0 && affiliateMode !== 'none' && !selectedAffiliate) {
+            return setFormError('Confirme o afiliado ou selecione Sem indicação.');
+        }
         if (monthlyFee <= 0) return setFormError('Informe um valor mensal válido.');
         if (!selectedProfessor) return setFormError('Selecione o professor principal.');
         if (selectedProfessor2 && selectedProfessor2 === selectedProfessor) {
@@ -442,22 +449,26 @@ const RegistrationLinkGenerator: React.FC<RegistrationLinkGeneratorProps> = ({ t
             const hold = holdActive && holdAmountValue !== null
                 ? { amount: holdAmountValue, student: holdStudentLabel }
                 : null;
-            const requestKey = JSON.stringify({ data, affiliateCode, hold });
+            const requestKey = JSON.stringify({ data, affiliateCode, directAffiliateId, hold });
             const requestId = offerRequestIds.current[requestKey] || crypto.randomUUID();
             offerRequestIds.current[requestKey] = requestId;
             let offerId: string | null = null;
-            if (hold) {
+            if (hold || directAffiliateId) {
                 // Link + reserva + lançamento na folha no MESMO commit: se a
                 // reserva falhar, o link também não nasce.
-                const { data: holdData, error: holdErr } = await supabase.rpc(
-                    'create_enrollment_offer_with_future_hold',
-                    {
+                const { data: holdData, error: holdErr } = directAffiliateId
+                    ? await supabase.rpc('create_enrollment_offer_with_direct_affiliate', {
                         p_payload: { ...data, requestId },
-                        p_hold_amount: hold.amount,
-                        p_student_label: hold.student,
+                        p_affiliate_id: directAffiliateId,
+                        p_hold_amount: hold?.amount ?? null,
+                        p_student_label: hold?.student ?? null,
+                    })
+                    : await supabase.rpc('create_enrollment_offer_with_future_hold', {
+                        p_payload: { ...data, requestId },
+                        p_hold_amount: hold?.amount ?? null,
+                        p_student_label: hold?.student ?? null,
                         p_affiliate_code: affiliateCode,
-                    },
-                );
+                    });
                 if (holdErr) throw holdErr;
                 const response = (holdData || {}) as {
                     offer_id?: string;
@@ -465,7 +476,7 @@ const RegistrationLinkGenerator: React.FC<RegistrationLinkGeneratorProps> = ({ t
                 };
                 offerId = response.offer_id || null;
                 const month = response.hold?.holds?.[0]?.month || '';
-                setHoldResult(
+                if (hold) setHoldResult(
                     `Horários segurados na agenda do professor até ${formatHoldDay(response.hold?.hold_until || startDate)}. `
                     + `R$ ${hold.amount.toFixed(2).replace('.', ',')} lançado na folha${month ? ` de ${month.split('-').reverse().join('/')}` : ''} do professor.`,
                 );
@@ -717,20 +728,39 @@ const RegistrationLinkGenerator: React.FC<RegistrationLinkGeneratorProps> = ({ t
                             {/* Indicação de afiliado: cupom ou nome de quem indicou */}
                             {duration !== 0 && (
                                 <div className="pt-4 border-t border-brand-border" data-tour="affiliate-coupon-field">
-                                    <label htmlFor="enrollment-link-affiliate" className="flex items-center gap-2 text-[10px] font-bold uppercase text-brand-muted mb-2">
+                                    <label htmlFor="enrollment-affiliate-mode" className="flex items-center gap-2 text-[10px] font-bold uppercase text-brand-muted mb-2">
                                         <BadgePercent size={12} aria-hidden="true" /> Indicação de afiliado (opcional)
                                     </label>
-                                    {selectedAffiliate ? (
+                                    <select
+                                        id="enrollment-affiliate-mode"
+                                        value={affiliateMode}
+                                        onChange={event => {
+                                            clearAffiliate();
+                                            setAffiliateMode(event.target.value as typeof affiliateMode);
+                                        }}
+                                        className="mb-2 w-full rounded-xl border border-brand-border bg-brand-surface-2 px-3 py-2 text-sm text-brand-text"
+                                    >
+                                        <option value="none">Sem indicação</option>
+                                        <option value="direct">Selecionar afiliado cadastrado</option>
+                                        <option value="coupon">Usar cupom de afiliado</option>
+                                    </select>
+                                    {affiliateMode === 'none' ? null : selectedAffiliate ? (
                                         <div className="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300">
                                             <div className="min-w-0 text-xs">
                                                 <p className="font-black">
-                                                    {selectedAffiliate.full_name || 'Afiliado'} · cupom {selectedAffiliate.affiliate_code}
+                                                    {selectedAffiliate.full_name || 'Afiliado'}
+                                                    {affiliateApplies && ` · cupom ${selectedAffiliate.affiliate_code}`}
                                                 </p>
                                                 <p className="mt-0.5">
-                                                    Taxa de matrícula isenta. Comissão de {formatCents(selectedAffiliate.commission_cents)} liberada quando a 1ª mensalidade for liquidada.
+                                                    {affiliateApplies
+                                                        ? `Taxa de matrícula isenta. Comissão de ${formatCents(selectedAffiliate.commission_cents)}.`
+                                                        : 'Indicação vinculada à matrícula. A taxa segue o valor definido acima.'}
                                                 </p>
                                             </div>
-                                            <button type="button" onClick={clearAffiliate} aria-label="Remover indicação" className="shrink-0 rounded-lg p-1 hover:bg-emerald-100 dark:hover:bg-emerald-900/40">
+                                            <button type="button" onClick={() => {
+                                                clearAffiliate();
+                                                setAffiliateMode('none');
+                                            }} aria-label="Remover indicação" className="shrink-0 rounded-lg p-1 hover:bg-emerald-100 dark:hover:bg-emerald-900/40">
                                                 <X size={14} />
                                             </button>
                                         </div>
@@ -742,7 +772,8 @@ const RegistrationLinkGenerator: React.FC<RegistrationLinkGeneratorProps> = ({ t
                                                     id="enrollment-link-affiliate"
                                                     value={affiliateQuery}
                                                     onChange={event => setAffiliateQuery(event.target.value)}
-                                                    placeholder="Cupom (ex.: AFILIADA10) ou nome de quem indicou"
+                                                    aria-label={affiliateMode === 'coupon' ? 'Código do cupom' : 'Nome do afiliado'}
+                                                    placeholder={affiliateMode === 'coupon' ? 'Cupom (ex.: AFILIADA10)' : 'Nome de quem indicou'}
                                                     autoComplete="off"
                                                     className="w-full rounded-xl border border-brand-border bg-brand-surface-2 py-2 pl-9 pr-3 text-sm text-brand-text outline-hidden focus:ring-2 focus:ring-blue-500"
                                                 />
@@ -754,7 +785,7 @@ const RegistrationLinkGenerator: React.FC<RegistrationLinkGeneratorProps> = ({ t
                                                 <div className="mt-2 space-y-1" role="listbox" aria-label="Afiliados encontrados">
                                                     <p className="text-[10px] font-bold text-brand-muted">
                                                         {affiliateOptions.length > 1
-                                                            ? 'Mais de um afiliado com esse nome — confira o cupom com o aluno:'
+                                                            ? 'Mais de um afiliado encontrado. Confira o nome e o código:'
                                                             : 'Confirme quem indicou:'}
                                                     </p>
                                                     {affiliateOptions.map(option => (
@@ -773,7 +804,7 @@ const RegistrationLinkGenerator: React.FC<RegistrationLinkGeneratorProps> = ({ t
                                                 </div>
                                             )}
                                             {affiliateLookup === 'none' && (
-                                                <p className="mt-2 text-[10px] font-bold text-amber-600">Nenhum afiliado ativo com esse cupom ou nome.</p>
+                                                <p className="mt-2 text-[10px] font-bold text-amber-600">{affiliateMode === 'coupon' ? 'Nenhum afiliado ativo com esse cupom.' : 'Nenhum afiliado ativo com esse nome.'}</p>
                                             )}
                                             {affiliateLookup === 'error' && (
                                                 <p className="mt-2 text-[10px] font-bold text-red-600">Não foi possível buscar afiliados agora. Tente de novo.</p>

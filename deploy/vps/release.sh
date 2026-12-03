@@ -1756,6 +1756,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261201210000_presenca_professor_email_mascarado.sql"
   "supabase/migrations/20261202230000_wolfie_openai_pricing.sql"
   "supabase/migrations/20261203140000_troca_aplica_antes_sem_aula_perdida.sql"
+  "supabase/migrations/20261203202000_enrollment_direct_affiliate.sql"
 )
 DATABASE_TEST_RELATIVES=(
   "supabase/tests/saida_do_professor.sql"

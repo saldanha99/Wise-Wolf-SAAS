@@ -918,7 +918,7 @@ export const FEATURE_TOURS: FeatureTour[] = [
   {
     id:'2026-10-31-cupom-so-pela-escola',title:'Cupom de afiliado é só pela escola',roles:['SCHOOL_ADMIN','COORDINATOR'],
     steps:[
-      {target:'enrollment-link-tab',view:'dashboard',title:'O aluno não digita mais cupom',text:'A página de matrícula não tem mais campo de cupom: quem não tem um não fica achando que pagou a mais. Se o aluno veio por um afiliado, informe o cupom ou o nome de quem indicou aqui em "Link Matrícula" ao gerar o link — a taxa sai isenta e a comissão fica vinculada, como antes. E se o aluno recarregar a página no meio da matrícula, o que ele já digitou volta sozinho (menos senha e cartão).'},
+      {target:'enrollment-link-tab',view:'dashboard',title:'O aluno não digita mais cupom',text:'A página de matrícula não tem mais campo de cupom: quem não tem um não fica achando que pagou a mais. Se o aluno veio por um afiliado, escolha a opção de indicação em "Link Matrícula" ao gerar o link. E se o aluno recarregar a página no meio da matrícula, o que ele já digitou volta sozinho (menos senha e cartão).'},
     ],
   },
   {
@@ -1257,6 +1257,17 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'dre-12-meses',view:'dre-12m',title:'Taxas reais do Asaas',text:'O DRE 12 meses passou a usar o extrato do Asaas, buscado todo dia: taxa de cobrança, de mensagens e de antecipação de verdade, desde janeiro. O imposto agora é o DAS do MEI (R$ 86,05), estimado só no mês sem DAS lançado.'},
       {target:'dre-a-classificar',view:'dre-12m',title:'Cartão Asaas a classificar',text:'Faturas do Cartão Asaas e contas pagas pela conta Asaas aparecem aqui e ficam fora do resultado até serem classificadas. O tráfego pago lançado (Meta e Google) já está nas despesas e não é somado duas vezes.'},
     ],
+  },
+  {
+    id: '2026-12-03-matricula-afiliado-direto',
+    title: 'Indicação na matrícula',
+    roles: ['SCHOOL_ADMIN'],
+    steps: [{
+      target: 'enrollment-link-tab',
+      view: 'dashboard',
+      title: 'Escolha quem indicou o aluno',
+      text: 'Em Link Matrícula → Indicação de afiliado, escolha um afiliado cadastrado para registrar a comissão e manter a taxa definida. Se houver um cupom válido, escolha Usar cupom de afiliado para aplicar a isenção. Para as demais matrículas, deixe Sem indicação.',
+    }],
   },
 ];
 
