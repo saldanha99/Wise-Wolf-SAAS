@@ -5,7 +5,7 @@ declare module 'sharp' {
     resize(o: { width?: number; withoutEnlargement?: boolean }): Sharp;
     flatten(o: { background: string }): Sharp;
     png(): Sharp;
-    webp(o: { quality: number }): Sharp;
+    webp(o: { quality: number; effort?: number }): Sharp;
     composite(layers: Array<{ input: Buffer; top: number; left: number }>): Sharp;
     metadata(): Promise<{ width?: number; height?: number }>;
     toFile(path: string): Promise<unknown>;
