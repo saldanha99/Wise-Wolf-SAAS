@@ -1,3 +1,24 @@
+### 03/12/2026 — Troca de professor com início futuro aparece já na agenda do novo professor (NO AR 14:23 UTC)
+
+- **Caso André (Daniel → Márcia, pedido da direção pedagógica):** termo assinado em 02/12 22:35 UTC, início em 04/12. A regra
+  `private.teacher_transfer_auto_apply` deixou a troca ACCEPTED, porque `apply_teacher_transfer` só aplica no dia do início
+  (rotina `apply_due_teacher_transfers`, 06:00 BRT). Até lá, a agenda da Márcia mostrava "0 aulas" e a do Daniel ainda tinha o aluno.
+- **Regra nova (migration `20261203140000`, só banco):** `private.teacher_transfer_old_lessons_before_cutover(troca)` (dono postgres,
+  sem grant). Se nenhuma aula fixa SCHEDULED do professor de origem com o aluno cai entre hoje (inclusive, a qualquer hora) e a
+  véspera do início, aplica JÁ. As aulas novas nascem com `start_date` = início, e as antigas são canceladas como antes
+  (`bookings` não tem data de fim). Com aula no meio, espera o dia, como antes. Remendo por âncora em `apply_teacher_transfer`,
+  `apply_due_teacher_transfers` e `protect_booking_source_coverage` (cobertura antiga já dada não trava, Revisor). Quem recriar
+  essas funções mantém a chamada. Teste `supabase/tests/troca_futura_aplica_sem_aula_perdida.sql`.
+- **André:** aplicado em 03/12 14:24 UTC: Márcia, quarta e sexta 09:00, a partir de 04/12 (`booking_schedule_on_date`: 02/12
+  inválido, 04/12, 09/12 e 11/12 válidos). Os 2 avisos automáticos aos professores ("Tudo assinado" e "saiu da sua agenda")
+  foram adiados para 04/12 08:00 BRT, como teria sido. Print: `/data/OpenBot/Shared/wisewolf/andre-troca-20261203/`.
+- ⚠️ **A grade semanal (`TeacherScheduleExplorer`) ignora o `start_date` das aulas fixas:** na semana do início, ela mostra o aluno
+  também nos dias anteriores ao início (André aparece na quarta 02/12). Lembrete, sala, lançamento e cobrança usam a data
+  certa. Só a tela precisa de conserto (front).
+- ⚠️ `troca_com_mesma_agenda_so_avisa_a_familia.sql` já falhava antes ("a troca deveria seguir sozinha"): precisa de conserto próprio.
+- **Rollback:** `/opt/wisewolf/backup-troca-futura-20261203T141900Z/rollback.sh` (devolve as 3 funções, apaga o helper e o
+  marcador). Dados do André: `rollback-andre.sql` no mesmo backup (volta a ACCEPTED, e a rotina aplica de novo em 04/12).
+
 ### 02/12/2026 — IA de texto fora do ar: chave da Anthropic recusada (401); reserva pelo OpenRouter da Everglades (22:35 UTC)
 
 - **Caso Larissa (Wolfie, 22:05–22:08 UTC):** "Não consegui responder agora" = `wolfie-brain` 503. A `ANTHROPIC_API_KEY` da Wise Wolf
