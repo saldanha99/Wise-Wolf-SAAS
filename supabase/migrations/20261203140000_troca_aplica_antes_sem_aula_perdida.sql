@@ -6,8 +6,10 @@
 -- qualquer hora) e a véspera do início, aplicar agora não tira aula de ninguém: aplica já. As aulas novas
 -- nascem com start_date = início da troca (como antes). Com aula do professor de origem no meio, nada muda:
 -- espera o dia, como antes.
--- Remendo por âncora em public.apply_teacher_transfer e public.apply_due_teacher_transfers (idempotente;
--- recusa se a âncora sumir). Quem recriar essas funções mantém a chamada a
+-- Remendo por âncora em public.apply_teacher_transfer, public.apply_due_teacher_transfers e
+-- public.protect_booking_source_coverage (a guarda das aulas antigas aceita o cancelamento antecipado nas mesmas
+-- condições do dia do início: cobertura antiga já dada não trava; cobertura viva do início em diante trava; Revisor
+-- 03/12). Idempotente; recusa se a âncora sumir. Quem recriar essas funções mantém a chamada a
 -- private.teacher_transfer_old_lessons_before_cutover.
 
 create or replace function private.teacher_transfer_old_lessons_before_cutover(p_transfer uuid)
@@ -39,7 +41,7 @@ as $$
 $$;
 
 alter function private.teacher_transfer_old_lessons_before_cutover(uuid) owner to postgres;
-revoke all on function private.teacher_transfer_old_lessons_before_cutover(uuid) from public, anon, authenticated;
+revoke all on function private.teacher_transfer_old_lessons_before_cutover(uuid) from public, anon, authenticated, service_role;
 
 do $patch$
 declare
@@ -49,6 +51,8 @@ declare
   v_new_text constant text := 'OR (transfer_row.cutover_date > (now() at time zone ''America/Sao_Paulo'')::date AND private.teacher_transfer_old_lessons_before_cutover(transfer_row.id))';
   v_due_anchor constant text := 'cutover_date<=(now() at time zone ''America/Sao_Paulo'')::date order by';
   v_due_text constant text := '(cutover_date<=(now() at time zone ''America/Sao_Paulo'')::date or not private.teacher_transfer_old_lessons_before_cutover(id)) order by';
+  v_guard_anchor constant text := 't.status=''ACCEPTED'' and t.cutover_date<=(now() at time zone ''America/Sao_Paulo'')::date';
+  v_guard_text constant text := 't.status=''ACCEPTED'' and (t.cutover_date<=(now() at time zone ''America/Sao_Paulo'')::date or not private.teacher_transfer_old_lessons_before_cutover(t.id))';
 begin
   v_def := pg_get_functiondef('public.apply_teacher_transfer(uuid)'::regprocedure);
   if position('teacher_transfer_old_lessons_before_cutover' in v_def) = 0 then
@@ -65,6 +69,15 @@ begin
       raise exception 'apply_due_teacher_transfers: âncora da seleção não encontrada';
     end if;
     v_new := replace(v_def, v_due_anchor, v_due_text);
+    execute v_new;
+  end if;
+
+  v_def := pg_get_functiondef('public.protect_booking_source_coverage()'::regprocedure);
+  if position('teacher_transfer_old_lessons_before_cutover' in v_def) = 0 then
+    if position(v_guard_anchor in v_def) = 0 then
+      raise exception 'protect_booking_source_coverage: âncora da troca aceita não encontrada';
+    end if;
+    v_new := replace(v_def, v_guard_anchor, v_guard_text);
     execute v_new;
   end if;
 end

@@ -4,6 +4,7 @@
 -- (B) nenhuma aula antes do início → APPLIED já, aulas novas com start_date = início, antigas canceladas;
 -- (C) aula do professor de origem HOJE (qualquer hora) → não antecipa;
 -- (D) a rotina diária (apply_due_teacher_transfers) antecipa a (B) e deixa a (A); helper fora do navegador.
+-- (E) cobertura antiga já confirmada (sem lançamento) na aula de origem não trava a antecipação (como no dia do início).
 begin;
 create or replace function pg_temp.tf_assert(v boolean, m text) returns void language plpgsql as $$
 begin if not coalesce(v, false) then raise exception 'troca futura: %', m; end if; end $$;
@@ -47,6 +48,13 @@ begin
     (tenant, t_from, sb, d3, '20:00', today - 30, 'SCHEDULED'),
     (tenant, t_from, sb, d4, '20:00', today - 30, 'SCHEDULED'),
     (tenant, t_from, sc, dn, '00:00', today - 30, 'SCHEDULED');
+  -- (E) cobertura de 11 dias atrás, confirmada e ainda sem lançamento, na aula de origem da (B). Só a linha
+  -- (sem falta e convite), com gatilhos desligados nesta transação: o que se testa é a guarda das aulas.
+  perform set_config('session_replication_role', 'replica', true);
+  insert into public.class_coverages(original_teacher_id, cover_teacher_id, student_id, booking_id, tenant_id, class_date, class_time, status, confirmed_at, confirmed_by)
+    select t_from, t_to, sb, b.id, tenant, today - 11, '20:00', 'confirmed', now() - interval '11 days', t_from
+      from public.bookings b where b.student_id = sb and b.day_of_week = d3;
+  perform set_config('session_replication_role', 'origin', true);
   insert into public.teacher_transfers(id, tenant_id, student_id, from_teacher_id, to_teacher_id, proposed_slots, cutover_date, reason, status, token, decided_at) values
     (tra, tenant, sa, t_from, t_to, jsonb_build_array(jsonb_build_object('day_of_week', d1, 'time_slot', '09:00')), today + 3, 'fixture', 'ACCEPTED', 'direct:' || gen_random_uuid(), now()),
     (trb, tenant, sb, t_from, t_to, jsonb_build_array(jsonb_build_object('day_of_week', d3, 'time_slot', '09:00'), jsonb_build_object('day_of_week', d4, 'time_slot', '09:00')), today + 3, 'fixture', 'ACCEPTED', 'direct:' || gen_random_uuid(), now()),
