@@ -27,7 +27,8 @@ function rightAnswer(st: StepDef, age?: number): string | string[] {
 
 function play(def: MissionDef, p: MissionProgress, stopAt?: string): MissionProgress {
   let cur = p;
-  while (!cur.done && def.steps[cur.step] && def.steps[cur.step].id !== stopAt) {
+  for (let guard = 0; !cur.done && def.steps[cur.step] && def.steps[cur.step].id !== stopAt; guard++) {
+    if (guard > 50) throw new Error(`${def.id}: travou na etapa ${def.steps[cur.step].id}`);
     const st = def.steps[cur.step];
     const ans = rightAnswer(st, cur.age);
     const r = submit(def, cur, ans, 'tiles');
