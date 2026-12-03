@@ -31,6 +31,18 @@ insert into storage.buckets (id, name, public, allowed_mime_types, file_size_lim
 values ('teacher-onboarding-private', 'teacher-onboarding-private', false, array['application/pdf'], 10485760)
 on conflict (id) do nothing;
 
+do $$
+begin
+  if not exists (
+    select 1 from storage.buckets
+    where id = 'teacher-onboarding-private' and public is false
+      and allowed_mime_types = array['application/pdf'] and file_size_limit = 10485760
+  ) then
+    raise exception 'O bucket do protocolo deve ser privado e aceitar somente PDF de até 10 MiB.';
+  end if;
+end;
+$$;
+
 create or replace function private.teacher_onboarding_active_teacher(p_teacher uuid, p_since timestamptz)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (
