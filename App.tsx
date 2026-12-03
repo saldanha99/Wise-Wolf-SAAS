@@ -269,6 +269,7 @@ const ROLE_NAVIGATION_ITEMS: Record<UserRole, NavigationSearchItem[]> = {
     { tab: 'quality-contacts', label: 'Contatos verificados', group: 'Qualidade' },
     { tab: 'lesson-sessions', label: 'Salas e continuidade', group: 'Qualidade' },
     { tab: 'recording-consents', label: 'Autorizações de registro', group: 'Qualidade' },
+    { tab: 'training', label: 'Protocolo de entrada', group: 'Qualidade' },
     { tab: 'profile', label: 'Meu perfil', group: 'Conta' },
   ],
   [UserRole.TEACHER]: [
@@ -464,7 +465,9 @@ const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isRestoringSession, setIsRestoringSession] = useState(true);
 
-  const navigationSearchItems = user ? ROLE_NAVIGATION_ITEMS[user.role] : [];
+  const navigationSearchItems = user ? ROLE_NAVIGATION_ITEMS[user.role].filter(item =>
+    user.role !== UserRole.COORDINATOR || item.tab !== 'training' || currentTenant?.id === 'school-wise-wolf',
+  ) : [];
   const filteredSearchItems = useMemo(() => {
     const normalizedQuery = normalizeSearchText(searchQuery.trim());
     const matches = normalizedQuery
@@ -1371,7 +1374,7 @@ const App: React.FC = () => {
     }
 
     // SECURITY GUARD: Strict Teacher Access Check
-    if (user.role === UserRole.COORDINATOR && !ROLE_NAVIGATION_ITEMS[UserRole.COORDINATOR].some(item => item.tab === activeTab)) {
+    if (user.role === UserRole.COORDINATOR && !navigationSearchItems.some(item => item.tab === activeTab)) {
       setActiveTab('lesson-quality');
       return null;
     }
@@ -1576,9 +1579,11 @@ const App: React.FC = () => {
           <TeacherOnboardingAdmin key={user.id} />
         )}
         {user.role === UserRole.TEACHER && currentTenant?.id === 'school-wise-wolf' && <TeacherOnboardingProtocol key={user.id} />}
-        {user.role === UserRole.SCHOOL_ADMIN || user.role === UserRole.SUPER_ADMIN || (user as any).is_trainer
-          ? <TrainingAdmin tenantId={currentTenant?.id || ''} currentUser={user} />
-          : <TrainingView user={user} />}
+        {user.role !== UserRole.COORDINATOR && (
+          user.role === UserRole.SCHOOL_ADMIN || user.role === UserRole.SUPER_ADMIN || (user as any).is_trainer
+            ? <TrainingAdmin tenantId={currentTenant?.id || ''} currentUser={user} />
+            : <TrainingView user={user} />
+        )}
       </div>,
       'referral': <AffiliatePanel user={user} linkedAffiliate={hasLinkedAffiliate} />,
       'recruiting': <div className="max-w-2xl mx-auto py-6 space-y-4">
@@ -1626,7 +1631,7 @@ const App: React.FC = () => {
   // à esquerda. Só no desktop — no celular a gaveta e a barra inferior continuam.
   const isTopNav = navLayout === 'top';
   const menuItemsOverride = user.role === UserRole.COORDINATOR
-    ? ROLE_NAVIGATION_ITEMS[UserRole.COORDINATOR].filter(item => item.tab !== 'profile').map(item => ({ id: item.tab, label: item.label, icon: Shield, section: 'Qualidade' }))
+    ? navigationSearchItems.filter(item => item.tab !== 'profile').map(item => ({ id: item.tab, label: item.label, icon: Shield, section: 'Qualidade' }))
     : undefined;
   const navItems = menuItemsOverride ?? buildMenuItems(user.role, { pendingLessonsCount });
   const navActiveId = activeMenuIdFor(user.role, activeTab, !!menuItemsOverride);

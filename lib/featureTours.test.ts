@@ -93,6 +93,14 @@ describe('pendingFeatureTours / latestFeatureTourFor', () => {
     expect(unlinked.some(t => t.id === '2026-10-01-z-confirmacao-de-repasses-aluno-afiliado')).toBe(false);
   });
 
+  it('restringe o tour do protocolo de entrada à gestão da Wise Wolf', () => {
+    const protocol = '2026-12-03-protocolo-entrada-teacher';
+    expect(latestFeatureTourFor('COORDINATOR', { recordingMode: null, tenantId: 'school-wise-wolf' })?.id).toBe(protocol);
+    expect(latestFeatureTourFor('SCHOOL_ADMIN', { recordingMode: null, tenantId: 'school-wise-wolf' })?.id).toBe(protocol);
+    expect(latestFeatureTourFor('SCHOOL_ADMIN', { recordingMode: null, tenantId: 'another-school' })?.id).not.toBe(protocol);
+    expect(latestFeatureTourFor('SCHOOL_ADMIN')?.id).not.toBe(protocol);
+  });
+
   it('"Novidades" reabre o tour mais recente do papel; papel sem novidade não tem entrada', () => {
     expect(latestFeatureTourFor('TEACHER')?.id).toBe('2026-11-30-izolve-kids-temas-e-sozinho');
     expect(latestFeatureTourFor('SCHOOL_ADMIN')?.id).toBe('2026-11-30-zzzzzz-taxa-real-do-asaas');

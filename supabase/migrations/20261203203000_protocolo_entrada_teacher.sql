@@ -43,6 +43,18 @@ begin
 end;
 $$;
 
+create or replace function private.teacher_onboarding_manager()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1
+    from public.tenant_memberships m
+    join public.profiles p on p.id = m.user_id
+    where m.tenant_id = 'school-wise-wolf' and m.user_id = (select auth.uid())
+      and m.status = 'ACTIVE' and m.role in ('SCHOOL_ADMIN', 'COORDINATOR')
+      and lower(coalesce(p.lifecycle_status, 'active')) = 'active'
+  );
+$$;
+
 create or replace function private.teacher_onboarding_active_teacher(p_teacher uuid, p_since timestamptz)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (
@@ -61,7 +73,7 @@ returns uuid language plpgsql security definer set search_path = '' as $$
 declare
   version_row private.teacher_onboarding_versions%rowtype;
 begin
-  if not private.training_manager('school-wise-wolf', auth.uid()) then
+  if not private.teacher_onboarding_manager() then
     raise exception using errcode = '42501', message = 'Acesso restrito à gestão da escola.';
   end if;
 
@@ -82,7 +94,7 @@ $$;
 -- Somente a gestão pode carregar o PDF do rascunho. Não há política de substituição.
 create or replace function public.can_upload_teacher_onboarding_media(p_path text)
 returns boolean language sql stable security definer set search_path = '' as $$
-  select private.training_manager('school-wise-wolf', auth.uid())
+  select private.teacher_onboarding_manager()
     and exists (
       select 1 from private.teacher_onboarding_versions v
       where v.tenant_id = 'school-wise-wolf' and v.approved_at is null
@@ -97,7 +109,7 @@ returns boolean language sql stable security definer set search_path = '' as $$
     where v.tenant_id = 'school-wise-wolf'
       and p_path = v.id::text || '/guia.pdf'
       and (
-        private.training_manager(v.tenant_id, auth.uid())
+        private.teacher_onboarding_manager()
         or (
           v.approved_at is not null
           and private.teacher_onboarding_active_teacher(auth.uid(), v.eligible_since)
@@ -145,7 +157,7 @@ using (bucket_id <> 'teacher-onboarding-private');
 create or replace function public.approve_teacher_onboarding_version(p_version_id uuid)
 returns void language plpgsql security definer set search_path = '' as $$
 begin
-  if not private.training_manager('school-wise-wolf', auth.uid()) then
+  if not private.teacher_onboarding_manager() then
     raise exception using errcode = '42501', message = 'Acesso restrito à gestão da escola.';
   end if;
   if not exists (
@@ -171,7 +183,7 @@ $$;
 create or replace function public.assign_teacher_onboarding(p_version_id uuid, p_teacher_id uuid)
 returns boolean language plpgsql security definer set search_path = '' as $$
 begin
-  if not private.training_manager('school-wise-wolf', auth.uid()) then
+  if not private.teacher_onboarding_manager() then
     raise exception using errcode = '42501', message = 'Acesso restrito à gestão da escola.';
   end if;
 
@@ -188,7 +200,7 @@ $$;
 create or replace function public.teacher_onboarding_admin_data()
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 begin
-  if not private.training_manager('school-wise-wolf', auth.uid()) then
+  if not private.teacher_onboarding_manager() then
     raise exception using errcode = '42501', message = 'Acesso restrito à gestão da escola.';
   end if;
   return jsonb_build_object(
@@ -244,7 +256,7 @@ begin
 end;
 $$;
 
-revoke all on function private.teacher_onboarding_active_teacher(uuid, timestamptz)
+revoke all on function private.teacher_onboarding_manager(), private.teacher_onboarding_active_teacher(uuid, timestamptz)
   from public, anon, authenticated;
 revoke all on function public.create_teacher_onboarding_version(integer, timestamptz),
   public.approve_teacher_onboarding_version(uuid), public.assign_teacher_onboarding(uuid, uuid),

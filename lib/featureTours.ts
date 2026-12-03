@@ -1276,11 +1276,11 @@ export const FEATURE_TOURS: FeatureTour[] = [
 
 /**
  * O tour vale para a escola de quem está logado? Sem contexto (marcar tudo
- * como visto no fim do tour de boas-vindas), vale tudo.
+ * como visto no fim do tour de boas-vindas), ignora modos, mas exige a escola dos tours restritos.
  */
 function fitsContext(tour: FeatureTour, context?: FeatureTourContext): boolean {
+  if (tour.tenantId && context?.tenantId !== tour.tenantId) return false;
   if (!context) return true;
-  if (tour.tenantId && context.tenantId !== tour.tenantId) return false;
   if (tour.linkedAffiliateOnly && context.linkedAffiliate !== true) return false;
   return !tour.recordingMode || context.recordingMode === tour.recordingMode;
 }
