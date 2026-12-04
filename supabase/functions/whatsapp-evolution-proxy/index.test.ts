@@ -2003,8 +2003,7 @@ async function sellerSend(canWork: boolean) {
       },
     }),
     {
-      authorize: async () =>
-        authorizedContext(admin, "COMMERCIAL", "tenant-a"),
+      authorize: async () => authorizedContext(admin, "COMMERCIAL", "tenant-a"),
       resolveIntegration: sellerIntegration(),
       fetchUpstream: async () => {
         throw new Error("Repetição não deve reenviar");
@@ -2031,11 +2030,13 @@ Deno.test("vendedor não responde conversa de colega", async () => {
 });
 
 Deno.test("vendedor não liga a inbox nem sincroniza a escola inteira", async () => {
-  for (const [action, payload] of [
-    ["inbox/enable", { enabled: true }],
-    ["inbox/sync", {}],
-    ["instance/connect", {}],
-  ] as const) {
+  for (
+    const [action, payload] of [
+      ["inbox/enable", { enabled: true }],
+      ["inbox/sync", {}],
+      ["instance/connect", {}],
+    ] as const
+  ) {
     let rpcCalled = false;
     const admin = inboxAdmin({
       rpc: async () => {

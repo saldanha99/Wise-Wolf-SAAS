@@ -224,7 +224,7 @@
         "npm:canvas-confetti@^1.9.4",
         "npm:class-variance-authority@~0.7.1",
         "npm:clsx@^2.1.1",
-        "npm:dompurify@^3.4.14",
+        "npm:dompurify@^3.5.1",
         "npm:framer-motion@^12.25.0",
         "npm:html2pdf.js@0.14",
         "npm:jsdom@^25.0.1",

@@ -41,7 +41,8 @@ const corsHeaders = {
 
 const MODEL = "anthropic/claude-haiku-5.5";
 const MANAGER_ROLES = new Set(["SCHOOL_ADMIN", "SUPER_ADMIN", "COORDINATOR"]);
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -54,22 +55,25 @@ async function chat(
   messages: Array<{ role: string; content: string }>,
   maxTokens: number,
 ): Promise<{ text: string; payload: unknown } | null> {
-  const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${textAiKey()}`,
-      "Content-Type": "application/json",
-      "HTTP-Referer": "https://system.wisewolflanguage.com.br",
-      "X-Title": "Wise Wolf Central de Vendedores",
+  const response = await fetch(
+    "https://openrouter.ai/api/v1/chat/completions",
+    {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${textAiKey()}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://system.wisewolflanguage.com.br",
+        "X-Title": "Wise Wolf Central de Vendedores",
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages,
+        temperature: 0.3,
+        max_tokens: maxTokens,
+      }),
+      signal: AbortSignal.timeout(25_000),
     },
-    body: JSON.stringify({
-      model: MODEL,
-      messages,
-      temperature: 0.3,
-      max_tokens: maxTokens,
-    }),
-    signal: AbortSignal.timeout(25_000),
-  });
+  );
   if (!response.ok) {
     console.warn("[desk-assistant] IA recusou", { status: response.status });
     return null;
@@ -82,7 +86,9 @@ async function chat(
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
   if (req.method !== "POST") return methodNotAllowed(corsHeaders);
 
   const auth = await authorizeRequest(req, {
@@ -106,7 +112,9 @@ serve(async (req) => {
   }
   if (!textAiKey()) return json({ error: "IA indisponível" }, 503);
 
-  const loadMessages = async (conversationId: string): Promise<DeskMessage[]> => {
+  const loadMessages = async (
+    conversationId: string,
+  ): Promise<DeskMessage[]> => {
     const { data, error } = await admin
       .from("whatsapp_messages")
       .select("direction, sender_kind, body, message_type, occurred_at")
@@ -121,19 +129,30 @@ serve(async (req) => {
   try {
     if (action === "suggest") {
       const conversationId = String(body.conversationId ?? "");
-      if (!UUID.test(conversationId)) return json({ error: "Conversa inválida" }, 400);
+      if (!UUID.test(conversationId)) {
+        return json({ error: "Conversa inválida" }, 400);
+      }
       const { data: canWork, error: scopeError } = await admin.rpc(
         "desk_actor_can_work",
-        { p_actor_id: userId, p_tenant_id: tenantId, p_conversation_id: conversationId },
+        {
+          p_actor_id: userId,
+          p_tenant_id: tenantId,
+          p_conversation_id: conversationId,
+        },
       );
-      if (scopeError) return json({ error: "Não foi possível validar a conversa" }, 503);
-      if (canWork !== true) return json({ error: "Conversa não encontrada" }, 404);
+      if (scopeError) {
+        return json({ error: "Não foi possível validar a conversa" }, 503);
+      }
+      if (canWork !== true) {
+        return json({ error: "Conversa não encontrada" }, 404);
+      }
 
       const messages = await loadMessages(conversationId);
       if (messages.length === 0) return json({ suggestion: "" });
       const [{ data: tenant }, { data: seller }] = await Promise.all([
         admin.from("tenants").select("name").eq("id", tenantId).maybeSingle(),
-        admin.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
+        admin.from("profiles").select("full_name").eq("id", userId)
+          .maybeSingle(),
       ]);
       const result = await chat(
         suggestionMessages({
@@ -176,21 +195,28 @@ serve(async (req) => {
         .eq("tenant_id", tenantId)
         .gte("resolved_at", since);
       const reviewed = new Set(
-        (done ?? []).map((r) => `${r.conversation_id}|${new Date(r.resolved_at).getTime()}`),
+        (done ?? []).map((r) =>
+          `${r.conversation_id}|${new Date(r.resolved_at).getTime()}`
+        ),
       );
 
       let created = 0;
       let skipped = 0;
       for (const conversation of resolved ?? []) {
         if (created >= limit) break;
-        const key = `${conversation.id}|${new Date(conversation.resolved_at).getTime()}`;
+        const key = `${conversation.id}|${
+          new Date(conversation.resolved_at).getTime()
+        }`;
         if (reviewed.has(key)) continue;
         const messages = await loadMessages(conversation.id);
         if (!worthReviewing(messages)) {
           skipped++;
           continue;
         }
-        const result = await chat(reviewMessages(buildTranscript(messages)), 200);
+        const result = await chat(
+          reviewMessages(buildTranscript(messages)),
+          200,
+        );
         const scores = result ? parseReview(result.text) : null;
         if (!scores) {
           skipped++;
@@ -203,20 +229,23 @@ serve(async (req) => {
           model: MODEL,
           usage: parseAiUsage(result?.payload),
         });
-        const { error: insertError } = await admin.from("whatsapp_desk_reviews").upsert({
-          tenant_id: tenantId,
-          conversation_id: conversation.id,
-          resolved_at: conversation.resolved_at,
-          assignee_id: conversation.assigned_to,
-          cordialidade: scores.cordialidade,
-          clareza: scores.clareza,
-          resolucao: scores.resolucao,
-          tom: scores.tom,
-          summary: scores.summary,
-          model: MODEL,
-        }, { onConflict: "conversation_id,resolved_at" });
+        const { error: insertError } = await admin.from("whatsapp_desk_reviews")
+          .upsert({
+            tenant_id: tenantId,
+            conversation_id: conversation.id,
+            resolved_at: conversation.resolved_at,
+            assignee_id: conversation.assigned_to,
+            cordialidade: scores.cordialidade,
+            clareza: scores.clareza,
+            resolucao: scores.resolucao,
+            tom: scores.tom,
+            summary: scores.summary,
+            model: MODEL,
+          }, { onConflict: "conversation_id,resolved_at" });
         if (insertError) {
-          console.error("[desk-assistant] nota não gravada", { code: insertError.code });
+          console.error("[desk-assistant] nota não gravada", {
+            code: insertError.code,
+          });
           skipped++;
           continue;
         }

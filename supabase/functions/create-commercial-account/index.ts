@@ -15,11 +15,15 @@ import {
   hasTenantAccess,
   methodNotAllowed,
 } from "../_shared/request-auth.ts";
-import { secureInitialPassword, sendAccountActivation } from "../_shared/account-invite.ts";
+import {
+  secureInitialPassword,
+  sendAccountActivation,
+} from "../_shared/account-invite.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -33,7 +37,9 @@ function json(body: unknown, status = 200): Response {
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
   if (req.method !== "POST") return methodNotAllowed(corsHeaders);
 
   const auth = await authorizeRequest(req, {
@@ -44,9 +50,15 @@ serve(async (req) => {
 
   try {
     const body = await req.json();
-    const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : "";
-    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    const tenantId = typeof body.tenantId === "string" ? body.tenantId.trim() : "";
+    const name = typeof body.name === "string"
+      ? body.name.trim().slice(0, 120)
+      : "";
+    const email = typeof body.email === "string"
+      ? body.email.trim().toLowerCase()
+      : "";
+    const tenantId = typeof body.tenantId === "string"
+      ? body.tenantId.trim()
+      : "";
     const phone = typeof body.phone === "string"
       ? body.phone.replace(/\D/g, "").slice(0, 15)
       : "";
@@ -64,17 +76,26 @@ serve(async (req) => {
     const admin = auth.context.admin;
     const { data: tenant, error: tenantError } = await admin
       .from("tenants").select("id").eq("id", tenantId).maybeSingle();
-    if (tenantError) return json({ error: "Não foi possível validar a escola" }, 500);
+    if (tenantError) {
+      return json({ error: "Não foi possível validar a escola" }, 500);
+    }
     if (!tenant) return json({ error: "Escola não encontrada" }, 404);
 
-    const { data: authData, error: authError } = await admin.auth.admin.createUser({
-      email,
-      password: secureInitialPassword(),
-      email_confirm: true,
-      user_metadata: { full_name: name, role: "COMMERCIAL", tenant_id: tenantId },
-    });
+    const { data: authData, error: authError } = await admin.auth.admin
+      .createUser({
+        email,
+        password: secureInitialPassword(),
+        email_confirm: true,
+        user_metadata: {
+          full_name: name,
+          role: "COMMERCIAL",
+          tenant_id: tenantId,
+        },
+      });
     if (authError || !authData.user) {
-      return json({ error: authError?.message || "Não foi possível criar o usuário" }, 400);
+      return json({
+        error: authError?.message || "Não foi possível criar o usuário",
+      }, 400);
     }
 
     const userId = authData.user.id;
@@ -88,33 +109,47 @@ serve(async (req) => {
       created_at: new Date().toISOString(),
     });
     if (profileError) {
-      console.error("Commercial profile creation failed", { code: profileError.code });
+      console.error("Commercial profile creation failed", {
+        code: profileError.code,
+      });
       await admin.auth.admin.deleteUser(userId).catch(() => undefined);
       return json({ error: "Não foi possível criar o perfil" }, 500);
     }
 
     // O perfil cria o vínculo com a escola (trigger); a equipe da central vem
     // logo em seguida para o vendedor já entrar na distribuição.
-    const { error: memberError } = await admin.from("whatsapp_desk_members").upsert({
-      tenant_id: tenantId,
-      user_id: userId,
-      queues: queues.length ? queues : ["VENDAS"],
-      available: true,
-      active: true,
-      capacity: 8,
-    });
+    const { error: memberError } = await admin.from("whatsapp_desk_members")
+      .upsert({
+        tenant_id: tenantId,
+        user_id: userId,
+        queues: queues.length ? queues : ["VENDAS"],
+        available: true,
+        active: true,
+        capacity: 8,
+      });
     if (memberError) {
-      console.warn("Commercial desk membership failed", { code: memberError.code });
+      console.warn("Commercial desk membership failed", {
+        code: memberError.code,
+      });
     }
 
     try {
-      await sendAccountActivation(admin, { email, name, accountLabel: "vendedor" });
+      await sendAccountActivation(admin, {
+        email,
+        name,
+        accountLabel: "vendedor",
+      });
     } catch (activationError) {
       console.error("Commercial activation delivery failed", {
-        message: activationError instanceof Error ? activationError.message : "unknown error",
+        message: activationError instanceof Error
+          ? activationError.message
+          : "unknown error",
       });
       await admin.auth.admin.deleteUser(userId).catch(() => undefined);
-      return json({ error: "Não foi possível enviar o e-mail de ativação" }, 502);
+      return json(
+        { error: "Não foi possível enviar o e-mail de ativação" },
+        502,
+      );
     }
 
     return json({
