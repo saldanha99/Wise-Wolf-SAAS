@@ -123,7 +123,7 @@ const TeacherScheduleExplorer: React.FC<TeacherScheduleExplorerProps> = ({ user,
   const { bookings, conflicts } = React.useMemo(() => {
     const visible: Record<string, any> = {};
     const overlapping = new Set<string>();
-    for (const [key, rows] of Object.entries(fixedBookings)) {
+    for (const [key, rows] of Object.entries<any[]>(fixedBookings)) {
       const dayIdx = Number(key.split('-')[0]);
       for (const booking of rows) {
         if (!isFixedBookingInWeek(booking.startDate, dayIdx, weekStart)) continue;

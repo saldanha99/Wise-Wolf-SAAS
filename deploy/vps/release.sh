@@ -78,6 +78,14 @@ if [[ "$caller_wolfie_scenario_ui_v2_was_set" = "true" ]]; then
   VITE_WOLFIE_SCENARIO_UI_V2="$caller_wolfie_scenario_ui_v2_value"
 fi
 DEPLOY_PRESERVE_REMOTE_FUNCTIONS="${DEPLOY_PRESERVE_REMOTE_FUNCTIONS:-0}"
+DEPLOY_RECONCILE_WOLFIE_DRIFT="${DEPLOY_RECONCILE_WOLFIE_DRIFT:-0}"
+[[ "$DEPLOY_RECONCILE_WOLFIE_DRIFT" = "0" || "$DEPLOY_RECONCILE_WOLFIE_DRIFT" = "1" ]] ||
+  die "DEPLOY_RECONCILE_WOLFIE_DRIFT deve ser 0 ou 1"
+if [[ "$DEPLOY_RECONCILE_WOLFIE_DRIFT" = "1" && "${DEPLOY_ALLOW_FUNCTION_DRIFT:-0}" = "1" ]]; then
+  die "a reconciliação Wolfie não pode ser combinada com DEPLOY_ALLOW_FUNCTION_DRIFT"
+fi
+WOLFIE_RECONCILIATION_MANIFEST=""
+WOLFIE_RECONCILIATION_INVENTORY_SHA256="-"
 VITE_HUB_PUBLIC_VIDEOS="${VITE_HUB_PUBLIC_VIDEOS:-false}"
 [[ "$VITE_HUB_PUBLIC_VIDEOS" = "true" || "$VITE_HUB_PUBLIC_VIDEOS" = "false" ]] ||
   die "VITE_HUB_PUBLIC_VIDEOS deve ser true ou false"
@@ -374,7 +382,7 @@ $preflight$;
 SQL
 REMOTE
 
-assert_no_out_of_band_function_changes "$DEPLOY_SSH_HOST" "$DEPLOY_FUNCTIONS_DIR"
+assert_no_out_of_band_function_changes "$DEPLOY_SSH_HOST" "$DEPLOY_FUNCTIONS_DIR" "$PROJECT_DIR/supabase/functions"
 if [[ "$DEPLOY_PRESERVE_REMOTE_FUNCTIONS" = "1" ]]; then
   echo "Modo de preservação: edge functions remotas não serão enviadas, trocadas, reiniciadas nem registradas no manifesto."
 fi
@@ -2637,6 +2645,18 @@ for database_test_relative in "${DATABASE_TEST_RELATIVES[@]}"; do
 done
 assert_release_tree_still_publishable "$PROJECT_DIR" "$RELEASE_HEAD_AT_PREFLIGHT"
 
+wolfie_reconciliation_b64="-"
+if [[ "$DEPLOY_RECONCILE_WOLFIE_DRIFT" = "1" ]]; then
+  [[ -n "$WOLFIE_RECONCILIATION_MANIFEST" ]] || die "manifesto de reconciliação Wolfie ausente"
+  reconciliation_at_preflight="$WOLFIE_RECONCILIATION_MANIFEST"
+  inventory_at_preflight="$WOLFIE_RECONCILIATION_INVENTORY_SHA256"
+  assert_no_out_of_band_function_changes "$DEPLOY_SSH_HOST" "$DEPLOY_FUNCTIONS_DIR" "$PROJECT_DIR/supabase/functions"
+  [[ "$reconciliation_at_preflight" = "$WOLFIE_RECONCILIATION_MANIFEST" &&
+    "$inventory_at_preflight" = "$WOLFIE_RECONCILIATION_INVENTORY_SHA256" ]] ||
+    die "o manifesto de reconciliação Wolfie mudou após o preflight"
+  wolfie_reconciliation_b64="$(printf '%s\n' "$WOLFIE_RECONCILIATION_MANIFEST" | base64 | tr -d '\r\n')"
+fi
+
 echo "== Ativação transacional e smoke tests =="
 activation_status=0
 ssh -o BatchMode=yes "$DEPLOY_SSH_HOST" bash -s -- \
@@ -2653,7 +2673,9 @@ ssh -o BatchMode=yes "$DEPLOY_SSH_HOST" bash -s -- \
   "$wolfie_asset_lock_b64" \
   "$wolfie_asset_count" \
   "$DEPLOY_PRESERVE_REMOTE_FUNCTIONS" \
-  "$expected_current_release" <<'REMOTE' || activation_status=$?
+  "$expected_current_release" \
+  "$wolfie_reconciliation_b64" \
+  "$WOLFIE_RECONCILIATION_INVENTORY_SHA256" <<'REMOTE' || activation_status=$?
 set -Eeuo pipefail
 umask 077
 
@@ -2673,6 +2695,8 @@ wolfie_asset_lock_b64=${11}
 wolfie_asset_count=${12}
 preserve_remote_functions=${13}
 expected_current_release=${14}
+wolfie_reconciliation_b64=${15}
+wolfie_reconciliation_inventory_sha256=${16}
 
 validate_remote_path() {
   local remote_path=$1
@@ -2842,6 +2866,46 @@ release_symlink="$(find "$release_dir" -type l -print -quit)"
   cd "$release_dir" &&
     sha256sum --check --strict --quiet release-inputs.sha256
 )
+if [[ "$wolfie_reconciliation_b64" != "-" ]]; then
+  [[ "$wolfie_reconciliation_b64" =~ ^[A-Za-z0-9+/=]+$ ]]
+  [[ "$wolfie_reconciliation_inventory_sha256" =~ ^[0-9a-f]{64}$ ]]
+  active_inventory="$(
+    for function_dir in "$functions_dir"/*/; do
+      function_name="$(basename "$function_dir")"
+      [[ "$function_name" = _* ]] && continue
+      [[ -f "$function_dir/index.ts" ]] || continue
+      printf '%s %s\n' \
+        "$(find "$function_dir" -type f -print0 | sort -z | xargs -0 md5sum | md5sum | awk '{print $1}')" \
+        "$function_name"
+    done | sha256sum
+  )"
+  if [[ "${active_inventory%% *}" != "$wolfie_reconciliation_inventory_sha256" ]]; then
+    echo "ERRO: o inventário das funções ativas mudou depois do preflight." >&2
+    exit 1
+  fi
+  expected_functions_manifest="$(printf '%s' "$wolfie_reconciliation_b64" | base64 -d)"
+  for reviewed_root in "$functions_dir" "$release_dir/functions"; do
+    (
+      cd "$reviewed_root" || exit 1
+      [[ -d _shared && ! -L _shared ]] || exit 1
+      for reviewed_dir in wolfie-activity wolfie-brain wolfie-lesson-track; do
+        [[ -d "$reviewed_dir" && ! -L "$reviewed_dir" ]] || exit 1
+        [[ -z "$(find "$reviewed_dir" ! -type f ! -type d -print -quit)" ]] || exit 1
+        expected_count="$(awk -v prefix="$reviewed_dir/" 'index($2, prefix) == 1 { total++ } END { print total+0 }' <<<"$expected_functions_manifest")" || exit 1
+        actual_count="$(find "$reviewed_dir" -type f -printf 'x' | wc -c)" || exit 1
+        [[ "$expected_count" -gt 0 && "$actual_count" -eq "$expected_count" ]] || exit 1
+      done
+      while read -r _ reviewed_file; do
+        [[ -f "$reviewed_file" && ! -L "$reviewed_file" ]] || exit 1
+      done <<<"$expected_functions_manifest"
+      sha256sum --check --strict --quiet <<<"$expected_functions_manifest"
+    ) || {
+      echo "ERRO: o pacote ou as funções ativas não correspondem à reconciliação Wolfie." >&2
+      exit 1
+    }
+  done
+fi
+
 frontend_id="$(cd "$compose_dir" && docker compose ps -q frontend)"
 [[ -n "$frontend_id" ]]
 frontend_image="$(docker inspect "$frontend_id" --format '{{.Image}}')"
