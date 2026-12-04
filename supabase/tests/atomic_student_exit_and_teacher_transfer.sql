@@ -42,11 +42,13 @@ select pg_temp.assert_true(public.is_student_notifiable('f9130000-0000-4000-8000
 select pg_temp.assert_true((select delivery_status='skipped' from public.notification_queue where tenant_id='transfer-exit-fixture' and message_body='fixture late'),'no resurrection of skipped messages');
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"f9130000-0000-4000-8000-000000000001"}',true);
 do $$declare result jsonb;again jsonb;slots jsonb:='[{"day_of_week":"Segunda","time_slot":"18:30"}]';begin
- result:=public.get_student_transfer_options('f9130000-0000-4000-8000-000000000002',current_date+1);
+ -- Início daqui a 7 dias: sempre cai uma aula antiga no meio, então a troca espera o dia
+ -- (desde 20261203140000, sem aula no meio ela aplicaria já e o teste dependia do dia da semana).
+ result:=public.get_student_transfer_options('f9130000-0000-4000-8000-000000000002',current_date+7);
  perform pg_temp.assert_true(result->'teachers' @> '[{"id":"f9130000-0000-4000-8000-000000000004","slots":[{"day_of_week":"Segunda","time_slot":"18:30"}]}]','discrete availability with null end_time');
- begin perform public.admin_schedule_student_transfer('f9130000-0000-4000-8000-000000000002','f9130000-0000-4000-8000-000000000004','[{"day_of_week":"Segunda","time_slot":"19:00"}]',current_date+1,'Unavailable fixture slot',gen_random_uuid());raise exception 'unavailable accepted';exception when exclusion_violation then null;end;
- result:=public.admin_schedule_student_transfer('f9130000-0000-4000-8000-000000000002','f9130000-0000-4000-8000-000000000004',slots,current_date+1,'Direction confirmed fixture','f9133000-0000-4000-8000-000000000001');
- again:=public.admin_schedule_student_transfer('f9130000-0000-4000-8000-000000000002','f9130000-0000-4000-8000-000000000004',slots,current_date+1,'Direction confirmed fixture','f9133000-0000-4000-8000-000000000001');
+ begin perform public.admin_schedule_student_transfer('f9130000-0000-4000-8000-000000000002','f9130000-0000-4000-8000-000000000004','[{"day_of_week":"Segunda","time_slot":"19:00"}]',current_date+7,'Unavailable fixture slot',gen_random_uuid());raise exception 'unavailable accepted';exception when exclusion_violation then null;end;
+ result:=public.admin_schedule_student_transfer('f9130000-0000-4000-8000-000000000002','f9130000-0000-4000-8000-000000000004',slots,current_date+7,'Direction confirmed fixture','f9133000-0000-4000-8000-000000000001');
+ again:=public.admin_schedule_student_transfer('f9130000-0000-4000-8000-000000000002','f9130000-0000-4000-8000-000000000004',slots,current_date+7,'Direction confirmed fixture','f9133000-0000-4000-8000-000000000001');
  perform pg_temp.assert_true(result->>'status'='ACCEPTED' and again->>'idempotent'='true' and result->>'transfer_id'=again->>'transfer_id','one future transfer durable retry');
  perform pg_temp.assert_true((select professor_id='f9130000-0000-4000-8000-000000000003' from public.profiles where id='f9130000-0000-4000-8000-000000000002'),'no early switch');
  begin insert into public.bookings(tenant_id,teacher_id,student_id,day_of_week,time_slot,start_date,status) values('transfer-exit-fixture','f9130000-0000-4000-8000-000000000004','f9130000-0000-4000-8000-000000000005','Segunda','18:30',current_date+1,'SCHEDULED');raise exception 'competing booking allowed';exception when exclusion_violation then null;end;
