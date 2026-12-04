@@ -1,5 +1,6 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import type { DeskPriority, DeskStatus } from '../lib/desk';
 
 export interface WhatsappInstance {
     id: string;
@@ -25,6 +26,15 @@ export interface WhatsappConversation {
     handoff_requires_release?: boolean;
     archived: boolean;
     updated_at: string;
+    // Central de vendedores (04/12/2026): fila, prazo e prioridade.
+    desk_status?: DeskStatus | null;
+    queue?: string | null;
+    waiting_since?: string | null;
+    sla_due_at?: string | null;
+    sla_breached?: boolean | null;
+    snoozed_until?: string | null;
+    priority?: DeskPriority | null;
+    tags?: string[] | null;
 }
 
 export interface WhatsappMessage {
@@ -107,6 +117,14 @@ const CONVERSATION_COLUMNS = [
     'handoff_requires_release',
     'archived',
     'updated_at',
+    'desk_status',
+    'queue',
+    'waiting_since',
+    'sla_due_at',
+    'sla_breached',
+    'snoozed_until',
+    'priority',
+    'tags',
 ].join(',');
 
 const MESSAGE_COLUMNS = [

@@ -3,6 +3,8 @@ import { supabase } from '../lib/supabase';
 import SDRQualityPanel from './SDRQualityPanel';
 import { CrmPulseStrip, CrmReports } from './CRMInsights';
 import { formatBrazilPhone } from '../lib/trialPipeline';
+import type { DeskService } from '../services/deskService';
+import type { DeskTeam } from '../lib/desk';
 import {
     Kanban, User, Phone, Mail, MessageCircle, Search, Filter, Plus,
     X, Clock, DollarSign, MoreHorizontal, Edit2, Tag, ChevronDown,
@@ -11,6 +13,8 @@ import {
 
 interface CRMPageProps {
     tenantId: string;
+    /** Central de vendedores: dono do lead e filtro "Meus leads". */
+    desk?: DeskService;
 }
 
 interface Lead {
@@ -30,6 +34,7 @@ interface Lead {
     goal?: string | null;
     assigned_teacher_id?: string | null;
     opportunity_id?: string | null;
+    owner_id?: string | null;
 }
 
 type StatusType = Lead['status'];
@@ -399,7 +404,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filters, onChange, onClose })
 // ===========================================================
 // COMPONENTE PRINCIPAL
 // ===========================================================
-const CRMPage: React.FC<CRMPageProps> = ({ tenantId }) => {
+const CRMPage: React.FC<CRMPageProps> = ({ tenantId, desk }) => {
     const [view, setView] = useState<'pipeline' | 'reports' | 'quality'>('pipeline');
     // Relógio da tela: "parado há X dias" e os relatórios dependem da hora.
     const [now, setNow] = useState(() => new Date());
@@ -425,6 +430,34 @@ const CRMPage: React.FC<CRMPageProps> = ({ tenantId }) => {
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState({ source: '', tags: '', minDays: 0 });
     const filterBtnRef = useRef<HTMLDivElement>(null);
+
+    // Carteira (central de vendedores): de quem é cada lead.
+    const [deskTeam, setDeskTeam] = useState<DeskTeam | null>(null);
+    const [ownerFilter, setOwnerFilter] = useState<'all' | 'mine' | 'none' | string>('all');
+    useEffect(() => {
+        if (!desk || !tenantId) return;
+        let alive = true;
+        desk.team(tenantId)
+            .then((team) => {
+                if (!alive) return;
+                setDeskTeam(team);
+                if (team.me.kind === 'SELLER') setOwnerFilter('mine');
+            })
+            .catch(() => { if (alive) setDeskTeam(null); });
+        return () => { alive = false; };
+    }, [desk, tenantId]);
+    const ownerName = (ownerId: string | null | undefined) =>
+        deskTeam?.members.find((m) => m.userId === ownerId)?.name?.split(' ')[0] || null;
+    const claimLead = async (lead: Lead, ownerId: string | null) => {
+        if (!desk || !deskTeam) return;
+        setActionError('');
+        try {
+            await desk.setLeadOwner(tenantId, lead.id, ownerId);
+            setLeads((prev) => prev.map((l) => (l.id === lead.id ? { ...l, owner_id: ownerId } : l)));
+        } catch (claimError) {
+            setActionError(claimError instanceof Error ? claimError.message : 'Não foi possível mudar o dono do lead.');
+        }
+    };
 
     // ---------------------------------------------------------
     // HANDOFF DA IA
@@ -530,9 +563,14 @@ const CRMPage: React.FC<CRMPageProps> = ({ tenantId }) => {
             const days = getDaysInStage(l.last_status_change || l.created_at);
             const matchDays = filters.minDays === 0 || days >= filters.minDays;
 
-            return matchSearch && matchSource && matchTags && matchDays;
+            const matchOwner = !deskTeam || ownerFilter === 'all'
+                || (ownerFilter === 'mine' && l.owner_id === deskTeam.me.userId)
+                || (ownerFilter === 'none' && !l.owner_id)
+                || l.owner_id === ownerFilter;
+
+            return matchSearch && matchSource && matchTags && matchDays && matchOwner;
         });
-    }, [leads, searchTerm, filters]);
+    }, [leads, searchTerm, filters, deskTeam, ownerFilter]);
 
     const activeFiltersCount = [filters.source, filters.tags, filters.minDays > 0 ? '1' : ''].filter(Boolean).length;
 
@@ -687,6 +725,22 @@ const CRMPage: React.FC<CRMPageProps> = ({ tenantId }) => {
                                 className="w-full rounded-xl border border-brand-border bg-brand-surface-2 py-2.5 pl-9 pr-3 text-sm text-brand-text outline-hidden transition-colors placeholder:text-brand-muted focus:border-brand-accent"
                             />
                         </div>
+
+                        {deskTeam && (
+                            <select
+                                value={ownerFilter}
+                                onChange={(e) => setOwnerFilter(e.target.value)}
+                                aria-label="Dono do lead"
+                                className="rounded-xl border border-brand-border bg-brand-surface-2 px-2 py-2.5 text-xs font-bold text-brand-text"
+                            >
+                                <option value="all">Todos os leads</option>
+                                <option value="mine">Meus leads</option>
+                                <option value="none">Sem dono</option>
+                                {deskTeam.me.kind === 'MANAGER' && deskTeam.members.map((m) => (
+                                    <option key={m.userId} value={m.userId}>De {m.name}</option>
+                                ))}
+                            </select>
+                        )}
 
                         {/* Botão Filtro com badge */}
                         <div ref={filterBtnRef} className="relative">
@@ -898,6 +952,29 @@ const CRMPage: React.FC<CRMPageProps> = ({ tenantId }) => {
                                                             <Edit2 size={13} />
                                                         </button>
                                                     </div>
+
+                                                    {/* Dono do lead (central de vendedores) */}
+                                                    {deskTeam && (
+                                                        <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold">
+                                                            {lead.owner_id ? (
+                                                                <span className="rounded-lg bg-sky-500/10 px-2 py-0.5 text-sky-700 dark:text-sky-300">
+                                                                    {lead.owner_id === deskTeam.me.userId ? 'Seu lead' : `De ${ownerName(lead.owner_id) || 'outra pessoa'}`}
+                                                                </span>
+                                                            ) : (
+                                                                <span className="rounded-lg bg-brand-surface px-2 py-0.5 text-brand-muted">Sem dono</span>
+                                                            )}
+                                                            {!lead.owner_id && (
+                                                                <button type="button" onClick={() => void claimLead(lead, deskTeam.me.userId)} className="text-tenant-primary hover:underline">
+                                                                    pegar
+                                                                </button>
+                                                            )}
+                                                            {lead.owner_id && (lead.owner_id === deskTeam.me.userId || deskTeam.me.kind === 'MANAGER') && (
+                                                                <button type="button" onClick={() => void claimLead(lead, null)} className="text-brand-muted hover:underline">
+                                                                    soltar
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    )}
 
                                                     {/* Valor */}
                                                     {(lead.value || 0) > 0 && (

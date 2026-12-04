@@ -23,6 +23,8 @@ import {
     Send,
     ShieldCheck,
     Smartphone,
+    Sparkles,
+    Hand,
     UserRound,
     Users,
     Wifi,
@@ -38,6 +40,20 @@ import {
     type WhatsappMediaFile,
     type WhatsappMessage,
 } from '../services/whatsappInboxService';
+import type { DeskService } from '../services/deskService';
+import {
+    compareDeskUrgency,
+    fillQuickReply,
+    filterQuickReplies,
+    matchesDeskView,
+    queueLabel,
+    quickReplyQuery,
+    slaState,
+    type DeskTeam,
+    type DeskView,
+    type QuickReply,
+} from '../lib/desk';
+import DeskConversationActions from './desk/DeskConversationActions';
 
 interface WhatsappInboxProps {
     user: User;
@@ -45,6 +61,8 @@ interface WhatsappInboxProps {
     onUnreadChange?: (count: number) => void;
     onOpenConnection?: () => void;
     service?: WhatsappInboxService;
+    /** Central de vendedores. Sem ele, a inbox funciona como antes. */
+    desk?: DeskService;
 }
 
 // Os filtros por tipo fazem aqui o que as etiquetas do WhatsApp fariam lá: a
@@ -304,9 +322,38 @@ interface ConversationRowProps {
     conversation: WhatsappConversation;
     selected: boolean;
     onSelect: (conversationId: string) => void;
+    deskTeam?: DeskTeam | null;
 }
 
-function ConversationRow({ conversation, selected, onSelect }: ConversationRowProps) {
+const SLA_DOT: Record<string, string> = {
+    ok: 'bg-emerald-500',
+    soon: 'bg-amber-500',
+    late: 'bg-red-500',
+};
+
+function DeskRowLine({ conversation, team }: { conversation: WhatsappConversation; team: DeskTeam }) {
+    const status = conversation.desk_status || 'IA';
+    if (status === 'IA') return null;
+    const sla = slaState(conversation);
+    const owner = team.members.find((member) => member.userId === conversation.assigned_to);
+    const ownerText = !conversation.assigned_to
+        ? 'na fila'
+        : conversation.assigned_to === team.me.userId ? 'você' : (owner?.name || 'equipe').split(' ')[0];
+    return (
+        <p className="mt-1 flex items-center gap-1.5 text-[9px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-300">
+            {sla !== 'none' && <span className={`size-2 shrink-0 rounded-full ${SLA_DOT[sla]}`} aria-label={sla === 'late' ? 'prazo vencido' : sla === 'soon' ? 'prazo perto de vencer' : 'no prazo'} />}
+            <span>{queueLabel(conversation.queue, team.settings.queues)}</span>
+            <span className="text-brand-muted">· {status === 'PENDENTE' ? 'aguardando cliente' : status === 'RESOLVIDA' ? 'resolvida' : ownerText}</span>
+            {conversation.priority && conversation.priority !== 'NORMAL' && (
+                <span className={conversation.priority === 'URGENTE' || conversation.priority === 'ALTA' ? 'text-red-500' : 'text-brand-muted'}>
+                    · {conversation.priority.toLowerCase()}
+                </span>
+            )}
+        </p>
+    );
+}
+
+function ConversationRow({ conversation, selected, onSelect, deskTeam }: ConversationRowProps) {
     const isGroup = conversation.contact_kind === 'group' || conversation.remote_jid.endsWith('@g.us');
     return (
         <button
@@ -347,6 +394,7 @@ function ConversationRow({ conversation, selected, onSelect }: ConversationRowPr
                 <p className="mt-1 text-[9px] font-black uppercase tracking-wider text-brand-muted">
                     {contactKindLabel(conversation.contact_kind)}
                 </p>
+                {deskTeam && <DeskRowLine conversation={conversation} team={deskTeam} />}
             </div>
         </button>
     );
@@ -358,6 +406,7 @@ const WhatsappInbox: React.FC<WhatsappInboxProps> = ({
     onUnreadChange,
     onOpenConnection,
     service = whatsappInboxService,
+    desk,
 }) => {
     const [instances, setInstances] = useState<WhatsappInstance[]>([]);
     const [selectedInstanceName, setSelectedInstanceName] = useState('');
@@ -386,6 +435,14 @@ const WhatsappInbox: React.FC<WhatsappInboxProps> = ({
     const messageRequestRef = useRef(0);
     const selectedConversationRef = useRef<string | null>(null);
     const syncedConversationKeysRef = useRef(new Set<string>());
+    // Central de vendedores: equipe, recorte da lista e respostas rápidas.
+    const [deskTeam, setDeskTeam] = useState<DeskTeam | null>(null);
+    const [deskView, setDeskView] = useState<DeskView>('all');
+    const [quickReplies, setQuickReplies] = useState<{ mine: QuickReply[]; team: QuickReply[] }>({ mine: [], team: [] });
+    const [pulling, setPulling] = useState(false);
+    const [suggesting, setSuggesting] = useState(false);
+    const isSeller = deskTeam?.me.kind === 'SELLER';
+    const myDeskMember = deskTeam?.members.find((member) => member.userId === deskTeam.me.userId) || null;
 
     const selectedInstance = useMemo(
         () => instances.find((instance) => instance.instance_name === selectedInstanceName) || null,
@@ -449,6 +506,30 @@ const WhatsappInbox: React.FC<WhatsappInboxProps> = ({
             instanceRequestRef.current += 1;
         };
     }, [loadInstances, onUnreadChange, tenantId]);
+
+    const loadDesk = useCallback(async () => {
+        if (!desk || !tenantId) {
+            setDeskTeam(null);
+            return;
+        }
+        try {
+            const [team, replies] = await Promise.all([desk.team(tenantId), desk.quickReplies(tenantId)]);
+            setDeskTeam(team);
+            setQuickReplies({ mine: replies.mine || [], team: replies.team || [] });
+        } catch {
+            // Sem acesso à central (ou banco antigo): a inbox segue no modo simples.
+            setDeskTeam(null);
+        }
+    }, [desk, tenantId]);
+
+    useEffect(() => {
+        void loadDesk();
+    }, [loadDesk]);
+
+    useEffect(() => {
+        // Vendedor abre no que é dele; a gestão abre em tudo.
+        setDeskView(deskTeam?.me.kind === 'SELLER' ? 'mine' : 'all');
+    }, [deskTeam?.me.kind]);
 
     const loadConversations = useCallback(async (showLoader = false) => {
         if (!tenantId || !selectedInstanceName || !selectedInstance?.inbox_enabled) return;
@@ -594,7 +675,8 @@ const WhatsappInbox: React.FC<WhatsappInboxProps> = ({
 
     const filteredConversations = useMemo(() => {
         const query = normalizeSearch(deferredSearch.trim());
-        return conversations.filter((conversation) => {
+        const rows = conversations.filter((conversation) => {
+            if (deskTeam && !matchesDeskView(conversation, deskView, deskTeam.me.userId)) return false;
             if (filter === 'unread' && conversation.unread_count <= 0) return false;
             if (
                 filter !== 'all' && filter !== 'unread'
@@ -608,7 +690,70 @@ const WhatsappInbox: React.FC<WhatsappInboxProps> = ({
                 contactKindLabel(conversation.contact_kind),
             ].filter(Boolean).join(' ')).includes(query);
         });
-    }, [conversations, deferredSearch, filter]);
+        // Nas listas de trabalho, o mais urgente primeiro (prioridade e prazo).
+        return deskTeam && deskView !== 'all' ? [...rows].sort(compareDeskUrgency) : rows;
+    }, [conversations, deferredSearch, deskTeam, deskView, filter]);
+
+    const deskCounts = useMemo(() => {
+        if (!deskTeam) return { mine: 0, queue: 0 };
+        return {
+            mine: conversations.filter((c) => matchesDeskView(c, 'mine', deskTeam.me.userId)).length,
+            queue: conversations.filter((c) => matchesDeskView(c, 'queue', deskTeam.me.userId)).length,
+        };
+    }, [conversations, deskTeam]);
+
+    const handleDeskChanged = useCallback(() => {
+        void loadConversations(false);
+        void loadDesk();
+    }, [loadConversations, loadDesk]);
+
+    const handlePullNext = async () => {
+        if (!desk || !tenantId) return;
+        setPulling(true);
+        setError(null);
+        try {
+            const result = await desk.pullNext(tenantId);
+            await loadConversations(false);
+            if (result.conversation?.id) {
+                setDeskView('mine');
+                setSelectedConversationId(result.conversation.id);
+            } else {
+                setError('A fila está vazia agora.');
+            }
+        } catch (pullError) {
+            setError(readableError(pullError));
+        } finally {
+            setPulling(false);
+        }
+    };
+
+    const handleAvailability = async () => {
+        if (!desk || !tenantId || !myDeskMember) return;
+        try {
+            setDeskTeam(await desk.setMyAvailability(tenantId, !myDeskMember.available));
+            void loadConversations(false);
+        } catch (availabilityError) {
+            setError(readableError(availabilityError));
+        }
+    };
+
+    const handleSuggest = async () => {
+        if (!desk || !tenantId || !selectedConversation) return;
+        setSuggesting(true);
+        setMessagesError(null);
+        try {
+            const { suggestion } = await desk.suggest(tenantId, selectedConversation.id);
+            if (suggestion) setComposerText(suggestion);
+            else setMessagesError('A IA não tem sugestão para esta conversa.');
+        } catch (suggestError) {
+            setMessagesError(readableError(suggestError));
+        } finally {
+            setSuggesting(false);
+        }
+    };
+
+    const quickQuery = deskTeam ? quickReplyQuery(composerText) : null;
+    const quickMatches = quickQuery === null ? [] : filterQuickReplies(quickReplies.mine, quickReplies.team, quickQuery);
 
     const handleSelectConversation = useCallback((conversationId: string) => {
         setSelectedConversationId(conversationId);
@@ -875,7 +1020,7 @@ const WhatsappInbox: React.FC<WhatsappInboxProps> = ({
                             : <WifiOff size={14} aria-hidden="true" />}
                         {selectedInstance?.status === 'open' || selectedInstance?.status === 'connected' ? 'Conectado' : 'Desconectado'}
                     </span>
-                    {selectedInstance?.inbox_enabled && (
+                    {selectedInstance?.inbox_enabled && !isSeller && (
                         <button
                             type="button"
                             onClick={handleSync}
@@ -946,6 +1091,50 @@ const WhatsappInbox: React.FC<WhatsappInboxProps> = ({
                                     className="min-h-11 w-full rounded-xl border border-brand-border bg-brand-surface-2 pl-10 pr-3 text-sm text-brand-text outline-hidden placeholder:text-brand-muted focus:ring-2 focus:ring-tenant-primary/30"
                                 />
                             </div>
+                            {deskTeam && (
+                                <div className="space-y-2" data-tour="desk-views">
+                                    <div className="grid grid-cols-3 gap-1 rounded-xl bg-tenant-primary/10 p-1" role="group" aria-label="Central de atendimento">
+                                        {([
+                                            ['mine', `Minhas${deskCounts.mine ? ` ${deskCounts.mine}` : ''}`],
+                                            ['queue', `Fila${deskCounts.queue ? ` ${deskCounts.queue}` : ''}`],
+                                            ['all', 'Todas'],
+                                        ] as [DeskView, string][]).map(([value, label]) => (
+                                            <button
+                                                key={value}
+                                                type="button"
+                                                onClick={() => setDeskView(value)}
+                                                aria-pressed={deskView === value}
+                                                className={`rounded-lg px-2 py-2 text-xs font-black ${deskView === value ? 'bg-brand-surface text-brand-text shadow-xs' : 'text-brand-muted'}`}
+                                            >
+                                                {label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => void handlePullNext()}
+                                            disabled={pulling}
+                                            className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-tenant-primary px-3 text-xs font-black text-white disabled:opacity-50"
+                                        >
+                                            {pulling ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Hand size={14} aria-hidden="true" />}
+                                            Pegar próximo da fila
+                                        </button>
+                                        {myDeskMember && (
+                                            <button
+                                                type="button"
+                                                onClick={() => void handleAvailability()}
+                                                aria-pressed={myDeskMember.available}
+                                                title={myDeskMember.available ? 'Recebendo conversas — clique para pausar' : 'Pausado — clique para voltar a receber'}
+                                                className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-[11px] font-black ${myDeskMember.available ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-brand-surface-2 text-brand-muted'}`}
+                                            >
+                                                <span className={`size-2 rounded-full ${myDeskMember.available ? 'bg-emerald-500' : 'bg-slate-400'}`} aria-hidden="true" />
+                                                {myDeskMember.available ? 'Disponível' : 'Pausado'}
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
                             <div className="grid grid-cols-2 gap-1 rounded-xl bg-brand-surface-2 p-1" role="group" aria-label="Filtrar conversas">
                                 <button
                                     type="button"
@@ -1008,6 +1197,7 @@ const WhatsappInbox: React.FC<WhatsappInboxProps> = ({
                                             conversation={conversation}
                                             selected={conversation.id === selectedConversationId}
                                             onSelect={handleSelectConversation}
+                                            deskTeam={deskTeam}
                                         />
                                     </React.Fragment>
                                 ))
@@ -1046,7 +1236,7 @@ const WhatsappInbox: React.FC<WhatsappInboxProps> = ({
                                             {[contactKindLabel(selectedConversation.contact_kind), selectedConversation.phone].filter(Boolean).join(' · ')}
                                         </p>
                                     </div>
-                                    <button
+                                    {!deskTeam && <button
                                         data-tour="whatsapp-human-handoff"
                                         type="button"
                                         onClick={() => void handleHandoff(!humanHandoffActive)}
@@ -1061,8 +1251,18 @@ const WhatsappInbox: React.FC<WhatsappInboxProps> = ({
                                             : humanHandoffActive ? <Bot size={14} aria-hidden="true" /> : <UserRound size={14} aria-hidden="true" />}
                                         <span className="hidden sm:inline">{humanHandoffActive ? 'Devolver para IA' : 'Assumir atendimento'}</span>
                                         <span className="sm:hidden">{humanHandoffActive ? 'IA' : 'Assumir'}</span>
-                                    </button>
+                                    </button>}
                                 </header>
+                                {deskTeam && desk && tenantId && selectedConversation.contact_kind !== 'group' && (
+                                    <DeskConversationActions
+                                        tenantId={tenantId}
+                                        conversation={selectedConversation}
+                                        team={deskTeam}
+                                        desk={desk}
+                                        onChanged={handleDeskChanged}
+                                        onError={setMessagesError}
+                                    />
+                                )}
 
                                 {realtimeUnavailable && (
                                     <div className="shrink-0 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-center text-[10px] font-bold text-amber-700">
@@ -1109,10 +1309,41 @@ const WhatsappInbox: React.FC<WhatsappInboxProps> = ({
                                     {!humanHandoffActive && (
                                         <div className="mb-2 flex items-center gap-2 rounded-xl bg-violet-500/10 px-3 py-2 text-xs font-bold text-violet-700 dark:text-violet-300">
                                             <Bot size={15} className="shrink-0" aria-hidden="true" />
-                                            A IA está atendendo. Clique em “Assumir atendimento” para responder pessoalmente.
+                                            {deskTeam
+                                                ? 'Clique em “Assumir” para responder pessoalmente (a IA para de responder este contato por 72 h).'
+                                                : 'A IA está atendendo. Clique em “Assumir atendimento” para responder pessoalmente.'}
                                         </div>
                                     )}
+                                    {quickMatches.length > 0 && humanHandoffActive && (
+                                        <ul className="mb-2 max-h-56 overflow-y-auto rounded-xl border border-brand-border bg-brand-surface-2 p-1" role="listbox" aria-label="Respostas rápidas">
+                                            {quickMatches.map((item) => (
+                                                <li key={item.shortcut}>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setComposerText(fillQuickReply(item.text, selectedConversation.display_name))}
+                                                        className="w-full rounded-lg px-3 py-2 text-left hover:bg-brand-surface"
+                                                    >
+                                                        <span className="text-xs font-black text-tenant-primary">/{item.shortcut}</span>
+                                                        <span className="ml-2 text-xs font-bold text-brand-text">{item.title}</span>
+                                                        <span className="block truncate text-[11px] text-brand-muted">{item.text}</span>
+                                                    </button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
                                     <form onSubmit={handleSend} className="flex items-end gap-2">
+                                        {deskTeam && desk && (
+                                            <button
+                                                type="button"
+                                                onClick={() => void handleSuggest()}
+                                                disabled={!humanHandoffActive || suggesting || sending}
+                                                title="Sugerir resposta com IA (você revisa antes de enviar)"
+                                                aria-label="Sugerir resposta com IA"
+                                                className="grid size-11 shrink-0 place-content-center rounded-full bg-violet-500/15 text-violet-600 disabled:cursor-not-allowed disabled:opacity-40"
+                                            >
+                                                {suggesting ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <Sparkles size={18} aria-hidden="true" />}
+                                            </button>
+                                        )}
                                         <label htmlFor="whatsapp-composer" className="sr-only">Digite uma mensagem</label>
                                         <textarea
                                             id="whatsapp-composer"
@@ -1138,7 +1369,9 @@ const WhatsappInbox: React.FC<WhatsappInboxProps> = ({
                                             {sending ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
                                         </button>
                                     </form>
-                                    <p className="mt-1.5 text-right text-[9px] text-brand-muted">Enter envia · Shift + Enter quebra a linha</p>
+                                    <p className="mt-1.5 text-right text-[9px] text-brand-muted">
+                                        {deskTeam ? '/ abre as respostas rápidas · ' : ''}Enter envia · Shift + Enter quebra a linha
+                                    </p>
                                 </div>
                             </>
                         )}

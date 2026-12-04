@@ -5,6 +5,9 @@ export enum UserRole {
   TEACHER = "TEACHER",
   STUDENT = "STUDENT",
   SALESPERSON = "SALESPERSON",
+  // Vendedor da central de atendimento (04/12/2026). Não confundir com
+  // SALESPERSON, que é o afiliado externo que indica por cupom.
+  COMMERCIAL = "COMMERCIAL",
   NON_STUDENT = "NON_STUDENT",
 }
 

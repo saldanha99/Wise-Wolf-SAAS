@@ -20,7 +20,12 @@ function assertEquals(
 
 function authorizedContext(
   admin: unknown,
-  role: "SUPER_ADMIN" | "SCHOOL_ADMIN" | "COORDINATOR" | "TEACHER",
+  role:
+    | "SUPER_ADMIN"
+    | "SCHOOL_ADMIN"
+    | "COORDINATOR"
+    | "TEACHER"
+    | "COMMERCIAL",
   tenantId: string | null,
   userId = "00000000-0000-4000-8000-000000000001",
 ) {
@@ -640,7 +645,7 @@ Deno.test("professor envia somente pela instância canônica do próprio tenant"
   assertEquals(body.messageId, "message-1", "id da mensagem");
   assertEquals(
     authorizationRoles,
-    ["SUPER_ADMIN", "SCHOOL_ADMIN", "COORDINATOR", "TEACHER"],
+    ["SUPER_ADMIN", "SCHOOL_ADMIN", "COORDINATOR", "TEACHER", "COMMERCIAL"],
     "papéis passados ao autorizador central",
   );
   assertEquals(
@@ -1940,4 +1945,121 @@ Deno.test("falha de rede após dispatch finaliza envio como incerto sem retry", 
   assertEquals(body.status, "uncertain", "estado incerto");
   assertEquals(finalStatus, "uncertain", "finalização local");
   assertEquals(dispatches, 1, "sem retry automático");
+});
+
+// Central de vendedores (04/12/2026) ----------------------------------------
+
+const sellerConversationId = "20000000-0000-4000-8000-0000000000c1";
+
+function sellerIntegration() {
+  return async (_admin: unknown, tenantId: string) => ({
+    integrationId: "00000000-0000-4000-8000-0000000000e1",
+    tenantId,
+    provider: "evolution" as const,
+    mode: "PLATFORM_MANAGED" as const,
+    version: 1,
+    baseUrl: "https://evolution.invalid",
+    apiKey: "segredo",
+  });
+}
+
+async function sellerSend(canWork: boolean) {
+  const rpcCalls: string[] = [];
+  const admin = inboxAdmin({
+    conversation: {
+      id: sellerConversationId,
+      remoteJid: "5511999999999@s.whatsapp.net",
+    },
+    rpc: async (functionName, args) => {
+      rpcCalls.push(functionName);
+      if (functionName === "desk_actor_can_work") {
+        assertEquals(
+          args.p_conversation_id,
+          sellerConversationId,
+          "recorte consultado para a conversa pedida",
+        );
+        return { data: canWork, error: null };
+      }
+      return {
+        data: {
+          ok: true,
+          duplicate: true,
+          messageId: "30000000-0000-4000-8000-0000000000c3",
+          status: "sent",
+        },
+        error: null,
+      };
+    },
+  });
+  const response = await handleRequest(
+    request({
+      action: "inbox/sendText",
+      tenantId: "tenant-a",
+      instanceName: "instance-abc",
+      payload: {
+        conversationId: sellerConversationId,
+        clientRequestId: "40000000-0000-4000-8000-0000000000c4",
+        text: "Oi, sou o vendedor",
+      },
+    }),
+    {
+      authorize: async () =>
+        authorizedContext(admin, "COMMERCIAL", "tenant-a"),
+      resolveIntegration: sellerIntegration(),
+      fetchUpstream: async () => {
+        throw new Error("Repetição não deve reenviar");
+      },
+    },
+  );
+  return { response, rpcCalls };
+}
+
+Deno.test("vendedor responde conversa dele ou da fila dele", async () => {
+  const { response, rpcCalls } = await sellerSend(true);
+  assertEquals(response.status, 200, "vendedor autorizado envia");
+  assertEquals(
+    rpcCalls,
+    ["desk_actor_can_work", "prepare_whatsapp_outbound"],
+    "confere o recorte antes de preparar o envio",
+  );
+});
+
+Deno.test("vendedor não responde conversa de colega", async () => {
+  const { response, rpcCalls } = await sellerSend(false);
+  assertEquals(response.status, 404, "conversa alheia parece inexistente");
+  assertEquals(rpcCalls, ["desk_actor_can_work"], "nada é preparado");
+});
+
+Deno.test("vendedor não liga a inbox nem sincroniza a escola inteira", async () => {
+  for (const [action, payload] of [
+    ["inbox/enable", { enabled: true }],
+    ["inbox/sync", {}],
+    ["instance/connect", {}],
+  ] as const) {
+    let rpcCalled = false;
+    const admin = inboxAdmin({
+      rpc: async () => {
+        rpcCalled = true;
+        return { data: null, error: null };
+      },
+    });
+    const response = await handleRequest(
+      request({
+        action,
+        tenantId: "tenant-a",
+        instanceName: "instance-abc",
+        payload,
+      }),
+      {
+        authorize: async () =>
+          authorizedContext(admin, "COMMERCIAL", "tenant-a"),
+        resolveIntegration: sellerIntegration(),
+        fetchUpstream: async () => {
+          throw new Error("Vendedor não alcança a Evolution aqui");
+        },
+      },
+    );
+    assertEquals(response.status, 403, `${action} recusado ao vendedor`);
+    assertEquals(rpcCalled, false, `${action} sem RPC`);
+  }
 });

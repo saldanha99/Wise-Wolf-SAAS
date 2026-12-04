@@ -47,6 +47,9 @@ const allowedRoles = [
   "SCHOOL_ADMIN",
   "COORDINATOR",
   "TEACHER",
+  // Vendedor da central (04/12/2026): só a inbox, e só as conversas dele e a
+  // fila do setor dele (`desk_actor_can_work`).
+  "COMMERCIAL",
 ] as const;
 const instanceManagementActions = new Set([
   "instance/create",
@@ -78,7 +81,14 @@ const inboxMediaTypes = new Set([
   "document",
   "sticker",
 ]);
-const inboxRoles = new Set(["SUPER_ADMIN", "SCHOOL_ADMIN", "COORDINATOR"]);
+const inboxRoles = new Set([
+  "SUPER_ADMIN",
+  "SCHOOL_ADMIN",
+  "COORDINATOR",
+  "COMMERCIAL",
+]);
+// Ações da inbox que o vendedor NÃO faz: ligar/desligar a inbox é da direção.
+const sellerForbiddenInboxActions = new Set(["inbox/enable"]);
 const operationalTenantStatuses = new Set(["active", "trial", "trialing"]);
 const instanceNamePattern = /^[a-zA-Z0-9][a-zA-Z0-9_-]{2,79}$/;
 const uuidPattern =
@@ -839,6 +849,28 @@ export async function handleRequest(
 
   // COORDINATOR foi inclu\u00eddo no autorizador exclusivamente para a inbox.
   // As capacidades legadas mant\u00eam o mesmo conjunto de pap\u00e9is anterior.
+  if (
+    callerRole === "COMMERCIAL" &&
+    (!inboxActions.has(action) || sellerForbiddenInboxActions.has(action))
+  ) {
+    return json({
+      error: "Opera\u00e7\u00e3o n\u00e3o permitida",
+      code: "ACTION_FORBIDDEN",
+    }, 403);
+  }
+
+  // Sincronizar a inbox inteira é tarefa da gestão; o vendedor sincroniza a
+  // conversa que está atendendo.
+  if (
+    callerRole === "COMMERCIAL" && action === "inbox/sync" &&
+    !limitedString(payload.conversationId, 80)
+  ) {
+    return json({
+      error: "Escolha a conversa para sincronizar",
+      code: "SELLER_SYNC_NEEDS_CONVERSATION",
+    }, 403);
+  }
+
   if (callerRole === "COORDINATOR" && !inboxActions.has(action)) {
     return json({
       error: "Opera\u00e7\u00e3o n\u00e3o permitida",
@@ -1134,6 +1166,25 @@ export async function handleRequest(
       return { conversation: null, failed: true };
     }
     const remoteJid = safeRemoteJid(data?.remote_jid);
+    // Vendedor: a conversa precisa ser dele ou da fila do setor dele. Fora
+    // disso responde como "não encontrada" (não confirma que existe).
+    if (data?.id && remoteJid && callerRole === "COMMERCIAL") {
+      const { data: canWork, error: scopeError } = await supabaseAdmin.rpc(
+        "desk_actor_can_work",
+        {
+          p_actor_id: userId,
+          p_tenant_id: effectiveTenantId,
+          p_conversation_id: String(data.id),
+        },
+      );
+      if (scopeError) {
+        console.error("[WA Proxy] Falha ao validar recorte do vendedor", {
+          code: scopeError.code || "rpc_error",
+        });
+        return { conversation: null, failed: true };
+      }
+      if (canWork !== true) return { conversation: null, failed: false };
+    }
     return data?.id && remoteJid
       ? {
         conversation: { id: String(data.id), remoteJid },

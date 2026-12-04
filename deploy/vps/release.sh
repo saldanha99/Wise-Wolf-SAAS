@@ -802,6 +802,10 @@ npx --yes deno@2.9.5 fmt --check \
   supabase/functions/whatsapp-inbound/renewal-bot.test.ts \
   supabase/functions/whatsapp-evolution-proxy/index.ts \
   supabase/functions/whatsapp-evolution-proxy/index.test.ts \
+  supabase/functions/desk-assistant/core.ts \
+  supabase/functions/desk-assistant/core.test.ts \
+  supabase/functions/desk-assistant/index.ts \
+  supabase/functions/create-commercial-account/index.ts \
   supabase/functions/reconcile-whatsapp-webhooks/core.ts \
   supabase/functions/reconcile-whatsapp-webhooks/core.test.ts \
   supabase/functions/reconcile-whatsapp-webhooks/index.ts \
@@ -936,6 +940,7 @@ npx --yes deno@2.9.5 test --allow-env=RESEND_API_KEY \
   supabase/functions/tenant-legal-assets/index.test.ts \
   supabase/functions/register-vendor/index.test.ts \
   supabase/functions/whatsapp-evolution-proxy/index.test.ts \
+  supabase/functions/desk-assistant/core.test.ts \
   supabase/functions/reconcile-whatsapp-webhooks/core.test.ts \
   supabase/functions/process-notification-queue/core.test.ts \
   supabase/functions/daily-automations/core.test.ts \
@@ -1123,6 +1128,8 @@ npx --yes deno@2.9.5 check --frozen \
   supabase/functions/create-student-account/index.ts \
   supabase/functions/create-student-account/safety.test.ts \
   supabase/functions/create-teacher-account/index.ts \
+  supabase/functions/create-commercial-account/index.ts \
+  supabase/functions/desk-assistant/index.ts \
   supabase/functions/activate-teacher-tenant/index.ts \
   supabase/functions/admin-update-subscription/index.ts \
   supabase/functions/create-asaas-subaccount/index.ts \
@@ -1756,6 +1763,7 @@ MIGRATION_RELATIVES=(
   "supabase/migrations/20261201210000_presenca_professor_email_mascarado.sql"
   "supabase/migrations/20261202230000_wolfie_openai_pricing.sql"
   "supabase/migrations/20261203140000_troca_aplica_antes_sem_aula_perdida.sql"
+  "supabase/migrations/20261204200000_central_de_vendedores.sql"
 )
 DATABASE_TEST_RELATIVES=(
   "supabase/tests/saida_do_professor.sql"
@@ -2002,6 +2010,7 @@ DATABASE_TEST_RELATIVES=(
   "supabase/tests/wolfie_openai_pricing.sql"
   "supabase/tests/troca_futura_aplica_sem_aula_perdida.sql"
   "supabase/tests/presenca_professor_email_mascarado.sql"
+  "supabase/tests/central_de_vendedores.sql"
 )
 FUNCTION_RELATIVE="supabase/functions/wolfie-activity"
 CONVERSATION_FUNCTION_RELATIVE="supabase/functions/wolfie-brain"
@@ -2085,6 +2094,8 @@ HARDENED_FUNCTIONS=(
   create-saas-checkout
   create-student-account
   create-teacher-account
+  create-commercial-account
+  desk-assistant
   activate-teacher-tenant
   admin-update-subscription
   create-asaas-subaccount
@@ -2457,6 +2468,8 @@ mkdir -p -- \
   "$release_dir/functions/asaas-webhook" \
   "$release_dir/functions/create-student-account" \
   "$release_dir/functions/create-teacher-account" \
+  "$release_dir/functions/create-commercial-account" \
+  "$release_dir/functions/desk-assistant" \
   "$release_dir/functions/admin-update-subscription" \
   "$release_dir/functions/create-asaas-subaccount" \
   "$release_dir/functions/send-whatsapp" \
@@ -5164,6 +5177,8 @@ for protected_function in \
   create-wolfie-topup \
   create-student-account \
   create-teacher-account \
+  create-commercial-account \
+  desk-assistant \
   admin-update-subscription \
   create-asaas-subaccount \
   create-asaas-subscription \

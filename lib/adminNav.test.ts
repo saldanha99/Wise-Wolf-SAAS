@@ -78,11 +78,13 @@ describe('navegação do diretor', () => {
     expect(primary.length).toBeLessThanOrEqual(5);
   });
 
-  it('agrupa conversas, conexão e disparos sem lotar a barra móvel', () => {
+  it('agrupa conversas, equipe, produção, conexão e disparos sem lotar a barra móvel', () => {
     const whatsapp = groupForTab('whatsapp');
     expect(whatsapp?.section).toBe('Comunicação');
     expect(whatsapp?.primary).not.toBe(true);
-    expect(whatsapp?.tabs.map(tab => tab.id)).toEqual(['whatsapp', 'automation', 'automations']);
+    // Equipe e Produção são da central de vendedores (04/12/2026).
+    expect(whatsapp?.tabs.map(tab => tab.id)).toEqual(['whatsapp', 'desk-team', 'desk-report', 'automation', 'automations']);
+    expect(groupForTab('desk-agenda')?.id).toBe('crm');
     expect(groupForTab('automation')?.id).toBe('whatsapp');
   });
 });

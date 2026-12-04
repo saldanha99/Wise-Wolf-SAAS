@@ -160,13 +160,21 @@ export const ADMIN_NAV: NavGroup[] = [
     id: 'whatsapp', label: 'WhatsApp', icon: MessageCircle, section: 'Comunicação', badgeKey: 'whatsapp_unread',
     tabs: [
       { id: 'whatsapp', label: 'Conversas', badgeKey: 'whatsapp_unread' },
+      { id: 'desk-team', label: 'Equipe' },
+      { id: 'desk-report', label: 'Produção' },
       { id: 'automation', label: 'Conexão' },
       { id: 'automations', label: 'Disparos' },
     ],
   },
 
   // ── Crescimento ───────────────────────────────────────────────────────────
-  { id: 'crm', label: 'CRM & Funil', icon: Users, section: 'Crescimento', tabs: [] },
+  {
+    id: 'crm', label: 'CRM & Funil', icon: Users, section: 'Crescimento',
+    tabs: [
+      { id: 'crm', label: 'Funil' },
+      { id: 'desk-agenda', label: 'Agenda' },
+    ],
+  },
   { id: 'marketing', label: 'Site & Vendas', icon: Globe, section: 'Crescimento', tabs: [] },
   {
     id: 'referral-admin', label: 'Indicações', icon: Gift, section: 'Crescimento',

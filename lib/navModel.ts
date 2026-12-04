@@ -4,6 +4,7 @@ import {
   Activity, AlertCircle, Bell, Book, BookOpen, Brain, Calendar, CalendarClock, CreditCard,
   DollarSign, FileText, Gift, Globe, GraduationCap, LayoutDashboard, Mic, Repeat, Settings,
   Shield, Sparkles, Target, TrendingUp, UserPlus, Users, Video, Zap,
+  MessageCircle, Kanban, BarChart3, MessageSquareText,
 } from 'lucide-react';
 import { UserRole } from '../types';
 import { ADMIN_NAV, groupForTab } from './adminNav';
@@ -133,12 +134,23 @@ export const salespersonMenuItems: NavItem[] = [
   { id: 'vendor_guide', label: 'Como funciona', icon: BookOpen },
 ];
 
+// Vendedor da central (COMMERCIAL, 04/12/2026): o dia dele é a fila do WhatsApp,
+// o funil com a carteira dele, a agenda e a produção.
+export const commercialMenuItems: NavItem[] = [
+  { id: 'whatsapp', label: 'Conversas', icon: MessageCircle, section: 'Atendimento', badgeKey: 'whatsapp_unread' },
+  { id: 'crm', label: 'Meus leads', icon: Kanban, section: 'Atendimento' },
+  { id: 'desk-agenda', label: 'Agenda', icon: CalendarClock, section: 'Atendimento' },
+  { id: 'desk-report', label: 'Minha produção', icon: BarChart3, section: 'Atendimento' },
+  { id: 'desk-team', label: 'Respostas rápidas', icon: MessageSquareText, section: 'Atendimento' },
+];
+
 /** Lista de itens do papel. Puro: recebe o contador em vez de ler estado. */
 export function buildMenuItems(role: UserRole | string, opts: { pendingLessonsCount: number }): NavItem[] {
   if (role === UserRole.SUPER_ADMIN) return superAdminMenuItems;
   if (role === UserRole.SCHOOL_ADMIN) return schoolAdminMenuItems;
   if (role === UserRole.STUDENT) return studentMenuItems.map((item) => ({ ...item, label: brandText(item.label) }));
   if (role === UserRole.SALESPERSON) return salespersonMenuItems;
+  if (role === UserRole.COMMERCIAL) return commercialMenuItems;
   return teacherMenuItems(opts.pendingLessonsCount);
 }
 

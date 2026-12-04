@@ -1,3 +1,48 @@
+### 04/12/2026 — Central de vendedores no WhatsApp (branch `feat/central-de-vendedores`, NÃO está no ar)
+
+Trazida da Central da MotoFix (só lida, nada mudou lá) para a escola crescer com mais vendedores. Feita e testada só
+localmente (banco de teste com o esquema de produção, sem dados de cliente). **Deploy só quando o Vinícius pedir.**
+
+- **Papel:** o vendedor é `COMMERCIAL` (já permitido nas constraints; 0 contas em produção hoje). `SALESPERSON` continua sendo
+  o afiliado externo por cupom: não confundir. A conta é criada pela direção em WhatsApp › Equipe (`create-commercial-account`,
+  igual a `create-teacher-account`, com e-mail de ativação) e já entra em `whatsapp_desk_members` no setor Vendas.
+- **Banco (migration `20261204200000_central_de_vendedores.sql`, aditiva e reexecutável):**
+  - Conversa ganha `desk_status` (IA/ABERTA/PENDENTE/RESOLVIDA), `queue`, prazo (`waiting_since`, `sla_due_at`, `sla_breached`),
+    `snoozed_until`, `priority`, `tags`, `resolved_at`, `reopen_count`.
+  - Tabelas novas: `whatsapp_desk_settings`, `whatsapp_desk_members`, `whatsapp_desk_quick_replies`, `whatsapp_desk_events`,
+    `whatsapp_desk_reviews` e `crm_lead_activities`. `crm_leads` ganha `owner_id`/`owner_since`/`next_action`/`next_action_at`.
+  - **Gatilhos, sem tocar no código da IA:** mensagem nova do contato põe na fila quando é aluno, quando o handoff está ativo, quando
+    o lead está com `ai_handoff` (72 h) ou quando a conversa já tem dono. Setor: aluno falando de dinheiro vai para FINANCEIRO, outro
+    aluno para SUPORTE, lead para VENDAS. `crm_leads.ai_handoff` ligado põe na fila VENDAS; desligado devolve à IA.
+  - Distribuição automática: o dono do lead vem primeiro, depois quem tem menos conversas abertas, respeitando a capacidade. Há
+    também o modo "puxar". O prazo só corre no horário da escola (America/Sao_Paulo). `desk_sweep()` roda a cada minuto pelo pg_cron
+    (`wisewolf-desk-sweep`): marca o estouro do prazo, acorda as adiadas, resolve sozinha depois de `auto_resolve_hours` e distribui.
+  - **Quem vê o quê:** políticas RESTRICTIVE `whatsapp_conversations_desk_scope` e `whatsapp_messages_desk_scope`. O vendedor vê as
+    conversas dele e a fila sem dono dos setores dele. A gestão (SCHOOL_ADMIN/SUPER_ADMIN/COORDINATOR) vê tudo.
+    `private.whatsapp_inbox_actor_has_role` passou a aceitar COMMERCIAL com membro ativo quando a lista inclui COORDINATOR. Quem
+    recriar essa função mantém isso.
+  - RPCs `desk_*` com `auth.uid()`: take, pull_next, transfer, return_to_ai, resolve, reopen, snooze, set_meta, team, save_member,
+    set_my_availability, save_settings, quick_replies, save_my_quick_replies, set_lead_owner, save_activity, set_activity_done,
+    delete_activity, report. Só service_role: `desk_actor_can_work` (usada pelo proxy e pela IA) e `desk_sweep`.
+- **Proxy `whatsapp-evolution-proxy`:** COMMERCIAL entra só nas ações da inbox e, por conversa, passa por `desk_actor_can_work`
+  (conversa de colega = 404). Não pode `inbox/enable`, nem sincronizar a caixa toda, nem conectar instância.
+- **IA `desk-assistant` (nova, HARDENED):** `suggest` devolve um rascunho de resposta para o vendedor revisar; nada é enviado.
+  `review` é só da gestão: dá nota de 0 a 10 (cordialidade, clareza, resolução, tom) às conversas resolvidas dos últimos 30 dias,
+  até 10 por chamada, e grava em `whatsapp_desk_reviews`. Usa `_shared/ai-gateway` e registra o custo em `desk_suggest`/`desk_review`.
+- **Telas:**
+  - Inbox: abas Minhas/Fila/Todas, "Pegar próximo", Disponível/Pausado, barra da conversa (Assumir, Transferir, Adiar, Resolver,
+    Reabrir, Devolver à IA, prioridade), "/" para as respostas rápidas e botão da IA sugerir.
+  - Direção: WhatsApp › Equipe (`DeskTeamPanel`) e WhatsApp › Produção (`DeskReport`, com "Avaliar conversas agora").
+  - CRM › Agenda (`DeskAgenda`) e dono do lead no funil, com o filtro "Meus leads".
+  - Vendedor: menu próprio (`commercialMenuItems`) com Conversas, Meus leads, Agenda, Minha produção e Respostas rápidas.
+  - Tours `2026-12-04-central-de-vendedores` e `…-vendedor`.
+- **Testes:** `supabase/tests/central_de_vendedores.sql`, `desk-assistant/core.test.ts`, os 3 casos novos de vendedor no teste do
+  proxy, `lib/desk.test.ts`, `components/WhatsappInbox.desk.test.tsx` e `components/desk/DeskScreens.test.tsx`. Tudo
+  registrado no `deploy/vps/release.sh`.
+- ⚠️ **Ao subir:** depois do deploy, alguém da gestão precisa abrir WhatsApp › Equipe e pôr pessoas na equipe. Sem membro ativo,
+  a fila só acumula, e a gestão continua vendo e respondendo tudo como antes. Conversa distribuída automaticamente não silencia a IA
+  sozinha: o vendedor clica em "Assumir e responder" para mandar a primeira mensagem.
+
 ### 03/12/2026 — Troca de professor com início futuro aparece já na agenda do novo professor (NO AR 14:23 UTC)
 
 - **Caso André (Daniel → Márcia, pedido da direção pedagógica):** termo assinado em 02/12 22:35 UTC, início em 04/12. A regra

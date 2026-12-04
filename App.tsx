@@ -108,6 +108,10 @@ const StudentPedagogicalView = lazy(() => import('./components/StudentPedagogica
 const WhatsappConfig = lazy(() => import('./components/WhatsappConfig'));
 const WhatsappInbox = lazy(() => import('./components/WhatsappInbox'));
 const CRMPage = lazy(() => import('./components/CRMPage'));
+// Central de vendedores (04/12/2026): equipe, agenda e produção do atendimento.
+const DeskTeamPanel = lazy(() => import('./components/desk/DeskTeamPanel'));
+const DeskAgenda = lazy(() => import('./components/desk/DeskAgenda'));
+const DeskReport = lazy(() => import('./components/desk/DeskReport'));
 const LandingPageBuilder = lazy(() => import('./components/LandingPageBuilder'));
 const WiseWolfLanding = lazy(() => import('./components/landing/WiseWolfLanding'));
 const StudentLandingTemplate = lazy(() => import('./components/landing/StudentLandingTemplate'));
@@ -178,7 +182,8 @@ import {
   type FeatureTour,
   type RecordingAuthorizationMode,
 } from './lib/featureTours';
-import { activeMenuIdFor, buildMenuItems } from './lib/navModel';
+import { activeMenuIdFor, buildMenuItems, commercialMenuItems } from './lib/navModel';
+import { deskService } from './services/deskService';
 import Login from './components/Login';
 import ProtectedRoute from './components/ProtectedRoute';
 import { StudentProvider } from './components/contexts/StudentContext';
@@ -253,6 +258,9 @@ const ROLE_NAVIGATION_ITEMS: Record<UserRole, NavigationSearchItem[]> = {
     { tab: 'contracts', label: 'Contratos', group: 'Configurações' },
     { tab: 'settings_school', label: 'Central da Escola', group: 'Configurações' },
     { tab: 'whatsapp', label: 'Conversas do WhatsApp', group: 'Comunicação', keywords: 'mensagens atendimento inbox' },
+    { tab: 'desk-team', label: 'Equipe de atendimento', group: 'Comunicação', keywords: 'vendedores fila setor prazo sla distribuição respostas rápidas' },
+    { tab: 'desk-report', label: 'Produção do atendimento', group: 'Comunicação', keywords: 'relatório vendedores tempo de resposta qualidade nota ia' },
+    { tab: 'desk-agenda', label: 'Agenda de vendas', group: 'Crescimento', keywords: 'tarefas ligações reuniões retorno lead' },
     { tab: 'automation', label: 'WhatsApp (Conexão)', group: 'Comunicação' },
     { tab: 'automations', label: 'Disparos WhatsApp', group: 'Comunicação' },
     { tab: 'admin_workflows', label: 'Workflows', group: 'Configurações' },
@@ -309,6 +317,16 @@ const ROLE_NAVIGATION_ITEMS: Record<UserRole, NavigationSearchItem[]> = {
     { tab: 'training', label: 'Treinamentos', group: 'Aluno' },
     { tab: 'referral', label: 'Indicações', group: 'Aluno' },
     { tab: 'profile', label: 'Meu Perfil', group: 'Conta' },
+  ],
+  // Vendedor da central: conversas dele e da fila do setor, funil, agenda e
+  // produção. O banco recorta o que ele vê (RLS + desk_actor_can_work).
+  [UserRole.COMMERCIAL]: [
+    { tab: 'whatsapp', label: 'Conversas', group: 'Atendimento', keywords: 'whatsapp fila mensagens leads' },
+    { tab: 'crm', label: 'Meus leads', group: 'Atendimento', keywords: 'funil crm carteira' },
+    { tab: 'desk-agenda', label: 'Agenda', group: 'Atendimento', keywords: 'tarefas ligações reuniões retorno' },
+    { tab: 'desk-report', label: 'Minha produção', group: 'Atendimento', keywords: 'relatório resultado' },
+    { tab: 'desk-team', label: 'Respostas rápidas', group: 'Atendimento', keywords: 'atalhos mensagens prontas' },
+    { tab: 'profile', label: 'Meu perfil', group: 'Conta' },
   ],
   [UserRole.SALESPERSON]: [
     { tab: 'vendor_dashboard', label: 'Painel do afiliado', group: 'Afiliado', keywords: 'cupom indicações comissões saque pix' },
@@ -424,7 +442,7 @@ const App: React.FC = () => {
   useEffect(() => {
     const uid = user?.id;
     const role = String(user?.role);
-    if (!uid || (!TOUR_ROLES.includes(role) && role !== UserRole.SALESPERSON && role !== UserRole.COORDINATOR)) return;
+    if (!uid || (!TOUR_ROLES.includes(role) && role !== UserRole.SALESPERSON && role !== UserRole.COORDINATOR && role !== UserRole.COMMERCIAL)) return;
     let vivo = true;
     void (async () => {
       const { data } = await supabase.from('profiles').select('onboarded').eq('id', uid).maybeSingle();
@@ -1368,6 +1386,11 @@ const App: React.FC = () => {
       }
     }
 
+    // Vendedor da central só navega nas telas dele.
+    if (user.role === UserRole.COMMERCIAL && !ROLE_NAVIGATION_ITEMS[UserRole.COMMERCIAL].some(item => item.tab === activeTab)) {
+      setActiveTab('whatsapp');
+      return null;
+    }
     // SECURITY GUARD: Strict Teacher Access Check
     if (user.role === UserRole.COORDINATOR && !ROLE_NAVIGATION_ITEMS[UserRole.COORDINATOR].some(item => item.tab === activeTab)) {
       setActiveTab('lesson-quality');
@@ -1440,13 +1463,17 @@ const App: React.FC = () => {
       'student_billing': <StudentBilling user={user} />,
 
       'settings_school': <TenantSettings tenant={currentTenant!} onUpdate={handleUpdateTenant} />,
-      'crm': <CRMPage tenantId={currentTenant?.id || ''} />,
+      'crm': <CRMPage tenantId={currentTenant?.id || ''} desk={deskService} />,
+      'desk-team': <DeskTeamPanel tenantId={currentTenant?.id} />,
+      'desk-agenda': <DeskAgenda tenantId={currentTenant?.id} />,
+      'desk-report': <DeskReport tenantId={currentTenant?.id} />,
       'marketing': <LandingPageBuilder tenantId={currentTenant?.id || ''} />,
       'whatsapp': <WhatsappInbox
         user={user}
         tenantId={currentTenant?.id}
         onUnreadChange={handleWhatsappUnreadChange}
-        onOpenConnection={() => setActiveTab('automation')}
+        onOpenConnection={user.role === UserRole.COMMERCIAL ? undefined : () => setActiveTab('automation')}
+        desk={deskService}
       />,
       'automation': <WhatsappConfig user={user} tenantId={currentTenant?.id} />,
       'lessons': <LessonLauncher user={user} tenantId={currentTenant?.id} onRefresh={loadAppData} />,
@@ -1619,7 +1646,9 @@ const App: React.FC = () => {
   const isTopNav = navLayout === 'top';
   const menuItemsOverride = user.role === UserRole.COORDINATOR
     ? ROLE_NAVIGATION_ITEMS[UserRole.COORDINATOR].filter(item => item.tab !== 'profile').map(item => ({ id: item.tab, label: item.label, icon: Shield, section: 'Qualidade' }))
-    : undefined;
+    : user.role === UserRole.COMMERCIAL
+      ? commercialMenuItems
+      : undefined;
   const navItems = menuItemsOverride ?? buildMenuItems(user.role, { pendingLessonsCount });
   const navActiveId = activeMenuIdFor(user.role, activeTab, !!menuItemsOverride);
 
@@ -1739,7 +1768,10 @@ const App: React.FC = () => {
                       'mei-accounting': 'Contabilidade MEI',
                       'coverage': 'Cobertura de Professor',
                       'settings_school': 'Configurações da Escola',
-                      'crm': 'CRM & Vendas',
+                      'crm': user.role === UserRole.COMMERCIAL ? 'Meus leads' : 'CRM & Vendas',
+                      'desk-team': user.role === UserRole.COMMERCIAL ? 'Respostas rápidas' : 'Equipe de atendimento',
+                      'desk-agenda': 'Agenda de vendas',
+                      'desk-report': user.role === UserRole.COMMERCIAL ? 'Minha produção' : 'Produção do atendimento',
                       'marketing': 'Páginas & Marketing',
                       'hr': 'Recursos Humanos',
                       'tenants': 'Tenants',
