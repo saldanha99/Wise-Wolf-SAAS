@@ -7,6 +7,7 @@ import { Users, Clock, CheckCircle, TrendingUp, Calendar, ArrowRight, BookOpen, 
 import { whatsappService } from '../services/whatsappService';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { FUNCTIONS_URL, SUPABASE_ANON_KEY, supabase } from '../lib/supabase';
+import { closingReportTotal, formatClosingAmount, type ClosingAdjustmentDetail } from '../lib/teacherClosingReport';
 import { localMonth, localYMD } from '../lib/dateUtils';
 import { lessonMeetingLink, officialLessonRoom, type LessonRoom } from '../lib/lessonRooms';
 import { coverageAgendaItems, coverageCaption, coverageDisplayTime, type CoverageAgendaRow } from '../lib/coverageAgenda';
@@ -56,11 +57,13 @@ const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ user, tenantId, onN
     activeStudents: number;
     classesToday: number;
     monthlyEarnings: number | null;
+    closingAdjustments: ClosingAdjustmentDetail[];
     completionRate: number;
   }>({
     activeStudents: 0,
     classesToday: 0,
     monthlyEarnings: null,
+    closingAdjustments: [],
     completionRate: 100
   });
   const [upcomingLessons, setUpcomingLessons] = useState<any[]>([]);
@@ -308,15 +311,19 @@ const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ user, tenantId, onN
       // `active_students` vem junto porque é a mesma carteira que destrava o turbo.
       // Contar `bookings` distintos trazia o perfil de TREINAMENTO e mostrava 11
       // para quem tem 10 — bem no limite da regra dos 10 alunos.
-      const { data: projection, error: projectionErr } = await supabase
-        .rpc('teacher_pay_projection', { p_teacher: user.id });
+      const [{ data: projection, error: projectionErr }, { data: closingReport, error: closingReportError }] =
+        await Promise.all([
+          supabase.rpc('teacher_pay_projection', { p_teacher: user.id }),
+          supabase.rpc('get_teacher_closing_report', { p_teacher_id: user.id, p_month: localMonth(now) }),
+        ]);
 
       if (projectionErr) throw projectionErr;
 
       setStats({
         activeStudents: Number(projection?.active_students ?? uniqueStudents.size),
         classesToday: (todayBookings.filter((o: any) => !cededBookingIds.has(o.booking_id)).length + (todayRepos?.length || 0) + assumedToday.length),
-        monthlyEarnings: projection?.amount_logged == null ? null : Number(projection.amount_logged),
+        monthlyEarnings: closingReportError ? null : closingReportTotal(closingReport),
+        closingAdjustments: closingReportError ? [] : closingReport?.resumo?.ajustes_detalhe ?? [],
         completionRate: 100
       });
 
@@ -635,7 +642,7 @@ const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ user, tenantId, onN
             label: 'Ganhos (Mês)',
             value: stats.monthlyEarnings == null
               ? '—'
-              : `R$ ${stats.monthlyEarnings.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+              : formatClosingAmount(stats.monthlyEarnings),
             icon: TrendingUp,
             color: 'bg-emerald-100 text-emerald-600',
             isFinancial: true
@@ -660,6 +667,16 @@ const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ user, tenantId, onN
             <div className={stat.isFinancial && complianceLocked.isLocked ? 'blur-md select-none opacity-50 transition-all duration-500' : ''}>
               <h3 className="text-3xl font-extrabold text-brand-text mb-1 tracking-tight">{stat.value}</h3>
               <p className="text-xs text-brand-muted font-medium uppercase tracking-widest">{stat.label}</p>
+              {stat.isFinancial && !complianceLocked.isLocked && stats.closingAdjustments.length > 0 && (
+                <ul aria-label="Ajustes do fechamento" className="mt-3 space-y-2 border-t border-brand-border pt-3 text-xs">
+                  {stats.closingAdjustments.map((adjustment, index) => (
+                    <li key={index} className="flex justify-between gap-2">
+                      <span>{adjustment.descricao}</span>
+                      <span className="shrink-0 font-bold">{formatClosingAmount(adjustment.valor)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             {stat.isFinancial && complianceLocked.isLocked && (

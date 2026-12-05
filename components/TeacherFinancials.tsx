@@ -22,6 +22,7 @@ import {
     FileDown
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { closingReportTotal } from '../lib/teacherClosingReport';
 import { localMonth, monthRange } from '../lib/dateUtils';
 import { User } from '../types';
 import TeacherActivityReport from './TeacherActivityReport';
@@ -215,7 +216,7 @@ const TeacherFinancials: React.FC<TeacherFinancialsProps> = ({ user, tenantId, v
 
     // Estes acessores só são alcançados depois da validação do relatório oficial.
     const officialTotal = (): number => {
-        return Number(report.resumo.valor_total);
+        return closingReportTotal(report)!;
     };
     const officialLessons = (): number => {
         return Number(report.resumo.total_aulas);
@@ -278,8 +279,7 @@ const TeacherFinancials: React.FC<TeacherFinancialsProps> = ({ user, tenantId, v
         }
     };
 
-    const adjustmentsTotal = adjustments.reduce((sum, a) => sum + a.amount, 0);
-    const grandTotal = () => officialTotal() + adjustmentsTotal;
+    const lessonsTotal = () => Number(report.resumo.valor_aulas ?? report.resumo.valor_total);
 
     const saveAdjustment = async (deleteId?: string) => {
         setAdjSaving(true);
@@ -401,7 +401,9 @@ const TeacherFinancials: React.FC<TeacherFinancialsProps> = ({ user, tenantId, v
         const csv = [
             ['Aluno', 'Tempo', 'Qtd aulas', 'Valor base (R$)', 'Cálculo', 'Valor total (R$)'],
             ...rows,
-            ['TOTAL', '', officialLessons(), '', '', officialTotal().toFixed(2).replace('.', ',')],
+            ['SUBTOTAL DE AULAS', '', officialLessons(), '', '', lessonsTotal().toFixed(2).replace('.', ',')],
+            ...adjustments.map(a => ['Ajuste: ' + a.description, '', '', '', '', a.amount.toFixed(2).replace('.', ',')]),
+            ['TOTAL APURADO', '', officialLessons(), '', '', Number(report.resumo.valor_total).toFixed(2).replace('.', ',')],
         ].map((row) => row.map(csvCell).join(';')).join('\r\n');
         const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }));
         const link = document.createElement('a');
@@ -487,18 +489,18 @@ const TeacherFinancials: React.FC<TeacherFinancialsProps> = ({ user, tenantId, v
                         <div className="p-2 bg-brand-surface/20 rounded-xl">
                             <TrendingUp size={24} className="text-white" />
                         </div>
-                        <span className="text-xs font-bold uppercase tracking-widest opacity-80">Previsão de Ganhos ({new Date(selectedMonth + '-02').toLocaleDateString('pt-BR', { month: 'long' })})</span>
+                        <span className="text-xs font-bold uppercase tracking-widest opacity-80">{report.closing ? 'Valor do fechamento' : 'Ganhos acumulados'} ({new Date(selectedMonth + '-02').toLocaleDateString('pt-BR', { month: 'long' })})</span>
                     </div>
 
                     <div className="flex items-baseline gap-2">
                         <span className="text-4xl font-black tracking-tight">
                             R$ {officialTotal().toFixed(2).replace('.', ',')}
                         </span>
-                        <span className="text-sm font-medium opacity-70">acumulado</span>
                     </div>
 
                     <button
                         onClick={() => setShowPayroll(true)}
+                        data-tour="teacher-closing-details"
                         className="mt-3 shrink-0 whitespace-nowrap rounded-lg bg-brand-surface/20 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest transition-colors hover:bg-brand-surface/30"
                     >
                         Ver detalhamento oficial →
@@ -918,12 +920,12 @@ const TeacherFinancials: React.FC<TeacherFinancialsProps> = ({ user, tenantId, v
                         {studentRows.length > 0 && (
                             <tfoot>
                                 <tr className="border-t-2 border-brand-border bg-brand-surface-2/60">
-                                    <td className="px-8 py-5 text-xs font-black uppercase tracking-widest text-brand-muted">Total do mês</td>
+                                    <td className="px-8 py-5 text-xs font-black uppercase tracking-widest text-brand-muted">Subtotal de aulas</td>
                                     <td />
                                     <td className="px-6 py-5 text-center text-sm font-black text-brand-text">{officialLessons()}</td>
                                     <td />
                                     <td />
-                                    <td className="px-8 py-5 text-right text-lg font-black tracking-tight text-tenant-primary">{money(officialTotal())}</td>
+                                    <td className="px-8 py-5 text-right text-lg font-black tracking-tight text-tenant-primary">{money(lessonsTotal())}</td>
                                     {directorMode && <td />}
                                 </tr>
                             </tfoot>
@@ -1022,7 +1024,7 @@ const TeacherFinancials: React.FC<TeacherFinancialsProps> = ({ user, tenantId, v
                             ))}
                             <li className="flex items-center justify-between gap-4 bg-brand-surface-2/60 px-5 py-5 sm:px-8">
                                 <span className="text-xs font-black uppercase tracking-widest text-brand-muted">Total a receber</span>
-                                <span className="text-xl font-black tracking-tight text-tenant-primary">{money(grandTotal())}</span>
+                                <span className="text-xl font-black tracking-tight text-tenant-primary">{money(officialTotal())}</span>
                             </li>
                         </ul>
                     )}

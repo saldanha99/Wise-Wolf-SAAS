@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, Printer, Loader2, ChevronDown, ChevronRight, GraduationCap, AlertCircle, Pencil, Check, RotateCcw } from 'lucide-react';
+import { closingReportTotal, type ClosingAdjustmentDetail } from '../lib/teacherClosingReport';
 import { supabase } from '../lib/supabase';
 import { isSchoolClosedLog, schoolClosedLabel } from '../lib/schoolClosure';
 
@@ -29,6 +30,7 @@ interface PayrollReport {
     resumo: {
         total_alunos: number; aulas_regulares: number;
         aulas_experimentais: number; total_aulas: number; valor_total: number;
+        valor_aulas?: number; ajustes_detalhe?: ClosingAdjustmentDetail[];
     };
     excluidas: {
         falta_professor: number; em_conflito: number;
@@ -135,6 +137,9 @@ const TeacherPayrollReportModal: React.FC<TeacherPayrollReportModalProps> = ({ t
         });
     };
 
+    const adjustments = report?.resumo.ajustes_detalhe ?? [];
+    const trainingCount = adjustments.filter(a => /^treinamento\b/i.test(a.descricao.trim())).length;
+    const otherAdjustmentCount = adjustments.length - trainingCount;
     const excludedNotes: string[] = [];
     if (report?.excluidas) {
         const ex = report.excluidas;
@@ -151,6 +156,7 @@ const TeacherPayrollReportModal: React.FC<TeacherPayrollReportModalProps> = ({ t
                 @media print {
                     body * { visibility: hidden; }
                     #payroll-report-print, #payroll-report-print * { visibility: visible; }
+                    #payroll-report-print .overflow-y-auto { overflow: visible !important; }
                     #payroll-report-print { position: absolute; inset: 0; max-height: none !important; overflow: visible !important; border-radius: 0 !important; box-shadow: none !important; }
                     .print-hidden { display: none !important; }
                 }
@@ -234,7 +240,8 @@ const TeacherPayrollReportModal: React.FC<TeacherPayrollReportModalProps> = ({ t
                                                         <td className="px-4 py-3 text-brand-muted font-medium">
                                                             {row.tipo === 'Aula experimental' ? (
                                                                 <span className="text-[10px] font-black uppercase tracking-widest bg-purple-100 text-purple-700 px-2.5 py-1 rounded-full border border-purple-200">Aula experimental</span>
-                                                            ) : row.frequencia}
+                                                            ) : row.detalhe.every(lesson => lesson.subtype === 'TREINAMENTO') && row.detalhe.length > 0
+                                                                ? 'Treinamento' : row.frequencia}
                                                         </td>
                                                         <td className="px-4 py-3 text-center font-bold text-brand-text">{row.aulas}</td>
                                                         <td className="px-4 py-3 text-right font-black text-brand-text">{money(row.valor)}</td>
@@ -315,6 +322,20 @@ const TeacherPayrollReportModal: React.FC<TeacherPayrollReportModalProps> = ({ t
                                 </div>
                             </div>
 
+                            {adjustments.length > 0 && (
+                                <section aria-label="Ajustes do fechamento" className="rounded-2xl border border-brand-border">
+                                    <h3 className="px-4 py-3 text-xs font-black uppercase text-brand-text">Ajustes do fechamento</h3>
+                                    <ul className="divide-y divide-brand-border border-t border-brand-border">
+                                        {adjustments.map((adjustment, index) => (
+                                            <li key={index} className="flex justify-between gap-4 px-4 py-3 text-sm">
+                                                <span>{adjustment.descricao}</span>
+                                                <span className="shrink-0 font-black">{money(adjustment.valor)}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </section>
+                            )}
+
                             {/* Resumo */}
                             <div className="rounded-2xl border border-brand-border bg-brand-surface-2/40 p-5 md:p-6">
                                 <p className="text-[10px] font-black text-brand-muted uppercase tracking-widest mb-4">Resumo</p>
@@ -336,6 +357,13 @@ const TeacherPayrollReportModal: React.FC<TeacherPayrollReportModalProps> = ({ t
                                         <p className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Total de aulas</p>
                                     </div>
                                 </div>
+                                {adjustments.length > 0 && (
+                                    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-bold text-brand-muted">
+                                        <span>Aulas: {money(report.resumo.valor_aulas ?? 0)}</span>
+                                        {trainingCount > 0 && <span>{trainingCount} {trainingCount === 1 ? 'treinamento' : 'treinamentos'}</span>}
+                                        {otherAdjustmentCount > 0 && <span>{otherAdjustmentCount} {otherAdjustmentCount === 1 ? 'ajuste' : 'ajustes'}</span>}
+                                    </div>
+                                )}
                                 {/* QUEM MANDA É O FECHAMENTO.
                                     Enquanto esta tela mostrava o recálculo ao vivo e o Repasse mostrava
                                     o fechamento, as duas divergiam sempre que alguém lançava ou corrigia
@@ -347,7 +375,7 @@ const TeacherPayrollReportModal: React.FC<TeacherPayrollReportModalProps> = ({ t
                                         {report.closing ? 'Valor a pagar (fechamento)' : 'Valor total'}
                                     </p>
                                     <p className="text-3xl font-black text-tenant-primary tracking-tight">
-                                        {money(report.closing ? Number(report.closing.total_amount) : report.resumo.valor_total)}
+                                        {money(closingReportTotal(report) ?? report.resumo.valor_total)}
                                     </p>
                                 </div>
                             </div>
@@ -356,7 +384,7 @@ const TeacherPayrollReportModal: React.FC<TeacherPayrollReportModalProps> = ({ t
                                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200">
                                     <AlertCircle size={18} className="text-amber-500 shrink-0 mt-0.5" />
                                     <p className="text-xs text-amber-800 font-medium leading-relaxed">
-                                        Recalculando as aulas de hoje daria <strong>{money(report.resumo.valor_total)}</strong> ({report.resumo.total_aulas} aulas) —
+                                        A apuração atual de aulas e ajustes soma <strong>{money(report.resumo.valor_total)}</strong> ({report.resumo.total_aulas} aulas) —
                                         houve lançamento ou correção depois que este fechamento foi gerado.
                                         O valor a pagar continua sendo o do fechamento; para adotar o novo, regere o fechamento do mês.
                                     </p>

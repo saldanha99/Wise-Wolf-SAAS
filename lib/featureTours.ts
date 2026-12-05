@@ -1274,6 +1274,16 @@ export const FEATURE_TOURS: FeatureTour[] = [
       {target:'desk-agenda',view:'desk-agenda',title:'Agenda de retornos',text:'Ligações, tarefas e reuniões com seus leads, com o que está atrasado no topo. Em "Meus leads" ficam os leads da sua carteira.'},
     ],
   },
+  {
+    id: '2026-12-05-ajustes-do-fechamento',
+    title: 'Ajustes no relatório de pagamento',
+    roles: ['TEACHER'],
+    steps: [{
+      target: 'teacher-closing-details', view: 'teacher-financials',
+      title: 'Confira a composição do pagamento',
+      text: 'Abra o detalhamento oficial para conferir os valores de aulas e ajustes, como treinamentos, bônus e descontos. Os ajustes também aparecem no relatório impresso e no card Ganhos (Mês).',
+    }],
+  },
 ];
 
 /**
