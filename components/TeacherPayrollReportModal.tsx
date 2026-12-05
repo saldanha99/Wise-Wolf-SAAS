@@ -137,6 +137,9 @@ const TeacherPayrollReportModal: React.FC<TeacherPayrollReportModalProps> = ({ t
         });
     };
 
+    const total = closingReportTotal(report);
+    const currentTotal = report?.resumo.valor_total;
+    const closingDiffers = report?.closing != null && total !== Number(currentTotal);
     const adjustments = report?.resumo.ajustes_detalhe ?? [];
     const trainingCount = adjustments.filter(a => /^treinamento\b/i.test(a.descricao.trim())).length;
     const otherAdjustmentCount = adjustments.length - trainingCount;
@@ -324,7 +327,7 @@ const TeacherPayrollReportModal: React.FC<TeacherPayrollReportModalProps> = ({ t
 
                             {adjustments.length > 0 && (
                                 <section aria-label="Ajustes do fechamento" className="rounded-2xl border border-brand-border">
-                                    <h3 className="px-4 py-3 text-xs font-black uppercase text-brand-text">Ajustes do fechamento</h3>
+                                    <h3 className="px-4 py-3 text-xs font-black uppercase text-brand-text">{closingDiffers ? 'Ajustes da apuração atual' : 'Ajustes do fechamento'}</h3>
                                     <ul className="divide-y divide-brand-border border-t border-brand-border">
                                         {adjustments.map((adjustment, index) => (
                                             <li key={index} className="flex justify-between gap-4 px-4 py-3 text-sm">
@@ -364,6 +367,12 @@ const TeacherPayrollReportModal: React.FC<TeacherPayrollReportModalProps> = ({ t
                                         {otherAdjustmentCount > 0 && <span>{otherAdjustmentCount} {otherAdjustmentCount === 1 ? 'ajuste' : 'ajustes'}</span>}
                                     </div>
                                 )}
+                                {closingDiffers && (
+                                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-brand-border pt-5">
+                                        <p className="text-xs font-black uppercase text-brand-muted">Subtotal apurado em aulas e ajustes</p>
+                                        <p className="font-black text-brand-text">{money(report.resumo.valor_total)}</p>
+                                    </div>
+                                )}
                                 {/* QUEM MANDA É O FECHAMENTO.
                                     Enquanto esta tela mostrava o recálculo ao vivo e o Repasse mostrava
                                     o fechamento, as duas divergiam sempre que alguém lançava ou corrigia
@@ -375,18 +384,17 @@ const TeacherPayrollReportModal: React.FC<TeacherPayrollReportModalProps> = ({ t
                                         {report.closing ? 'Valor a pagar (fechamento)' : 'Valor total'}
                                     </p>
                                     <p className="text-3xl font-black text-tenant-primary tracking-tight">
-                                        {money(closingReportTotal(report) ?? report.resumo.valor_total)}
+                                        {money(total ?? report.resumo.valor_total)}
                                     </p>
                                 </div>
                             </div>
 
-                            {report.closing && Number(report.closing.total_amount) !== Number(report.resumo.valor_total) && (
+                            {closingDiffers && (
                                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200">
                                     <AlertCircle size={18} className="text-amber-500 shrink-0 mt-0.5" />
                                     <p className="text-xs text-amber-800 font-medium leading-relaxed">
-                                        A apuração atual de aulas e ajustes soma <strong>{money(report.resumo.valor_total)}</strong> ({report.resumo.total_aulas} aulas) —
-                                        houve lançamento ou correção depois que este fechamento foi gerado.
-                                        O valor a pagar continua sendo o do fechamento; para adotar o novo, regere o fechamento do mês.
+                                        A diferença de {money(Math.abs((total ?? 0) - Number(currentTotal)))} entre a apuração atual e o fechamento gravado não está detalhada neste relatório.
+                                        O valor a pagar é o do fechamento.
                                     </p>
                                 </div>
                             )}

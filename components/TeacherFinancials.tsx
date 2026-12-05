@@ -279,6 +279,7 @@ const TeacherFinancials: React.FC<TeacherFinancialsProps> = ({ user, tenantId, v
         }
     };
 
+    const closingDiffers = report?.closing != null && officialTotal() !== Number(report.resumo.valor_total);
     const lessonsTotal = () => Number(report.resumo.valor_aulas ?? report.resumo.valor_total);
 
     const saveAdjustment = async (deleteId?: string) => {
@@ -404,6 +405,8 @@ const TeacherFinancials: React.FC<TeacherFinancialsProps> = ({ user, tenantId, v
             ['SUBTOTAL DE AULAS', '', officialLessons(), '', '', lessonsTotal().toFixed(2).replace('.', ',')],
             ...adjustments.map(a => ['Ajuste: ' + a.description, '', '', '', '', a.amount.toFixed(2).replace('.', ',')]),
             ['TOTAL APURADO', '', officialLessons(), '', '', Number(report.resumo.valor_total).toFixed(2).replace('.', ',')],
+            ...(report.closing ? [['VALOR DO FECHAMENTO GRAVADO', '', '', '', '', officialTotal().toFixed(2).replace('.', ',')]] : []),
+            ...(closingDiffers ? [['A diferença entre a apuração e o fechamento não está detalhada no extrato.']] : []),
         ].map((row) => row.map(csvCell).join(';')).join('\r\n');
         const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }));
         const link = document.createElement('a');
@@ -939,7 +942,7 @@ const TeacherFinancials: React.FC<TeacherFinancialsProps> = ({ user, tenantId, v
                 <div className="overflow-hidden rounded-[2.5rem] border border-brand-border bg-brand-surface shadow-xs">
                     <div className="flex flex-col gap-3 border-b border-brand-border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-8">
                         <div className="min-w-0">
-                            <h3 className="text-xs font-black uppercase tracking-widest text-brand-text">Ajustes do fechamento</h3>
+                            <h3 className="text-xs font-black uppercase tracking-widest text-brand-text">{closingDiffers ? 'Ajustes da apuração atual' : 'Ajustes do fechamento'}</h3>
                             <p className="mt-1 text-xs font-medium text-brand-muted">
                                 Acordos que não são aula — reserva de agenda, bônus, desconto.
                             </p>
@@ -1023,8 +1026,8 @@ const TeacherFinancials: React.FC<TeacherFinancialsProps> = ({ user, tenantId, v
                                 </li>
                             ))}
                             <li className="flex items-center justify-between gap-4 bg-brand-surface-2/60 px-5 py-5 sm:px-8">
-                                <span className="text-xs font-black uppercase tracking-widest text-brand-muted">Total a receber</span>
-                                <span className="text-xl font-black tracking-tight text-tenant-primary">{money(officialTotal())}</span>
+                                <span className="text-xs font-black uppercase tracking-widest text-brand-muted">{closingDiffers ? 'Total apurado em aulas e ajustes' : 'Total a receber'}</span>
+                                <span className="text-xl font-black tracking-tight text-tenant-primary">{money(closingDiffers ? Number(report.resumo.valor_total) : officialTotal())}</span>
                             </li>
                         </ul>
                     )}

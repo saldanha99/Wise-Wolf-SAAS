@@ -43,6 +43,16 @@ describe('ajustes do fechamento docente', () => {
         expect(print).toHaveBeenCalledOnce();
     });
 
+    it('distingue o fechamento gravado da composição atual quando os valores divergem', async () => {
+        rpc.mockResolvedValue({ data: { ...report, closing: { total_amount: 56 } }, error: null });
+        render(<TeacherPayrollReportModal teacherId="teacher-test" month="2026-12" onClose={() => {}} />);
+
+        expect(await screen.findByText('Subtotal apurado em aulas e ajustes')).toBeVisible();
+        expect(screen.getByText('R$ 48,00')).toBeVisible();
+        expect(screen.getByText('R$ 56,00')).toBeVisible();
+        expect(screen.getByText(/entre a apuração atual e o fechamento gravado/)).toBeVisible();
+    });
+
     it('exibe o ajuste e o mesmo total no Financeiro, sem somar o ajuste duas vezes', async () => {
         rpc.mockImplementation(async (name: string) => ({
             data: name === 'get_teacher_closing_report' ? report : [{ id: 'adjustment', description, amount: 8 }],

@@ -58,12 +58,14 @@ const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ user, tenantId, onN
     classesToday: number;
     monthlyEarnings: number | null;
     closingAdjustments: ClosingAdjustmentDetail[];
+    closingDiffers: boolean;
     completionRate: number;
   }>({
     activeStudents: 0,
     classesToday: 0,
     monthlyEarnings: null,
     closingAdjustments: [],
+    closingDiffers: false,
     completionRate: 100
   });
   const [upcomingLessons, setUpcomingLessons] = useState<any[]>([]);
@@ -319,10 +321,12 @@ const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ user, tenantId, onN
 
       if (projectionErr) throw projectionErr;
 
+      const monthlyEarnings = closingReportError ? null : closingReportTotal(closingReport);
       setStats({
         activeStudents: Number(projection?.active_students ?? uniqueStudents.size),
         classesToday: (todayBookings.filter((o: any) => !cededBookingIds.has(o.booking_id)).length + (todayRepos?.length || 0) + assumedToday.length),
-        monthlyEarnings: closingReportError ? null : closingReportTotal(closingReport),
+        monthlyEarnings,
+        closingDiffers: !closingReportError && closingReport?.closing != null && monthlyEarnings !== Number(closingReport?.resumo?.valor_total),
         closingAdjustments: closingReportError ? [] : closingReport?.resumo?.ajustes_detalhe ?? [],
         completionRate: 100
       });
@@ -668,14 +672,17 @@ const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ user, tenantId, onN
               <h3 className="text-3xl font-extrabold text-brand-text mb-1 tracking-tight">{stat.value}</h3>
               <p className="text-xs text-brand-muted font-medium uppercase tracking-widest">{stat.label}</p>
               {stat.isFinancial && !complianceLocked.isLocked && stats.closingAdjustments.length > 0 && (
-                <ul aria-label="Ajustes do fechamento" className="mt-3 space-y-2 border-t border-brand-border pt-3 text-xs">
-                  {stats.closingAdjustments.map((adjustment, index) => (
-                    <li key={index} className="flex justify-between gap-2">
-                      <span>{adjustment.descricao}</span>
-                      <span className="shrink-0 font-bold">{formatClosingAmount(adjustment.valor)}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-3 border-t border-brand-border pt-3 text-xs">
+                  {stats.closingDiffers && <p className="mb-2 font-semibold">Ajustes da apuração atual</p>}
+                  <ul aria-label={stats.closingDiffers ? 'Ajustes da apuração atual' : 'Ajustes do fechamento'} className="space-y-2">
+                    {stats.closingAdjustments.map((adjustment, index) => (
+                      <li key={index} className="flex justify-between gap-2">
+                        <span>{adjustment.descricao}</span>
+                        <span className="shrink-0 font-bold">{formatClosingAmount(adjustment.valor)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
 
