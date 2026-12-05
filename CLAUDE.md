@@ -1,7 +1,19 @@
-### 04/12/2026 — Central de vendedores no WhatsApp (branch `feat/central-de-vendedores`, NÃO está no ar)
+### 04/12/2026 — Central de vendedores no WhatsApp (NO AR 05/12 14:45 UTC, `edcd8a26`, branch `feat/central-de-vendedores`)
 
-Trazida da Central da MotoFix (só lida, nada mudou lá) para a escola crescer com mais vendedores. Feita e testada só
-localmente (banco de teste com o esquema de produção, sem dados de cliente). **Deploy só quando o Vinícius pedir.**
+Trazida da Central da MotoFix (só lida, nada mudou lá) para a escola crescer com mais vendedores.
+
+- **Release `20261205T144455Z-d10088e34706`** (`release.sh` com `DEPLOY_RECONCILE_WOLFIE_DRIFT=1`: wolfie-activity, -brain e
+  -lesson-track tinham mudado na VPS fora do release, mas eram idênticas ao git). Backup: `/opt/wisewolf/backups/release-20261205T144455Z-d10088e34706`.
+  Conferido no servidor: 4 tabelas novas, 45 funções `desk_*`, cron `wisewolf-desk-sweep` a cada minuto, 488 conversas e 311 leads
+  intactos, `desk-assistant` e `create-commercial-account` respondendo 401 sem login, front com as telas da central.
+- **⚠️ Vídeos do Hub DESLIGADOS** (`VITE_HUB_PUBLIC_VIDEOS=false`, a pedido do Vinícius): as narrações MP3 do render de 03/12
+  (`remotion/public/assets/hub/videos/audio/`) não estavam nesta máquina e o release as exige. Os recibos saíram em `357082cc`.
+  Para religar: `git revert 357082cc`, pôr os mp4/posters/manifest e as narrações no lugar e publicar com `VITE_HUB_PUBLIC_VIDEOS=true`.
+- **Junto no release:** DOMPurify 3.5.1 (GHSA-hrxw-jjj6-2g2j, `859bd365`) e 7 testes SQL antigos alinhados às regras de 01–03/12
+  que estavam no ar só pelo banco (`980bb0eb`, `edcd8a26`): sala simples de quem recusou o registro (o aluno que revoga recebe o
+  link e a fila desliga a transcrição), troca que aplica na hora sem aula perdida e `hub_partner_invite_preview` na lista anônima.
+- **Para usar:** a direção põe as pessoas em WhatsApp › Equipe (setores, capacidade, horário). Conversa distribuída sozinha precisa
+  de "Assumir e responder" antes da 1ª mensagem (é o que tira a IA).
 
 - **Papel:** o vendedor é `COMMERCIAL` (já permitido nas constraints; 0 contas em produção hoje). `SALESPERSON` continua sendo
   o afiliado externo por cupom: não confundir. A conta é criada pela direção em WhatsApp › Equipe (`create-commercial-account`,
