@@ -521,10 +521,12 @@ begin
       'prof.nova@example.com', 'READY', v_admin),
     (v_in_progress, 'meet-p2-fixture', 'spaces/p2inprogress', 'https://meet.google.com/inp-rog-aaa', 'p2-sub-central',
       'prof.nova@example.com', 'READY', v_admin);
-  -- Antes do job: a sala some do app, a fila desliga a transcrição e não importa nada.
+  -- Antes do job: desde 20261201060000 (decisão de 01/12), quem recusou ou revogou o
+  -- registro tem a sala simples — a aula continua com link. A fila desliga a
+  -- transcrição dessa sala e não importa nada.
   perform set_config('request.jwt.claims', jsonb_build_object('sub', v_student4, 'role', 'authenticated')::text, true);
-  perform pg_temp.p2_assert(not exists (select 1 from jsonb_array_elements(public.get_my_lesson_rooms(v_today, v_today)) x
-    where x ->> 'session_id' = v_in_progress::text), 'sala de quem revogou foi entregue antes de o job rodar');
+  perform pg_temp.p2_assert(exists (select 1 from jsonb_array_elements(public.get_my_lesson_rooms(v_today, v_today)) x
+    where x ->> 'session_id' = v_in_progress::text), 'quem revogou ficou sem a sala simples da aula');
   perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
   v_jobs := public.get_pending_google_meet_sync_sessions();
   perform pg_temp.p2_assert(exists (select 1 from jsonb_array_elements(v_jobs) j

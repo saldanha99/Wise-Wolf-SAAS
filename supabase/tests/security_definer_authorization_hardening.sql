@@ -332,6 +332,9 @@ select pg_temp.assert_true(
           -- 14 dias, devolve só o nome do professor e do aluno (migration
           -- 20260918060000, suíte assentos_de_aluno_no_hub.sql).
           'public.hub_learner_invite_preview(text)',
+          -- Prévia do convite de parceiro do Hub (20261201020000): token de 64 hex,
+          -- busca por hash, devolve só rótulo e validade.
+          'public.hub_partner_invite_preview(text)',
           -- Termo de registro das aulas: token de 64 hex com validade de 30
           -- dias; a leitura devolve só o primeiro nome do aluno, o texto do
           -- termo e telefones mascarados (migration 20260926120000). A decisão
@@ -380,6 +383,7 @@ begin
     'public.resolve_public_tenant(text)',
     'public.hub_get_public_settings()',
     'public.hub_learner_invite_preview(text)',
+    'public.hub_partner_invite_preview(text)',
     'public.get_lesson_recording_consent_public(text)',
     'public.decide_lesson_recording_consent_public(text,text,text,boolean,text,text)',
     'public.student_term_link_view(text)',

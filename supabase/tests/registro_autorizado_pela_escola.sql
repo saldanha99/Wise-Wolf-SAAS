@@ -577,10 +577,12 @@ begin
       where job ->> 'lesson_session_id' = pg_temp.rad('s_future')::text and job ->> 'operation' = 'DISABLE_ARTIFACTS'),
     'o pedido não pôs a sala da aula futura na fila para desligar');
   perform pg_temp.rad_as(pg_temp.rad('adult'));
-  perform pg_temp.rad_assert(not exists (
+  -- Desde 20261201060000 (decisão de 01/12) quem pede para não registrar tem a sala
+  -- simples: a aula continua no app e a fila (acima) desliga a transcrição.
+  perform pg_temp.rad_assert(exists (
       select 1 from jsonb_array_elements(public.get_my_lesson_rooms(v_today, v_today)) as room
       where room ->> 'session_id' = pg_temp.rad('s_future')::text),
-    'a sala de quem pediu para não registrar continuou no app');
+    'quem pediu para não registrar ficou sem a sala simples no app');
   -- "Minhas aulas registradas": aviso, modo e o pedido.
   v_result := public.get_my_lesson_records();
   perform pg_temp.rad_assert(

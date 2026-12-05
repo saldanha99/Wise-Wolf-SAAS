@@ -612,8 +612,10 @@ select pg_temp.assert_true(
   (select documentation_consent from public.lesson_sessions
     where id = '00000000-0000-4000-8000-00000000d5a3')
   and public.official_lesson_link('sala-oficial-test', 'booking', '00000000-0000-4000-8000-00000000d5b1',
-    c.class_date + 2, '00000000-0000-4000-8000-00000000d502', time '08:00', null) is null,
-  'revogação antes do fim da aula ainda mandou a sala oficial (antes do job desmarcar)'
+    c.class_date + 2, '00000000-0000-4000-8000-00000000d502', time '08:00', null) is not null,
+  -- Desde 20261201060000 (decisão de 01/12) quem revogou tem a sala simples: o
+  -- lembrete continua levando o link oficial e a fila desliga a transcrição.
+  'revogação antes do fim da aula tirou a sala simples do lembrete'
 )
 from walink_clock as c;
 rollback to savepoint walink_revoked_before_job;

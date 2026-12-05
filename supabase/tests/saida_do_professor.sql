@@ -71,7 +71,12 @@ begin
   perform pg_temp.assert_true(auth.uid()='f9250000-0000-4000-8000-000000000004','session identity restored after acting as the school');
   perform pg_temp.assert_true((select t.status in ('ACCEPTED','APPLIED') and t.to_teacher_id='f9250000-0000-4000-8000-000000000004' and t.token='direct:'||v_offer::text
      from public.teacher_transfers t where t.id=(claimed->>'transfer_id')::uuid),'official transfer scheduled');
-  perform pg_temp.assert_true((select professor_id='f9250000-0000-4000-8000-000000000003' from public.profiles where id='f9250000-0000-4000-8000-000000000002'),'no early switch before cutover');
+  -- Desde 20261203140000 a troca aplica já se nenhuma aula antiga (segunda) cai
+  -- entre hoje e a véspera do início; senão espera o dia. Depende do dia da semana.
+  perform pg_temp.assert_true((select (t.status='ACCEPTED' and p.professor_id='f9250000-0000-4000-8000-000000000003')
+       or (t.status='APPLIED' and p.professor_id='f9250000-0000-4000-8000-000000000004')
+     from public.teacher_transfers t join public.profiles p on p.id=t.student_id
+     where t.id=(claimed->>'transfer_id')::uuid),'no early switch before cutover (unless no old lesson is lost)');
   perform pg_temp.assert_true((select count(*)=1 from public.notification_queue where idempotency_key='teacher-departure-offer:'||v_offer::text||':family'),'family told once (school without individual terms)');
   again := public.claim_departure_offer(v_offer);
   perform pg_temp.assert_true(again->>'ok'='false' and again->>'error'='aluno_ja_atribuido','second claim refused');

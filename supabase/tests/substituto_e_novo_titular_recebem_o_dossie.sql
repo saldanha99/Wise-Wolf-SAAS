@@ -306,8 +306,12 @@ lateral (values
    (array['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'])[extract(dow from td.d + 2)::int + 1], '11:00')
 ) as b(id, student_id, dia, hora);
 
+-- Quinta 16:00: o aluno da transferência com aceite (5b) não tem aula antiga
+-- antes do início, então desde 20261203140000 o aceite já aplica na hora e
+-- confere a agenda do novo titular.
 insert into public.teacher_availability (tenant_id, teacher_id, day_of_week, start_time)
-values ('troca-prof-school', '00000000-0000-4000-8000-000000009e05', 3, '15:00');
+values ('troca-prof-school', '00000000-0000-4000-8000-000000009e05', 3, '15:00'),
+       ('troca-prof-school', '00000000-0000-4000-8000-000000009e05', 4, '16:00');
 
 insert into public.class_coverages (id, tenant_id, original_teacher_id, cover_teacher_id, student_id, booking_id,
   class_date, class_time, status, confirmed_at)
