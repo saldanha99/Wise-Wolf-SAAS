@@ -26,6 +26,16 @@ async function signedInvoice(
         id: invoice,
         object: "invoice",
         status: paid ? "paid" : "open",
+        currency: "eur",
+        amount_paid: 10900,
+        amount_due: 10900,
+        billing_reason: invoice === "in_first"
+          ? "subscription_create"
+          : "subscription_cycle",
+        parent: {
+          type: "subscription_details",
+          subscription_details: { subscription: "sub_fixture" },
+        },
       },
     },
   });

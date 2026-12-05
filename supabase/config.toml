@@ -75,3 +75,6 @@ entrypoint = "./functions/gamma-book-generator/index.ts"
 enabled = true
 verify_jwt = true
 entrypoint = "./functions/school-operations-notify/index.ts"
+
+[functions.stripe-sandbox-webhook]
+verify_jwt = false
